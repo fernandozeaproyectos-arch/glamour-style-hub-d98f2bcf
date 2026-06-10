@@ -1,0 +1,1 @@
+CREATE POLICY "No public access to ingestion logs" ON public.ingestion_logs FOR SELECT TO anon, authenticated USING (false);
