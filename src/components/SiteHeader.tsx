@@ -10,6 +10,7 @@ const NAV = [
   { slug: "glamour", label: "Glamour" },
   { slug: "turismo", label: "Turismo" },
   { slug: "personalidades", label: "Personalidades", to: "/personalidades" as const },
+  { slug: "talento", label: "Talento", to: "/talento" as const },
 ];
 
 export function SiteHeader() {

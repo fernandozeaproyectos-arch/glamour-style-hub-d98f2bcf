@@ -254,15 +254,137 @@ export type Database = {
         }
         Relationships: []
       }
+      talent_applications: {
+        Row: {
+          admin_notes: string | null
+          availability: string[]
+          book_url: string | null
+          category: Database["public"]["Enums"]["talent_category"]
+          city: string
+          consent_accepted: boolean
+          created_at: string
+          cv_url: string | null
+          email: string
+          experience: string | null
+          facebook: string | null
+          full_name: string
+          id: string
+          instagram: string
+          languages: string | null
+          phone: string | null
+          photo_urls: string[]
+          state: string
+          status: Database["public"]["Enums"]["talent_status"]
+          tiktok: string | null
+          updated_at: string
+          website: string | null
+          youtube: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          availability?: string[]
+          book_url?: string | null
+          category: Database["public"]["Enums"]["talent_category"]
+          city: string
+          consent_accepted?: boolean
+          created_at?: string
+          cv_url?: string | null
+          email: string
+          experience?: string | null
+          facebook?: string | null
+          full_name: string
+          id?: string
+          instagram: string
+          languages?: string | null
+          phone?: string | null
+          photo_urls?: string[]
+          state: string
+          status?: Database["public"]["Enums"]["talent_status"]
+          tiktok?: string | null
+          updated_at?: string
+          website?: string | null
+          youtube?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          availability?: string[]
+          book_url?: string | null
+          category?: Database["public"]["Enums"]["talent_category"]
+          city?: string
+          consent_accepted?: boolean
+          created_at?: string
+          cv_url?: string | null
+          email?: string
+          experience?: string | null
+          facebook?: string | null
+          full_name?: string
+          id?: string
+          instagram?: string
+          languages?: string | null
+          phone?: string | null
+          photo_urls?: string[]
+          state?: string
+          status?: Database["public"]["Enums"]["talent_status"]
+          tiktok?: string | null
+          updated_at?: string
+          website?: string | null
+          youtube?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
+      talent_category:
+        | "reina_belleza"
+        | "modelo"
+        | "conductora"
+        | "edecan"
+        | "influencer"
+        | "creadora_contenido"
+        | "actriz"
+        | "presentadora"
+        | "empresaria"
+        | "otra"
+      talent_status:
+        | "nuevo"
+        | "en_revision"
+        | "aprobado"
+        | "vinculado"
+        | "no_seleccionado"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -389,6 +511,27 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+      talent_category: [
+        "reina_belleza",
+        "modelo",
+        "conductora",
+        "edecan",
+        "influencer",
+        "creadora_contenido",
+        "actriz",
+        "presentadora",
+        "empresaria",
+        "otra",
+      ],
+      talent_status: [
+        "nuevo",
+        "en_revision",
+        "aprobado",
+        "vinculado",
+        "no_seleccionado",
+      ],
+    },
   },
 } as const
