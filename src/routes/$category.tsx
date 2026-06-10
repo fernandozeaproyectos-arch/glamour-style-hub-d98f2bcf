@@ -41,7 +41,7 @@ function CategoryPage() {
       <main className="flex-1">
         <section className="bg-ink text-primary-foreground py-20 text-center">
           <span className="eyebrow">Sección</span>
-          <h1 className="mt-3 font-display text-5xl sm:text-7xl">{data.category?.name}</h1>
+          <h1 className="mt-3 font-display text-5xl sm:text-7xl text-gold">{data.category?.name}</h1>
           {data.category?.description && (
             <p className="mt-4 font-serif-editorial text-xl text-white/70 max-w-2xl mx-auto px-4">
               {data.category.description}
