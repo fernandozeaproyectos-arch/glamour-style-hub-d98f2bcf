@@ -9,22 +9,47 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TalentoRouteImport } from './routes/talento'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as BuscarRouteImport } from './routes/buscar'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CategoryRouteImport } from './routes/$category'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PersonalidadesIndexRouteImport } from './routes/personalidades.index'
+import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
 import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
+import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
 import { Route as ApiPublicHooksIngestNewsRouteImport } from './routes/api/public/hooks/ingest-news'
 
+const TalentoRoute = TalentoRouteImport.update({
+  id: '/talento',
+  path: '/talento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BuscarRoute = BuscarRouteImport.update({
   id: '/buscar',
   path: '/buscar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategoryRoute = CategoryRouteImport.update({
   id: '/$category',
   path: '/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -37,6 +62,11 @@ const PersonalidadesIndexRoute = PersonalidadesIndexRouteImport.update({
   path: '/personalidades/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TalentoGraciasRoute = TalentoGraciasRouteImport.update({
+  id: '/gracias',
+  path: '/gracias',
+  getParentRoute: () => TalentoRoute,
+} as any)
 const PersonalidadesSlugRoute = PersonalidadesSlugRouteImport.update({
   id: '/personalidades/$slug',
   path: '/personalidades/$slug',
@@ -47,6 +77,12 @@ const ArticuloSlugRoute = ArticuloSlugRouteImport.update({
   path: '/articulo/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminTalentoRoute =
+  AuthenticatedAdminTalentoRouteImport.update({
+    id: '/admin/talento',
+    path: '/admin/talento',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicHooksIngestNewsRoute =
   ApiPublicHooksIngestNewsRouteImport.update({
     id: '/api/public/hooks/ingest-news',
@@ -57,29 +93,45 @@ const ApiPublicHooksIngestNewsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$category': typeof CategoryRoute
+  '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/talento': typeof TalentoRouteWithChildren
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
+  '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
+  '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$category': typeof CategoryRoute
+  '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/talento': typeof TalentoRouteWithChildren
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
+  '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades': typeof PersonalidadesIndexRoute
+  '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/$category': typeof CategoryRoute
+  '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/talento': typeof TalentoRouteWithChildren
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
+  '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
+  '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
 }
 export interface FileRouteTypes {
@@ -87,35 +139,55 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$category'
+    | '/auth'
     | '/buscar'
+    | '/privacidad'
+    | '/talento'
     | '/articulo/$slug'
     | '/personalidades/$slug'
+    | '/talento/gracias'
     | '/personalidades/'
+    | '/admin/talento'
     | '/api/public/hooks/ingest-news'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$category'
+    | '/auth'
     | '/buscar'
+    | '/privacidad'
+    | '/talento'
     | '/articulo/$slug'
     | '/personalidades/$slug'
+    | '/talento/gracias'
     | '/personalidades'
+    | '/admin/talento'
     | '/api/public/hooks/ingest-news'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/$category'
+    | '/auth'
     | '/buscar'
+    | '/privacidad'
+    | '/talento'
     | '/articulo/$slug'
     | '/personalidades/$slug'
+    | '/talento/gracias'
     | '/personalidades/'
+    | '/_authenticated/admin/talento'
     | '/api/public/hooks/ingest-news'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   CategoryRoute: typeof CategoryRoute
+  AuthRoute: typeof AuthRoute
   BuscarRoute: typeof BuscarRoute
+  PrivacidadRoute: typeof PrivacidadRoute
+  TalentoRoute: typeof TalentoRouteWithChildren
   ArticuloSlugRoute: typeof ArticuloSlugRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
@@ -124,6 +196,20 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/talento': {
+      id: '/talento'
+      path: '/talento'
+      fullPath: '/talento'
+      preLoaderRoute: typeof TalentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/buscar': {
       id: '/buscar'
       path: '/buscar'
@@ -131,11 +217,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BuscarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$category': {
       id: '/$category'
       path: '/$category'
       fullPath: '/$category'
       preLoaderRoute: typeof CategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -152,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalidadesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/talento/gracias': {
+      id: '/talento/gracias'
+      path: '/gracias'
+      fullPath: '/talento/gracias'
+      preLoaderRoute: typeof TalentoGraciasRouteImport
+      parentRoute: typeof TalentoRoute
+    }
     '/personalidades/$slug': {
       id: '/personalidades/$slug'
       path: '/personalidades/$slug'
@@ -166,6 +273,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticuloSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/talento': {
+      id: '/_authenticated/admin/talento'
+      path: '/admin/talento'
+      fullPath: '/admin/talento'
+      preLoaderRoute: typeof AuthenticatedAdminTalentoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/hooks/ingest-news': {
       id: '/api/public/hooks/ingest-news'
       path: '/api/public/hooks/ingest-news'
@@ -176,10 +290,36 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminTalentoRoute: typeof AuthenticatedAdminTalentoRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminTalentoRoute: AuthenticatedAdminTalentoRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface TalentoRouteChildren {
+  TalentoGraciasRoute: typeof TalentoGraciasRoute
+}
+
+const TalentoRouteChildren: TalentoRouteChildren = {
+  TalentoGraciasRoute: TalentoGraciasRoute,
+}
+
+const TalentoRouteWithChildren =
+  TalentoRoute._addFileChildren(TalentoRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   CategoryRoute: CategoryRoute,
+  AuthRoute: AuthRoute,
   BuscarRoute: BuscarRoute,
+  PrivacidadRoute: PrivacidadRoute,
+  TalentoRoute: TalentoRouteWithChildren,
   ArticuloSlugRoute: ArticuloSlugRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
@@ -188,3 +328,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
