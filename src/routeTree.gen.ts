@@ -9,8 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TendenciasRouteImport } from './routes/tendencias'
+import { Route as SobreNosotrosRouteImport } from './routes/sobre-nosotros'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as EstiloRouteImport } from './routes/estilo'
+import { Route as BellezaRouteImport } from './routes/belleza'
 import { Route as IndexRouteImport } from './routes/index'
 
+const TendenciasRoute = TendenciasRouteImport.update({
+  id: '/tendencias',
+  path: '/tendencias',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreNosotrosRoute = SobreNosotrosRouteImport.update({
+  id: '/sobre-nosotros',
+  path: '/sobre-nosotros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstiloRoute = EstiloRouteImport.update({
+  id: '/estilo',
+  path: '/estilo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BellezaRoute = BellezaRouteImport.update({
+  id: '/belleza',
+  path: '/belleza',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +49,102 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/belleza': typeof BellezaRoute
+  '/estilo': typeof EstiloRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-nosotros': typeof SobreNosotrosRoute
+  '/tendencias': typeof TendenciasRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/belleza': typeof BellezaRoute
+  '/estilo': typeof EstiloRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-nosotros': typeof SobreNosotrosRoute
+  '/tendencias': typeof TendenciasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/belleza': typeof BellezaRoute
+  '/estilo': typeof EstiloRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-nosotros': typeof SobreNosotrosRoute
+  '/tendencias': typeof TendenciasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/belleza'
+    | '/estilo'
+    | '/sitemap.xml'
+    | '/sobre-nosotros'
+    | '/tendencias'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/belleza'
+    | '/estilo'
+    | '/sitemap.xml'
+    | '/sobre-nosotros'
+    | '/tendencias'
+  id:
+    | '__root__'
+    | '/'
+    | '/belleza'
+    | '/estilo'
+    | '/sitemap.xml'
+    | '/sobre-nosotros'
+    | '/tendencias'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BellezaRoute: typeof BellezaRoute
+  EstiloRoute: typeof EstiloRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SobreNosotrosRoute: typeof SobreNosotrosRoute
+  TendenciasRoute: typeof TendenciasRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/tendencias': {
+      id: '/tendencias'
+      path: '/tendencias'
+      fullPath: '/tendencias'
+      preLoaderRoute: typeof TendenciasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre-nosotros': {
+      id: '/sobre-nosotros'
+      path: '/sobre-nosotros'
+      fullPath: '/sobre-nosotros'
+      preLoaderRoute: typeof SobreNosotrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estilo': {
+      id: '/estilo'
+      path: '/estilo'
+      fullPath: '/estilo'
+      preLoaderRoute: typeof EstiloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/belleza': {
+      id: '/belleza'
+      path: '/belleza'
+      fullPath: '/belleza'
+      preLoaderRoute: typeof BellezaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,6 +157,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BellezaRoute: BellezaRoute,
+  EstiloRoute: EstiloRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SobreNosotrosRoute: SobreNosotrosRoute,
+  TendenciasRoute: TendenciasRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
