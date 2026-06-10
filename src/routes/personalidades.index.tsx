@@ -39,7 +39,7 @@ function PersonalidadesPage() {
           <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_50%_30%,var(--gold)_0%,transparent_60%)]" />
           <div className="relative">
             <span className="eyebrow">Glamour & Estilo</span>
-            <h1 className="mt-4 font-display text-5xl sm:text-7xl lg:text-8xl">Personalidades</h1>
+            <h1 className="mt-4 font-display text-5xl sm:text-7xl lg:text-8xl text-gold">Personalidades</h1>
             <div className="divider-gold mt-8 max-w-xs mx-auto" />
             <p className="mt-8 font-serif-editorial text-xl sm:text-2xl max-w-3xl mx-auto px-4 text-white/80 leading-relaxed">
               Modelos y celebridades nacionales e internacionales que inspiran, marcan tendencia y
