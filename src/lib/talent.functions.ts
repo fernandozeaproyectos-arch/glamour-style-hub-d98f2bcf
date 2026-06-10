@@ -124,11 +124,12 @@ export const updateTalentStatus = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (!isAdmin) throw new Error("Forbidden");
-    const patch: Record<string, unknown> = { status: data.status };
-    if (data.admin_notes !== undefined) patch.admin_notes = data.admin_notes;
     const { error } = await context.supabase
       .from("talent_applications")
-      .update(patch)
+      .update({
+        status: data.status,
+        ...(data.admin_notes !== undefined ? { admin_notes: data.admin_notes } : {}),
+      })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
