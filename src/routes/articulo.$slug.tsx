@@ -1,0 +1,142 @@
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getArticleBySlug } from "@/lib/articles.functions";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { ArticleCard, type ArticleCardData } from "@/components/ArticleCard";
+
+const articleQuery = (slug: string) => queryOptions({
+  queryKey: ["article", slug],
+  queryFn: () => getArticleBySlug({ data: { slug } }),
+});
+
+export const Route = createFileRoute("/articulo/$slug")({
+  head: ({ loaderData }: { loaderData?: { article?: any } }) => {
+    const a = loaderData?.article;
+    if (!a) return { meta: [{ title: "Artículo · Glamour & Estilo" }] };
+    return {
+      meta: [
+        { title: `${a.title} · Glamour & Estilo` },
+        { name: "description", content: a.excerpt },
+        { name: "author", content: a.author },
+        { property: "og:type", content: "article" },
+        { property: "og:title", content: a.title },
+        { property: "og:description", content: a.excerpt },
+        { property: "og:image", content: a.cover_image_url },
+        { property: "article:published_time", content: a.published_at },
+        { property: "article:section", content: a.category_slug },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: a.cover_image_url },
+      ],
+      links: [{ rel: "canonical", href: `/articulo/${a.slug}` }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "NewsArticle",
+            headline: a.title,
+            description: a.excerpt,
+            image: [a.cover_image_url],
+            datePublished: a.published_at,
+            author: { "@type": "Person", name: a.author },
+            publisher: {
+              "@type": "Organization",
+              name: "Glamour & Estilo",
+            },
+            articleSection: a.category_slug,
+          }),
+        },
+      ],
+    };
+  },
+  loader: async ({ context, params }) => {
+    const data = await context.queryClient.ensureQueryData(articleQuery(params.slug));
+    if (!data.article) throw notFound();
+    return data;
+  },
+  component: ArticlePage,
+});
+
+function formatDate(d: string) {
+  return new Date(d).toLocaleDateString("es-ES", {
+    day: "numeric", month: "long", year: "numeric",
+  });
+}
+
+function ArticlePage() {
+  const { slug } = Route.useParams();
+  const { data } = useSuspenseQuery(articleQuery(slug));
+  const a = data.article!;
+  const related = data.related as ArticleCardData[];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <SiteHeader />
+      <main className="flex-1">
+        <article>
+          {/* Hero */}
+          <header className="mx-auto max-w-4xl px-4 pt-12 pb-8 text-center">
+            <Link
+              to="/$category" params={{ category: a.category_slug }}
+              className="eyebrow hover:opacity-70"
+            >
+              {a.category_slug}
+            </Link>
+            <h1 className="mt-4 font-display text-4xl sm:text-6xl leading-[1.05]">
+              {a.title}
+            </h1>
+            {a.subtitle && (
+              <p className="mt-6 font-serif-editorial text-xl sm:text-2xl text-muted-foreground italic">
+                {a.subtitle}
+              </p>
+            )}
+            <div className="mt-8 text-xs uppercase tracking-widest text-muted-foreground">
+              {a.author} · {formatDate(a.published_at)} · {a.reading_minutes} min lectura
+            </div>
+          </header>
+
+          <div className="mx-auto max-w-5xl px-4">
+            <img
+              src={a.cover_image_url}
+              alt={a.cover_image_alt ?? a.title}
+              className="w-full aspect-[16/10] object-cover shadow-[var(--shadow-luxe)]"
+              width={1920} height={1200}
+            />
+          </div>
+
+          <div
+            className="mx-auto max-w-2xl px-4 py-16 article-prose"
+            dangerouslySetInnerHTML={{ __html: a.content }}
+          />
+
+
+          {a.tags?.length > 0 && (
+            <div className="mx-auto max-w-2xl px-4 pb-12 flex flex-wrap gap-2">
+              {a.tags.map((t: string) => (
+                <span key={t} className="text-xs uppercase tracking-widest border border-border px-3 py-1.5 text-muted-foreground">
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
+        </article>
+
+        {related.length > 0 && (
+          <section className="bg-secondary py-20">
+            <div className="mx-auto max-w-7xl px-4">
+              <div className="mb-12 text-center">
+                <span className="eyebrow">Sigue leyendo</span>
+                <h2 className="mt-2 font-display text-4xl">Historias relacionadas</h2>
+              </div>
+              <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+                {related.map((r) => <ArticleCard key={r.slug} article={r} />)}
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
