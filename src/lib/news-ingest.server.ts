@@ -285,23 +285,62 @@ function fallbackCover(category: string): string {
   return FALLBACK_COVERS[category] ?? FALLBACK_COVERS.glamour;
 }
 
+async function resolveFinalUrl(url: string): Promise<string> {
+  try {
+    if (!/news\.google\.com/i.test(url)) return url;
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+        "Accept-Language": "es-MX,es;q=0.9",
+      },
+      redirect: "follow",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.url && !/news\.google\.com/i.test(res.url)) return res.url;
+    const html = (await res.text()).slice(0, 200000);
+    const meta = html.match(/<meta[^>]+http-equiv=["']refresh["'][^>]+content=["'][^"']*url=([^"']+)["']/i);
+    if (meta && /^https?:\/\//i.test(meta[1])) return meta[1];
+    const canon = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+    if (canon && /^https?:\/\//i.test(canon[1]) && !/news\.google\.com/i.test(canon[1])) return canon[1];
+    const a = html.match(/<a[^>]+href=["'](https?:\/\/(?!news\.google\.com)[^"']+)["']/i);
+    if (a) return a[1];
+    return url;
+  } catch { return url; }
+}
+
 async function fetchOgImage(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; GlamourEstiloBot/1.0)" },
-      signal: AbortSignal.timeout(8000),
+    const finalUrl = await resolveFinalUrl(url);
+    const res = await fetch(finalUrl, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "es-MX,es;q=0.9,en;q=0.5",
+      },
+      signal: AbortSignal.timeout(12000),
       redirect: "follow",
     });
     if (!res.ok) return null;
-    const html = (await res.text()).slice(0, 200000);
+    const html = (await res.text()).slice(0, 400000);
     const patterns = [
+      /<meta[^>]+property=["']og:image:secure_url["'][^>]+content=["']([^"']+)["']/i,
       /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
       /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
       /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+name=["']twitter:image:src["'][^>]+content=["']([^"']+)["']/i,
+      /<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i,
+      /<meta[^>]+itemprop=["']image["'][^>]+content=["']([^"']+)["']/i,
     ];
     for (const re of patterns) {
       const m = html.match(re);
-      if (m && /^https?:\/\//i.test(m[1])) return m[1];
+      if (m && /^https?:\/\//i.test(m[1])) return m[1].replace(/&amp;/g, "&");
+    }
+    const imgs = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)];
+    for (const m of imgs) {
+      const src = m[1];
+      if (/^https?:\/\//i.test(src) && !/(logo|sprite|icon|avatar|1x1|pixel|blank|placeholder)/i.test(src)) {
+        return src.replace(/&amp;/g, "&");
+      }
     }
     return null;
   } catch { return null; }
