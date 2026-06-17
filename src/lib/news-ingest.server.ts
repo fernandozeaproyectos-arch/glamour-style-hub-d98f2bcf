@@ -230,12 +230,51 @@ async function isImageReachable(url: string): Promise<boolean> {
   } catch { return false; }
 }
 
+function buildExcerpt(text: string, max = 220): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const lastDot = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  return (lastDot > 80 ? cut.slice(0, lastDot + 1) : cut).trim() + "…";
+}
+
+function buildContentHtml(item: RssItem, sourceName: string): string {
+  const text = item.description || "";
+  const sentences = text.split(/(?<=[\.\!\?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
+  const paragraphs: string[] = [];
+  for (let i = 0; i < sentences.length; i += 3) {
+    paragraphs.push(sentences.slice(i, i + 3).join(" ").trim());
+  }
+  const body = paragraphs.filter(Boolean).map((p) => `<p>${p}</p>`).join("\n");
+  const footer = `<p><em>Información reportada originalmente por ${sourceName}. <a href="${item.link}" target="_blank" rel="noopener noreferrer">Leer la nota completa en la fuente original</a>.</em></p>`;
+  return body + "\n" + footer;
+}
+
+function deriveTags(title: string, category: string): string[] {
+  const base = [category];
+  const lower = title.toLowerCase();
+  const dict: Record<string, string> = {
+    "miss universo": "Miss Universo",
+    "miss universe": "Miss Universo",
+    "mexicana universal": "Mexicana Universal",
+    "miss méxico": "Miss México",
+    "miss mexico": "Miss México",
+    "nuestra belleza": "Nuestra Belleza",
+    "reina": "Reinas",
+    "certamen": "Certámenes",
+    "belleza": "Belleza",
+    "moda": "Moda",
+    "alfombra roja": "Alfombra Roja",
+  };
+  for (const [k, v] of Object.entries(dict)) {
+    if (lower.includes(k) && !base.includes(v)) base.push(v);
+  }
+  return base.slice(0, 6);
+}
+
 export async function runIngestion(): Promise<{
   fetched: number; inserted: number; skipped: number; errors: string[];
 }> {
-  const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("LOVABLE_API_KEY is not configured");
-
   const { data: log } = await supabaseAdmin
     .from("ingestion_logs")
     .insert({ status: "running" })
@@ -258,44 +297,40 @@ export async function runIngestion(): Promise<{
   for (const source of sources ?? []) {
     const items = await fetchRss(source.rss_url);
     fetched += items.length;
-    // limit to 3 per source per run to control cost
-    for (const item of items.slice(0, 3)) {
+    for (const item of items.slice(0, 5)) {
       try {
         const fp = await sha1(item.link);
         const { data: existing } = await supabaseAdmin
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
         if (existing) { skipped++; continue; }
 
-        const rewritten = await rewriteWithAI(apiKey, item, catMap.get(source.category_slug) ?? source.category_slug);
-        if (!rewritten) { skipped++; errors.push(`rewrite failed: ${item.title.slice(0, 60)}`); continue; }
-
-        // Cover image: use source's if reachable, else generate
-        let coverUrl: string | null = null;
-        if (item.image && (await isImageReachable(item.image))) {
-          coverUrl = item.image;
-        } else {
-          coverUrl = await generateCoverImage(apiKey, rewritten.image_prompt);
+        if (!item.image || !(await isImageReachable(item.image))) {
+          skipped++;
+          continue;
         }
-        if (!coverUrl) { skipped++; errors.push(`no cover: ${rewritten.title.slice(0, 60)}`); continue; }
 
-        const baseSlug = slugify(rewritten.title);
+        const title = item.title.slice(0, 200);
+        const categoryName = catMap.get(source.category_slug) ?? source.category_slug;
+        const excerpt = buildExcerpt(item.description, 220);
+        const content = buildContentHtml(item, source.name);
+        const baseSlug = slugify(title);
         const slug = `${baseSlug}-${fp.slice(0, 6)}`;
-        const wordCount = stripHtml(rewritten.content).split(/\s+/).length;
+        const wordCount = stripHtml(content).split(/\s+/).length;
         const readingMinutes = Math.max(2, Math.round(wordCount / 220));
 
         const { error: insertErr } = await supabaseAdmin.from("articles").insert({
           slug,
-          title: rewritten.title.slice(0, 200),
-          subtitle: rewritten.subtitle?.slice(0, 250) ?? null,
-          excerpt: rewritten.excerpt.slice(0, 300),
-          content: rewritten.content,
-          cover_image_url: coverUrl,
-          cover_image_alt: rewritten.title,
+          title,
+          subtitle: null,
+          excerpt: excerpt.slice(0, 300) || title,
+          content,
+          cover_image_url: item.image,
+          cover_image_alt: title,
           category_slug: source.category_slug,
           source_id: source.id,
           source_name: source.name,
           source_url: item.link,
-          tags: rewritten.tags?.slice(0, 8) ?? [],
+          tags: deriveTags(title, categoryName),
           reading_minutes: readingMinutes,
           fingerprint: fp,
           published_at: item.pubDate ? new Date(item.pubDate).toISOString() : new Date().toISOString(),
