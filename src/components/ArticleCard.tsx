@@ -25,7 +25,7 @@ const categoryLabels: Record<string, string> = {
 
 function formatDate(d: string) {
   return new Date(d).toLocaleDateString("es-ES", {
-    day: "numeric", month: "short", year: "numeric",
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   });
 }
 
