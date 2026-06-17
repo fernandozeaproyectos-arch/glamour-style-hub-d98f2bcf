@@ -272,6 +272,17 @@ function deriveTags(title: string, category: string): string[] {
   return base.slice(0, 6);
 }
 
+function isSpanish(text: string): boolean {
+  const t = (text || "").toLowerCase();
+  if (t.length < 30) return false;
+  // Spanish-only characters
+  if (/[áéíóúñ¿¡üÁÉÍÓÚÑ]/.test(text)) return true;
+  // Common Spanish stopwords
+  const stop = [" el ", " la ", " los ", " las ", " de ", " del ", " y ", " que ", " con ", " para ", " por ", " una ", " uno ", " su ", " sus ", " en ", " es "];
+  const hits = stop.filter((w) => t.includes(w)).length;
+  return hits >= 3;
+}
+
 export async function runIngestion(): Promise<{
   fetched: number; inserted: number; skipped: number; errors: string[];
 }> {
