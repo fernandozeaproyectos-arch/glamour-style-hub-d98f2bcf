@@ -1,0 +1,1 @@
+DELETE FROM public.articles WHERE cover_image_url LIKE '%images.unsplash.com%';
