@@ -319,6 +319,10 @@ export async function runIngestion(): Promise<{
           skipped++;
           continue;
         }
+        if (!isSpanish(item.title + " " + item.description)) {
+          skipped++;
+          continue;
+        }
 
         const title = item.title.slice(0, 200);
         const categoryName = catMap.get(source.category_slug) ?? source.category_slug;
