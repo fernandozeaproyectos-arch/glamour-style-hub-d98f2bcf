@@ -272,15 +272,39 @@ function deriveTags(title: string, category: string): string[] {
   return base.slice(0, 6);
 }
 
-function isSpanish(text: string): boolean {
-  const t = (text || "").toLowerCase();
-  if (t.length < 30) return false;
-  // Spanish-only characters
-  if (/[áéíóúñ¿¡üÁÉÍÓÚÑ]/.test(text)) return true;
-  // Common Spanish stopwords
-  const stop = [" el ", " la ", " los ", " las ", " de ", " del ", " y ", " que ", " con ", " para ", " por ", " una ", " uno ", " su ", " sus ", " en ", " es "];
-  const hits = stop.filter((w) => t.includes(w)).length;
-  return hits >= 3;
+const FALLBACK_COVERS: Record<string, string> = {
+  belleza: "https://images.unsplash.com/photo-1522335789203-aaa01eea8e4d?w=1200&q=80",
+  celebridades: "https://images.unsplash.com/photo-1522327646852-4e28586a40dd?w=1200&q=80",
+  certamenes: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1200&q=80",
+  glamour: "https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?w=1200&q=80",
+  moda: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&q=80",
+  turismo: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
+};
+
+function fallbackCover(category: string): string {
+  return FALLBACK_COVERS[category] ?? FALLBACK_COVERS.glamour;
+}
+
+async function fetchOgImage(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; GlamourEstiloBot/1.0)" },
+      signal: AbortSignal.timeout(8000),
+      redirect: "follow",
+    });
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 200000);
+    const patterns = [
+      /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+      /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
+    ];
+    for (const re of patterns) {
+      const m = html.match(re);
+      if (m && /^https?:\/\//i.test(m[1])) return m[1];
+    }
+    return null;
+  } catch { return null; }
 }
 
 export async function runIngestion(): Promise<{
@@ -315,14 +339,14 @@ export async function runIngestion(): Promise<{
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
         if (existing) { skipped++; continue; }
 
-        if (!item.image || !(await isImageReachable(item.image))) {
-          skipped++;
-          continue;
+        let coverUrl: string | null = null;
+        if (item.image && (await isImageReachable(item.image))) {
+          coverUrl = item.image;
+        } else {
+          const og = await fetchOgImage(item.link);
+          if (og && (await isImageReachable(og))) coverUrl = og;
         }
-        if (!isSpanish(item.title + " " + item.description)) {
-          skipped++;
-          continue;
-        }
+        if (!coverUrl) coverUrl = fallbackCover(source.category_slug);
 
         const title = item.title.slice(0, 200);
         const categoryName = catMap.get(source.category_slug) ?? source.category_slug;
@@ -339,7 +363,7 @@ export async function runIngestion(): Promise<{
           subtitle: null,
           excerpt: excerpt.slice(0, 300) || title,
           content,
-          cover_image_url: item.image,
+          cover_image_url: coverUrl,
           cover_image_alt: title,
           category_slug: source.category_slug,
           source_id: source.id,
