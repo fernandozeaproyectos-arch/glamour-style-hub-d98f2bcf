@@ -47,9 +47,15 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-[12px] text-white/80">
               {COL1.map((c) => (
                 <li key={c.label}>
-                  <Link to="/$category" params={{ category: c.category }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
-                    {c.label}
-                  </Link>
+                  {"to" in c ? (
+                    <Link to={c.to} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                      {c.label}
+                    </Link>
+                  ) : (
+                    <Link to="/$category" params={{ category: c.category }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                      {c.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
