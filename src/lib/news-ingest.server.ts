@@ -411,7 +411,6 @@ export async function runIngestion(): Promise<{
     const items = await fetchRss(source.rss_url);
     fetched += items.length;
     for (const item of items.slice(0, 5)) {
-      errors.push(`v2:${item.title.slice(0,30)}`);
       try {
         const fp = await sha1(item.link);
         const { data: existing } = await supabaseAdmin
