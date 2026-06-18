@@ -1,60 +1,89 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Facebook, Twitter, Youtube } from "lucide-react";
+import { Instagram, Facebook, Music2, Youtube, Twitter } from "lucide-react";
+
+const COL1 = [
+  { label: "Fashion", category: "moda" },
+  { label: "Beauty", category: "belleza" },
+  { label: "Tendencias", category: "moda" },
+  { label: "Editorial", category: "celebridades" },
+];
+
+const COL2 = [
+  { label: "Miss Universe", q: "miss universe" },
+  { label: "Miss Grand", q: "miss grand" },
+  { label: "Entrevistas", q: "entrevista" },
+  { label: "Lifestyle", q: "lifestyle" },
+];
+
+const COL3 = [
+  { label: "Quiénes Somos", to: "/personalidades" as const },
+  { label: "Contacto", to: "/talento" as const },
+  { label: "Publicidad", to: "/talento" as const },
+  { label: "Términos y Condiciones", to: "/privacidad" as const },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-primary-foreground">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16">
-        <div className="grid gap-12 md:grid-cols-12 items-start">
-          <div className="md:col-span-5">
-            <span className="font-display text-3xl tracking-[0.04em]">
-              Glamour <span className="italic text-gold">&amp;</span> Estilo
-            </span>
-            <p className="mt-5 font-display italic text-lg text-white/65 max-w-md leading-relaxed">
-              Moda · Belleza · Celebridades · Lifestyle. La revista digital que define el estilo.
-            </p>
+    <footer className="bg-ink text-white">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 py-14">
+        <div className="grid gap-10 md:grid-cols-12 items-start">
+          {/* Logo */}
+          <div className="md:col-span-3">
+            <Link to="/" className="block">
+              <span className="font-display text-xl tracking-[0.08em] leading-none">
+                GLAMOUR <span className="italic" style={{ color: 'var(--gold)' }}>&amp;</span> ESTILO
+              </span>
+              <span className="block mt-2 text-[9px] uppercase tracking-[0.3em]" style={{ color: 'var(--gold)' }}>
+                Fashion · Beauty · Lifestyle · Queens
+              </span>
+            </Link>
           </div>
 
-          <div className="md:col-span-3">
-            <h4 className="eyebrow !text-gold-bright mb-5">Secciones</h4>
-            <ul className="space-y-2.5 text-sm text-white/75">
-              {[
-                { slug: "moda", label: "Fashion" },
-                { slug: "belleza", label: "Beauty" },
-                { slug: "celebridades", label: "Celebridades" },
-                { slug: "glamour", label: "Lifestyle" },
-                { slug: "turismo", label: "Travel" },
-              ].map((s) => (
-                <li key={s.slug}>
-                  <Link to="/$category" params={{ category: s.slug }} className="hover:text-gold transition-colors">
-                    {s.label}
+          <div className="md:col-span-2">
+            <ul className="space-y-2.5 text-[12px] text-white/80">
+              {COL1.map((c) => (
+                <li key={c.label}>
+                  <Link to="/$category" params={{ category: c.category }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                    {c.label}
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link to="/personalidades" className="hover:text-gold transition-colors">Personalidades</Link>
-              </li>
             </ul>
           </div>
 
           <div className="md:col-span-2">
-            <h4 className="eyebrow !text-gold-bright mb-5">Sobre</h4>
-            <ul className="space-y-2.5 text-sm text-white/75">
-              <li><Link to="/buscar" className="hover:text-gold transition-colors">Buscar</Link></li>
-              <li><Link to="/privacidad" className="hover:text-gold transition-colors">Privacidad</Link></li>
-              <li><a href="/feed.xml" className="hover:text-gold transition-colors">RSS</a></li>
-              <li><a href="/sitemap.xml" className="hover:text-gold transition-colors">Sitemap</a></li>
+            <ul className="space-y-2.5 text-[12px] text-white/80">
+              {COL2.map((c) => (
+                <li key={c.label}>
+                  <Link to="/buscar" search={{ q: c.q }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                    {c.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="md:col-span-3">
+            <ul className="space-y-2.5 text-[12px] text-white/80">
+              {COL3.map((c) => (
+                <li key={c.label}>
+                  <Link to={c.to} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                    {c.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="md:col-span-2">
-            <h4 className="eyebrow !text-gold-bright mb-5">Social</h4>
+            <h4 className="text-[10px] uppercase tracking-[0.28em] mb-4" style={{ color: 'var(--gold)' }}>Síguenos</h4>
             <div className="flex gap-3">
               {[
                 { icon: Instagram, href: "https://www.instagram.com/glamouryestilo.official/", label: "Instagram" },
                 { icon: Facebook, href: "#", label: "Facebook" },
-                { icon: Twitter, href: "#", label: "Twitter" },
+                { icon: Music2, href: "#", label: "TikTok" },
                 { icon: Youtube, href: "#", label: "YouTube" },
+                { icon: Twitter, href: "#", label: "Twitter" },
               ].map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
@@ -62,20 +91,17 @@ export function SiteFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="h-10 w-10 grid place-items-center rounded-full border border-white/15 hover:border-gold hover:text-gold transition-colors"
+                  className="text-white/70 hover:text-gold transition-colors"
                 >
-                  <Icon size={15} />
+                  <Icon size={16} />
                 </a>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="divider-gold my-12 opacity-40" />
-
-        <div className="flex flex-col sm:flex-row justify-between gap-4 text-xs text-white/45 tracking-wide">
-          <p>© {new Date().getFullYear()} Glamour & Estilo · Todos los derechos reservados</p>
-          <p className="uppercase tracking-[0.28em]">Edición digital · es-ES</p>
+        <div className="mt-12 pt-6 border-t border-white/10 text-center text-[11px] text-white/50">
+          © {new Date().getFullYear()} Glamour & Estilo. Todos los derechos reservados.
         </div>
       </div>
     </footer>
