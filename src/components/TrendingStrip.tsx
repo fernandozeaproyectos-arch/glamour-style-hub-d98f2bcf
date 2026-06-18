@@ -39,9 +39,9 @@ export function TrendingStrip({ articles }: { articles: ArticleCardData[] }) {
                   src={a.cover_image_url}
                   alt={a.cover_image_alt ?? a.title}
                   loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-700"
+                  className="absolute inset-0 h-full w-full object-cover opacity-70 group-hover:opacity-90 group-hover:scale-105 transition-all duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/20" />
                 <div className="absolute inset-0 p-5 flex flex-col justify-end text-white">
                   <span className="text-[9.5px] font-semibold uppercase tracking-[0.26em]" style={{ color: 'var(--gold-bright)' }}>
                     {categoryLabels[a.category_slug] ?? a.category_slug}
@@ -49,7 +49,7 @@ export function TrendingStrip({ articles }: { articles: ArticleCardData[] }) {
                   <h3 className="mt-2 font-display text-[15px] sm:text-base leading-[1.18] tracking-[-0.005em] line-clamp-3 group-hover:text-gold-bright transition-colors">
                     {a.title}
                   </h3>
-                  <div className="mt-3 text-[9px] tracking-[0.24em] text-white/70">
+                  <div className="mt-3 text-[9px] tracking-[0.24em] text-white/80">
                     {formatDate(a.published_at)}
                   </div>
                 </div>

@@ -32,7 +32,7 @@ export function HeroSlider({ articles }: Props) {
   if (!articles.length) return null;
 
   return (
-    <section className="relative bg-ink overflow-hidden h-screen min-h-[640px] max-h-[1000px]">
+    <section className="relative bg-ink overflow-hidden h-[88vh] min-h-[600px] max-h-[860px]">
       <div className="overflow-hidden h-full" ref={emblaRef}>
         <div className="flex h-full">
           {articles.map((article, i) => {
@@ -62,7 +62,7 @@ export function HeroSlider({ articles }: Props) {
                         <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em]" style={{ color: 'var(--gold-bright)' }}>
                           Editorial Destacado · {catLabel}
                         </span>
-                        <h1 className="mt-5 font-display font-medium text-5xl sm:text-7xl lg:text-[5.5rem] leading-[0.98] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase">
+                        <h1 className="mt-5 font-display font-medium text-4xl sm:text-5xl lg:text-[4.25rem] xl:text-[4.75rem] leading-[1] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[18ch]">
                           {article.title}
                         </h1>
                         <p className="mt-6 text-base sm:text-lg max-w-xl text-white/85 line-clamp-2 leading-relaxed">
