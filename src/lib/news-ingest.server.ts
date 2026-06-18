@@ -435,7 +435,7 @@ export async function runIngestion(): Promise<{
         if (!usedFallback) {
           const { data: dupImg } = await supabaseAdmin
             .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-          if (dupImg) { skipped++; continue; }
+          if (dupImg) { skipped++; if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0,40)}`); continue; }
         }
 
         const title = item.title.slice(0, 200);
