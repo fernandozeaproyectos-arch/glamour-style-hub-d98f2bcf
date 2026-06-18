@@ -15,6 +15,7 @@ const NAV: NavItem[] = [
   { label: "Certámenes", category: "certamenes" },
   { label: "Glamour", category: "glamour" },
   { label: "Turismo", category: "turismo" },
+  { label: "Personalidades", to: "/personalidades" },
   { label: "Talento", to: "/talento" },
 ];
 
@@ -112,15 +113,6 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
               </li>
             ))}
             <li className="pt-6 border-t border-white/10">
-              <Link
-                to="/personalidades"
-                onClick={() => setOpen(false)}
-                className="font-display text-2xl tracking-[0.1em] uppercase opacity-90 hover:text-gold transition-colors"
-              >
-                Personalidades
-              </Link>
-            </li>
-            <li>
               <Link
                 to="/buscar"
                 onClick={() => setOpen(false)}
