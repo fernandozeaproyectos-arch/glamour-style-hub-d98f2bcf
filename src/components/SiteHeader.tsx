@@ -33,7 +33,7 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${
+      className={`${transparentOnTop ? "fixed" : "sticky"} top-0 inset-x-0 z-40 transition-all duration-500 ${
         solid
           ? "bg-ivory/95 backdrop-blur-md border-b border-border text-ink shadow-[0_2px_24px_-12px_rgba(9,9,9,0.15)]"
           : "bg-transparent text-white"
