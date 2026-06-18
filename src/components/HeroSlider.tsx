@@ -34,7 +34,7 @@ export function HeroSlider({ articles }: Props) {
   if (!articles.length) return null;
 
   return (
-    <section className="relative bg-ink">
+    <section className="relative bg-ink overflow-hidden">
       <div className="overflow-hidden" ref={emblaRef}>
         <div className="flex">
           {articles.map((article, i) => {
@@ -46,25 +46,33 @@ export function HeroSlider({ articles }: Props) {
                   params={{ slug: article.slug }}
                   className="group block relative"
                 >
-                  <div className="relative aspect-[3/4] sm:aspect-[16/9] lg:aspect-[21/9] overflow-hidden bg-ink">
+                  <div className="relative aspect-[3/4] sm:aspect-[16/9] lg:aspect-[21/9] editorial-img">
                     <img
                       src={article.cover_image_url}
                       alt={article.cover_image_alt ?? article.title}
                       loading={i === 0 ? "eager" : "lazy"}
-                      className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-105"
+                      className={`h-full w-full object-cover ${i === selected ? "ken-burns" : ""}`}
                       width={1920} height={1080}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/40" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/20" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
+                    <div className="pointer-events-none absolute inset-4 sm:inset-8 border border-gold/25" />
                   </div>
                   <div className="absolute inset-x-0 bottom-0">
-                    <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-10 sm:pb-16 lg:pb-24 text-white">
-                      <span className="eyebrow !text-gold">{catLabel}</span>
-                      <h2 className="mt-3 font-display text-3xl sm:text-5xl lg:text-6xl leading-[1.05] max-w-3xl text-gold transition-opacity group-hover:opacity-90">
-                        {article.title}
-                      </h2>
-                      <p className="mt-4 font-serif-editorial text-base sm:text-lg max-w-2xl text-white/85 line-clamp-2">
-                        {article.excerpt}
-                      </p>
+                    <div className="mx-auto max-w-7xl px-6 sm:px-10 pb-12 sm:pb-20 lg:pb-28 text-white">
+                      <div className={`max-w-3xl ${i === selected ? "reveal-up" : ""}`}>
+                        <span className="eyebrow !text-gold-bright">{catLabel}</span>
+                        <h2 className="mt-5 font-display font-medium text-4xl sm:text-6xl lg:text-7xl leading-[0.98] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700">
+                          {article.title}
+                        </h2>
+                        <p className="mt-6 font-serif-editorial text-lg sm:text-xl max-w-2xl text-white/85 line-clamp-2 italic">
+                          {article.excerpt}
+                        </p>
+                        <div className="mt-8 inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-gold-bright">
+                          <span className="h-px w-10 bg-gold-bright/70" />
+                          Leer historia
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </Link>
@@ -74,33 +82,36 @@ export function HeroSlider({ articles }: Props) {
         </div>
       </div>
 
-      {/* Controls */}
       <button
         type="button"
         aria-label="Anterior"
         onClick={() => emblaApi?.scrollPrev()}
-        className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 size-12 items-center justify-center border border-white/30 bg-black/30 backdrop-blur text-white hover:bg-gold hover:text-ink hover:border-gold transition-colors"
+        className="hidden sm:flex absolute left-6 top-1/2 -translate-y-1/2 z-10 size-12 items-center justify-center border border-gold/40 bg-black/30 backdrop-blur text-gold hover:bg-gold hover:text-ink hover:border-gold transition-all duration-300"
       >
-        <ChevronLeft size={22} />
+        <ChevronLeft size={20} />
       </button>
       <button
         type="button"
         aria-label="Siguiente"
         onClick={() => emblaApi?.scrollNext()}
-        className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 size-12 items-center justify-center border border-white/30 bg-black/30 backdrop-blur text-white hover:bg-gold hover:text-ink hover:border-gold transition-colors"
+        className="hidden sm:flex absolute right-6 top-1/2 -translate-y-1/2 z-10 size-12 items-center justify-center border border-gold/40 bg-black/30 backdrop-blur text-gold hover:bg-gold hover:text-ink hover:border-gold transition-all duration-300"
       >
-        <ChevronRight size={22} />
+        <ChevronRight size={20} />
       </button>
 
-      {/* Dots */}
-      <div className="absolute left-1/2 -translate-x-1/2 bottom-4 z-10 flex gap-2">
+      <div className="absolute right-6 sm:right-10 bottom-6 z-10 flex items-center gap-4 text-white/80 font-mono text-xs tracking-widest">
+        <span className="text-gold-bright">{String(selected + 1).padStart(2, "0")}</span>
+        <span className="h-px w-12 bg-white/30" />
+        <span>{String(snaps.length).padStart(2, "0")}</span>
+      </div>
+      <div className="absolute left-6 sm:left-10 bottom-6 z-10 flex gap-1.5">
         {snaps.map((_, i) => (
           <button
             key={i}
             type="button"
             aria-label={`Ir a la noticia ${i + 1}`}
             onClick={() => emblaApi?.scrollTo(i)}
-            className={`h-1.5 transition-all ${i === selected ? "w-8 bg-gold" : "w-4 bg-white/40 hover:bg-white/70"}`}
+            className={`h-px transition-all duration-500 ${i === selected ? "w-12 bg-gold" : "w-6 bg-white/40 hover:bg-white/70"}`}
           />
         ))}
       </div>
