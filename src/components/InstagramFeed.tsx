@@ -1,72 +1,60 @@
-import { Instagram, Heart, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const INSTAGRAM_URL = "https://www.instagram.com/glamouryestilo.official/";
 
-// 3x3 grid de imágenes editoriales (placeholders curados desde Unsplash)
 const TILES = [
-  "https://images.unsplash.com/photo-1492106087820-71f1a00d2b11?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1496217590455-aa63a8350eea?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1521577352947-9bb58764b69a?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1485518882345-15568b007407?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1492106087820-71f1a00d2b11?auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1496217590455-aa63a8350eea?auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1521577352947-9bb58764b69a?auto=format&fit=crop&w=600&q=80",
 ];
 
 export function InstagramFeed() {
   return (
-    <section className="bg-ivory py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="text-center mb-14">
-          <span className="inline-flex items-center gap-2 eyebrow">
-            <Instagram size={14} /> Síguenos
-          </span>
-          <h2 className="mt-5 font-display text-4xl sm:text-5xl lg:text-6xl text-ink tracking-[-0.02em]">
-            @glamouryestilo<span className="italic text-gold-deep">.official</span>
-          </h2>
-          <p className="mt-5 font-display italic text-lg text-muted-foreground max-w-xl mx-auto">
-            La conversación continúa en Instagram. Únete a la comunidad.
-          </p>
+    <section className="bg-ivory py-16 sm:py-20">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+        <div className="flex items-center justify-between mb-8 gap-6 flex-wrap">
+          <div className="flex items-baseline gap-5">
+            <h2 className="font-display text-2xl sm:text-3xl tracking-[0.02em] text-ink">
+              @glamouryestilo
+            </h2>
+            <span className="text-[10px] uppercase tracking-[0.26em] text-muted-foreground hidden sm:inline">
+              Síguenos en Instagram
+            </span>
+          </div>
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-[10.5px] uppercase tracking-[0.26em] font-semibold text-gold-deep hover:text-ink transition-colors"
+          >
+            Ver más <ArrowRight size={13} />
+          </a>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-4xl mx-auto">
+        <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
           {TILES.map((src, i) => (
             <a
               key={i}
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative aspect-square overflow-hidden rounded-[16px] sm:rounded-[20px] card-luxe"
+              className="group relative aspect-square overflow-hidden rounded-[14px] bg-ink"
               aria-label="Ver en Instagram"
             >
               <img
                 src={src}
                 alt=""
                 loading="lazy"
-                className="img-zoom absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-ink/0 group-hover:bg-ink/55 transition-colors duration-500" />
-              <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="flex items-center gap-5 text-white text-sm font-medium">
-                  <span className="flex items-center gap-1.5"><Heart size={16} /> {Math.floor(Math.random() * 4) + 2}.{Math.floor(Math.random() * 9)}k</span>
-                  <span className="flex items-center gap-1.5"><MessageCircle size={16} /> {Math.floor(Math.random() * 80) + 20}</span>
-                </div>
-              </div>
+              <div className="absolute inset-0 bg-ink/0 group-hover:bg-ink/40 transition-colors duration-500" />
             </a>
           ))}
-        </div>
-
-        <div className="text-center mt-12">
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-solid"
-          >
-            <Instagram size={16} /> Seguir en Instagram
-          </a>
         </div>
       </div>
     </section>
