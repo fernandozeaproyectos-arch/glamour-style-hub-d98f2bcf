@@ -1,4 +1,4 @@
-import { Mail, ArrowRight } from "lucide-react";
+import { Mail } from "lucide-react";
 import { useState } from "react";
 
 export function NewsletterPremium() {
@@ -6,59 +6,58 @@ export function NewsletterPremium() {
   const [sent, setSent] = useState(false);
 
   return (
-    <section className="relative overflow-hidden bg-ivory py-24 sm:py-32">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] aspect-square rounded-full bg-gradient-to-br from-gold/8 via-transparent to-transparent blur-3xl" />
+    <section className="relative overflow-hidden bg-ink text-white py-16 sm:py-20">
+      {/* Decorative ampersand */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <span className="font-display italic text-[280px] sm:text-[360px] leading-none text-white/[0.04] select-none">
+          &amp;
+        </span>
       </div>
 
-      <div className="relative mx-auto max-w-3xl px-6 text-center">
-        <span className="inline-flex items-center gap-2 eyebrow">
-          <Mail size={14} /> Newsletter Premium
-        </span>
-        <h2 className="mt-6 font-display font-medium text-5xl sm:text-6xl lg:text-7xl tracking-[-0.02em] text-ink leading-[1.02]">
-          La <span className="italic text-gold-deep">revista</span><br />
-          en tu inbox
-        </h2>
-        <p className="mt-6 font-display italic text-xl text-muted-foreground max-w-xl mx-auto">
-          Recibe cada semana lo mejor de la moda, belleza, certámenes y celebridades.
-          Editado a mano, cero spam.
-        </p>
-
-        {sent ? (
-          <div className="mt-10 mx-auto max-w-md rounded-2xl border border-gold/40 bg-white p-6 shadow-[var(--shadow-card)]">
-            <p className="font-display text-2xl text-ink">¡Bienvenida a bordo!</p>
-            <p className="mt-2 font-display italic text-muted-foreground">
-              Te escribiremos pronto desde nuestra redacción.
+      <div className="relative mx-auto max-w-[1400px] px-5 sm:px-8">
+        <div className="grid lg:grid-cols-[1fr_1.1fr] gap-10 items-center">
+          <div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.05] tracking-[-0.01em] text-white">
+              SÉ PARTE DEL<br/>
+              MUNDO DEL <span style={{ color: 'var(--gold)' }}>GLAMOUR</span>
+            </h2>
+            <p className="mt-5 text-sm text-white/65 max-w-md leading-relaxed">
+              Recibe las historias más exclusivas, tendencias<br className="hidden sm:block"/>
+              y noticias directamente en tu correo.
             </p>
           </div>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (email.includes("@")) setSent(true);
-            }}
-            className="mt-10 mx-auto max-w-lg flex flex-col sm:flex-row gap-3 p-2 sm:rounded-full bg-white border border-border shadow-[var(--shadow-soft)] sm:items-center"
-          >
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="tu@correo.com"
-              className="flex-1 bg-transparent px-5 py-3 text-base placeholder:text-muted-foreground focus:outline-none rounded-full"
-            />
-            <button
-              type="submit"
-              className="btn-solid justify-center"
-            >
-              Suscribirme <ArrowRight size={14} />
-            </button>
-          </form>
-        )}
 
-        <p className="mt-5 text-xs text-muted-foreground tracking-wide">
-          Al suscribirte aceptas nuestra política de privacidad.
-        </p>
+          {sent ? (
+            <div className="border border-gold/40 rounded-md p-6 bg-white/5">
+              <p className="font-display text-2xl text-white">¡Bienvenida a bordo!</p>
+              <p className="mt-2 text-sm text-white/70">Pronto recibirás nuestra próxima edición.</p>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => { e.preventDefault(); if (email.includes("@")) setSent(true); }}
+              className="flex flex-col sm:flex-row gap-0 w-full"
+            >
+              <div className="flex items-center gap-3 flex-1 bg-white/5 border border-white/15 px-5 py-4">
+                <Mail size={16} className="text-white/50 shrink-0" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Tu correo electrónico"
+                  className="flex-1 bg-transparent text-sm text-white placeholder:text-white/45 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-ink transition-colors hover:brightness-110"
+                style={{ background: 'var(--gold)' }}
+              >
+                Suscribirme
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </section>
   );
