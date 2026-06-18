@@ -415,7 +415,7 @@ export async function runIngestion(): Promise<{
         const fp = await sha1(item.link);
         const { data: existing } = await supabaseAdmin
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
-        if (existing) { skipped++; continue; }
+        if (existing) { skipped++; if (errors.length < 10) errors.push(`dup-fp:${item.title.slice(0,40)}`); continue; }
 
         let coverUrl: string | null = null;
         if (item.image && (await isImageReachable(item.image))) {
