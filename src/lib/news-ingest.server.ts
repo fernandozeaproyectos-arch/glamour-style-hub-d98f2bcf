@@ -424,12 +424,19 @@ export async function runIngestion(): Promise<{
           const og = await fetchOgImage(item.link);
           if (og && (await isImageReachable(og))) coverUrl = og;
         }
-        if (!coverUrl) { skipped++; continue; }
 
-        // Ensure unique cover per article — never reuse the same image across notes
-        const { data: dupImg } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-        if (dupImg) { skipped++; continue; }
+        let usedFallback = false;
+        if (!coverUrl) {
+          coverUrl = fallbackCover(source.category_slug, fp);
+          usedFallback = true;
+        }
+
+        // Only enforce unique cover for real source images; fallback pool is shared by design
+        if (!usedFallback) {
+          const { data: dupImg } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
+          if (dupImg) { skipped++; continue; }
+        }
 
         const title = item.title.slice(0, 200);
         const categoryName = catMap.get(source.category_slug) ?? source.category_slug;
