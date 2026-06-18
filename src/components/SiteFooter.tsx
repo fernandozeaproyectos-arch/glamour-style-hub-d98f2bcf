@@ -8,6 +8,7 @@ const COL1 = [
   { label: "Certámenes", category: "certamenes" },
   { label: "Glamour", category: "glamour" },
   { label: "Turismo", category: "turismo" },
+  { label: "Personalidades", to: "/personalidades" as const },
 ];
 
 type Col2Item =
