@@ -1,15 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, TrendingUp } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getHomeArticles } from "@/lib/articles.functions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ArticleCard, type ArticleCardData } from "@/components/ArticleCard";
+import { type ArticleCardData } from "@/components/ArticleCard";
 import { HeroSlider } from "@/components/HeroSlider";
 import { InstagramFeed } from "@/components/InstagramFeed";
 import { TrendingStrip } from "@/components/TrendingStrip";
 import { PageantsSection } from "@/components/PageantsSection";
 import { NewsletterPremium } from "@/components/NewsletterPremium";
+import { TripleCategoryRow } from "@/components/TripleCategoryRow";
 
 interface CategoryMeta {
   slug: string;
@@ -40,16 +41,14 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const SECTION_TITLES: Record<string, { kicker: string; title: string; italic: string }> = {
-  moda: { kicker: "Fashion", title: "El", italic: "estilo" },
-  belleza: { kicker: "Beauty", title: "Ritual de", italic: "belleza" },
-  celebridades: { kicker: "Celebridades", title: "Las", italic: "estrellas" },
-  glamour: { kicker: "Lifestyle", title: "El", italic: "lifestyle" },
-  turismo: { kicker: "Travel", title: "Destinos de", italic: "lujo" },
-};
-
 function getSection(sections: CategorySection[], slug: string) {
   return sections.find((s) => s.category.slug === slug);
+}
+
+function formatDate(d: string) {
+  return new Date(d).toLocaleDateString("es-ES", {
+    day: "2-digit", month: "long", year: "numeric", timeZone: "UTC",
+  }).toUpperCase();
 }
 
 function HomePage() {
@@ -57,11 +56,10 @@ function HomePage() {
   const slider = data.slider as ArticleCardData[];
   const sections = data.sections as CategorySection[];
 
-  // Flatten todos los artículos para "Últimas Noticias" y "Populares"
   const allArticles = sections.flatMap((s) => s.articles);
   const latest = [...allArticles]
     .sort((a, b) => +new Date(b.published_at) - +new Date(a.published_at))
-    .slice(0, 8);
+    .slice(0, 3);
   const popular = [...allArticles].slice(0, 5);
 
   const beauty = getSection(sections, "belleza");
@@ -69,86 +67,173 @@ function HomePage() {
   const lifestyle = getSection(sections, "glamour") ?? getSection(sections, "turismo");
   const celebSection = getSection(sections, "celebridades");
 
-  // Editorial principal asimétrico: usar primer artículo de celebridades o moda
-  const editorial = celebSection?.articles[0] ?? fashion?.articles[0] ?? slider[0];
-  const editorialSide = (celebSection?.articles ?? fashion?.articles ?? []).slice(1, 3);
+  // Editorial central
+  const editorialMain = celebSection?.articles[0] ?? fashion?.articles[0] ?? slider[0];
+  const sideTop = (celebSection?.articles[1] ?? fashion?.articles[1] ?? slider[1]);
+  const sideBottom = (beauty?.articles[0] ?? slider[2]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-ivory">
       <SiteHeader transparentOnTop />
       <main className="flex-1">
         {/* HERO FULLSCREEN */}
         <HeroSlider articles={slider} />
 
-        {/* TRENDING STRIP */}
-        <TrendingStrip articles={slider.slice(0, 6)} />
+        {/* TRENDING NOW */}
+        <TrendingStrip articles={slider.slice(0, 4)} />
 
-        {/* EDITORIAL PRINCIPAL — asimétrico 7/5 */}
-        {editorial && (
-          <section className="py-24 sm:py-32 bg-ivory">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <div className="flex items-end justify-between mb-12 gap-8">
-                <div>
-                  <span className="eyebrow">Editorial Principal</span>
-                  <h2 className="mt-5 font-display font-medium text-4xl sm:text-6xl tracking-[-0.02em] text-ink leading-[1.02]">
-                    La <span className="italic text-gold-deep">historia</span> de la semana
+        {/* EDITORIAL ASIMÉTRICO 3 columnas */}
+        {editorialMain && (
+          <section className="bg-ivory pb-16 sm:pb-20">
+            <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+              <div className="grid lg:grid-cols-12 gap-5">
+                {/* Imagen grande izquierda */}
+                <Link
+                  to="/articulo/$slug"
+                  params={{ slug: editorialMain.slug }}
+                  className="lg:col-span-5 group block relative overflow-hidden rounded-[18px] aspect-[4/5] bg-ink"
+                >
+                  <img
+                    src={editorialMain.cover_image_url}
+                    alt={editorialMain.cover_image_alt ?? editorialMain.title}
+                    className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </Link>
+
+                {/* Texto central */}
+                <div className="lg:col-span-4 flex flex-col justify-center px-2 lg:px-6 py-8 lg:py-0">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-gold-deep">
+                    Editorial
+                  </span>
+                  <h2 className="mt-5 font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.05] tracking-[-0.01em] text-ink">
+                    LA ELEGANCIA<br/>NUNCA PASA<br/>DE MODA
                   </h2>
-                </div>
-                <div className="hidden md:block divider-gold w-40" />
-              </div>
-
-              <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
-                <div className="lg:col-span-7 reveal-up">
-                  <ArticleCard article={editorial} variant="hero" priority />
-                </div>
-                <div className="lg:col-span-5 flex flex-col gap-8 reveal-up-2">
-                  {editorialSide.map((a) => (
-                    <ArticleCard key={a.slug} article={a} variant="compact" />
-                  ))}
-                  {editorialSide.length === 0 && (
-                    <p className="font-display italic text-muted-foreground">
-                      Más historias muy pronto.
-                    </p>
-                  )}
-                  <Link to="/$category" params={{ category: editorial.category_slug }} className="btn-luxe self-start mt-2">
-                    Más en {editorial.category_slug} <ArrowRight size={14} />
+                  <p className="mt-6 text-sm leading-relaxed text-muted-foreground max-w-sm">
+                    La moda es una forma de expresión que evoluciona constantemente,
+                    pero la elegancia permanece como un lenguaje universal.
+                  </p>
+                  <Link
+                    to="/articulo/$slug"
+                    params={{ slug: editorialMain.slug }}
+                    className="mt-7 inline-flex items-center gap-2 text-[10.5px] uppercase tracking-[0.26em] font-semibold text-ink hover:text-gold-deep transition-colors w-fit"
+                  >
+                    Leer historia <ArrowRight size={13} />
                   </Link>
+                </div>
+
+                {/* Columna derecha 2 cards apiladas */}
+                <div className="lg:col-span-3 flex flex-col gap-5">
+                  {[sideTop, sideBottom].filter(Boolean).map((a, i) => (
+                    <Link
+                      key={a!.slug + i}
+                      to="/articulo/$slug"
+                      params={{ slug: a!.slug }}
+                      className="group relative block flex-1 overflow-hidden rounded-[18px] bg-ink aspect-[4/3]"
+                    >
+                      <img
+                        src={a!.cover_image_url}
+                        alt={a!.cover_image_alt ?? a!.title}
+                        className="absolute inset-0 h-full w-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                        <span className="text-[9px] font-semibold uppercase tracking-[0.26em]" style={{ color: 'var(--gold-bright)' }}>
+                          {i === 0 ? "Alta Costura" : "Beauty"}
+                        </span>
+                        <h3 className="mt-2 font-display text-lg leading-tight line-clamp-2 group-hover:text-gold-bright transition-colors">
+                          {a!.title}
+                        </h3>
+                        <div className="mt-3 inline-flex items-center gap-1.5 text-[9px] uppercase tracking-[0.26em]" style={{ color: 'var(--gold-bright)' }}>
+                          Leer más <ArrowRight size={11} />
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               </div>
             </div>
           </section>
         )}
 
-        {/* ÚLTIMAS NOTICIAS + sidebar populares */}
-        <section className="py-24 sm:py-32 bg-cream">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="text-center mb-16">
-              <span className="eyebrow">Al día</span>
-              <h2 className="mt-5 font-display font-medium text-5xl sm:text-6xl tracking-[-0.02em] text-ink">
-                Últimas <span className="italic text-gold-deep">noticias</span>
-              </h2>
-              <div className="divider-gold mt-6 max-w-xs mx-auto" />
-            </div>
-
-            <div className="grid lg:grid-cols-3 gap-12">
-              <div className="lg:col-span-2 grid sm:grid-cols-2 gap-8">
-                {latest.slice(0, 6).map((a) => (
-                  <ArticleCard key={a.slug} article={a} />
-                ))}
+        {/* ÚLTIMAS NOTICIAS + POPULAR */}
+        <section className="bg-ivory pb-16 sm:pb-20">
+          <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+            <div className="grid lg:grid-cols-[1.4fr_1fr] gap-5">
+              {/* Últimas noticias */}
+              <div className="rounded-[18px] bg-white border border-border p-6 sm:p-8 shadow-[var(--shadow-soft)]">
+                <div className="flex items-center gap-4 mb-7">
+                  <h2 className="font-display text-xl sm:text-2xl uppercase tracking-[0.04em] text-ink">
+                    Últimas Noticias
+                  </h2>
+                  <div className="h-px flex-1 max-w-[80px] bg-gold/70" />
+                </div>
+                <div className="space-y-5">
+                  {latest.map((a) => (
+                    <Link
+                      key={a.slug}
+                      to="/articulo/$slug"
+                      params={{ slug: a.slug }}
+                      className="group flex gap-5 items-start pb-5 border-b border-border last:border-0 last:pb-0"
+                    >
+                      <div className="w-28 h-24 sm:w-36 sm:h-28 shrink-0 overflow-hidden rounded-[10px] bg-ink">
+                        <img
+                          src={a.cover_image_url}
+                          alt={a.cover_image_alt ?? a.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 pt-1">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-gold-deep">
+                          {a.category_slug}
+                        </span>
+                        <h3 className="mt-1.5 font-display text-base sm:text-lg leading-snug text-ink group-hover:text-gold-deep transition-colors line-clamp-2">
+                          {a.title}
+                        </h3>
+                        <div className="mt-2 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                          {formatDate(a.published_at)}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
 
-              <aside className="lg:col-span-1">
-                <div className="sticky top-28 bg-white rounded-[20px] p-7 shadow-[var(--shadow-soft)] border border-border">
-                  <div className="flex items-center gap-2 eyebrow !text-gold-deep mb-6">
-                    <TrendingUp size={14} /> Populares
-                  </div>
-                  <div>
-                    {popular.map((a) => (
-                      <ArticleCard key={a.slug} article={a} variant="list" />
-                    ))}
-                  </div>
+              {/* Popular */}
+              <div className="rounded-[18px] bg-cream border border-border p-6 sm:p-8">
+                <div className="flex items-center gap-4 mb-7">
+                  <h2 className="font-display text-xl sm:text-2xl uppercase tracking-[0.04em] text-ink">
+                    Popular
+                  </h2>
+                  <div className="h-px flex-1 max-w-[80px] bg-gold/70" />
                 </div>
-              </aside>
+                <ol className="space-y-4">
+                  {popular.map((a, i) => (
+                    <li key={a.slug}>
+                      <Link
+                        to="/articulo/$slug"
+                        params={{ slug: a.slug }}
+                        className="group flex gap-4 items-center"
+                      >
+                        <span className="font-display text-3xl sm:text-4xl text-gold-deep/80 leading-none w-7 shrink-0 text-center">
+                          {i + 1}
+                        </span>
+                        <div className="w-16 h-12 shrink-0 overflow-hidden rounded-[8px] bg-ink">
+                          <img
+                            src={a.cover_image_url}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <h3 className="flex-1 font-display text-[13px] sm:text-sm leading-tight text-ink group-hover:text-gold-deep transition-colors line-clamp-2">
+                          {a.title}
+                        </h3>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </div>
         </section>
@@ -156,16 +241,10 @@ function HomePage() {
         {/* ESPECIAL CERTÁMENES */}
         <PageantsSection />
 
-        {/* BEAUTY */}
-        {beauty && <CategoryBlock section={beauty} alt={false} />}
+        {/* TRIPLE: BEAUTY / FASHION / LIFESTYLE */}
+        <TripleCategoryRow beauty={beauty} fashion={fashion} lifestyle={lifestyle} />
 
-        {/* FASHION */}
-        {fashion && <CategoryBlock section={fashion} alt={true} />}
-
-        {/* LIFESTYLE */}
-        {lifestyle && <CategoryBlock section={lifestyle} alt={false} />}
-
-        {/* INSTAGRAM 3x3 */}
+        {/* INSTAGRAM STRIP */}
         <InstagramFeed />
 
         {/* NEWSLETTER */}
@@ -173,61 +252,5 @@ function HomePage() {
       </main>
       <SiteFooter />
     </div>
-  );
-}
-
-function CategoryBlock({ section, alt }: { section: CategorySection; alt: boolean }) {
-  const meta = SECTION_TITLES[section.category.slug] ?? {
-    kicker: section.category.name,
-    title: section.category.name,
-    italic: "",
-  };
-  const [featured, ...rest] = section.articles;
-  const grid = rest.slice(0, 3);
-
-  return (
-    <section className={`py-24 sm:py-32 ${alt ? "bg-cream" : "bg-ivory"}`}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="text-center mb-16">
-          <span className="eyebrow">{meta.kicker}</span>
-          <h2 className="mt-5 font-display font-medium text-5xl sm:text-6xl lg:text-7xl tracking-[-0.02em] text-ink leading-[1.02]">
-            {meta.title} {meta.italic && <span className="italic text-gold-deep">{meta.italic}</span>}
-          </h2>
-          {section.category.description && (
-            <p className="mt-4 font-display italic text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-              {section.category.description}
-            </p>
-          )}
-          <div className="divider-gold mt-8 max-w-xs mx-auto" />
-        </div>
-
-        {featured && (
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 mb-14">
-            <div className="lg:col-span-7 reveal-up">
-              <ArticleCard article={featured} variant="hero" />
-            </div>
-            <div className="lg:col-span-5 flex flex-col gap-8 reveal-up-2">
-              {grid.slice(0, 2).map((a) => (
-                <ArticleCard key={a.slug} article={a} variant="compact" />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {grid.length > 2 && (
-          <div className="grid gap-8 sm:grid-cols-3 pt-10 border-t border-border">
-            {grid.slice(2).map((a) => (
-              <ArticleCard key={a.slug} article={a} />
-            ))}
-          </div>
-        )}
-
-        <div className="mt-14 flex justify-center">
-          <Link to="/$category" params={{ category: section.category.slug }} className="btn-luxe">
-            Ver toda la sección <ArrowRight size={14} />
-          </Link>
-        </div>
-      </div>
-    </section>
   );
 }
