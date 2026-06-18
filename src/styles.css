@@ -7,20 +7,21 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Glamour & Estilo — Sistema de diseño editorial.
- * Negro profundo + dorado real, tipografía serif para titulares.
- * Estética inspirada en Vogue / Harper's Bazaar.
+ * Glamour & Estilo — Sistema de diseño editorial PREMIUM.
+ * Noir absoluto + dorado real. Tipografía Didone (Bodoni Moda) — matching logo.
+ * Inspirado en Vogue, Harper's Bazaar, Numéro, AnOther Magazine.
  */
 
 @theme inline {
-  --font-display: 'Playfair Display', Georgia, serif;
+  --font-display: 'Bodoni Moda', 'Playfair Display', Georgia, serif;
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --radius-sm: 0;
-  --radius-md: 2px;
-  --radius-lg: 4px;
-  --radius-xl: 8px;
+  --radius-md: 0;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -44,67 +45,74 @@
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
   --color-gold-deep: var(--gold-deep);
+  --color-gold-bright: var(--gold-bright);
   --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-cream: var(--cream);
 }
 
 :root {
-  /* Paleta editorial: negro profundo + dorado */
-  --background: oklch(0.99 0 0);          /* off-white paper */
-  --foreground: oklch(0.12 0.01 60);      /* deep ink */
-  --ink: oklch(0.08 0 0);                 /* full black */
+  /* Noir & Gold — paleta firmada */
+  --background: oklch(0.985 0.003 80);     /* warm paper white */
+  --cream: oklch(0.96 0.012 85);            /* champagne cream */
+  --foreground: oklch(0.10 0 0);            /* deep ink */
+  --ink: oklch(0.06 0 0);                   /* pure noir #0d0d0d */
+  --ink-soft: oklch(0.16 0 0);              /* #1a1a1a */
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.12 0.01 60);
-
+  --card-foreground: oklch(0.10 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.12 0.01 60);
+  --popover-foreground: oklch(0.10 0 0);
 
-  /* Primary = negro tinta */
-  --primary: oklch(0.08 0 0);
-  --primary-foreground: oklch(0.99 0 0);
+  --primary: oklch(0.06 0 0);
+  --primary-foreground: oklch(0.985 0.003 80);
 
-  --secondary: oklch(0.96 0.005 60);
-  --secondary-foreground: oklch(0.12 0.01 60);
+  --secondary: oklch(0.96 0.008 85);
+  --secondary-foreground: oklch(0.10 0 0);
 
-  --muted: oklch(0.96 0.005 60);
-  --muted-foreground: oklch(0.45 0.01 60);
+  --muted: oklch(0.95 0.006 80);
+  --muted-foreground: oklch(0.42 0.012 70);
 
   /* Dorado real, alto contraste */
-  --gold: oklch(0.74 0.13 80);            /* #C9A24C */
-  --gold-soft: oklch(0.85 0.08 85);
-  --gold-deep: oklch(0.55 0.12 75);
+  --gold: oklch(0.76 0.135 82);             /* #c9a84c */
+  --gold-bright: oklch(0.88 0.13 88);       /* #f0d78c — highlight */
+  --gold-soft: oklch(0.86 0.085 85);
+  --gold-deep: oklch(0.56 0.115 75);
 
   --accent: var(--gold);
-  --accent-foreground: oklch(0.08 0 0);
+  --accent-foreground: oklch(0.06 0 0);
 
   --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive-foreground: oklch(0.985 0.003 80);
 
-  --border: oklch(0.9 0.005 60);
+  --border: oklch(0.88 0.006 70);
   --input: oklch(0.92 0.005 60);
   --ring: var(--gold);
 
-  --shadow-luxe: 0 30px 60px -20px color-mix(in oklab, var(--ink) 35%, transparent);
-  --shadow-soft: 0 10px 30px -10px color-mix(in oklab, var(--ink) 15%, transparent);
-  --gradient-gold: linear-gradient(135deg, var(--gold-soft), var(--gold), var(--gold-deep));
-  --gradient-ink: linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--ink) 85%, transparent) 100%);
+  --shadow-luxe: 0 40px 80px -30px color-mix(in oklab, var(--ink) 45%, transparent);
+  --shadow-soft: 0 12px 36px -12px color-mix(in oklab, var(--ink) 18%, transparent);
+  --shadow-gold: 0 20px 60px -25px color-mix(in oklab, var(--gold) 50%, transparent);
+  --gradient-gold: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, var(--gold-deep) 100%);
+  --gradient-gold-shine: linear-gradient(110deg, var(--gold-deep) 0%, var(--gold) 25%, var(--gold-bright) 50%, var(--gold) 75%, var(--gold-deep) 100%);
+  --gradient-ink: linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--ink) 95%, transparent) 85%, var(--ink) 100%);
+  --gradient-noir: linear-gradient(180deg, var(--ink) 0%, var(--ink-soft) 100%);
 }
 
 .dark {
-  --background: oklch(0.08 0 0);
+  --background: oklch(0.06 0 0);
   --foreground: oklch(0.97 0 0);
   --card: oklch(0.12 0 0);
   --card-foreground: oklch(0.97 0 0);
   --popover: oklch(0.12 0 0);
   --popover-foreground: oklch(0.97 0 0);
   --primary: oklch(0.97 0 0);
-  --primary-foreground: oklch(0.08 0 0);
-  --secondary: oklch(0.18 0 0);
+  --primary-foreground: oklch(0.06 0 0);
+  --secondary: oklch(0.16 0 0);
   --secondary-foreground: oklch(0.97 0 0);
-  --muted: oklch(0.18 0 0);
+  --muted: oklch(0.16 0 0);
   --muted-foreground: oklch(0.65 0 0);
   --accent: var(--gold);
-  --accent-foreground: oklch(0.08 0 0);
+  --accent-foreground: oklch(0.06 0 0);
   --border: oklch(0.22 0 0);
   --input: oklch(0.22 0 0);
   --ring: var(--gold);
@@ -113,98 +121,235 @@
 @layer base {
   * { border-color: var(--color-border); }
 
-  html { -webkit-font-smoothing: antialiased; }
-
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   html, body { overflow-x: clip; }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "ss01", "cv11", "kern", "liga";
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    letter-spacing: -0.015em;
     color: var(--color-foreground);
+    font-optical-sizing: auto;
   }
 
-  ::selection {
-    background: var(--gold);
-    color: var(--ink);
-  }
+  ::selection { background: var(--gold); color: var(--ink); }
 }
 
 @layer components {
-  .font-display { font-family: var(--font-display); }
+  .font-display { font-family: var(--font-display); font-optical-sizing: auto; }
   .font-serif-editorial { font-family: var(--font-serif); }
   .font-sans { font-family: var(--font-sans); }
+  .font-mono { font-family: var(--font-mono); }
 
   .text-gold { color: var(--gold); }
+  .text-gold-bright { color: var(--gold-bright); }
+  .text-gold-deep { color: var(--gold-deep); }
   .bg-gold { background-color: var(--gold); }
   .bg-ink { background-color: var(--ink); }
+  .bg-cream { background-color: var(--cream); }
   .text-ink { color: var(--ink); }
 
+  .bg-noir { background: var(--gradient-noir); }
+
   .gradient-gold-text {
-    background: var(--gradient-gold);
+    background: var(--gradient-gold-shine);
+    background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    animation: gold-shine 6s linear infinite;
   }
 
+  @keyframes gold-shine {
+    to { background-position: 200% center; }
+  }
+
+  /* Eyebrow / kicker — el sello editorial */
   .eyebrow {
     font-family: var(--font-sans);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: var(--gold);
+    color: var(--gold-deep);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
   }
-
-  .divider-gold {
+  .eyebrow::before {
+    content: "";
+    width: 28px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    background: currentColor;
+    opacity: 0.7;
+  }
+  .eyebrow.eyebrow-bare::before { display: none; }
+
+  /* Divider dorado refinado con punto central */
+  .divider-gold {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 80%, transparent), transparent);
+  }
+  .divider-gold::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    transform: translate(-50%, -50%) rotate(45deg);
   }
 
+  /* Subraya hover dorado */
   .hover-underline {
     background-image: linear-gradient(var(--gold), var(--gold));
     background-size: 0 1px;
     background-repeat: no-repeat;
     background-position: 0 100%;
-    transition: background-size 0.35s ease;
+    transition: background-size 0.5s cubic-bezier(.2,.7,.2,1);
   }
   .hover-underline:hover { background-size: 100% 1px; }
 
+  /* Marco editorial dorado (hairline frame) */
+  .frame-gold {
+    position: relative;
+  }
+  .frame-gold::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Ornamento de sección */
+  .ornament {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+  }
+  .ornament::before, .ornament::after {
+    content: "";
+    width: 40px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  /* Botón premium con borde dorado y fill on hover */
+  .btn-luxe {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 2rem;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    background: transparent;
+    overflow: hidden;
+    transition: color 0.45s ease;
+    isolation: isolate;
+  }
+  .btn-luxe::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-gold);
+    transform: translateY(101%);
+    transition: transform 0.5s cubic-bezier(.2,.7,.2,1);
+    z-index: -1;
+  }
+  .btn-luxe:hover { color: var(--ink); }
+  .btn-luxe:hover::before { transform: translateY(0); }
+
+  .btn-luxe-dark {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Imagen con tratamiento editorial (vignette + sutil grano) */
+  .editorial-img {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+  .editorial-img::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 80% at 50% 40%, transparent 55%, color-mix(in oklab, var(--ink) 28%, transparent) 100%);
+    pointer-events: none;
+  }
+
+  /* Article prose — dropcap dorado */
   .article-prose {
     font-family: var(--font-serif);
-    font-size: 1.2rem;
-    line-height: 1.75;
-    color: oklch(0.18 0.01 60);
+    font-size: 1.25rem;
+    line-height: 1.78;
+    color: oklch(0.16 0.01 60);
   }
-  .article-prose p { margin-bottom: 1.25rem; }
+  .article-prose p { margin-bottom: 1.4rem; }
   .article-prose p:first-of-type::first-letter {
     font-family: var(--font-display);
     float: left;
-    font-size: 4.5rem;
-    line-height: 0.9;
-    padding: 0.5rem 0.75rem 0 0;
+    font-size: 5.5rem;
+    line-height: 0.88;
+    padding: 0.55rem 0.85rem 0 0;
     color: var(--gold);
-    font-weight: 700;
+    font-weight: 600;
+    font-style: italic;
   }
-  .article-prose a { color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; }
+  .article-prose a { color: var(--gold-deep); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .article-prose h2 {
     font-family: var(--font-display);
-    font-size: 1.875rem;
-    margin: 2.5rem 0 1rem;
+    font-size: 2rem;
+    font-weight: 500;
+    margin: 2.75rem 0 1rem;
+    letter-spacing: -0.015em;
   }
   .article-prose blockquote {
     border-left: 2px solid var(--gold);
-    padding-left: 1.25rem;
-    margin: 2rem 0;
+    padding-left: 1.5rem;
+    margin: 2.5rem 0;
     font-style: italic;
-    font-size: 1.4rem;
+    font-size: 1.55rem;
+    line-height: 1.4;
     color: var(--foreground);
+    font-family: var(--font-display);
   }
+
+  /* Slow ken-burns para hero */
+  @keyframes ken-burns {
+    0% { transform: scale(1.02) translate(0,0); }
+    100% { transform: scale(1.12) translate(-1%, -1%); }
+  }
+  .ken-burns { animation: ken-burns 14s ease-out forwards; }
+
+  /* Reveal fade-up */
+  @keyframes reveal-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal-up { animation: reveal-up 0.9s cubic-bezier(.2,.7,.2,1) both; }
 }

@@ -39,25 +39,27 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
         params={{ slug: article.slug }}
         className="group relative block overflow-hidden bg-ink"
       >
-        <div className="aspect-[16/10] sm:aspect-[16/9] overflow-hidden">
+        <div className="aspect-[4/5] sm:aspect-[4/5] editorial-img overflow-hidden">
           <img
             src={article.cover_image_url}
             alt={article.cover_image_alt ?? article.title}
             loading={priority ? "eager" : "lazy"}
-            className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-105"
-            width={1920} height={1080}
+            className="h-full w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.06]"
+            width={1200} height={1500}
           />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-5 border border-gold/0 group-hover:border-gold/40 transition-colors duration-700" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 text-white">
-          <span className="eyebrow !text-gold">{catLabel}</span>
-          <h2 className="mt-3 font-display text-3xl sm:text-5xl lg:text-6xl leading-[1.05] max-w-3xl group-hover:text-gold transition-colors">
+        <div className="absolute inset-x-0 bottom-0 p-7 sm:p-10 text-white">
+          <span className="eyebrow !text-gold-bright">{catLabel}</span>
+          <h2 className="mt-4 font-display font-medium text-3xl sm:text-4xl lg:text-5xl leading-[1.02] tracking-[-0.015em] max-w-3xl group-hover:text-gold-bright transition-colors duration-500">
             {article.title}
           </h2>
-          <p className="mt-4 font-serif-editorial text-lg max-w-2xl text-white/85 line-clamp-2">
+          <p className="mt-4 font-serif-editorial text-lg max-w-2xl text-white/85 line-clamp-2 italic">
             {article.excerpt}
           </p>
-          <div className="mt-4 text-xs uppercase tracking-widest text-white/60">
+          <div className="mt-5 text-[10px] uppercase tracking-[0.28em] text-white/60 flex items-center gap-3">
+            <span className="h-px w-6 bg-gold/70" />
             {article.author} · {formatDate(article.published_at)} · {article.reading_minutes} min
           </div>
         </div>
@@ -70,26 +72,26 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
       <Link
         to="/articulo/$slug"
         params={{ slug: article.slug }}
-        className="group grid sm:grid-cols-2 gap-6 items-center"
+        className="group grid sm:grid-cols-2 gap-8 items-center"
       >
-        <div className="aspect-[4/3] overflow-hidden bg-muted">
+        <div className="aspect-[4/3] editorial-img">
           <img
             src={article.cover_image_url}
             alt={article.cover_image_alt ?? article.title}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-[1s] group-hover:scale-105"
             width={800} height={600}
           />
         </div>
         <div>
           <span className="eyebrow">{catLabel}</span>
-          <h3 className="mt-2 font-display text-2xl sm:text-3xl leading-tight text-gold-deep group-hover:text-gold transition-colors">
+          <h3 className="mt-3 font-display font-medium text-3xl sm:text-4xl leading-[1.05] tracking-[-0.015em] text-ink group-hover:text-gold-deep transition-colors">
             {article.title}
           </h3>
-          <p className="mt-3 font-serif-editorial text-lg text-muted-foreground line-clamp-3">
+          <p className="mt-4 font-serif-editorial text-lg text-muted-foreground line-clamp-3 italic">
             {article.excerpt}
           </p>
-          <div className="mt-3 text-xs uppercase tracking-widest text-muted-foreground">
+          <div className="mt-4 text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
             {formatDate(article.published_at)} · {article.reading_minutes} min lectura
           </div>
         </div>
@@ -102,22 +104,25 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
       <Link
         to="/articulo/$slug"
         params={{ slug: article.slug }}
-        className="group flex gap-4 items-start"
+        className="group flex gap-5 items-start"
       >
-        <div className="w-24 h-24 shrink-0 overflow-hidden bg-muted">
+        <div className="w-28 h-32 shrink-0 editorial-img">
           <img
             src={article.cover_image_url}
             alt={article.cover_image_alt ?? article.title}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            width={200} height={200}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            width={240} height={280}
           />
         </div>
         <div className="flex-1 min-w-0">
-          <span className="eyebrow text-[10px]">{catLabel}</span>
-          <h4 className="mt-1 font-display text-base leading-snug text-gold-deep group-hover:text-gold line-clamp-3">
+          <span className="eyebrow eyebrow-bare text-[10px]">{catLabel}</span>
+          <h4 className="mt-2 font-display font-medium text-lg leading-snug tracking-[-0.01em] text-ink group-hover:text-gold-deep line-clamp-3 transition-colors">
             {article.title}
           </h4>
+          <div className="mt-2 text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+            {formatDate(article.published_at)}
+          </div>
         </div>
       </Link>
     );
@@ -129,24 +134,24 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
       params={{ slug: article.slug }}
       className="group flex flex-col"
     >
-      <div className="aspect-[4/5] overflow-hidden bg-muted">
+      <div className="aspect-[4/5] editorial-img">
         <img
           src={article.cover_image_url}
           alt={article.cover_image_alt ?? article.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.06]"
           width={800} height={1000}
         />
       </div>
-      <div className="pt-4">
+      <div className="pt-5">
         <span className="eyebrow">{catLabel}</span>
-        <h3 className="mt-2 font-display text-xl sm:text-2xl leading-tight text-gold-deep group-hover:text-gold transition-colors line-clamp-3">
+        <h3 className="mt-3 font-display font-medium text-2xl leading-[1.1] tracking-[-0.012em] text-ink group-hover:text-gold-deep transition-colors line-clamp-3">
           {article.title}
         </h3>
-        <p className="mt-2 font-serif-editorial text-base text-muted-foreground line-clamp-2">
+        <p className="mt-3 font-serif-editorial text-base text-muted-foreground line-clamp-2 italic">
           {article.excerpt}
         </p>
-        <div className="mt-3 text-[11px] uppercase tracking-widest text-muted-foreground">
+        <div className="mt-4 text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
           {formatDate(article.published_at)} · {article.reading_minutes} min
         </div>
       </div>
