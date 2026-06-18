@@ -32,9 +32,11 @@ export function HeroSlider({ articles }: Props) {
   if (!articles.length) return null;
 
   return (
-    <section className="relative bg-ink overflow-hidden h-[88vh] min-h-[600px] max-h-[860px]">
+    <section className="bg-ivory pt-4 sm:pt-6 px-3 sm:px-6 lg:px-10">
+      <div className="relative bg-ink overflow-hidden h-[78vh] min-h-[540px] max-h-[760px] rounded-[20px] sm:rounded-[28px] shadow-2xl mx-auto max-w-[1480px]">
       <div className="overflow-hidden h-full" ref={emblaRef}>
         <div className="flex h-full">
+
           {articles.map((article, i) => {
             const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
             return (
@@ -62,9 +64,10 @@ export function HeroSlider({ articles }: Props) {
                         <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em]" style={{ color: 'var(--gold-bright)' }}>
                           Editorial Destacado · {catLabel}
                         </span>
-                        <h1 className="mt-5 font-display font-medium text-4xl sm:text-5xl lg:text-[4.25rem] xl:text-[4.75rem] leading-[1] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[18ch]">
+                        <h1 className="mt-5 font-display font-medium text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] leading-[1.05] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[16ch]">
                           {article.title}
                         </h1>
+
                         <p className="mt-6 text-base sm:text-lg max-w-xl text-white/85 line-clamp-2 leading-relaxed">
                           {article.excerpt}
                         </p>
@@ -120,6 +123,8 @@ export function HeroSlider({ articles }: Props) {
         <span>Scroll</span>
         <ArrowDown size={14} className="animate-bounce" />
       </div>
+      </div>
     </section>
   );
 }
+
