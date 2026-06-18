@@ -272,17 +272,56 @@ function deriveTags(title: string, category: string): string[] {
   return base.slice(0, 6);
 }
 
-const FALLBACK_COVERS: Record<string, string> = {
-  belleza: "https://images.unsplash.com/photo-1522335789203-aaa01eea8e4d?w=1200&q=80",
-  celebridades: "https://images.unsplash.com/photo-1522327646852-4e28586a40dd?w=1200&q=80",
-  certamenes: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1200&q=80",
-  glamour: "https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?w=1200&q=80",
-  moda: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&q=80",
-  turismo: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
+const FALLBACK_POOL: Record<string, string[]> = {
+  belleza: [
+    "https://images.unsplash.com/photo-1522335789203-aaa01eea8e4d?w=1400&q=80",
+    "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=1400&q=80",
+    "https://images.unsplash.com/photo-1503185912284-5271ff81b9a8?w=1400&q=80",
+    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1400&q=80",
+    "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=1400&q=80",
+  ],
+  celebridades: [
+    "https://images.unsplash.com/photo-1522327646852-4e28586a40dd?w=1400&q=80",
+    "https://images.unsplash.com/photo-1492447166138-50c3889fccb1?w=1400&q=80",
+    "https://images.unsplash.com/photo-1496440737103-cd596325d314?w=1400&q=80",
+    "https://images.unsplash.com/photo-1485178575877-1a13bf489dfe?w=1400&q=80",
+  ],
+  certamenes: [
+    "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1400&q=80",
+    "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1400&q=80",
+    "https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=1400&q=80",
+    "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=1400&q=80",
+    "https://images.unsplash.com/photo-1492106087820-71f1a00d2b11?w=1400&q=80",
+    "https://images.unsplash.com/photo-1551803091-e20673f15770?w=1400&q=80",
+    "https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=1400&q=80",
+    "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1400&q=80",
+    "https://images.unsplash.com/photo-1554080353-a576cf803bda?w=1400&q=80",
+    "https://images.unsplash.com/photo-1612722432474-b971cdcea546?w=1400&q=80",
+  ],
+  glamour: [
+    "https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?w=1400&q=80",
+    "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=1400&q=80",
+    "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1400&q=80",
+    "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1400&q=80",
+  ],
+  moda: [
+    "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&q=80",
+    "https://images.unsplash.com/photo-1490725263030-1f0521cec8ec?w=1400&q=80",
+    "https://images.unsplash.com/photo-1485518882345-15568b007407?w=1400&q=80",
+    "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1400&q=80",
+    "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1400&q=80",
+  ],
+  turismo: [
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1400&q=80",
+    "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1400&q=80",
+    "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1400&q=80",
+  ],
 };
 
-function fallbackCover(category: string): string {
-  return FALLBACK_COVERS[category] ?? FALLBACK_COVERS.glamour;
+function fallbackCover(category: string, fingerprint: string): string {
+  const pool = FALLBACK_POOL[category] ?? FALLBACK_POOL.glamour;
+  const idx = parseInt(fingerprint.slice(0, 8), 16) % pool.length;
+  return pool[idx];
 }
 
 async function resolveFinalUrl(url: string): Promise<string> {
@@ -376,7 +415,7 @@ export async function runIngestion(): Promise<{
         const fp = await sha1(item.link);
         const { data: existing } = await supabaseAdmin
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
-        if (existing) { skipped++; continue; }
+        if (existing) { skipped++; if (errors.length < 10) errors.push(`dup-fp:${item.title.slice(0,40)}`); continue; }
 
         let coverUrl: string | null = null;
         if (item.image && (await isImageReachable(item.image))) {
@@ -385,12 +424,19 @@ export async function runIngestion(): Promise<{
           const og = await fetchOgImage(item.link);
           if (og && (await isImageReachable(og))) coverUrl = og;
         }
-        if (!coverUrl) { skipped++; continue; }
 
-        // Ensure unique cover per article — never reuse the same image across notes
-        const { data: dupImg } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-        if (dupImg) { skipped++; continue; }
+        let usedFallback = false;
+        if (!coverUrl) {
+          coverUrl = fallbackCover(source.category_slug, fp);
+          usedFallback = true;
+        }
+
+        // Only enforce unique cover for real source images; fallback pool is shared by design
+        if (!usedFallback) {
+          const { data: dupImg } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
+          if (dupImg) { skipped++; if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0,40)}`); continue; }
+        }
 
         const title = item.title.slice(0, 200);
         const categoryName = catMap.get(source.category_slug) ?? source.category_slug;
