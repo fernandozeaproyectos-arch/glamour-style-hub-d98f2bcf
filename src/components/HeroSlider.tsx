@@ -64,9 +64,10 @@ export function HeroSlider({ articles }: Props) {
                         <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em]" style={{ color: 'var(--gold-bright)' }}>
                           Editorial Destacado · {catLabel}
                         </span>
-                        <h1 className="mt-5 font-display font-medium text-4xl sm:text-5xl lg:text-[4.25rem] xl:text-[4.75rem] leading-[1] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[18ch]">
+                        <h1 className="mt-5 font-display font-medium text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] leading-[1.05] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[16ch]">
                           {article.title}
                         </h1>
+
                         <p className="mt-6 text-base sm:text-lg max-w-xl text-white/85 line-clamp-2 leading-relaxed">
                           {article.excerpt}
                         </p>
