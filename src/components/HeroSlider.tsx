@@ -32,10 +32,10 @@ export function HeroSlider({ articles }: Props) {
   if (!articles.length) return null;
 
   return (
-    <section className="bg-ivory pt-4 sm:pt-6 px-3 sm:px-6 lg:px-10">
-      <div className="relative bg-ink overflow-hidden h-[78vh] min-h-[540px] max-h-[760px] rounded-[20px] sm:rounded-[28px] shadow-2xl mx-auto max-w-[1480px]">
+    <section className="relative bg-ink overflow-hidden h-[78vh] min-h-[560px] max-h-[760px]">
       <div className="overflow-hidden h-full" ref={emblaRef}>
         <div className="flex h-full">
+
 
           {articles.map((article, i) => {
             const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
