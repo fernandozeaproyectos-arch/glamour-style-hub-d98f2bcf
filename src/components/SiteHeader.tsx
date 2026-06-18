@@ -1,23 +1,21 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X, Search } from "lucide-react";
+import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
 interface NavItem {
   label: string;
-  to?: "/buscar" | "/personalidades";
+  to?: "/talento" | "/personalidades";
   category?: string;
-  search?: { q: string };
 }
 
 const NAV: NavItem[] = [
-  { label: "Fashion", category: "moda" },
-  { label: "Beauty", category: "belleza" },
-  { label: "Miss Universe", to: "/buscar", search: { q: "miss universe" } },
-  { label: "Miss Grand", to: "/buscar", search: { q: "miss grand" } },
-  { label: "Tendencias", category: "moda" },
-  { label: "Editorial", to: "/personalidades" },
-  { label: "Entrevistas", to: "/personalidades" },
-  { label: "Lifestyle", category: "glamour" },
+  { label: "Moda", category: "moda" },
+  { label: "Belleza", category: "belleza" },
+  { label: "Certámenes", category: "certamenes" },
+  { label: "Glamour", category: "glamour" },
+  { label: "Turismo", category: "turismo" },
+  { label: "Talento", to: "/talento" },
 ];
 
 interface Props { transparentOnTop?: boolean; }
@@ -33,17 +31,24 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = ""; };
+    }
+  }, [open]);
+
   const solid = scrolled || !transparentOnTop;
 
-  function renderLink(item: NavItem) {
+  function renderLink(item: NavItem, onClick?: () => void) {
     const cls = "hover-underline opacity-90 hover:opacity-100 hover:text-gold transition-colors";
-    if (item.to === "/buscar") {
-      return <Link to="/buscar" search={item.search} className={cls}>{item.label}</Link>;
+    if (item.to === "/talento") {
+      return <Link to="/talento" className={cls} onClick={onClick}>{item.label}</Link>;
     }
     if (item.to === "/personalidades") {
-      return <Link to="/personalidades" className={cls}>{item.label}</Link>;
+      return <Link to="/personalidades" className={cls} onClick={onClick}>{item.label}</Link>;
     }
-    return <Link to="/$category" params={{ category: item.category! }} className={cls}>{item.label}</Link>;
+    return <Link to="/$category" params={{ category: item.category! }} className={cls} onClick={onClick}>{item.label}</Link>;
   }
 
   return (
@@ -54,20 +59,19 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
           : "bg-transparent text-white"
       }`}
     >
-      <div className={`mx-auto max-w-[1400px] px-5 sm:px-8 flex items-center gap-8 transition-all duration-500 ${solid ? "py-3" : "py-5"}`}>
-        {/* Logo + tagline a la izquierda */}
-        <Link to="/" aria-label="Glamour & Estilo · Inicio" className="shrink-0 flex flex-col">
-          <span className="font-display text-xl sm:text-2xl tracking-[0.08em] leading-none">
-            GLAMOUR <span className="italic font-normal" style={{ color: 'var(--gold)' }}>&amp;</span> ESTILO
-          </span>
-          <span className="mt-1.5 text-[9px] uppercase tracking-[0.3em] opacity-80" style={{ color: 'var(--gold)' }}>
-            Fashion · Beauty · Lifestyle · Queens
-          </span>
+      <div className={`mx-auto max-w-[1400px] px-5 sm:px-8 flex items-center gap-8 transition-all duration-500 ${solid ? "py-2.5" : "py-3.5"}`}>
+        {/* Logo */}
+        <Link to="/" aria-label="Glamour & Estilo · Inicio" className="shrink-0 block">
+          <img
+            src={logoAsset.url}
+            alt="Glamour & Estilo"
+            className={`block w-auto transition-all duration-500 ${solid ? "h-12 sm:h-14" : "h-16 sm:h-20"} ${solid ? "" : "drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]"}`}
+          />
         </Link>
 
         {/* Nav centro */}
         <nav className="hidden lg:flex flex-1 justify-center">
-          <ul className="flex items-center gap-7 text-[10.5px] uppercase tracking-[0.22em] font-semibold">
+          <ul className="flex items-center gap-7 text-[11px] uppercase tracking-[0.22em] font-semibold">
             {NAV.map((item) => (
               <li key={item.label}>{renderLink(item)}</li>
             ))}
@@ -84,7 +88,7 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
             onClick={() => setOpen(true)}
             aria-label="Abrir menú"
           >
-            <Menu size={22} />
+            <Menu size={24} />
           </button>
         </div>
       </div>
@@ -92,21 +96,39 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
       {solid && <div className="h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" />}
 
       {open && (
-        <div className="fixed inset-0 z-50 bg-ink/97 backdrop-blur-md lg:hidden text-white">
+        <div className="fixed inset-0 z-[60] bg-ink/97 backdrop-blur-md lg:hidden text-white overflow-y-auto">
           <div className="flex items-center justify-between p-5 border-b border-white/10">
-            <span className="font-display text-xl tracking-[0.08em]">
-              GLAMOUR <span className="italic" style={{ color: 'var(--gold)' }}>&amp;</span> ESTILO
-            </span>
-            <button onClick={() => setOpen(false)} aria-label="Cerrar menú">
-              <X size={24} />
+            <img src={logoAsset.url} alt="Glamour & Estilo" className="h-12 w-auto" />
+            <button onClick={() => setOpen(false)} aria-label="Cerrar menú" className="p-2">
+              <X size={26} />
             </button>
           </div>
-          <ul className="p-8 space-y-5">
+          <ul className="p-8 space-y-6">
             {NAV.map((item) => (
-              <li key={item.label} onClick={() => setOpen(false)}>
-                <span className="font-display text-3xl">{renderLink(item)}</span>
+              <li key={item.label}>
+                <span className="font-display text-2xl tracking-[0.1em] uppercase">
+                  {renderLink(item, () => setOpen(false))}
+                </span>
               </li>
             ))}
+            <li className="pt-6 border-t border-white/10">
+              <Link
+                to="/personalidades"
+                onClick={() => setOpen(false)}
+                className="font-display text-2xl tracking-[0.1em] uppercase opacity-90 hover:text-gold transition-colors"
+              >
+                Personalidades
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/buscar"
+                onClick={() => setOpen(false)}
+                className="font-display text-2xl tracking-[0.1em] uppercase opacity-90 hover:text-gold transition-colors"
+              >
+                Buscar
+              </Link>
+            </li>
           </ul>
         </div>
       )}

@@ -1,18 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { Instagram, Facebook, Music2, Youtube, Twitter } from "lucide-react";
+import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
 const COL1 = [
-  { label: "Fashion", category: "moda" },
-  { label: "Beauty", category: "belleza" },
-  { label: "Tendencias", category: "moda" },
-  { label: "Editorial", category: "celebridades" },
+  { label: "Moda", category: "moda" },
+  { label: "Belleza", category: "belleza" },
+  { label: "Certámenes", category: "certamenes" },
+  { label: "Glamour", category: "glamour" },
+  { label: "Turismo", category: "turismo" },
 ];
 
-const COL2 = [
+type Col2Item =
+  | { label: string; q: string }
+  | { label: string; to: "/personalidades" | "/talento" };
+
+const COL2: Col2Item[] = [
   { label: "Miss Universe", q: "miss universe" },
   { label: "Miss Grand", q: "miss grand" },
-  { label: "Entrevistas", q: "entrevista" },
-  { label: "Lifestyle", q: "lifestyle" },
+  { label: "Miss International", q: "miss international" },
+  { label: "Personalidades", to: "/personalidades" },
+  { label: "Talento", to: "/talento" },
 ];
 
 const COL3 = [
@@ -30,16 +37,12 @@ export function SiteFooter() {
           {/* Logo */}
           <div className="md:col-span-3">
             <Link to="/" className="block">
-              <span className="font-display text-xl tracking-[0.08em] leading-none">
-                GLAMOUR <span className="italic" style={{ color: 'var(--gold)' }}>&amp;</span> ESTILO
-              </span>
-              <span className="block mt-2 text-[9px] uppercase tracking-[0.3em]" style={{ color: 'var(--gold)' }}>
-                Fashion · Beauty · Lifestyle · Queens
-              </span>
+              <img src={logoAsset.url} alt="Glamour & Estilo" className="h-20 sm:h-24 w-auto" />
             </Link>
           </div>
 
           <div className="md:col-span-2">
+            <h4 className="text-[10px] uppercase tracking-[0.28em] mb-4" style={{ color: 'var(--gold)' }}>Secciones</h4>
             <ul className="space-y-2.5 text-[12px] text-white/80">
               {COL1.map((c) => (
                 <li key={c.label}>
@@ -52,18 +55,26 @@ export function SiteFooter() {
           </div>
 
           <div className="md:col-span-2">
+            <h4 className="text-[10px] uppercase tracking-[0.28em] mb-4" style={{ color: 'var(--gold)' }}>Explorar</h4>
             <ul className="space-y-2.5 text-[12px] text-white/80">
               {COL2.map((c) => (
                 <li key={c.label}>
-                  <Link to="/buscar" search={{ q: c.q }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
-                    {c.label}
-                  </Link>
+                  {"to" in c ? (
+                    <Link to={c.to} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                      {c.label}
+                    </Link>
+                  ) : (
+                    <Link to="/buscar" search={{ q: c.q }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                      {c.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
           </div>
 
           <div className="md:col-span-3">
+            <h4 className="text-[10px] uppercase tracking-[0.28em] mb-4" style={{ color: 'var(--gold)' }}>Información</h4>
             <ul className="space-y-2.5 text-[12px] text-white/80">
               {COL3.map((c) => (
                 <li key={c.label}>
