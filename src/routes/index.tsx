@@ -48,44 +48,72 @@ function HomePage() {
       <main className="flex-1">
         <HeroSlider articles={slider} />
 
-        {sections.map((section, idx) => (
-          <section
-            key={section.category.slug}
-            className={`py-16 sm:py-20 ${idx % 2 === 1 ? "bg-secondary" : ""}`}
-          >
-            <div className="mx-auto max-w-7xl px-4">
-              <div className="flex items-end justify-between mb-10 border-b border-border pb-5">
-                <div>
-                  <span className="eyebrow">Sección</span>
-                  <h2 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl text-gold-deep">
+        {sections.map((section, idx) => {
+          const [featured, ...rest] = section.articles;
+          const side = rest.slice(0, 3);
+          const grid = rest.slice(3, 7);
+          const isAlt = idx % 2 === 1;
+          return (
+            <section
+              key={section.category.slug}
+              className={`py-20 sm:py-28 ${isAlt ? "bg-cream" : "bg-background"}`}
+            >
+              <div className="mx-auto max-w-7xl px-4 sm:px-6">
+                {/* Section header — editorial */}
+                <div className="text-center mb-14 sm:mb-20">
+                  <div className="ornament">{section.category.slug.toUpperCase()}</div>
+                  <h2 className="mt-5 font-display font-medium text-5xl sm:text-6xl lg:text-7xl tracking-[-0.02em] text-ink">
                     {section.category.name}
                   </h2>
+                  {section.category.description && (
+                    <p className="mt-4 font-serif-editorial italic text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
+                      {section.category.description}
+                    </p>
+                  )}
+                  <div className="divider-gold mt-8 max-w-xs mx-auto" />
                 </div>
-                <Link
-                  to="/$category"
-                  params={{ category: section.category.slug }}
-                  className="hidden sm:inline-flex items-center gap-2 text-xs uppercase tracking-widest text-foreground/70 hover:text-gold-deep transition-colors"
-                >
-                  Ver todo <ArrowRight size={14} />
-                </Link>
+
+                {/* Magazine layout: featured + side stack */}
+                {featured && (
+                  <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 mb-16">
+                    <div className="lg:col-span-7">
+                      <ArticleCard article={featured} variant="hero" />
+                    </div>
+                    <div className="lg:col-span-5 flex flex-col">
+                      <span className="eyebrow mb-6">Más en {section.category.name}</span>
+                      <div className="space-y-7 divide-y divide-border">
+                        {side.map((a) => (
+                          <div key={a.slug} className="pt-7 first:pt-0">
+                            <ArticleCard article={a} variant="compact" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Secondary grid */}
+                {grid.length > 0 && (
+                  <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 pt-10 border-t border-border">
+                    {grid.map((a) => (
+                      <ArticleCard key={a.slug} article={a} />
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-14 flex justify-center">
+                  <Link
+                    to="/$category"
+                    params={{ category: section.category.slug }}
+                    className="btn-luxe"
+                  >
+                    Ver toda la sección <ArrowRight size={14} />
+                  </Link>
+                </div>
               </div>
-              <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-                {section.articles.map((a) => (
-                  <ArticleCard key={a.slug} article={a} />
-                ))}
-              </div>
-              <div className="mt-8 sm:hidden">
-                <Link
-                  to="/$category"
-                  params={{ category: section.category.slug }}
-                  className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-foreground/70 hover:text-gold-deep"
-                >
-                  Ver todo {section.category.name} <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
-          </section>
-        ))}
+            </section>
+          );
+        })}
 
         <InstagramFeed />
       </main>
