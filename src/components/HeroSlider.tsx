@@ -57,19 +57,23 @@ export function HeroSlider({ articles }: Props) {
                     <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
                   </div>
                   <div className="absolute inset-x-0 bottom-0">
-                    <div className="mx-auto max-w-7xl px-6 sm:px-10 pb-24 sm:pb-32 text-white">
+                    <div className="mx-auto max-w-[1400px] px-6 sm:px-10 pb-24 sm:pb-32 text-white">
                       <div className={`max-w-3xl ${i === selected ? "reveal-up" : ""}`}>
-                        <span className="eyebrow !text-gold-bright">{catLabel}</span>
-                        <h1 className="mt-6 font-display font-medium text-5xl sm:text-7xl lg:text-[5.5rem] leading-[0.98] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700">
+                        <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em]" style={{ color: 'var(--gold-bright)' }}>
+                          Editorial Destacado · {catLabel}
+                        </span>
+                        <h1 className="mt-5 font-display font-medium text-5xl sm:text-7xl lg:text-[5.5rem] leading-[0.98] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase">
                           {article.title}
                         </h1>
-                        <p className="mt-7 font-display italic text-lg sm:text-2xl max-w-2xl text-white/85 line-clamp-2">
+                        <p className="mt-6 text-base sm:text-lg max-w-xl text-white/85 line-clamp-2 leading-relaxed">
                           {article.excerpt}
                         </p>
-                        <div className="mt-9 inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-gold-bright">
-                          <span className="h-px w-10 bg-gold-bright/70" />
-                          Leer la historia
-                        </div>
+                        <span
+                          className="mt-8 inline-flex items-center gap-3 px-7 py-3.5 text-[11px] uppercase tracking-[0.26em] font-semibold text-ink transition-all duration-300 hover:brightness-110"
+                          style={{ background: 'var(--gold)' }}
+                        >
+                          Leer Editorial <ChevronRight size={14} />
+                        </span>
                       </div>
                     </div>
                   </div>
