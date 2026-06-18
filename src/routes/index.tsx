@@ -26,6 +26,7 @@ interface CategorySection {
 const homeQuery = queryOptions({
   queryKey: ["home-articles"],
   queryFn: () => getHomeArticles(),
+  staleTime: 5 * 60 * 1000,
 });
 
 export const Route = createFileRoute("/")({
