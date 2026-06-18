@@ -123,6 +123,8 @@ export function HeroSlider({ articles }: Props) {
         <span>Scroll</span>
         <ArrowDown size={14} className="animate-bounce" />
       </div>
+      </div>
     </section>
   );
 }
+
