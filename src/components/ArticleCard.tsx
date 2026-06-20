@@ -44,7 +44,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
             src={article.cover_image_url}
             alt={article.cover_image_alt ?? article.title}
             loading={priority ? "eager" : "lazy"}
-            className="img-zoom h-full w-full object-cover"
+            className="img-zoom h-full w-full object-cover object-[center_25%]"
             width={1200} height={1500}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent" />
@@ -78,7 +78,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
             src={article.cover_image_url}
             alt={article.cover_image_alt ?? article.title}
             loading="lazy"
-            className="img-zoom h-full w-full object-cover"
+            className="img-zoom h-full w-full object-cover object-[center_25%]"
             width={800} height={600}
           />
         </div>
@@ -110,7 +110,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
             src={article.cover_image_url}
             alt={article.cover_image_alt ?? article.title}
             loading="lazy"
-            className="img-zoom h-full w-full object-cover"
+            className="img-zoom h-full w-full object-cover object-[center_25%]"
             width={240} height={280}
           />
         </div>
@@ -161,7 +161,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
           src={article.cover_image_url}
           alt={article.cover_image_alt ?? article.title}
           loading="lazy"
-          className="img-zoom h-full w-full object-cover"
+          className="img-zoom h-full w-full object-cover object-[center_25%]"
           width={800} height={1000}
         />
       </div>
