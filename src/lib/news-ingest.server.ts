@@ -420,23 +420,39 @@ export async function runIngestion(): Promise<{
         let coverUrl: string | null = null;
         if (item.image && (await isImageReachable(item.image))) {
           coverUrl = item.image;
-        } else {
+        }
+        if (!coverUrl) {
           const og = await fetchOgImage(item.link);
           if (og && (await isImageReachable(og))) coverUrl = og;
         }
 
-        let usedFallback = false;
+        // Strict requirement: only use real images from the official source.
+        // No generic fallback pool — skip the article if no real cover image is available.
         if (!coverUrl) {
-          coverUrl = fallbackCover(source.category_slug, fp);
-          usedFallback = true;
+          skipped++;
+          if (errors.length < 10) errors.push(`no-official-image:${item.title.slice(0, 40)}`);
+          continue;
         }
 
-        // Only enforce unique cover for real source images; fallback pool is shared by design
-        if (!usedFallback) {
-          const { data: dupImg } = await supabaseAdmin
-            .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-          if (dupImg) { skipped++; if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0,40)}`); continue; }
+        // Normalize URL for dedup (strip query string + fragment) to catch CDN variants
+        const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
+
+        // Strict dedup: exact URL match, then normalized base-path match (catches CDN/query variants)
+        const { data: dupExact } = await supabaseAdmin
+          .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
+        let dupImg = dupExact;
+        if (!dupImg) {
+          const { data: dupBase } = await supabaseAdmin
+            .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
+          dupImg = dupBase;
         }
+        if (dupImg) {
+          skipped++;
+          if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0, 40)}`);
+          continue;
+        }
+
+
 
         const title = item.title.slice(0, 200);
         const categoryName = catMap.get(source.category_slug) ?? source.category_slug;

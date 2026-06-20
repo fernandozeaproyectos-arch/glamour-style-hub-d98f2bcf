@@ -32,7 +32,7 @@ export function HeroSlider({ articles }: Props) {
   if (!articles.length) return null;
 
   return (
-    <section className="relative bg-ink overflow-hidden h-[78vh] min-h-[560px] max-h-[760px]">
+    <section className="relative bg-ink overflow-hidden h-[92vh] min-h-[640px] max-h-[860px]">
       <div className="overflow-hidden h-full" ref={emblaRef}>
         <div className="flex h-full">
 
@@ -46,16 +46,17 @@ export function HeroSlider({ articles }: Props) {
                   params={{ slug: article.slug }}
                   className="group block relative h-full"
                 >
-                  <div className="relative h-full w-full editorial-img">
+                  <div className="relative h-full w-full editorial-img bg-ink">
                     <img
                       src={article.cover_image_url}
                       alt={article.cover_image_alt ?? article.title}
                       loading={i === 0 ? "eager" : "lazy"}
-                      className="h-full w-full object-cover"
-                      style={{ objectPosition: "center 22%" }}
+                      className="h-full w-full object-cover object-top"
+                      style={{ objectPosition: "center top" }}
                       width={1920}
                       height={1200}
                     />
+
                     <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/15" />
                     <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
                   </div>
