@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
  * Google News sitemap. Includes only articles from the last 48 hours,
  * per Google News guidelines. Helps articles get indexed quickly.
  */
-export const Route = createFileRoute("/api/public/sitemap-news.xml")({
+export const Route = createFileRoute("/sitemap-news.xml")({
   server: {
     handlers: {
       GET: async () => {
