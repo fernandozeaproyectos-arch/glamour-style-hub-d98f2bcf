@@ -46,7 +46,7 @@ export function TrendingStrip({ articles }: { articles: ArticleCardData[] }) {
                   <span className="text-[9.5px] font-semibold uppercase tracking-[0.26em]" style={{ color: 'var(--gold-bright)' }}>
                     {categoryLabels[a.category_slug] ?? a.category_slug}
                   </span>
-                  <h3 className="mt-2 font-display text-[15px] sm:text-base leading-[1.18] tracking-[-0.005em] line-clamp-3 group-hover:text-gold-bright transition-colors">
+                  <h3 className="mt-2 font-display text-[15px] sm:text-base leading-[1.18] tracking-[-0.005em] line-clamp-3 text-gold-bright transition-colors">
                     {a.title}
                   </h3>
                   <div className="mt-3 text-[9px] tracking-[0.24em] text-white/80">

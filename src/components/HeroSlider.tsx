@@ -63,10 +63,7 @@ export function HeroSlider({ articles }: Props) {
                   <div className="absolute inset-x-0 bottom-0">
                     <div className="mx-auto max-w-[1400px] px-6 sm:px-10 pb-24 sm:pb-32 text-white">
                       <div className={`max-w-3xl ${i === selected ? "reveal-up" : ""}`}>
-                        <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em]" style={{ color: 'var(--gold-bright)' }}>
-                          Editorial Destacado · {catLabel}
-                        </span>
-                        <h1 className="mt-5 font-display font-medium text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] leading-[1.05] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[16ch]">
+                        <h1 className="font-display font-medium text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] leading-[1.05] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[16ch]">
                           {article.title}
                         </h1>
 
@@ -77,7 +74,7 @@ export function HeroSlider({ articles }: Props) {
                           className="mt-8 inline-flex items-center gap-3 px-7 py-3.5 text-[11px] uppercase tracking-[0.26em] font-semibold text-ink transition-all duration-300 hover:brightness-110"
                           style={{ background: 'var(--gold)' }}
                         >
-                          Leer Editorial <ChevronRight size={14} />
+                          Ver más <ChevronRight size={14} />
                         </span>
                       </div>
                     </div>
