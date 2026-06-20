@@ -97,13 +97,16 @@ function ArticlePage() {
           </header>
 
           <div className="mx-auto max-w-5xl px-4">
-            <img
-              src={a.cover_image_url}
-              alt={a.cover_image_alt ?? a.title}
-              className="w-full aspect-[16/10] object-cover shadow-[var(--shadow-luxe)]"
-              width={1920} height={1200}
-            />
+            <div className="w-full bg-ink overflow-hidden shadow-[var(--shadow-luxe)] aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4] max-h-[90vh]">
+              <img
+                src={a.cover_image_url}
+                alt={a.cover_image_alt ?? a.title}
+                className="w-full h-full object-cover object-top"
+                width={1920} height={2400}
+              />
+            </div>
           </div>
+
 
           <div
             className="mx-auto max-w-2xl px-4 py-16 article-prose"
