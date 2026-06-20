@@ -51,7 +51,8 @@ export function HeroSlider({ articles }: Props) {
                       src={article.cover_image_url}
                       alt={article.cover_image_alt ?? article.title}
                       loading={i === 0 ? "eager" : "lazy"}
-                      className={`h-full w-full object-cover ${i === selected ? "ken-burns" : ""}`}
+                      className="h-full w-full object-cover"
+                      style={{ objectPosition: "center 22%" }}
                       width={1920}
                       height={1200}
                     />

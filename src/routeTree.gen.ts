@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TalentoRouteImport } from './routes/talento'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -26,6 +28,16 @@ import { Route as ApiPublicHooksIngestNewsRouteImport } from './routes/api/publi
 const TalentoRoute = TalentoRouteImport.update({
   id: '/talento',
   path: '/talento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapNewsDotxmlRoute = SitemapNewsDotxmlRouteImport.update({
+  id: '/sitemap-news.xml',
+  path: '/sitemap-news.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadRoute = PrivacidadRouteImport.update({
@@ -96,6 +108,8 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
   '/privacidad': typeof PrivacidadRoute
+  '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
@@ -110,6 +124,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
   '/privacidad': typeof PrivacidadRoute
+  '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
@@ -126,6 +142,8 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
   '/privacidad': typeof PrivacidadRoute
+  '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
@@ -142,6 +160,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/buscar'
     | '/privacidad'
+    | '/sitemap-news.xml'
+    | '/sitemap.xml'
     | '/talento'
     | '/articulo/$slug'
     | '/personalidades/$slug'
@@ -156,6 +176,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/buscar'
     | '/privacidad'
+    | '/sitemap-news.xml'
+    | '/sitemap.xml'
     | '/talento'
     | '/articulo/$slug'
     | '/personalidades/$slug'
@@ -171,6 +193,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/buscar'
     | '/privacidad'
+    | '/sitemap-news.xml'
+    | '/sitemap.xml'
     | '/talento'
     | '/articulo/$slug'
     | '/personalidades/$slug'
@@ -187,6 +211,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BuscarRoute: typeof BuscarRoute
   PrivacidadRoute: typeof PrivacidadRoute
+  SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TalentoRoute: typeof TalentoRouteWithChildren
   ArticuloSlugRoute: typeof ArticuloSlugRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
@@ -201,6 +227,20 @@ declare module '@tanstack/react-router' {
       path: '/talento'
       fullPath: '/talento'
       preLoaderRoute: typeof TalentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-news.xml': {
+      id: '/sitemap-news.xml'
+      path: '/sitemap-news.xml'
+      fullPath: '/sitemap-news.xml'
+      preLoaderRoute: typeof SitemapNewsDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidad': {
@@ -319,6 +359,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BuscarRoute: BuscarRoute,
   PrivacidadRoute: PrivacidadRoute,
+  SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TalentoRoute: TalentoRouteWithChildren,
   ArticuloSlugRoute: ArticuloSlugRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
