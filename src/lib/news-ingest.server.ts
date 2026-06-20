@@ -215,11 +215,14 @@ async function generateCoverImage(apiKey: string, prompt: string): Promise<strin
   return null;
 }
 
+// Hosts/patterns that indicate a generic stock image — never use as official cover
+const STOCK_HOST_RE = /(images\.unsplash\.com|images\.pexels\.com|pixabay\.com|istockphoto\.com|gettyimages\.|shutterstock\.com|stock\.adobe\.com)/i;
+
 async function isImageReachable(url: string): Promise<boolean> {
-  // Accept any well-formed http(s) URL; many CDNs block HEAD requests.
-  // Try a GET with range so we don't download the full image.
+  // Reject stock-photo CDNs outright — we only want imagery from the official source.
   try {
     if (!/^https?:\/\//i.test(url)) return false;
+    if (STOCK_HOST_RE.test(url)) return false;
     const res = await fetch(url, {
       method: "GET",
       headers: { Range: "bytes=0-1024", "User-Agent": "Mozilla/5.0 GlamourEstiloBot" },
@@ -229,6 +232,7 @@ async function isImageReachable(url: string): Promise<boolean> {
     return false;
   } catch { return false; }
 }
+
 
 function buildExcerpt(text: string, max = 220): string {
   const clean = text.replace(/\s+/g, " ").trim();
