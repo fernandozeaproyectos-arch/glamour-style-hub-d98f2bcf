@@ -318,6 +318,8 @@ export async function runIngestion(): Promise<{
     fetched += items.length;
     for (const item of items.slice(0, 5)) {
       try {
+        // Spanish-only policy: skip any item whose title looks English.
+        if (looksEnglish(item.title)) { skipped++; if (errors.length < 10) errors.push(`en-skip:${item.title.slice(0,40)}`); continue; }
         const fp = await sha1(item.link);
         const { data: existing } = await supabaseAdmin
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
