@@ -130,6 +130,20 @@ function buildExcerpt(text: string, max = 220): string {
   return (lastDot > 80 ? cut.slice(0, lastDot + 1) : cut).trim() + "…";
 }
 
+// Language gate: reject content that looks English (no Spanish diacritics + many English stopwords).
+const EN_STOPWORDS = /\b(the|and|with|for|from|this|that|your|you|how|why|what|when|where|new|best|of|to|in|on|at|is|are|was|were|been|has|have|will|would|should|could|about|after|before|over|under|like|just|more|most|than|then|here|there|they|their|our|its|her|his|she|he|it|we|us|i|me|my)\b/gi;
+const ES_DIACRITICS = /[áéíóúñ¿¡üÁÉÍÓÚÑÜ]/;
+const ES_WORDS = /\b(el|la|los|las|de|del|y|en|por|para|con|que|es|son|una|uno|este|esta|esto|sobre|entre|así|más|menos|porque|cómo|qué|cuándo|dónde|nuevo|nueva|mejor|según|también|ya|sólo|solo|hoy|ayer|mañana|reina|belleza|moda|pasarela|certamen|alfombra)\b/gi;
+function looksEnglish(text: string): boolean {
+  const t = (text || "").trim();
+  if (!t) return false;
+  if (ES_DIACRITICS.test(t)) return false;
+  const en = (t.match(EN_STOPWORDS) ?? []).length;
+  const es = (t.match(ES_WORDS) ?? []).length;
+  if (es >= 2) return false;
+  return en >= 2;
+}
+
 function buildContentHtml(item: RssItem, sourceName: string): string {
   const text = item.description || "";
   const sentences = text.split(/(?<=[\.\!\?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
@@ -304,6 +318,8 @@ export async function runIngestion(): Promise<{
     fetched += items.length;
     for (const item of items.slice(0, 5)) {
       try {
+        // Spanish-only policy: skip any item whose title looks English.
+        if (looksEnglish(item.title)) { skipped++; if (errors.length < 10) errors.push(`en-skip:${item.title.slice(0,40)}`); continue; }
         const fp = await sha1(item.link);
         const { data: existing } = await supabaseAdmin
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
@@ -319,29 +335,38 @@ export async function runIngestion(): Promise<{
         }
 
         // Strict requirement: only use real images from the official source.
-        // No generic fallback pool — skip the article if no real cover image is available.
+        // Exception: for `certamenes` we allow a curated pageant fallback so
+        // the section is never empty when publishers block og:image scrapes.
+        let usedFallback = false;
         if (!coverUrl) {
-          skipped++;
-          if (errors.length < 10) errors.push(`no-official-image:${item.title.slice(0, 40)}`);
-          continue;
+          if (source.category_slug === "certamenes") {
+            coverUrl = fallbackCover("certamenes", fp);
+            usedFallback = true;
+          } else {
+            skipped++;
+            if (errors.length < 10) errors.push(`no-official-image:${item.title.slice(0, 40)}`);
+            continue;
+          }
         }
 
-        // Normalize URL for dedup (strip query string + fragment) to catch CDN variants
-        const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
+        if (!usedFallback) {
+          // Normalize URL for dedup (strip query string + fragment) to catch CDN variants
+          const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
 
-        // Strict dedup: exact URL match, then normalized base-path match (catches CDN/query variants)
-        const { data: dupExact } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-        let dupImg = dupExact;
-        if (!dupImg) {
-          const { data: dupBase } = await supabaseAdmin
-            .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
-          dupImg = dupBase;
-        }
-        if (dupImg) {
-          skipped++;
-          if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0, 40)}`);
-          continue;
+          // Strict dedup: exact URL match, then normalized base-path match (catches CDN/query variants)
+          const { data: dupExact } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
+          let dupImg = dupExact;
+          if (!dupImg) {
+            const { data: dupBase } = await supabaseAdmin
+              .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
+            dupImg = dupBase;
+          }
+          if (dupImg) {
+            skipped++;
+            if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0, 40)}`);
+            continue;
+          }
         }
 
 
