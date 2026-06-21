@@ -235,8 +235,38 @@ function extractOgImageFromHtml(html: string): string | null {
     const m = html.match(re);
     if (m && /^https?:\/\//i.test(m[1])) return m[1].replace(/&amp;/g, "&");
   }
-  const imgs = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)];
-  for (const m of imgs) {
+  // JSON-LD ImageObject / NewsArticle.image
+  const ldBlocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  for (const b of ldBlocks) {
+    try {
+      const json = JSON.parse(b[1].trim());
+      const nodes = Array.isArray(json) ? json : [json];
+      for (const n of nodes) {
+        const raw = n?.image;
+        const img = typeof raw === "string" ? raw
+          : Array.isArray(raw) ? (typeof raw[0] === "string" ? raw[0] : raw[0]?.url)
+          : raw?.url;
+        if (typeof img === "string" && /^https?:\/\//i.test(img)) return img;
+      }
+    } catch { /* ignore */ }
+  }
+  // <picture><source srcset> — largest candidate
+  const sources = [...html.matchAll(/<source[^>]+srcset=["']([^"']+)["']/gi)];
+  for (const s of sources) {
+    const candidates = s[1].split(",").map((c) => c.trim().split(/\s+/)[0]).filter((u) => /^https?:\/\//i.test(u));
+    if (candidates.length) return candidates[candidates.length - 1].replace(/&amp;/g, "&");
+  }
+  // <img srcset>
+  const imgsSrcset = [...html.matchAll(/<img[^>]+srcset=["']([^"']+)["']/gi)];
+  for (const s of imgsSrcset) {
+    const candidates = s[1].split(",").map((c) => c.trim().split(/\s+/)[0]).filter((u) => /^https?:\/\//i.test(u) && !LOGO_RE.test(u));
+    if (candidates.length) return candidates[candidates.length - 1].replace(/&amp;/g, "&");
+  }
+  // Lazy-loaded / plain <img> inside <article> first, then full page
+  const articleMatch = html.match(/<article[\s\S]*?<\/article>/i);
+  const scope = articleMatch ? articleMatch[0] : html;
+  const lazyAttrs = /<img[^>]+(?:data-src|data-lazy-src|data-original|src)=["']([^"']+)["']/gi;
+  for (const m of [...scope.matchAll(lazyAttrs), ...html.matchAll(lazyAttrs)]) {
     const src = m[1];
     if (/^https?:\/\//i.test(src) && !LOGO_RE.test(src)) return src.replace(/&amp;/g, "&");
   }
