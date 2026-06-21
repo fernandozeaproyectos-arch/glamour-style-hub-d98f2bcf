@@ -43,11 +43,17 @@ function CategoryBlock({ title, section }: { title: string; section?: SectionDat
                 className="vogue-card-img"
                 style={{ aspectRatio: "3 / 2" }}
               >
-                <img
-                  src={hero.cover_image_url}
-                  alt={hero.cover_image_alt ?? hero.title}
-                  loading="lazy"
-                />
+                {hero.cover_image_url && /^https?:\/\//i.test(hero.cover_image_url) ? (
+                  <img
+                    src={hero.cover_image_url}
+                    alt={hero.cover_image_alt ?? hero.title}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-[linear-gradient(135deg,#f7f1e6,#efe6d3)] flex items-center justify-center p-8">
+                    <span className="font-display italic text-ink/60 text-xl text-center line-clamp-4">{hero.title}</span>
+                  </div>
+                )}
               </div>
               <div className="pt-6">
                 <span className="vogue-eyebrow">{title}</span>
