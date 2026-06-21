@@ -355,25 +355,32 @@ export async function runIngestion(): Promise<{
           if (errors.length < 20) errors.push(`short:${totalLen}c:${item.title.slice(0,40)}`);
           continue;
         }
-        // Idioma del cuerpo
-        if (looksEnglish(paragraphs.slice(0, 2).join(" "))) {
-          skipped++; if (errors.length < 20) errors.push(`en-body:${item.title.slice(0,40)}`);
-          continue;
+        // 4. IMAGEN — cascada multi-capa, no bloqueante.
+        //    RSS → og:image / twitter:image / itemprop / link image_src → JSON-LD → srcset → <img>.
+        //    Si todas fallan, se publica con imagen pendiente (cover_image_url = "").
+        let coverUrl: string | null = null;
+        if (item.image && (await isImageReachable(item.image))) coverUrl = item.image;
+        if (!coverUrl && page) {
+          const og = extractOgImageFromHtml(page.html);
+          if (og && (await isImageReachable(og))) coverUrl = og;
+        }
+        const imageStatus: "approved" | "pending" = coverUrl ? "approved" : "pending";
+
+        // 5. Dedup por imagen — solo si tenemos imagen.
+        if (coverUrl) {
+          const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
+          const { data: dupExact } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
+          let dupImg = dupExact;
+          if (!dupImg) {
+            const { data: dupBase } = await supabaseAdmin
+              .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
+            dupImg = dupBase;
+          }
+          if (dupImg) { skipped++; continue; }
         }
 
-        // 6. Dedup por imagen (exact + base url)
-        const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
-        const { data: dupExact } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-        let dupImg = dupExact;
-        if (!dupImg) {
-          const { data: dupBase } = await supabaseAdmin
-            .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
-          dupImg = dupBase;
-        }
-        if (dupImg) { skipped++; continue; }
-
-        // 7. Construir e insertar
+        // 6. Construir e insertar — publicación garantizada si pasa contenido.
         const title = item.title.slice(0, 200);
         const categoryName = catMap.get(source.category_slug) ?? source.category_slug;
         const excerpt = buildExcerpt(paragraphs[0] ?? item.description, 220);
@@ -389,7 +396,7 @@ export async function runIngestion(): Promise<{
           subtitle: null,
           excerpt: excerpt.slice(0, 300) || title,
           content,
-          cover_image_url: coverUrl,
+          cover_image_url: coverUrl ?? "",
           cover_image_alt: title,
           category_slug: source.category_slug,
           source_id: source.id,
@@ -402,6 +409,7 @@ export async function runIngestion(): Promise<{
         });
         if (insertErr) { skipped++; errors.push(`insert: ${insertErr.message}`); continue; }
         inserted++;
+        if (imageStatus === "pending" && errors.length < 20) errors.push(`img-pending:${title.slice(0,40)}`);
       } catch (e) {
         skipped++;
         errors.push(String(e).slice(0, 200));
