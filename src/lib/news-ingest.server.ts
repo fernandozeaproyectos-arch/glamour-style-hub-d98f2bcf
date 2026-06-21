@@ -1,19 +1,22 @@
 /**
- * News ingestion engine.
- * - Fetches RSS feeds from `sources` table
- * - Deduplicates by URL fingerprint
- * - Rewrites article via Lovable AI (original Spanish prose)
- * - Generates a fashion-editorial cover image via Lovable AI when source has none
- * - Inserts into `articles` table
+ * News ingestion engine — STRICT MODE.
  *
- * Cover image is MANDATORY: an article will not be inserted if image generation fails twice.
+ * HARD RULES (do not weaken):
+ * - NO AI for text or images.
+ * - NO fallback images. NO placeholders. NO stock photos.
+ * - Cover image MUST come from the source (RSS media / og:image / first real <img>).
+ *   If no real image is found → the article is rejected.
+ * - Article body MUST be substantial (>= MIN_CONTENT_CHARS). If the RSS only has a
+ *   snippet, we scrape the canonical source page and extract paragraphs from <article>.
+ *   If after scraping we still don't have enough body → rejected.
+ * - Spanish-only.
+ * - Deduplicated by URL fingerprint AND cover image URL.
  */
 import { XMLParser } from "fast-xml-parser";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-// NO-AI POLICY: This ingestion pipeline must NEVER consume AI credits.
-// Content comes from RSS/feeds; cover images come from the source's og:image / RSS media.
-// Do not reintroduce calls to ai.gateway.lovable.dev for text or images.
+const MIN_CONTENT_CHARS = 900; // ~3–6 párrafos reales
+const MIN_PARAGRAPHS = 3;
 
 function slugify(s: string): string {
   return s
@@ -56,17 +59,13 @@ interface RssItem {
 }
 
 function extractImage(item: Record<string, unknown>): string | null {
-  // common RSS image fields
   const enc = item["enclosure"] as { "@_url"?: string; "@_type"?: string } | undefined;
   if (enc?.["@_url"] && (enc["@_type"]?.startsWith("image") ?? true)) return enc["@_url"]!;
-
   const mediaContent = item["media:content"] as { "@_url"?: string } | { "@_url"?: string }[] | undefined;
   if (Array.isArray(mediaContent) && mediaContent[0]?.["@_url"]) return mediaContent[0]["@_url"]!;
   if (mediaContent && !Array.isArray(mediaContent) && mediaContent["@_url"]) return mediaContent["@_url"]!;
-
   const mediaThumb = item["media:thumbnail"] as { "@_url"?: string } | undefined;
   if (mediaThumb?.["@_url"]) return mediaThumb["@_url"]!;
-
   const desc = (item.description as string) ?? "";
   const m = desc.match(/<img[^>]+src=["']([^"']+)["']/i);
   return m ? m[1] : null;
@@ -92,7 +91,7 @@ async function fetchRss(url: string): Promise<RssItem[]> {
       return {
         title: stripHtml(String(it.title ?? "")),
         link: String(link),
-        description: stripHtml(String(fullContent)).slice(0, 4000),
+        description: stripHtml(String(fullContent)).slice(0, 8000),
         pubDate: String(it.pubDate ?? it.published ?? ""),
         image: extractImage(it) ?? (String(fullContent).match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ?? null),
       };
@@ -103,24 +102,23 @@ async function fetchRss(url: string): Promise<RssItem[]> {
   }
 }
 
-// Hosts/patterns that indicate a generic stock image — never use as official cover
-const STOCK_HOST_RE = /(images\.unsplash\.com|images\.pexels\.com|pixabay\.com|istockphoto\.com|gettyimages\.|shutterstock\.com|stock\.adobe\.com)/i;
+// Stock / generic CDNs are blacklisted — they never qualify as "imagen real de la fuente".
+const STOCK_HOST_RE = /(images\.unsplash\.com|unsplash\.com|images\.pexels\.com|pexels\.com|pixabay\.com|istockphoto\.com|gettyimages\.|shutterstock\.com|stock\.adobe\.com|placeholder|placehold\.co|via\.placeholder)/i;
+const LOGO_RE = /(logo|sprite|icon|avatar|1x1|pixel|blank|placeholder|default[-_]?(image|cover|thumb))/i;
 
 async function isImageReachable(url: string): Promise<boolean> {
-  // Reject stock-photo CDNs outright — we only want imagery from the official source.
   try {
     if (!/^https?:\/\//i.test(url)) return false;
     if (STOCK_HOST_RE.test(url)) return false;
+    if (LOGO_RE.test(url)) return false;
     const res = await fetch(url, {
       method: "GET",
       headers: { Range: "bytes=0-1024", "User-Agent": "Mozilla/5.0 GlamourEstiloBot" },
       signal: AbortSignal.timeout(8000),
     });
-    if (res.ok || res.status === 206) return true;
-    return false;
+    return res.ok || res.status === 206;
   } catch { return false; }
 }
-
 
 function buildExcerpt(text: string, max = 220): string {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -130,7 +128,6 @@ function buildExcerpt(text: string, max = 220): string {
   return (lastDot > 80 ? cut.slice(0, lastDot + 1) : cut).trim() + "…";
 }
 
-// Language gate: reject content that looks English (no Spanish diacritics + many English stopwords).
 const EN_STOPWORDS = /\b(the|and|with|for|from|this|that|your|you|how|why|what|when|where|new|best|of|to|in|on|at|is|are|was|were|been|has|have|will|would|should|could|about|after|before|over|under|like|just|more|most|than|then|here|there|they|their|our|its|her|his|she|he|it|we|us|i|me|my)\b/gi;
 const ES_DIACRITICS = /[áéíóúñ¿¡üÁÉÍÓÚÑÜ]/;
 const ES_WORDS = /\b(el|la|los|las|de|del|y|en|por|para|con|que|es|son|una|uno|este|esta|esto|sobre|entre|así|más|menos|porque|cómo|qué|cuándo|dónde|nuevo|nueva|mejor|según|también|ya|sólo|solo|hoy|ayer|mañana|reina|belleza|moda|pasarela|certamen|alfombra)\b/gi;
@@ -144,16 +141,20 @@ function looksEnglish(text: string): boolean {
   return en >= 2;
 }
 
-function buildContentHtml(item: RssItem, sourceName: string): string {
-  const text = item.description || "";
+function buildContentHtml(paragraphs: string[], sourceName: string, link: string): string {
+  const body = paragraphs.filter(Boolean).map((p) => `<p>${p}</p>`).join("\n");
+  const footer = `<p><em>Información reportada originalmente por ${sourceName}. <a href="${link}" target="_blank" rel="noopener noreferrer">Leer la nota completa en la fuente original</a>.</em></p>`;
+  return body + "\n" + footer;
+}
+
+function splitIntoParagraphs(text: string): string[] {
   const sentences = text.split(/(?<=[\.\!\?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
   const paragraphs: string[] = [];
   for (let i = 0; i < sentences.length; i += 3) {
-    paragraphs.push(sentences.slice(i, i + 3).join(" ").trim());
+    const p = sentences.slice(i, i + 3).join(" ").trim();
+    if (p.length > 40) paragraphs.push(p);
   }
-  const body = paragraphs.filter(Boolean).map((p) => `<p>${p}</p>`).join("\n");
-  const footer = `<p><em>Información reportada originalmente por ${sourceName}. <a href="${item.link}" target="_blank" rel="noopener noreferrer">Leer la nota completa en la fuente original</a>.</em></p>`;
-  return body + "\n" + footer;
+  return paragraphs;
 }
 
 function deriveTags(title: string, category: string): string[] {
@@ -176,58 +177,6 @@ function deriveTags(title: string, category: string): string[] {
     if (lower.includes(k) && !base.includes(v)) base.push(v);
   }
   return base.slice(0, 6);
-}
-
-const FALLBACK_POOL: Record<string, string[]> = {
-  belleza: [
-    "https://images.unsplash.com/photo-1522335789203-aaa01eea8e4d?w=1400&q=80",
-    "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=1400&q=80",
-    "https://images.unsplash.com/photo-1503185912284-5271ff81b9a8?w=1400&q=80",
-    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1400&q=80",
-    "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=1400&q=80",
-  ],
-  celebridades: [
-    "https://images.unsplash.com/photo-1522327646852-4e28586a40dd?w=1400&q=80",
-    "https://images.unsplash.com/photo-1492447166138-50c3889fccb1?w=1400&q=80",
-    "https://images.unsplash.com/photo-1496440737103-cd596325d314?w=1400&q=80",
-    "https://images.unsplash.com/photo-1485178575877-1a13bf489dfe?w=1400&q=80",
-  ],
-  certamenes: [
-    "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1400&q=80",
-    "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1400&q=80",
-    "https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=1400&q=80",
-    "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=1400&q=80",
-    "https://images.unsplash.com/photo-1492106087820-71f1a00d2b11?w=1400&q=80",
-    "https://images.unsplash.com/photo-1551803091-e20673f15770?w=1400&q=80",
-    "https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=1400&q=80",
-    "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1400&q=80",
-    "https://images.unsplash.com/photo-1554080353-a576cf803bda?w=1400&q=80",
-    "https://images.unsplash.com/photo-1612722432474-b971cdcea546?w=1400&q=80",
-  ],
-  glamour: [
-    "https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?w=1400&q=80",
-    "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?w=1400&q=80",
-    "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1400&q=80",
-    "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1400&q=80",
-  ],
-  moda: [
-    "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&q=80",
-    "https://images.unsplash.com/photo-1490725263030-1f0521cec8ec?w=1400&q=80",
-    "https://images.unsplash.com/photo-1485518882345-15568b007407?w=1400&q=80",
-    "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1400&q=80",
-    "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1400&q=80",
-  ],
-  turismo: [
-    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1400&q=80",
-    "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1400&q=80",
-    "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1400&q=80",
-  ],
-};
-
-function fallbackCover(category: string, fingerprint: string): string {
-  const pool = FALLBACK_POOL[category] ?? FALLBACK_POOL.glamour;
-  const idx = parseInt(fingerprint.slice(0, 8), 16) % pool.length;
-  return pool[idx];
 }
 
 async function resolveFinalUrl(url: string): Promise<string> {
@@ -253,7 +202,8 @@ async function resolveFinalUrl(url: string): Promise<string> {
   } catch { return url; }
 }
 
-async function fetchOgImage(url: string): Promise<string | null> {
+interface SourcePageData { html: string; finalUrl: string }
+async function fetchSourcePage(url: string): Promise<SourcePageData | null> {
   try {
     const finalUrl = await resolveFinalUrl(url);
     const res = await fetch(finalUrl, {
@@ -262,33 +212,50 @@ async function fetchOgImage(url: string): Promise<string | null> {
         "Accept": "text/html,application/xhtml+xml",
         "Accept-Language": "es-MX,es;q=0.9,en;q=0.5",
       },
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(15000),
       redirect: "follow",
     });
     if (!res.ok) return null;
-    const html = (await res.text()).slice(0, 400000);
-    const patterns = [
-      /<meta[^>]+property=["']og:image:secure_url["'][^>]+content=["']([^"']+)["']/i,
-      /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
-      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
-      /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
-      /<meta[^>]+name=["']twitter:image:src["'][^>]+content=["']([^"']+)["']/i,
-      /<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i,
-      /<meta[^>]+itemprop=["']image["'][^>]+content=["']([^"']+)["']/i,
-    ];
-    for (const re of patterns) {
-      const m = html.match(re);
-      if (m && /^https?:\/\//i.test(m[1])) return m[1].replace(/&amp;/g, "&");
-    }
-    const imgs = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)];
-    for (const m of imgs) {
-      const src = m[1];
-      if (/^https?:\/\//i.test(src) && !/(logo|sprite|icon|avatar|1x1|pixel|blank|placeholder)/i.test(src)) {
-        return src.replace(/&amp;/g, "&");
-      }
-    }
-    return null;
+    const html = (await res.text()).slice(0, 600000);
+    return { html, finalUrl };
   } catch { return null; }
+}
+
+function extractOgImageFromHtml(html: string): string | null {
+  const patterns = [
+    /<meta[^>]+property=["']og:image:secure_url["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+    /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+name=["']twitter:image:src["'][^>]+content=["']([^"']+)["']/i,
+    /<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i,
+    /<meta[^>]+itemprop=["']image["'][^>]+content=["']([^"']+)["']/i,
+  ];
+  for (const re of patterns) {
+    const m = html.match(re);
+    if (m && /^https?:\/\//i.test(m[1])) return m[1].replace(/&amp;/g, "&");
+  }
+  const imgs = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)];
+  for (const m of imgs) {
+    const src = m[1];
+    if (/^https?:\/\//i.test(src) && !LOGO_RE.test(src)) return src.replace(/&amp;/g, "&");
+  }
+  return null;
+}
+
+function extractArticleParagraphs(html: string): string[] {
+  // Prefer <article> body; fall back to entire <body>.
+  const articleMatch = html.match(/<article[\s\S]*?<\/article>/i);
+  const scope = articleMatch ? articleMatch[0] : html;
+  const pMatches = [...scope.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)];
+  const paragraphs: string[] = [];
+  for (const m of pMatches) {
+    const text = stripHtml(m[1]);
+    if (text.length < 60) continue; // skip ui/credit lines
+    if (/^(foto|crédito|credit|tags?:|share|compartir|síguenos|subscribe)/i.test(text)) continue;
+    paragraphs.push(text);
+  }
+  return paragraphs;
 }
 
 export async function runIngestion(): Promise<{
@@ -309,8 +276,7 @@ export async function runIngestion(): Promise<{
   const errors: string[] = [];
   let fetched = 0, inserted = 0, skipped = 0;
 
-  const { data: categories } = await supabaseAdmin
-    .from("categories").select("slug, name");
+  const { data: categories } = await supabaseAdmin.from("categories").select("slug, name");
   const catMap = new Map((categories ?? []).map((c) => [c.slug, c.name]));
 
   for (const source of sources ?? []) {
@@ -318,63 +284,70 @@ export async function runIngestion(): Promise<{
     fetched += items.length;
     for (const item of items.slice(0, 5)) {
       try {
-        // Spanish-only policy: skip any item whose title looks English.
-        if (looksEnglish(item.title)) { skipped++; if (errors.length < 10) errors.push(`en-skip:${item.title.slice(0,40)}`); continue; }
+        // 1. Idioma
+        if (looksEnglish(item.title)) {
+          skipped++; if (errors.length < 20) errors.push(`en-skip:${item.title.slice(0,40)}`);
+          continue;
+        }
+        // 2. Dedup por fingerprint de URL
         const fp = await sha1(item.link);
         const { data: existing } = await supabaseAdmin
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
-        if (existing) { skipped++; if (errors.length < 10) errors.push(`dup-fp:${item.title.slice(0,40)}`); continue; }
+        if (existing) { skipped++; continue; }
 
+        // 3. Scrape la página fuente (necesario para imagen Y para cuerpo completo)
+        const page = await fetchSourcePage(item.link);
+
+        // 4. IMAGEN: rss → og:image → primer <img>. Sin fallback.
         let coverUrl: string | null = null;
-        if (item.image && (await isImageReachable(item.image))) {
-          coverUrl = item.image;
-        }
-        if (!coverUrl) {
-          const og = await fetchOgImage(item.link);
+        if (item.image && (await isImageReachable(item.image))) coverUrl = item.image;
+        if (!coverUrl && page) {
+          const og = extractOgImageFromHtml(page.html);
           if (og && (await isImageReachable(og))) coverUrl = og;
         }
-
-        // Strict requirement: only use real images from the official source.
-        // Exception: for `certamenes` we allow a curated pageant fallback so
-        // the section is never empty when publishers block og:image scrapes.
-        let usedFallback = false;
         if (!coverUrl) {
-          if (source.category_slug === "certamenes") {
-            coverUrl = fallbackCover("certamenes", fp);
-            usedFallback = true;
-          } else {
-            skipped++;
-            if (errors.length < 10) errors.push(`no-official-image:${item.title.slice(0, 40)}`);
-            continue;
-          }
+          skipped++;
+          if (errors.length < 20) errors.push(`no-image:${item.title.slice(0,40)}`);
+          continue;
         }
 
-        if (!usedFallback) {
-          // Normalize URL for dedup (strip query string + fragment) to catch CDN variants
-          const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
-
-          // Strict dedup: exact URL match, then normalized base-path match (catches CDN/query variants)
-          const { data: dupExact } = await supabaseAdmin
-            .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-          let dupImg = dupExact;
-          if (!dupImg) {
-            const { data: dupBase } = await supabaseAdmin
-              .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
-            dupImg = dupBase;
-          }
-          if (dupImg) {
-            skipped++;
-            if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0, 40)}`);
-            continue;
-          }
+        // 5. CUERPO: usar párrafos de la página fuente; si insuficiente, usar descripción RSS.
+        let paragraphs: string[] = [];
+        if (page) paragraphs = extractArticleParagraphs(page.html);
+        const bodyLenFromScrape = paragraphs.join(" ").length;
+        if (bodyLenFromScrape < MIN_CONTENT_CHARS && item.description) {
+          const fromRss = splitIntoParagraphs(item.description);
+          if (fromRss.join(" ").length > bodyLenFromScrape) paragraphs = fromRss;
+        }
+        const totalLen = paragraphs.join(" ").length;
+        if (paragraphs.length < MIN_PARAGRAPHS || totalLen < MIN_CONTENT_CHARS) {
+          skipped++;
+          if (errors.length < 20) errors.push(`short:${totalLen}c:${item.title.slice(0,40)}`);
+          continue;
+        }
+        // Idioma del cuerpo
+        if (looksEnglish(paragraphs.slice(0, 2).join(" "))) {
+          skipped++; if (errors.length < 20) errors.push(`en-body:${item.title.slice(0,40)}`);
+          continue;
         }
 
+        // 6. Dedup por imagen (exact + base url)
+        const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
+        const { data: dupExact } = await supabaseAdmin
+          .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
+        let dupImg = dupExact;
+        if (!dupImg) {
+          const { data: dupBase } = await supabaseAdmin
+            .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
+          dupImg = dupBase;
+        }
+        if (dupImg) { skipped++; continue; }
 
-
+        // 7. Construir e insertar
         const title = item.title.slice(0, 200);
         const categoryName = catMap.get(source.category_slug) ?? source.category_slug;
-        const excerpt = buildExcerpt(item.description, 220);
-        const content = buildContentHtml(item, source.name);
+        const excerpt = buildExcerpt(paragraphs[0] ?? item.description, 220);
+        const content = buildContentHtml(paragraphs, source.name, item.link);
         const baseSlug = slugify(title);
         const slug = `${baseSlug}-${fp.slice(0, 6)}`;
         const wordCount = stripHtml(content).split(/\s+/).length;
