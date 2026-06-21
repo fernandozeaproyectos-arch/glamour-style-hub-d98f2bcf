@@ -337,9 +337,11 @@ export async function runIngestion(): Promise<{
         // Strict requirement: only use real images from the official source.
         // Exception: for `certamenes` we allow a curated pageant fallback so
         // the section is never empty when publishers block og:image scrapes.
+        let usedFallback = false;
         if (!coverUrl) {
           if (source.category_slug === "certamenes") {
             coverUrl = fallbackCover("certamenes", fp);
+            usedFallback = true;
           } else {
             skipped++;
             if (errors.length < 10) errors.push(`no-official-image:${item.title.slice(0, 40)}`);
@@ -347,22 +349,24 @@ export async function runIngestion(): Promise<{
           }
         }
 
-        // Normalize URL for dedup (strip query string + fragment) to catch CDN variants
-        const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
+        if (!usedFallback) {
+          // Normalize URL for dedup (strip query string + fragment) to catch CDN variants
+          const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
 
-        // Strict dedup: exact URL match, then normalized base-path match (catches CDN/query variants)
-        const { data: dupExact } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-        let dupImg = dupExact;
-        if (!dupImg) {
-          const { data: dupBase } = await supabaseAdmin
-            .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
-          dupImg = dupBase;
-        }
-        if (dupImg) {
-          skipped++;
-          if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0, 40)}`);
-          continue;
+          // Strict dedup: exact URL match, then normalized base-path match (catches CDN/query variants)
+          const { data: dupExact } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
+          let dupImg = dupExact;
+          if (!dupImg) {
+            const { data: dupBase } = await supabaseAdmin
+              .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
+            dupImg = dupBase;
+          }
+          if (dupImg) {
+            skipped++;
+            if (errors.length < 10) errors.push(`dup-img:${item.title.slice(0, 40)}`);
+            continue;
+          }
         }
 
 
