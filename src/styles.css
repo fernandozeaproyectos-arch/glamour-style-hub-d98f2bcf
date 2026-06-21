@@ -386,4 +386,94 @@
   }
   .marquee-track { display: inline-flex; gap: 3rem; animation: marquee 42s linear infinite; }
   .marquee-track:hover { animation-play-state: paused; }
+
+  /* ============================================================
+   * VOGUE-INSPIRED EDITORIAL PATTERNS
+   * Section divider + flush-left ALL-CAPS section title +
+   * image-on-top text-below cards. No dark overlays. Minimal radius.
+   * ============================================================ */
+
+  .vogue-section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  @media (min-width: 768px) { .vogue-section { padding-top: 5rem; padding-bottom: 5rem; } }
+
+  .vogue-rule {
+    height: 1px;
+    background: var(--ink);
+    opacity: 0.85;
+    width: 100%;
+    margin-bottom: 1.75rem;
+  }
+
+  .vogue-section-title {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink);
+    line-height: 1;
+    display: inline-block;
+  }
+  @media (min-width: 768px) {
+    .vogue-section-title { font-size: 1.15rem; }
+  }
+
+  .vogue-section-link {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 2px;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .vogue-section-link:hover { color: var(--gold-deep); border-color: var(--gold-deep); }
+
+  /* Tarjeta editorial estilo Vogue: imagen arriba, sin overlay, texto debajo */
+  .vogue-card { display: block; }
+  .vogue-card .vogue-card-img {
+    position: relative;
+    overflow: hidden;
+    background: var(--cream);
+    aspect-ratio: 4 / 5;
+  }
+  .vogue-card .vogue-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
+  }
+  .vogue-card:hover .vogue-card-img img { transform: scale(1.04); }
+
+  .vogue-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .vogue-card-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    transition: color 0.3s;
+  }
+  .vogue-card:hover .vogue-card-title { color: var(--gold-deep); }
+
+  .vogue-meta {
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
 }
+
