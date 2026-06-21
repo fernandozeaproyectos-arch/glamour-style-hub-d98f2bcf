@@ -235,8 +235,38 @@ function extractOgImageFromHtml(html: string): string | null {
     const m = html.match(re);
     if (m && /^https?:\/\//i.test(m[1])) return m[1].replace(/&amp;/g, "&");
   }
-  const imgs = [...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)];
-  for (const m of imgs) {
+  // JSON-LD ImageObject / NewsArticle.image
+  const ldBlocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  for (const b of ldBlocks) {
+    try {
+      const json = JSON.parse(b[1].trim());
+      const nodes = Array.isArray(json) ? json : [json];
+      for (const n of nodes) {
+        const raw = n?.image;
+        const img = typeof raw === "string" ? raw
+          : Array.isArray(raw) ? (typeof raw[0] === "string" ? raw[0] : raw[0]?.url)
+          : raw?.url;
+        if (typeof img === "string" && /^https?:\/\//i.test(img)) return img;
+      }
+    } catch { /* ignore */ }
+  }
+  // <picture><source srcset> — largest candidate
+  const sources = [...html.matchAll(/<source[^>]+srcset=["']([^"']+)["']/gi)];
+  for (const s of sources) {
+    const candidates = s[1].split(",").map((c) => c.trim().split(/\s+/)[0]).filter((u) => /^https?:\/\//i.test(u));
+    if (candidates.length) return candidates[candidates.length - 1].replace(/&amp;/g, "&");
+  }
+  // <img srcset>
+  const imgsSrcset = [...html.matchAll(/<img[^>]+srcset=["']([^"']+)["']/gi)];
+  for (const s of imgsSrcset) {
+    const candidates = s[1].split(",").map((c) => c.trim().split(/\s+/)[0]).filter((u) => /^https?:\/\//i.test(u) && !LOGO_RE.test(u));
+    if (candidates.length) return candidates[candidates.length - 1].replace(/&amp;/g, "&");
+  }
+  // Lazy-loaded / plain <img> inside <article> first, then full page
+  const articleMatch = html.match(/<article[\s\S]*?<\/article>/i);
+  const scope = articleMatch ? articleMatch[0] : html;
+  const lazyAttrs = /<img[^>]+(?:data-src|data-lazy-src|data-original|src)=["']([^"']+)["']/gi;
+  for (const m of [...scope.matchAll(lazyAttrs), ...html.matchAll(lazyAttrs)]) {
     const src = m[1];
     if (/^https?:\/\//i.test(src) && !LOGO_RE.test(src)) return src.replace(/&amp;/g, "&");
   }
@@ -295,21 +325,9 @@ export async function runIngestion(): Promise<{
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
         if (existing) { skipped++; continue; }
 
-        // 3. Scrape la página fuente (necesario para imagen Y para cuerpo completo)
+        // 3. Scrape la página fuente (para imagen Y para cuerpo completo)
         const page = await fetchSourcePage(item.link);
 
-        // 4. IMAGEN: rss → og:image → primer <img>. Sin fallback.
-        let coverUrl: string | null = null;
-        if (item.image && (await isImageReachable(item.image))) coverUrl = item.image;
-        if (!coverUrl && page) {
-          const og = extractOgImageFromHtml(page.html);
-          if (og && (await isImageReachable(og))) coverUrl = og;
-        }
-        if (!coverUrl) {
-          skipped++;
-          if (errors.length < 20) errors.push(`no-image:${item.title.slice(0,40)}`);
-          continue;
-        }
 
         // 5. CUERPO: usar párrafos de la página fuente; si insuficiente, usar descripción RSS.
         let paragraphs: string[] = [];
@@ -325,25 +343,32 @@ export async function runIngestion(): Promise<{
           if (errors.length < 20) errors.push(`short:${totalLen}c:${item.title.slice(0,40)}`);
           continue;
         }
-        // Idioma del cuerpo
-        if (looksEnglish(paragraphs.slice(0, 2).join(" "))) {
-          skipped++; if (errors.length < 20) errors.push(`en-body:${item.title.slice(0,40)}`);
-          continue;
+        // 4. IMAGEN — cascada multi-capa, no bloqueante.
+        //    RSS → og:image / twitter:image / itemprop / link image_src → JSON-LD → srcset → <img>.
+        //    Si todas fallan, se publica con imagen pendiente (cover_image_url = "").
+        let coverUrl: string | null = null;
+        if (item.image && (await isImageReachable(item.image))) coverUrl = item.image;
+        if (!coverUrl && page) {
+          const og = extractOgImageFromHtml(page.html);
+          if (og && (await isImageReachable(og))) coverUrl = og;
+        }
+        const imageStatus: "approved" | "pending" = coverUrl ? "approved" : "pending";
+
+        // 5. Dedup por imagen — solo si tenemos imagen.
+        if (coverUrl) {
+          const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
+          const { data: dupExact } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
+          let dupImg = dupExact;
+          if (!dupImg) {
+            const { data: dupBase } = await supabaseAdmin
+              .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
+            dupImg = dupBase;
+          }
+          if (dupImg) { skipped++; continue; }
         }
 
-        // 6. Dedup por imagen (exact + base url)
-        const normalizedCover = coverUrl.split("?")[0].split("#")[0].toLowerCase();
-        const { data: dupExact } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_url", coverUrl).limit(1).maybeSingle();
-        let dupImg = dupExact;
-        if (!dupImg) {
-          const { data: dupBase } = await supabaseAdmin
-            .from("articles").select("id").ilike("cover_image_url", `${normalizedCover}%`).limit(1).maybeSingle();
-          dupImg = dupBase;
-        }
-        if (dupImg) { skipped++; continue; }
-
-        // 7. Construir e insertar
+        // 6. Construir e insertar — publicación garantizada si pasa contenido.
         const title = item.title.slice(0, 200);
         const categoryName = catMap.get(source.category_slug) ?? source.category_slug;
         const excerpt = buildExcerpt(paragraphs[0] ?? item.description, 220);
@@ -359,7 +384,7 @@ export async function runIngestion(): Promise<{
           subtitle: null,
           excerpt: excerpt.slice(0, 300) || title,
           content,
-          cover_image_url: coverUrl,
+          cover_image_url: coverUrl ?? "",
           cover_image_alt: title,
           category_slug: source.category_slug,
           source_id: source.id,
@@ -372,6 +397,7 @@ export async function runIngestion(): Promise<{
         });
         if (insertErr) { skipped++; errors.push(`insert: ${insertErr.message}`); continue; }
         inserted++;
+        if (imageStatus === "pending" && errors.length < 20) errors.push(`img-pending:${title.slice(0,40)}`);
       } catch (e) {
         skipped++;
         errors.push(String(e).slice(0, 200));

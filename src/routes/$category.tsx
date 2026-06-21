@@ -79,11 +79,17 @@ function CategoryPage() {
                       className="vogue-card group lg:col-span-8 block"
                     >
                       <div className="vogue-card-img" style={{ aspectRatio: "16 / 10" }}>
-                        <img
-                          src={hero.cover_image_url}
-                          alt={hero.cover_image_alt ?? hero.title}
-                          loading="eager"
-                        />
+                        {hero.cover_image_url && /^https?:\/\//i.test(hero.cover_image_url) ? (
+                          <img
+                            src={hero.cover_image_url}
+                            alt={hero.cover_image_alt ?? hero.title}
+                            loading="eager"
+                          />
+                        ) : (
+                          <div className="h-full w-full bg-[linear-gradient(135deg,#f7f1e6,#efe6d3)] flex items-center justify-center p-10">
+                            <span className="font-display italic text-ink/60 text-2xl text-center line-clamp-4">{hero.title}</span>
+                          </div>
+                        )}
                       </div>
                     </a>
                     <div className="lg:col-span-4 lg:pt-4">

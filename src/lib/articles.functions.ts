@@ -5,11 +5,12 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 const ARTICLE_CARD_FIELDS = "slug, title, excerpt, cover_image_url, cover_image_alt, category_slug, published_at, reading_minutes, author";
 
 export const getHomeArticles = createServerFn({ method: "GET" }).handler(async () => {
-  // Top 6 for the hero slider
+  // Top 6 for the hero slider — visual carousel requires a real cover image.
   const { data: slider } = await supabaseAdmin
     .from("articles")
     .select(ARTICLE_CARD_FIELDS)
     .eq("is_published", true)
+    .neq("cover_image_url", "")
     .order("published_at", { ascending: false })
     .limit(6);
 
