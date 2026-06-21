@@ -11,9 +11,9 @@
 import { XMLParser } from "fast-xml-parser";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const AI_GATEWAY = "https://ai.gateway.lovable.dev/v1";
-const TEXT_MODEL = "google/gemini-2.5-flash";
-const IMAGE_MODEL = "google/gemini-2.5-flash-image";
+// NO-AI POLICY: This ingestion pipeline must NEVER consume AI credits.
+// Content comes from RSS/feeds; cover images come from the source's og:image / RSS media.
+// Do not reintroduce calls to ai.gateway.lovable.dev for text or images.
 
 function slugify(s: string): string {
   return s
@@ -101,118 +101,6 @@ async function fetchRss(url: string): Promise<RssItem[]> {
     console.error("RSS fetch failed", url, e);
     return [];
   }
-}
-
-interface RewrittenArticle {
-  title: string;
-  subtitle: string;
-  excerpt: string;
-  content: string;
-  tags: string[];
-  image_prompt: string;
-}
-
-async function rewriteWithAI(
-  apiKey: string,
-  source: RssItem,
-  categoryName: string
-): Promise<RewrittenArticle | null> {
-  const system = `Eres redactor jefe de Glamour & Estilo, una revista digital de lujo en español (estilo Vogue / Harper's Bazaar).
-Reescribes noticias en español neutro, con prosa elegante, editorial, evocativa pero informativa.
-Nunca copias el texto original; lo reinterpretas con voz propia.
-Devuelves SIEMPRE JSON válido con las claves: title, subtitle, excerpt, content, tags, image_prompt.
-- title: máximo 90 caracteres, atractivo, con palabras clave SEO
-- subtitle: bajada de 1 línea, 120-160 caracteres
-- excerpt: 2 frases, 160-220 caracteres, perfecto para meta description
-- content: 4 a 6 párrafos en HTML simple (solo <p>, <h2>, <blockquote>), 500-800 palabras, en español de calidad
-- tags: array de 4-6 etiquetas relevantes en español
-- image_prompt: prompt en inglés para generar una foto editorial fashion-magazine cuadrada 4:5 que ilustre la noticia. Estética Vogue, iluminación cinematográfica, alta moda, sin texto ni logos.`;
-
-  const user = `Categoría: ${categoryName}
-Fuente: ${source.title}
-Resumen original: ${source.description.slice(0, 1200)}
-
-Reescribe esta noticia para Glamour & Estilo y devuelve solo el JSON.`;
-
-  try {
-    const res = await fetch(`${AI_GATEWAY}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: TEXT_MODEL,
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: user },
-        ],
-        response_format: { type: "json_object" },
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
-
-    if (!res.ok) {
-      console.error("AI rewrite failed", res.status, await res.text());
-      return null;
-    }
-    const json = await res.json() as { choices?: { message?: { content?: string } }[] };
-    const text = json.choices?.[0]?.message?.content ?? "";
-    // Extract first {...} block in case the model wraps with prose or fences
-    const match = text.match(/\{[\s\S]*\}/);
-    const cleaned = (match ? match[0] : text).trim();
-    const parsed = JSON.parse(cleaned) as RewrittenArticle;
-    if (!parsed.title || !parsed.content) return null;
-    return parsed;
-  } catch (e) {
-    console.error("AI rewrite exception", e);
-    return null;
-  }
-}
-
-async function generateCoverImage(apiKey: string, prompt: string): Promise<string | null> {
-  // Use Lovable AI Gateway (Gemini image model) — returns base64 image
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetch(`${AI_GATEWAY}/images/generations`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: IMAGE_MODEL,
-          prompt: `${prompt}. Editorial fashion magazine photograph, Vogue style, cinematic lighting, high-end, luxurious, sophisticated. No text, no watermarks, no logos.`,
-          size: "1024x1280",
-        }),
-        signal: AbortSignal.timeout(60000),
-      });
-      if (!res.ok) {
-        console.error("Image gen failed", res.status, (await res.text()).slice(0, 200));
-        continue;
-      }
-      const json = await res.json() as { data?: { b64_json?: string; url?: string }[] };
-      const item = json.data?.[0];
-      if (item?.url) return item.url;
-      if (item?.b64_json) {
-        // Upload to Supabase Storage
-        const bytes = Uint8Array.from(atob(item.b64_json), (c) => c.charCodeAt(0));
-        const path = `covers/${crypto.randomUUID()}.png`;
-        const { error } = await supabaseAdmin.storage
-          .from("article-covers")
-          .upload(path, bytes, { contentType: "image/png", upsert: false });
-        if (error) {
-          console.error("Storage upload failed", error);
-          continue;
-        }
-        const { data: pub } = supabaseAdmin.storage.from("article-covers").getPublicUrl(path);
-        return pub.publicUrl;
-      }
-    } catch (e) {
-      console.error("Image gen exception", e);
-    }
-  }
-  return null;
 }
 
 // Hosts/patterns that indicate a generic stock image — never use as official cover
