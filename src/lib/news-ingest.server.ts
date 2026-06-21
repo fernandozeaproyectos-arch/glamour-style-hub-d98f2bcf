@@ -325,21 +325,9 @@ export async function runIngestion(): Promise<{
           .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
         if (existing) { skipped++; continue; }
 
-        // 3. Scrape la página fuente (necesario para imagen Y para cuerpo completo)
+        // 3. Scrape la página fuente (para imagen Y para cuerpo completo)
         const page = await fetchSourcePage(item.link);
 
-        // 4. IMAGEN: rss → og:image → primer <img>. Sin fallback.
-        let coverUrl: string | null = null;
-        if (item.image && (await isImageReachable(item.image))) coverUrl = item.image;
-        if (!coverUrl && page) {
-          const og = extractOgImageFromHtml(page.html);
-          if (og && (await isImageReachable(og))) coverUrl = og;
-        }
-        if (!coverUrl) {
-          skipped++;
-          if (errors.length < 20) errors.push(`no-image:${item.title.slice(0,40)}`);
-          continue;
-        }
 
         // 5. CUERPO: usar párrafos de la página fuente; si insuficiente, usar descripción RSS.
         let paragraphs: string[] = [];
