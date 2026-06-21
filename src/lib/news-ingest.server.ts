@@ -130,6 +130,20 @@ function buildExcerpt(text: string, max = 220): string {
   return (lastDot > 80 ? cut.slice(0, lastDot + 1) : cut).trim() + "…";
 }
 
+// Language gate: reject content that looks English (no Spanish diacritics + many English stopwords).
+const EN_STOPWORDS = /\b(the|and|with|for|from|this|that|your|you|how|why|what|when|where|new|best|of|to|in|on|at|is|are|was|were|been|has|have|will|would|should|could|about|after|before|over|under|like|just|more|most|than|then|here|there|they|their|our|its|her|his|she|he|it|we|us|i|me|my)\b/gi;
+const ES_DIACRITICS = /[áéíóúñ¿¡üÁÉÍÓÚÑÜ]/;
+const ES_WORDS = /\b(el|la|los|las|de|del|y|en|por|para|con|que|es|son|una|uno|este|esta|esto|sobre|entre|así|más|menos|porque|cómo|qué|cuándo|dónde|nuevo|nueva|mejor|según|también|ya|sólo|solo|hoy|ayer|mañana|reina|belleza|moda|pasarela|certamen|alfombra)\b/gi;
+function looksEnglish(text: string): boolean {
+  const t = (text || "").trim();
+  if (!t) return false;
+  if (ES_DIACRITICS.test(t)) return false;
+  const en = (t.match(EN_STOPWORDS) ?? []).length;
+  const es = (t.match(ES_WORDS) ?? []).length;
+  if (es >= 2) return false;
+  return en >= 2;
+}
+
 function buildContentHtml(item: RssItem, sourceName: string): string {
   const text = item.description || "";
   const sentences = text.split(/(?<=[\.\!\?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
