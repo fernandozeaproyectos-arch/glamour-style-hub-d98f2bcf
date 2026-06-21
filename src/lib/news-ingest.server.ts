@@ -335,11 +335,16 @@ export async function runIngestion(): Promise<{
         }
 
         // Strict requirement: only use real images from the official source.
-        // No generic fallback pool — skip the article if no real cover image is available.
+        // Exception: for `certamenes` we allow a curated pageant fallback so
+        // the section is never empty when publishers block og:image scrapes.
         if (!coverUrl) {
-          skipped++;
-          if (errors.length < 10) errors.push(`no-official-image:${item.title.slice(0, 40)}`);
-          continue;
+          if (source.category_slug === "certamenes") {
+            coverUrl = fallbackCover("certamenes", fp);
+          } else {
+            skipped++;
+            if (errors.length < 10) errors.push(`no-official-image:${item.title.slice(0, 40)}`);
+            continue;
+          }
         }
 
         // Normalize URL for dedup (strip query string + fragment) to catch CDN variants
