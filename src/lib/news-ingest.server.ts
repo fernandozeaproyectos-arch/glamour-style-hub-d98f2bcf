@@ -15,8 +15,8 @@
 import { XMLParser } from "fast-xml-parser";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const MIN_CONTENT_CHARS = 900; // ~3–6 párrafos reales
-const MIN_PARAGRAPHS = 3;
+const MIN_CONTENT_CHARS = 500; // ~2–4 párrafos reales (tolerante a fuentes con scraping limitado)
+const MIN_PARAGRAPHS = 2;
 
 function slugify(s: string): string {
   return s
@@ -179,9 +179,27 @@ function deriveTags(title: string, category: string): string[] {
   return base.slice(0, 6);
 }
 
+function decodeGoogleNewsPayload(url: string): string | null {
+  // URLs como https://news.google.com/rss/articles/CBMi... contienen el URL real
+  // codificado en base64 (formato protobuf). Extraemos el primer http(s):// que aparezca.
+  try {
+    const m = url.match(/\/articles\/([A-Za-z0-9_-]+)/);
+    if (!m) return null;
+    const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(m[1].length / 4) * 4, "=");
+    const bin = atob(b64);
+    const hit = bin.match(/https?:\/\/[^\x00-\x1f"'<>]{8,400}/);
+    if (hit && !/news\.google\.com/i.test(hit[0])) return hit[0];
+    return null;
+  } catch { return null; }
+}
+
 async function resolveFinalUrl(url: string): Promise<string> {
   try {
     if (!/news\.google\.com/i.test(url)) return url;
+    // 1. Decodificar el payload base64 (rápido, sin red).
+    const decoded = decodeGoogleNewsPayload(url);
+    if (decoded) return decoded;
+    // 2. Fallback: seguir redirecciones HTTP.
     const res = await fetch(url, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
@@ -274,15 +292,27 @@ function extractOgImageFromHtml(html: string): string | null {
 }
 
 function extractArticleParagraphs(html: string): string[] {
-  // Prefer <article> body; fall back to entire <body>.
-  const articleMatch = html.match(/<article[\s\S]*?<\/article>/i);
-  const scope = articleMatch ? articleMatch[0] : html;
+  // Prueba contenedores típicos de CMS editoriales en orden de prioridad.
+  const containerPatterns = [
+    /<article[^>]*>([\s\S]*?)<\/article>/i,
+    /<[a-z]+[^>]+itemprop=["']articleBody["'][^>]*>([\s\S]*?)<\/[a-z]+>/i,
+    /<div[^>]+class=["'][^"']*(?:article-body|entry-content|post-content|note-body|story-body|content-body|nota-cuerpo|article__body|c-article-body)[^"']*["'][^>]*>([\s\S]*?)<\/div>/i,
+    /<main[^>]*>([\s\S]*?)<\/main>/i,
+  ];
+  let scope = html;
+  for (const re of containerPatterns) {
+    const m = html.match(re);
+    if (m && m[0].length > 300) { scope = m[0]; break; }
+  }
   const pMatches = [...scope.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)];
   const paragraphs: string[] = [];
+  const seen = new Set<string>();
   for (const m of pMatches) {
     const text = stripHtml(m[1]);
-    if (text.length < 60) continue; // skip ui/credit lines
-    if (/^(foto|crédito|credit|tags?:|share|compartir|síguenos|subscribe)/i.test(text)) continue;
+    if (text.length < 40) continue;
+    if (/^(foto|crédito|credit|tags?:|share|compartir|síguenos|subscribe|publicidad|advertisement|©|copyright|lee también|leer también|te puede interesar)/i.test(text)) continue;
+    if (seen.has(text)) continue;
+    seen.add(text);
     paragraphs.push(text);
   }
   return paragraphs;
@@ -329,13 +359,22 @@ export async function runIngestion(): Promise<{
         const page = await fetchSourcePage(item.link);
 
 
-        // 5. CUERPO: usar párrafos de la página fuente; si insuficiente, usar descripción RSS.
-        let paragraphs: string[] = [];
-        if (page) paragraphs = extractArticleParagraphs(page.html);
-        const bodyLenFromScrape = paragraphs.join(" ").length;
-        if (bodyLenFromScrape < MIN_CONTENT_CHARS && item.description) {
-          const fromRss = splitIntoParagraphs(item.description);
-          if (fromRss.join(" ").length > bodyLenFromScrape) paragraphs = fromRss;
+        // 5. CUERPO: combinamos scraping de la página fuente con la descripción RSS.
+        //    Si el scraping falla (paywall, JS, bot-block) caemos al snippet RSS.
+        const scraped = page ? extractArticleParagraphs(page.html) : [];
+        const fromRss = item.description ? splitIntoParagraphs(item.description) : [];
+        // Preferimos lo que aporte más caracteres; si ambos aportan poco, los unimos.
+        let paragraphs: string[];
+        const scrapedLen = scraped.join(" ").length;
+        const rssLen = fromRss.join(" ").length;
+        if (scrapedLen >= MIN_CONTENT_CHARS) paragraphs = scraped;
+        else if (rssLen >= MIN_CONTENT_CHARS) paragraphs = fromRss;
+        else {
+          // unir, sin duplicar
+          const seen = new Set<string>();
+          paragraphs = [...scraped, ...fromRss].filter((p) => {
+            if (seen.has(p)) return false; seen.add(p); return true;
+          });
         }
         const totalLen = paragraphs.join(" ").length;
         if (paragraphs.length < MIN_PARAGRAPHS || totalLen < MIN_CONTENT_CHARS) {
