@@ -15,7 +15,7 @@
 import { XMLParser } from "fast-xml-parser";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const MIN_CONTENT_CHARS = 500; // ~2–4 párrafos reales (tolerante a fuentes con scraping limitado)
+const MIN_CONTENT_CHARS = 350; // suficiente para una nota corta editorialmente válida
 const MIN_PARAGRAPHS = 2;
 
 function slugify(s: string): string {
