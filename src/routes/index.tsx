@@ -7,7 +7,7 @@ import { type ArticleCardData } from "@/components/ArticleCard";
 import { HeroSlider } from "@/components/HeroSlider";
 import { InstagramFeed } from "@/components/InstagramFeed";
 import { TrendingStrip } from "@/components/TrendingStrip";
-import { PageantsSection } from "@/components/PageantsSection";
+
 import { NewsletterPremium } from "@/components/NewsletterPremium";
 import { TripleCategoryRow } from "@/components/TripleCategoryRow";
 import { VogueCard, VogueSectionHeader } from "@/components/VogueSection";
@@ -71,6 +71,7 @@ function HomePage() {
   const beauty = getSection(sections, "belleza");
   const fashion = getSection(sections, "moda");
   const lifestyle = getSection(sections, "glamour") ?? getSection(sections, "turismo");
+  const pageants = getSection(sections, "certamenes");
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory">
@@ -96,8 +97,23 @@ function HomePage() {
           </section>
         )}
 
-        {/* ESPECIAL CERTÁMENES */}
-        <PageantsSection />
+        {/* ESPECIAL CERTÁMENES — noticias reales, no categorías */}
+        {pageants && pageants.articles.length > 0 && (
+          <section className="vogue-section bg-ivory">
+            <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+              <VogueSectionHeader
+                title="Especial Certámenes"
+                href={{ to: "/$category", params: { category: "certamenes" } }}
+                linkLabel="Ver toda la cobertura"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-10">
+                {pageants.articles.slice(0, 4).map((a) => (
+                  <VogueCard key={a.slug} article={a} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* BLOQUES POR CATEGORÍA: BELLEZA / MODA / ESTILO DE VIDA */}
         <TripleCategoryRow beauty={beauty} fashion={fashion} lifestyle={lifestyle} />
