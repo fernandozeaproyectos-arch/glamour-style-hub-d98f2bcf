@@ -379,7 +379,15 @@ export async function runIngestion(): Promise<{
         const totalLen = paragraphs.join(" ").length;
         if (paragraphs.length < MIN_PARAGRAPHS || totalLen < MIN_CONTENT_CHARS) {
           skipped++;
-          if (errors.length < 20) errors.push(`short:${totalLen}c:${item.title.slice(0,40)}`);
+          if (errors.length < 20) errors.push(`short:${totalLen}c:${source.category_slug}:${item.title.slice(0,40)}`);
+          continue;
+        }
+        // 1b. Validación de idioma sobre el cuerpo ya ensamblado: aunque el título
+        //     parezca neutro, si el cuerpo está en inglés se descarta.
+        const bodySample = paragraphs.join(" ").slice(0, 800);
+        if (looksEnglish(bodySample)) {
+          skipped++;
+          if (errors.length < 20) errors.push(`en-body:${item.title.slice(0,40)}`);
           continue;
         }
         // 4. IMAGEN — cascada multi-capa, no bloqueante.
