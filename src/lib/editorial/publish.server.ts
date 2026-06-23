@@ -140,37 +140,53 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         continue;
       }
 
-      const tryCover = async (url: string | null | undefined): Promise<string | null> => {
+      // Cada candidato pasa por:
+      //   - validación de URL (no stock / no junk / Content-Type image/*)
+      //   - unicidad por URL en BD
+      //   - HUELLA DIGITAL por contenido (SHA-256 de los bytes + ETag):
+      //     dos URLs distintas que sirvan los MISMOS bytes son rechazadas,
+      //     evitando portadas visualmente idénticas con URLs diferentes.
+      const { fingerprintImage } = await import("./image-fingerprint.server");
+
+      interface PickedCover { url: string; hash: string; etag: string | null }
+
+      const tryCover = async (url: string | null | undefined): Promise<PickedCover | null> => {
         const trimmed = (url ?? "").trim();
         if (!trimmed) return null;
         if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return null;
-        // Validación local rápida + remota (Content-Type image/*).
         const check = await validateImageUrl(trimmed);
         if (!check.ok) return null;
-        const { data: clash } = await supabaseAdmin
+        const { data: urlClash } = await supabaseAdmin
           .from("articles").select("id").eq("cover_image_url", trimmed).maybeSingle();
-        if (clash) return null;
-        return trimmed;
+        if (urlClash) return null;
+
+        const fp = await fingerprintImage(trimmed);
+        if (!fp) return null;
+        const { data: hashClash } = await supabaseAdmin
+          .from("articles").select("id").eq("cover_image_hash", fp.hash).maybeSingle();
+        if (hashClash) return null;
+
+        return { url: trimmed, hash: fp.hash, etag: fp.etag };
       };
 
-      let coverImageUrl: string | null = await tryCover(d.coverImageUrl);
+      let picked: PickedCover | null = await tryCover(d.coverImageUrl);
 
-      if (!coverImageUrl && d.sourceUrl) {
+      if (!picked && d.sourceUrl) {
         const { scrapeOgImage } = await import("./sources/og-image.server");
         const og = await scrapeOgImage(d.sourceUrl);
-        coverImageUrl = await tryCover(og);
+        picked = await tryCover(og);
       }
 
-      if (!coverImageUrl) {
+      if (!picked) {
         const candidate = getOfficialCoverForArticle({
           title: d.title,
           category_slug: d.categorySlug,
           tags: d.tags,
         });
-        coverImageUrl = await tryCover(candidate);
+        picked = await tryCover(candidate);
       }
 
-      if (!coverImageUrl) {
+      if (!picked) {
         skipped++;
         reasons.push(`cover-unavailable-unique:${d.title.slice(0, 40)}`);
         continue;
@@ -190,8 +206,10 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         title: d.title.slice(0, 200),
         excerpt: d.excerpt.slice(0, 300) || d.title,
         content: d.contentHtml,
-        cover_image_url: coverImageUrl,
+        cover_image_url: picked.url,
         cover_image_alt: d.coverImageAlt || d.title,
+        cover_image_hash: picked.hash,
+        cover_image_etag: picked.etag,
         category_slug: d.categorySlug,
         source_name: d.sourceName,
         source_url: d.sourceUrl,
