@@ -30,7 +30,10 @@ function formatDate(d: string) {
 }
 
 function hasImage(url: string): boolean {
-  return !!url && /^https?:\/\//i.test(url);
+  if (!url) return false;
+  // Accept absolute http(s) URLs and local bundled/CDN assets
+  // (/assets/..., /__l5e/..., /_build/..., /src/assets/...).
+  return /^(https?:\/\/|\/)/i.test(url);
 }
 
 /** Typographic editorial placeholder when no source image is available.

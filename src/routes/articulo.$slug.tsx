@@ -96,7 +96,7 @@ function ArticlePage() {
             </div>
           </header>
 
-          {a.cover_image_url && /^https?:\/\//i.test(a.cover_image_url) && (
+          {a.cover_image_url && /^(https?:\/\/|\/)/i.test(a.cover_image_url) && (
             <div className="mx-auto max-w-5xl px-4">
               <div className="w-full bg-ink overflow-hidden shadow-[var(--shadow-luxe)] aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4] max-h-[90vh]">
                 <img
