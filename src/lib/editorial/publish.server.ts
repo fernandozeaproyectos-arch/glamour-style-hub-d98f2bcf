@@ -16,7 +16,7 @@
  * coherencia visual completa antes de publicar.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { getOfficialCoverForArticle, isArticleCoverUrlAllowed } from "@/lib/article-images";
+import { getOfficialCoverForArticle } from "@/lib/article-images";
 import type { DraftArticle, PublishResult } from "./types";
 
 function slugify(s: string): string {
