@@ -3,6 +3,13 @@
  * Se usan para generar guías, especiales y rankings sin depender de IA
  * ni de fuentes externas.
  */
+import parisFW from "@/assets/editorial/paris-fashion-week.jpg";
+import milanFW from "@/assets/editorial/milan-fashion-week.jpg";
+import nycFW from "@/assets/editorial/nyc-fashion-week.jpg";
+import missUniverso from "@/assets/editorial/miss-universo.jpg";
+import mexicanaUniversal from "@/assets/editorial/mexicana-universal.jpg";
+import missMundo from "@/assets/editorial/miss-mundo.jpg";
+import missInternational from "@/assets/editorial/miss-international.jpg";
 
 export interface PageantInfo {
   slug: string;
