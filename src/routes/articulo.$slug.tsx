@@ -16,6 +16,7 @@ export const Route = createFileRoute("/articulo/$slug")({
     const a = loaderData?.article;
     if (!a) return { meta: [{ title: "Artículo · Glamour & Estilo" }] };
     const image = getRenderableArticleImage(a);
+    const absoluteImage = image.startsWith("/") ? `https://glamouryestilo.com${image}` : image;
     return {
       meta: [
         { title: `${a.title} · Glamour & Estilo` },
@@ -24,11 +25,11 @@ export const Route = createFileRoute("/articulo/$slug")({
         { property: "og:type", content: "article" },
         { property: "og:title", content: a.title },
         { property: "og:description", content: a.excerpt },
-        { property: "og:image", content: image },
+        { property: "og:image", content: absoluteImage },
         { property: "article:published_time", content: a.published_at },
         { property: "article:section", content: a.category_slug },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:image", content: image },
+        { name: "twitter:image", content: absoluteImage },
       ],
       links: [{ rel: "canonical", href: `/articulo/${a.slug}` }],
       scripts: [
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/articulo/$slug")({
             "@type": "NewsArticle",
             headline: a.title,
             description: a.excerpt,
-            image: [image],
+            image: [absoluteImage],
             datePublished: a.published_at,
             author: { "@type": "Person", name: a.author },
             publisher: {
