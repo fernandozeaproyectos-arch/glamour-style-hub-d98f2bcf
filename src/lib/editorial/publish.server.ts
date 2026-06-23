@@ -126,9 +126,13 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
       }
 
       // ----- Portada ÚNICA y obligatoria (portada = OG = thumb = SEO)
-      // Estricto: cada artículo recibe una imagen totalmente original generada
-      // por IA. Si la generación falla, se intenta un asset oficial SIEMPRE
-      // QUE no esté ya usado por otra noticia (índice único en BD).
+      //
+      // Estrategia (sin IA, sin créditos):
+      //   1. Usar la imagen real que trajo la nota (RSS / generador propio).
+      //   2. Si no es válida, scrapear og:image del medio original.
+      //   3. Como último recurso, un asset oficial que NO esté ya usado por
+      //      otra noticia. Si tampoco hay → se descarta la nota.
+      // Cada paso valida unicidad contra la BD (índice único en cover_image_url).
       const altCheck = validateAlt(d);
       if (!altCheck.ok) {
         skipped++;
@@ -136,35 +140,39 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         continue;
       }
 
-      const { generateUniqueArticleCover } = await import("./cover-generator.server");
-      let coverImageUrl: string | null = await generateUniqueArticleCover({
-        title: d.title,
-        categorySlug: d.categorySlug,
-        tags: d.tags,
-      });
+      const tryCover = async (url: string | null | undefined): Promise<string | null> => {
+        const trimmed = (url ?? "").trim();
+        if (!trimmed) return null;
+        if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return null;
+        // Validación local rápida + remota (Content-Type image/*).
+        const check = await validateImageUrl(trimmed);
+        if (!check.ok) return null;
+        const { data: clash } = await supabaseAdmin
+          .from("articles").select("id").eq("cover_image_url", trimmed).maybeSingle();
+        if (clash) return null;
+        return trimmed;
+      };
+
+      let coverImageUrl: string | null = await tryCover(d.coverImageUrl);
+
+      if (!coverImageUrl && d.sourceUrl) {
+        const { scrapeOgImage } = await import("./sources/og-image.server");
+        const og = await scrapeOgImage(d.sourceUrl);
+        coverImageUrl = await tryCover(og);
+      }
 
       if (!coverImageUrl) {
-        // Fallback: asset oficial NO usado todavía por ningún otro artículo.
         const candidate = getOfficialCoverForArticle({
           title: d.title,
           category_slug: d.categorySlug,
           tags: d.tags,
         });
-        const { data: clash } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_url", candidate).maybeSingle();
-        if (!clash) coverImageUrl = candidate;
+        coverImageUrl = await tryCover(candidate);
       }
 
       if (!coverImageUrl) {
         skipped++;
         reasons.push(`cover-unavailable-unique:${d.title.slice(0, 40)}`);
-        continue;
-      }
-
-      const imgCheck = await validateImageUrl(coverImageUrl);
-      if (!imgCheck.ok) {
-        skipped++;
-        reasons.push(`${imgCheck.reason}:${d.title.slice(0, 40)}`);
         continue;
       }
 
