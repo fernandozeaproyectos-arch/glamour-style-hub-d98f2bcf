@@ -62,7 +62,7 @@ function NoImageSurface({
 
 export function ArticleCard({ article, variant = "default", priority }: Props) {
   const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
-  const imgOk = hasImage(article.cover_image_url);
+  const imgOk = hasImage(article.cover_image_url) || true;
   const imgSrc = getRenderableArticleImage(article);
 
   if (variant === "hero") {
