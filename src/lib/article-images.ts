@@ -53,9 +53,9 @@ export function isArticleCoverUrlAllowed(url: string | null | undefined): boolea
   if (!trimmed) return false;
   if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return false;
 
-  // Portadas locales oficiales deben vivir en el CDN permanente de Lovable.
-  // Las rutas /assets/... del build son inestables para registros guardados en BD.
-  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/__l5e/");
+  // Modo estricto: las portadas de artículos deben ser assets oficiales
+  // permanentes. No se aceptan hotlinks externos ni rutas /assets/... del build.
+  return trimmed.startsWith("/__l5e/");
 }
 
 export function getOfficialCoverForArticle(article: Pick<ArticleImageLike, "title" | "category_slug" | "tags">): string {
