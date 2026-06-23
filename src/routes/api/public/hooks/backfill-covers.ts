@@ -20,6 +20,9 @@ export const Route = createFileRoute("/api/public/hooks/backfill-covers")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { scrapeOgImage } = await import("@/lib/editorial/sources/og-image.server");
+          const { fingerprintImage } = await import(
+            "@/lib/editorial/image-fingerprint.server"
+          );
           const { getOfficialCoverForArticle, isArticleCoverUrlAllowed } = await import(
             "@/lib/article-images"
           );
@@ -31,36 +34,49 @@ export const Route = createFileRoute("/api/public/hooks/backfill-covers")({
             .order("published_at", { ascending: false })
             .limit(BATCH);
 
-          const isUnique = async (url: string): Promise<boolean> => {
-            const { data } = await supabaseAdmin
+          interface Picked { url: string; hash: string; etag: string | null }
+
+          const tryCover = async (url: string | null): Promise<Picked | null> => {
+            if (!url || !isArticleCoverUrlAllowed(url)) return null;
+            const { data: urlClash } = await supabaseAdmin
               .from("articles").select("id").eq("cover_image_url", url).maybeSingle();
-            return !data;
+            if (urlClash) return null;
+            const fp = await fingerprintImage(url);
+            if (!fp) return null;
+            const { data: hashClash } = await supabaseAdmin
+              .from("articles").select("id").eq("cover_image_hash", fp.hash).maybeSingle();
+            if (hashClash) return null;
+            return { url, hash: fp.hash, etag: fp.etag };
           };
 
           const processed: Array<{ id: string; ok: boolean; src?: string }> = [];
           for (const a of pending ?? []) {
-            let chosen: string | null = null;
+            let picked: Picked | null = null;
 
             if (a.source_url) {
               const og = await scrapeOgImage(a.source_url);
-              if (og && isArticleCoverUrlAllowed(og) && (await isUnique(og))) chosen = og;
+              picked = await tryCover(og);
             }
 
-            if (!chosen) {
+            if (!picked) {
               const candidate = getOfficialCoverForArticle({
                 title: a.title,
                 category_slug: a.category_slug,
                 tags: a.tags ?? [],
               });
-              if (await isUnique(candidate)) chosen = candidate;
+              picked = await tryCover(candidate);
             }
 
-            if (chosen) {
+            if (picked) {
               const { error } = await supabaseAdmin
                 .from("articles")
-                .update({ cover_image_url: chosen })
+                .update({
+                  cover_image_url: picked.url,
+                  cover_image_hash: picked.hash,
+                  cover_image_etag: picked.etag,
+                })
                 .eq("id", a.id);
-              processed.push({ id: a.id, ok: !error, src: chosen });
+              processed.push({ id: a.id, ok: !error, src: picked.url });
             } else {
               processed.push({ id: a.id, ok: false });
             }
