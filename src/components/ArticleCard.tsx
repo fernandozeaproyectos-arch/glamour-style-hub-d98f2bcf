@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
   getRenderableArticleImage,
-  isArticleCoverUrlAllowed,
   recoverArticleImage,
 } from "@/lib/article-images";
 
@@ -34,10 +33,6 @@ function formatDate(d: string) {
   });
 }
 
-function hasImage(url: string): boolean {
-  return isArticleCoverUrlAllowed(url);
-}
-
 /** Typographic editorial placeholder when no source image is available.
  *  No generic stock / AI fallback — branded text-only surface. */
 function NoImageSurface({
@@ -62,7 +57,7 @@ function NoImageSurface({
 
 export function ArticleCard({ article, variant = "default", priority }: Props) {
   const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
-  const imgOk = hasImage(article.cover_image_url) || true;
+  const imgOk = true;
   const imgSrc = getRenderableArticleImage(article);
 
   if (variant === "hero") {
