@@ -5,7 +5,7 @@
  * - rechazar contenido < 400 caracteres de texto plano
  * - rechazar fingerprint duplicado
  * - VALIDACIÓN OBLIGATORIA DE IMAGEN (portada / OG / miniatura / SEO):
- *     · URL presente y válida (http(s) o asset local /__l5e/.../ o /_build/)
+ *     · URL presente y válida como asset permanente /__l5e/...
  *     · no es stock genérico (Unsplash, Pexels, Getty, Shutterstock, etc.)
  *     · no es logo, sprite, placeholder o avatar por defecto
  *     · si es http(s): HEAD/GET responde 2xx y Content-Type es image/*
@@ -62,8 +62,7 @@ async function validateImageUrl(url: string): Promise<ImageCheck> {
   if (STOCK_RE.test(trimmed)) return { ok: false, reason: "image-stock" };
   if (JUNK_RE.test(trimmed))  return { ok: false, reason: "image-junk" };
 
-  // Assets locales servidos por el bundler/CDN del proyecto: confianza
-  // estática, no se hace HEAD (el build garantiza su existencia).
+  // Assets permanentes del proyecto: no dependen del hash temporal del build.
   if (isLocalAsset(trimmed)) return { ok: true };
 
   if (!/^https?:\/\//i.test(trimmed)) return { ok: false, reason: "image-bad-scheme" };
