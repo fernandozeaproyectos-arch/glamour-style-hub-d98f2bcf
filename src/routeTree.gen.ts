@@ -23,6 +23,7 @@ import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
 import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
+import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 
 const TalentoRoute = TalentoRouteImport.update({
   id: '/talento',
@@ -94,6 +95,12 @@ const AuthenticatedAdminTalentoRoute =
     path: '/admin/talento',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicHooksEditorialCycleRoute =
+  ApiPublicHooksEditorialCycleRouteImport.update({
+    id: '/api/public/hooks/editorial-cycle',
+    path: '/api/public/hooks/editorial-cycle',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -124,6 +132,7 @@ export interface FileRoutesByTo {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -141,6 +150,7 @@ export interface FileRoutesById {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades/'
     | '/admin/talento'
+    | '/api/public/hooks/editorial-cycle'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades'
     | '/admin/talento'
+    | '/api/public/hooks/editorial-cycle'
   id:
     | '__root__'
     | '/'
@@ -189,6 +201,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades/'
     | '/_authenticated/admin/talento'
+    | '/api/public/hooks/editorial-cycle'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -204,6 +217,7 @@ export interface RootRouteChildren {
   ArticuloSlugRoute: typeof ArticuloSlugRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
+  ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -306,6 +320,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTalentoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/hooks/editorial-cycle': {
+      id: '/api/public/hooks/editorial-cycle'
+      path: '/api/public/hooks/editorial-cycle'
+      fullPath: '/api/public/hooks/editorial-cycle'
+      preLoaderRoute: typeof ApiPublicHooksEditorialCycleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -344,6 +365,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArticuloSlugRoute: ArticuloSlugRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
+  ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
