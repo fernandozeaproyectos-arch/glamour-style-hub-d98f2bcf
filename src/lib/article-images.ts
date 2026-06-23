@@ -22,7 +22,7 @@ export interface ArticleImageLike {
   cover_image_url?: string | null;
 }
 
-const assets = {
+export const EDITORIAL_COVER_IMAGES = {
   londonFW: (londonFWAsset as AssetPointer).url,
   mexicanaUniversal: (mexicanaUniversalAsset as AssetPointer).url,
   milanFW: (milanFWAsset as AssetPointer).url,
@@ -61,25 +61,25 @@ export function isArticleCoverUrlAllowed(url: string | null | undefined): boolea
 export function getOfficialCoverForArticle(article: Pick<ArticleImageLike, "title" | "category_slug" | "tags">): string {
   const text = searchable(article);
 
-  if (text.includes("sao paulo") || text.includes("são paulo")) return assets.saoPauloFW;
-  if (text.includes("london") || text.includes("londres")) return assets.londonFW;
-  if (text.includes("milan") || text.includes("milan")) return assets.milanFW;
-  if (text.includes("new york") || text.includes("nueva york") || text.includes("nyfw")) return assets.nycFW;
-  if (text.includes("paris") || text.includes("fashion week") || text.includes("moda")) return assets.parisFW;
+  if (text.includes("sao paulo") || text.includes("são paulo")) return EDITORIAL_COVER_IMAGES.saoPauloFW;
+  if (text.includes("london") || text.includes("londres")) return EDITORIAL_COVER_IMAGES.londonFW;
+  if (text.includes("milan") || text.includes("milan")) return EDITORIAL_COVER_IMAGES.milanFW;
+  if (text.includes("new york") || text.includes("nueva york") || text.includes("nyfw")) return EDITORIAL_COVER_IMAGES.nycFW;
+  if (text.includes("paris") || text.includes("fashion week") || text.includes("moda")) return EDITORIAL_COVER_IMAGES.parisFW;
 
-  if (text.includes("mexicana universal") || text.includes("miss mexico") || text.includes("miss mexico")) return assets.mexicanaUniversal;
-  if (text.includes("miss mundo") || text.includes("miss world")) return assets.missMundo;
-  if (text.includes("miss international")) return assets.missInternational;
-  if (text.includes("miss grand")) return assets.missGrand;
-  if (text.includes("supranational") || text.includes("supranacional")) return assets.missSupranational;
-  if (text.includes("miss earth") || text.includes("miss tierra")) return assets.missEarth;
-  if (text.includes("miss universo") || text.includes("miss universe") || text.includes("certamen") || text.includes("reina")) return assets.missUniverso;
+  if (text.includes("mexicana universal") || text.includes("miss mexico")) return EDITORIAL_COVER_IMAGES.mexicanaUniversal;
+  if (text.includes("miss mundo") || text.includes("miss world")) return EDITORIAL_COVER_IMAGES.missMundo;
+  if (text.includes("miss international")) return EDITORIAL_COVER_IMAGES.missInternational;
+  if (text.includes("miss grand")) return EDITORIAL_COVER_IMAGES.missGrand;
+  if (text.includes("supranational") || text.includes("supranacional")) return EDITORIAL_COVER_IMAGES.missSupranational;
+  if (text.includes("miss earth") || text.includes("miss tierra")) return EDITORIAL_COVER_IMAGES.missEarth;
+  if (text.includes("miss universo") || text.includes("miss universe") || text.includes("certamen") || text.includes("reina")) return EDITORIAL_COVER_IMAGES.missUniverso;
 
-  if (article.category_slug === "certamenes") return assets.missUniverso;
-  if (article.category_slug === "moda") return assets.parisFW;
-  if (article.category_slug === "belleza") return assets.missUniverso;
-  if (article.category_slug === "celebridades") return assets.mexicanaUniversal;
-  return assets.parisFW;
+  if (article.category_slug === "certamenes") return EDITORIAL_COVER_IMAGES.missUniverso;
+  if (article.category_slug === "moda") return EDITORIAL_COVER_IMAGES.parisFW;
+  if (article.category_slug === "belleza") return EDITORIAL_COVER_IMAGES.missUniverso;
+  if (article.category_slug === "celebridades") return EDITORIAL_COVER_IMAGES.mexicanaUniversal;
+  return EDITORIAL_COVER_IMAGES.parisFW;
 }
 
 export function getRenderableArticleImage(article: ArticleImageLike): string {
