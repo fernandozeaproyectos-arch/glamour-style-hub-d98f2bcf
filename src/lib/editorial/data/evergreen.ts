@@ -3,6 +3,13 @@
  * Se usan para generar guías, especiales y rankings sin depender de IA
  * ni de fuentes externas.
  */
+import parisFW from "@/assets/editorial/paris-fashion-week.jpg";
+import milanFW from "@/assets/editorial/milan-fashion-week.jpg";
+import nycFW from "@/assets/editorial/nyc-fashion-week.jpg";
+import missUniverso from "@/assets/editorial/miss-universo.jpg";
+import mexicanaUniversal from "@/assets/editorial/mexicana-universal.jpg";
+import missMundo from "@/assets/editorial/miss-mundo.jpg";
+import missInternational from "@/assets/editorial/miss-international.jpg";
 
 export interface PageantInfo {
   slug: string;
@@ -27,7 +34,7 @@ export const PAGEANTS: PageantInfo[] = [
       "México ha conquistado la corona en tres ocasiones, con Lupita Jones (1991), Ximena Navarrete (2010) y Andrea Meza (2020).",
       "La edición se transmite anualmente a más de 160 países y es un escaparate clave para la industria de la moda y la belleza latinoamericana.",
     ],
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Miss_Universe_Logo.svg/640px-Miss_Universe_Logo.svg.png",
+    image: missUniverso,
   },
   {
     slug: "mexicana-universal",
@@ -41,7 +48,7 @@ export const PAGEANTS: PageantInfo[] = [
       "Cada estado del país presenta una candidata seleccionada en certámenes estatales previos.",
       "Ha consolidado a México como una de las potencias latinoamericanas en certámenes internacionales.",
     ],
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Mexicana_Universal_logo.png/640px-Mexicana_Universal_logo.png",
+    image: mexicanaUniversal,
   },
   {
     slug: "miss-mundo",
@@ -55,7 +62,7 @@ export const PAGEANTS: PageantInfo[] = [
       "Venezuela, India y Reino Unido lideran el palmarés histórico.",
       "La final integra el desafío 'Beauty with a Purpose' como prueba decisiva.",
     ],
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Miss_World_logo.svg/640px-Miss_World_logo.svg.png",
+    image: missMundo,
   },
   {
     slug: "miss-international",
@@ -69,7 +76,7 @@ export const PAGEANTS: PageantInfo[] = [
       "La edición se realiza tradicionalmente en el Tokyo Dome City Hall.",
       "Cada ganadora se convierte en embajadora de buena voluntad durante un año.",
     ],
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Miss_International_Logo.png/640px-Miss_International_Logo.png",
+    image: missInternational,
   },
 ];
 
@@ -92,7 +99,7 @@ export const FASHION_WEEKS: FashionWeekInfo[] = [
       "La Fédération de la Haute Couture et de la Mode regula el calendario oficial.",
       "Cierra la temporada de las Big Four: Nueva York, Londres, Milán y París.",
     ],
-    image: "https://images.weserv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/4/47/Eiffel_Tower_from_the_Tour_Montparnasse_3%2C_Paris_May_2014.jpg/800px-Eiffel_Tower_from_the_Tour_Montparnasse_3%2C_Paris_May_2014.jpg",
+    image: parisFW,
   },
   {
     slug: "milan-fashion-week",
@@ -104,7 +111,7 @@ export const FASHION_WEEKS: FashionWeekInfo[] = [
       "Los desfiles ocurren en palazzos históricos y espacios industriales reconvertidos.",
       "Es la antesala directa de Paris Fashion Week en el calendario internacional.",
     ],
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Milano_Duomo_2017.jpg/800px-Milano_Duomo_2017.jpg",
+    image: milanFW,
   },
   {
     slug: "nueva-york-fashion-week",
@@ -116,7 +123,7 @@ export const FASHION_WEEKS: FashionWeekInfo[] = [
       "El IMG Fashion Week se celebra principalmente en Spring Studios.",
       "Históricamente da espacio a diseñadores latinoamericanos como Carolina Herrera y Óscar de la Renta.",
     ],
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Manhattan_at_Dusk_by_slonecker.jpg/800px-Manhattan_at_Dusk_by_slonecker.jpg",
+    image: nycFW,
   },
 ];
 
@@ -143,7 +150,7 @@ export const GUIDES: GuideTopic[] = [
       { heading: "Traje típico", body: "Una de las galas más mediáticas. Cada candidata presenta un atuendo inspirado en la identidad cultural de su país. Algunos diseños se convierten en piezas icónicas que se recuerdan durante décadas." },
       { heading: "Gala final", body: "El programa televisado abre con la presentación de las semifinalistas. La competencia se reduce en rondas: traje de baño, traje de gala y preguntas finales. La nueva Miss Universo es coronada por la titular saliente." },
     ],
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Miss_Universe_Logo.svg/640px-Miss_Universe_Logo.svg.png",
+    image: missUniverso,
     tags: ["certamenes", "Miss Universo", "Guía"],
   },
   {
@@ -158,7 +165,7 @@ export const GUIDES: GuideTopic[] = [
       { heading: "Milán", body: "Vuelve la mirada al lujo italiano. Es la temporada en la que Prada, Versace, Gucci, Armani y Dolce & Gabbana fijan el estándar de la temporada para la industria del prêt-à-porter." },
       { heading: "París", body: "Cierra el ciclo con las maisons más influyentes del mundo y las casas de alta costura. Las colecciones presentadas aquí suelen definir el rumbo estético del año." },
     ],
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Eiffel_Tower_from_the_Tour_Montparnasse_3%2C_Paris_May_2014.jpg/800px-Eiffel_Tower_from_the_Tour_Montparnasse_3%2C_Paris_May_2014.jpg",
+    image: parisFW,
     tags: ["moda", "Fashion Week", "Guía"],
   },
 ];
