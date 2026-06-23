@@ -24,6 +24,7 @@ import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
+import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 
 const TalentoRoute = TalentoRouteImport.update({
   id: '/talento',
@@ -101,6 +102,12 @@ const ApiPublicHooksEditorialCycleRoute =
     path: '/api/public/hooks/editorial-cycle',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksBackfillCoversRoute =
+  ApiPublicHooksBackfillCoversRouteImport.update({
+    id: '/api/public/hooks/backfill-covers',
+    path: '/api/public/hooks/backfill-covers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
 }
 export interface FileRoutesByTo {
@@ -132,6 +140,7 @@ export interface FileRoutesByTo {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
 }
 export interface FileRoutesById {
@@ -150,6 +159,7 @@ export interface FileRoutesById {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
 }
 export interface FileRouteTypes {
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades/'
     | '/admin/talento'
+    | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades'
     | '/admin/talento'
+    | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
   id:
     | '__root__'
@@ -201,6 +213,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades/'
     | '/_authenticated/admin/talento'
+    | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
   fileRoutesById: FileRoutesById
 }
@@ -217,6 +230,7 @@ export interface RootRouteChildren {
   ArticuloSlugRoute: typeof ArticuloSlugRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
+  ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
 }
 
@@ -327,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksEditorialCycleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/backfill-covers': {
+      id: '/api/public/hooks/backfill-covers'
+      path: '/api/public/hooks/backfill-covers'
+      fullPath: '/api/public/hooks/backfill-covers'
+      preLoaderRoute: typeof ApiPublicHooksBackfillCoversRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -365,6 +386,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArticuloSlugRoute: ArticuloSlugRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
+  ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
 }
 export const routeTree = rootRouteImport
