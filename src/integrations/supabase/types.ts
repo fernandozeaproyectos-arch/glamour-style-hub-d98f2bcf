@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       articles: {
         Row: {
+          article_type: string
           author: string
           category_slug: string
           content: string
@@ -39,6 +40,7 @@ export type Database = {
           views_count: number
         }
         Insert: {
+          article_type?: string
           author?: string
           category_slug: string
           content: string
@@ -62,6 +64,7 @@ export type Database = {
           views_count?: number
         }
         Update: {
+          article_type?: string
           author?: string
           category_slug?: string
           content?: string
