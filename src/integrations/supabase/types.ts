@@ -21,6 +21,8 @@ export type Database = {
           category_slug: string
           content: string
           cover_image_alt: string | null
+          cover_image_etag: string | null
+          cover_image_hash: string | null
           cover_image_url: string | null
           created_at: string
           excerpt: string
@@ -45,6 +47,8 @@ export type Database = {
           category_slug: string
           content: string
           cover_image_alt?: string | null
+          cover_image_etag?: string | null
+          cover_image_hash?: string | null
           cover_image_url?: string | null
           created_at?: string
           excerpt: string
@@ -69,6 +73,8 @@ export type Database = {
           category_slug?: string
           content?: string
           cover_image_alt?: string | null
+          cover_image_etag?: string | null
+          cover_image_hash?: string | null
           cover_image_url?: string | null
           created_at?: string
           excerpt?: string
