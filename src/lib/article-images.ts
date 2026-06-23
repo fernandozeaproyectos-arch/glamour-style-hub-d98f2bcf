@@ -53,9 +53,11 @@ export function isArticleCoverUrlAllowed(url: string | null | undefined): boolea
   if (!trimmed) return false;
   if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return false;
 
-  // Modo estricto: las portadas de artículos deben ser assets oficiales
-  // permanentes. No se aceptan hotlinks externos ni rutas /assets/... del build.
-  return trimmed.startsWith("/__l5e/");
+  // Permitido: assets permanentes propios o portadas únicas generadas por IA
+  // y servidas desde el bucket público `article-covers` de nuestro backend.
+  if (trimmed.startsWith("/__l5e/")) return true;
+  if (/\/storage\/v1\/object\/public\/article-covers\//.test(trimmed)) return true;
+  return false;
 }
 
 export function getOfficialCoverForArticle(article: Pick<ArticleImageLike, "title" | "category_slug" | "tags">): string {

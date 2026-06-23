@@ -16,7 +16,7 @@
  * coherencia visual completa antes de publicar.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { getOfficialCoverForArticle, isArticleCoverUrlAllowed } from "@/lib/article-images";
+import { getOfficialCoverForArticle } from "@/lib/article-images";
 import type { DraftArticle, PublishResult } from "./types";
 
 function slugify(s: string): string {
@@ -125,32 +125,43 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         continue;
       }
 
-      // ----- Validación obligatoria de imagen (portada = OG = thumb = SEO)
-      // Si una fuente entrega una ruta vacía, rota, temporal o no confiable,
-      // se fuerza una portada oficial del archivo visual propio antes de insertar.
-      let coverImageUrl = isArticleCoverUrlAllowed(d.coverImageUrl)
-        ? d.coverImageUrl.trim()
-        : getOfficialCoverForArticle({
-            title: d.title,
-            category_slug: d.categorySlug,
-            tags: d.tags,
-          });
-
+      // ----- Portada ÚNICA y obligatoria (portada = OG = thumb = SEO)
+      // Estricto: cada artículo recibe una imagen totalmente original generada
+      // por IA. Si la generación falla, se intenta un asset oficial SIEMPRE
+      // QUE no esté ya usado por otra noticia (índice único en BD).
       const altCheck = validateAlt(d);
       if (!altCheck.ok) {
         skipped++;
         reasons.push(`${altCheck.reason}:${d.title.slice(0, 40)}`);
         continue;
       }
-      let imgCheck = await validateImageUrl(coverImageUrl);
-      if (!imgCheck.ok) {
-        coverImageUrl = getOfficialCoverForArticle({
+
+      const { generateUniqueArticleCover } = await import("./cover-generator.server");
+      let coverImageUrl: string | null = await generateUniqueArticleCover({
+        title: d.title,
+        categorySlug: d.categorySlug,
+        tags: d.tags,
+      });
+
+      if (!coverImageUrl) {
+        // Fallback: asset oficial NO usado todavía por ningún otro artículo.
+        const candidate = getOfficialCoverForArticle({
           title: d.title,
           category_slug: d.categorySlug,
           tags: d.tags,
         });
-        imgCheck = await validateImageUrl(coverImageUrl);
+        const { data: clash } = await supabaseAdmin
+          .from("articles").select("id").eq("cover_image_url", candidate).maybeSingle();
+        if (!clash) coverImageUrl = candidate;
       }
+
+      if (!coverImageUrl) {
+        skipped++;
+        reasons.push(`cover-unavailable-unique:${d.title.slice(0, 40)}`);
+        continue;
+      }
+
+      const imgCheck = await validateImageUrl(coverImageUrl);
       if (!imgCheck.ok) {
         skipped++;
         reasons.push(`${imgCheck.reason}:${d.title.slice(0, 40)}`);
