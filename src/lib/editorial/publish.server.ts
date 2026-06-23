@@ -16,6 +16,7 @@
  * coherencia visual completa antes de publicar.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getOfficialCoverForArticle, isArticleCoverUrlAllowed } from "@/lib/article-images";
 import type { DraftArticle, PublishResult } from "./types";
 
 function slugify(s: string): string {
@@ -42,7 +43,7 @@ function stripHtml(html: string): string {
 
 const STOCK_RE = /(unsplash|pexels|pixabay|istockphoto|gettyimages|shutterstock|stock\.adobe|placehold|placeholder|dummyimage|lorempixel|via\.placeholder)/i;
 const JUNK_RE  = /(logo|sprite|favicon|avatar|default[-_]?(image|cover|thumb)|blank|transparent\.gif|1x1)/i;
-const LOCAL_PREFIXES = ["/__l5e/", "/_build/", "/assets/", "/src/assets/"];
+const LOCAL_PREFIXES = ["/__l5e/"];
 
 interface ImageCheck {
   ok: boolean;
@@ -126,13 +127,31 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
       }
 
       // ----- Validación obligatoria de imagen (portada = OG = thumb = SEO)
+      // Si una fuente entrega una ruta vacía, rota, temporal o no confiable,
+      // se fuerza una portada oficial del archivo visual propio antes de insertar.
+      let coverImageUrl = isArticleCoverUrlAllowed(d.coverImageUrl)
+        ? d.coverImageUrl.trim()
+        : getOfficialCoverForArticle({
+            title: d.title,
+            category_slug: d.categorySlug,
+            tags: d.tags,
+          });
+
       const altCheck = validateAlt(d);
       if (!altCheck.ok) {
         skipped++;
         reasons.push(`${altCheck.reason}:${d.title.slice(0, 40)}`);
         continue;
       }
-      const imgCheck = await validateImageUrl(d.coverImageUrl);
+      let imgCheck = await validateImageUrl(coverImageUrl);
+      if (!imgCheck.ok) {
+        coverImageUrl = getOfficialCoverForArticle({
+          title: d.title,
+          category_slug: d.categorySlug,
+          tags: d.tags,
+        });
+        imgCheck = await validateImageUrl(coverImageUrl);
+      }
       if (!imgCheck.ok) {
         skipped++;
         reasons.push(`${imgCheck.reason}:${d.title.slice(0, 40)}`);
@@ -153,7 +172,7 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         title: d.title.slice(0, 200),
         excerpt: d.excerpt.slice(0, 300) || d.title,
         content: d.contentHtml,
-        cover_image_url: d.coverImageUrl,
+        cover_image_url: coverImageUrl,
         cover_image_alt: d.coverImageAlt || d.title,
         category_slug: d.categorySlug,
         source_name: d.sourceName,
