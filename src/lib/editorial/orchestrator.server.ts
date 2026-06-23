@@ -1,10 +1,14 @@
 /**
  * Orquestador del ciclo editorial.
  *
- * 1. Intenta TIPO A (contenido externo verificado).
- * 2. Si quedaron categorías con poco contenido en la última hora, activa
- *    los generadores TIPO B (perfiles, rankings, guías, especiales) para
- *    garantizar continuidad editorial.
+ * FOCO EDITORIAL OBLIGATORIO (90/10):
+ *   · 90% de las notas por ciclo: modelos latinoamericanas y certámenes
+ *     (Miss Universo, Miss Mundo, Miss Grand, Mexicana Universal, etc).
+ *   · 10% de las notas por ciclo: otras categorías (belleza, moda, celebridades).
+ *
+ * 1. Recolecta TIPO A (externo verificado) + TIPO B (generadores propios).
+ * 2. Clasifica cada draft con `isFocusDraft` y aplica la cuota 90/10.
+ * 3. Publica el set ya balanceado por `publishDrafts`.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { collectExternalDrafts } from "./sources/external.server";
@@ -13,9 +17,10 @@ import { collectGuideDrafts } from "./generators/guides.server";
 import { collectSpecialDrafts } from "./generators/specials.server";
 import { collectRankingDrafts } from "./generators/rankings.server";
 import { publishDrafts } from "./publish.server";
+import { enforceFocusQuota, isFocusDraft } from "./focus";
 import type { DraftArticle } from "./types";
 
-const MIN_PER_HOUR = 2; // mínimo de artículos nuevos por ciclo para no quedar vacíos
+const MAX_PER_CYCLE = 10; // tope de publicaciones por ciclo
 
 export async function runEditorialCycle() {
   const startedAt = new Date().toISOString();
@@ -26,41 +31,47 @@ export async function runEditorialCycle() {
     .single();
   const logId = log?.id;
 
-  const allReasons: string[] = [];
-  let totalInserted = 0;
-  let totalSkipped = 0;
+  // Recolecta todo el universo de candidatos en paralelo.
+  const [external, profiles, rankings] = await Promise.all([
+    collectExternalDrafts(),
+    collectProfileDrafts(3),
+    collectRankingDrafts(),
+  ]);
+  const guides = collectGuideDrafts(1);
+  const specials = collectSpecialDrafts(1);
 
-  // FASE A — externo
-  const external = await collectExternalDrafts();
-  const aResult = await publishDrafts(external);
-  totalInserted += aResult.inserted;
-  totalSkipped += aResult.skipped;
-  allReasons.push(...aResult.reasons.map((r) => `A:${r}`));
+  // Prioridad dentro de FOCO: externo-foco → perfiles → rankings → especiales-foco.
+  // Prioridad dentro de OTROS: externo-otros → guías → especiales-otros.
+  const externalFocus = external.filter(isFocusDraft);
+  const externalOther = external.filter((d) => !isFocusDraft(d));
+  const specialsFocus = specials.filter(isFocusDraft);
+  const specialsOther = specials.filter((d) => !isFocusDraft(d));
 
-  // FASE B — propio si el ciclo se queda corto
-  if (totalInserted < MIN_PER_HOUR) {
-    const generated: DraftArticle[] = [
-      ...(await collectProfileDrafts(2)),
-      ...(await collectRankingDrafts()),
-      ...collectGuideDrafts(1),
-      ...collectSpecialDrafts(1),
-    ];
-    const bResult = await publishDrafts(generated);
-    totalInserted += bResult.inserted;
-    totalSkipped += bResult.skipped;
-    allReasons.push(...bResult.reasons.map((r) => `B:${r}`));
-  }
+  const ordered: DraftArticle[] = [
+    ...externalFocus,
+    ...profiles,
+    ...rankings,
+    ...specialsFocus,
+    ...externalOther,
+    ...guides,
+    ...specialsOther,
+  ];
+
+  // Aplica cuota 90/10 antes de publicar.
+  const balanced = enforceFocusQuota(ordered, MAX_PER_CYCLE);
+
+  const result = await publishDrafts(balanced);
 
   if (logId) {
     await supabaseAdmin
       .from("ingestion_logs")
       .update({
         finished_at: new Date().toISOString(),
-        status: totalInserted > 0 ? "completed" : "failed",
+        status: result.inserted > 0 ? "completed" : "failed",
         items_fetched: external.length,
-        items_inserted: totalInserted,
-        items_skipped: totalSkipped,
-        error_message: allReasons.length ? allReasons.slice(0, 6).join(" | ") : null,
+        items_inserted: result.inserted,
+        items_skipped: result.skipped,
+        error_message: result.reasons.length ? result.reasons.slice(0, 6).join(" | ") : null,
       })
       .eq("id", logId);
   }
@@ -69,8 +80,10 @@ export async function runEditorialCycle() {
     startedAt,
     finishedAt: new Date().toISOString(),
     externalFetched: external.length,
-    inserted: totalInserted,
-    skipped: totalSkipped,
-    reasons: allReasons.slice(0, 12),
+    candidates: balanced.length,
+    focusCandidates: balanced.filter(isFocusDraft).length,
+    inserted: result.inserted,
+    skipped: result.skipped,
+    reasons: result.reasons.slice(0, 12),
   };
 }
