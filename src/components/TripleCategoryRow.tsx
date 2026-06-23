@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ArticleCardData } from "./ArticleCard";
 import { VogueCard, VogueSectionHeader } from "./VogueSection";
+import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 
 interface CategoryMeta {
   slug: string;
@@ -22,6 +23,7 @@ interface TripleProps {
 function CategoryBlock({ title, section }: { title: string; section?: SectionData }) {
   if (!section || !section.articles.length) return null;
   const [hero, ...rest] = section.articles.slice(0, 4);
+  const heroImg = getRenderableArticleImage(hero);
 
   return (
     <section className="vogue-section bg-ivory">
@@ -43,17 +45,12 @@ function CategoryBlock({ title, section }: { title: string; section?: SectionDat
                 className="vogue-card-img"
                 style={{ aspectRatio: "3 / 2" }}
               >
-                {hero.cover_image_url && /^https?:\/\//i.test(hero.cover_image_url) ? (
-                  <img
-                    src={hero.cover_image_url}
-                    alt={hero.cover_image_alt ?? hero.title}
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-[linear-gradient(135deg,#f7f1e6,#efe6d3)] flex items-center justify-center p-8">
-                    <span className="font-display italic text-ink/60 text-xl text-center line-clamp-4">{hero.title}</span>
-                  </div>
-                )}
+                <img
+                  src={heroImg}
+                  alt={hero.cover_image_alt ?? hero.title}
+                  loading="lazy"
+                  onError={(event) => recoverArticleImage(event.currentTarget, hero)}
+                />
               </div>
               <div className="pt-6">
                 <span className="vogue-eyebrow">{title}</span>
