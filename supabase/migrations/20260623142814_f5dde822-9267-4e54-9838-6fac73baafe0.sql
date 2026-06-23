@@ -1,0 +1,2 @@
+ALTER TABLE public.articles ADD COLUMN IF NOT EXISTS article_type text NOT NULL DEFAULT 'external' CHECK (article_type IN ('external','profile','ranking','guide','special'));
+CREATE INDEX IF NOT EXISTS idx_articles_type_published ON public.articles (article_type, published_at DESC);
