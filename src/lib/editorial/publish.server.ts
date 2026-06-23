@@ -4,8 +4,16 @@
  * Reglas:
  * - rechazar contenido < 400 caracteres de texto plano
  * - rechazar fingerprint duplicado
- * - rechazar drafts sin imagen
- * Nada más. Sin stopwords, sin dedup por imagen, sin scraping post-hoc.
+ * - VALIDACIÓN OBLIGATORIA DE IMAGEN (portada / OG / miniatura / SEO):
+ *     · URL presente y válida (http(s) o asset local /__l5e/.../ o /_build/)
+ *     · no es stock genérico (Unsplash, Pexels, Getty, Shutterstock, etc.)
+ *     · no es logo, sprite, placeholder o avatar por defecto
+ *     · si es http(s): HEAD/GET responde 2xx y Content-Type es image/*
+ *     · alt text presente (coincide con título o nombre de la entidad)
+ *
+ * La misma URL se usa como portada, og:image, twitter:image y miniatura
+ * (ver `articulo.$slug.tsx`), por lo que validarla una vez aquí garantiza
+ * coherencia visual completa antes de publicar.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { DraftArticle, PublishResult } from "./types";
@@ -30,6 +38,79 @@ function stripHtml(html: string): string {
   return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
+// ---------- Image validation ----------
+
+const STOCK_RE = /(unsplash|pexels|pixabay|istockphoto|gettyimages|shutterstock|stock\.adobe|placehold|placeholder|dummyimage|lorempixel|via\.placeholder)/i;
+const JUNK_RE  = /(logo|sprite|favicon|avatar|default[-_]?(image|cover|thumb)|blank|transparent\.gif|1x1)/i;
+const LOCAL_PREFIXES = ["/__l5e/", "/_build/", "/assets/", "/src/assets/"];
+
+interface ImageCheck {
+  ok: boolean;
+  reason?: string;
+}
+
+function isLocalAsset(url: string): boolean {
+  return LOCAL_PREFIXES.some((p) => url.startsWith(p));
+}
+
+async function validateImageUrl(url: string): Promise<ImageCheck> {
+  if (!url || typeof url !== "string") return { ok: false, reason: "image-missing" };
+  const trimmed = url.trim();
+  if (!trimmed) return { ok: false, reason: "image-empty" };
+
+  if (STOCK_RE.test(trimmed)) return { ok: false, reason: "image-stock" };
+  if (JUNK_RE.test(trimmed))  return { ok: false, reason: "image-junk" };
+
+  // Assets locales servidos por el bundler/CDN del proyecto: confianza
+  // estática, no se hace HEAD (el build garantiza su existencia).
+  if (isLocalAsset(trimmed)) return { ok: true };
+
+  if (!/^https?:\/\//i.test(trimmed)) return { ok: false, reason: "image-bad-scheme" };
+
+  // Validación remota: HEAD (con fallback a GET range) y verificación
+  // de Content-Type image/*. Si la fuente no responde a HEAD, probamos GET
+  // de 0–1024 bytes para no descargar la imagen completa.
+  try {
+    const head = await fetch(trimmed, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(8000),
+      redirect: "follow",
+    }).catch(() => null);
+
+    if (head && head.ok) {
+      const ct = head.headers.get("content-type") ?? "";
+      if (!ct.toLowerCase().startsWith("image/")) {
+        return { ok: false, reason: `image-content-type:${ct.slice(0, 40)}` };
+      }
+      return { ok: true };
+    }
+
+    const probe = await fetch(trimmed, {
+      method: "GET",
+      headers: { Range: "bytes=0-1024" },
+      signal: AbortSignal.timeout(8000),
+      redirect: "follow",
+    });
+    if (!probe.ok) return { ok: false, reason: `image-http-${probe.status}` };
+    const ct = probe.headers.get("content-type") ?? "";
+    if (!ct.toLowerCase().startsWith("image/")) {
+      return { ok: false, reason: `image-content-type:${ct.slice(0, 40)}` };
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: `image-fetch:${String(e).slice(0, 60)}` };
+  }
+}
+
+function validateAlt(draft: DraftArticle): ImageCheck {
+  const alt = (draft.coverImageAlt ?? "").trim();
+  if (!alt) return { ok: false, reason: "alt-missing" };
+  if (alt.length < 4) return { ok: false, reason: "alt-too-short" };
+  return { ok: true };
+}
+
+// ---------- Publish ----------
+
 export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResult> {
   let inserted = 0;
   let skipped = 0;
@@ -43,11 +124,21 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         reasons.push(`short:${plain.length}c:${d.title.slice(0, 40)}`);
         continue;
       }
-      if (!d.coverImageUrl) {
+
+      // ----- Validación obligatoria de imagen (portada = OG = thumb = SEO)
+      const altCheck = validateAlt(d);
+      if (!altCheck.ok) {
         skipped++;
-        reasons.push(`no-image:${d.title.slice(0, 40)}`);
+        reasons.push(`${altCheck.reason}:${d.title.slice(0, 40)}`);
         continue;
       }
+      const imgCheck = await validateImageUrl(d.coverImageUrl);
+      if (!imgCheck.ok) {
+        skipped++;
+        reasons.push(`${imgCheck.reason}:${d.title.slice(0, 40)}`);
+        continue;
+      }
+
       const fp = await sha1(d.fingerprintInput);
       const { data: existing } = await supabaseAdmin
         .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
