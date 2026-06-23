@@ -4,18 +4,20 @@
  * ni de fuentes externas. Toda la información es verificable y se
  * mantiene actualizada con cada revisión editorial del repositorio.
  */
-import parisFW from "@/assets/editorial/paris-fashion-week.jpg";
-import milanFW from "@/assets/editorial/milan-fashion-week.jpg";
-import nycFW from "@/assets/editorial/nyc-fashion-week.jpg";
-import londonFW from "@/assets/editorial/london-fashion-week.jpg";
-import saoPauloFW from "@/assets/editorial/sao-paulo-fashion-week.jpg";
-import missUniverso from "@/assets/editorial/miss-universo.jpg";
-import mexicanaUniversal from "@/assets/editorial/mexicana-universal.jpg";
-import missMundo from "@/assets/editorial/miss-mundo.jpg";
-import missInternational from "@/assets/editorial/miss-international.jpg";
-import missGrand from "@/assets/editorial/miss-grand.jpg";
-import missSupranational from "@/assets/editorial/miss-supranational.jpg";
-import missEarth from "@/assets/editorial/miss-earth.jpg";
+import { EDITORIAL_COVER_IMAGES } from "@/lib/article-images";
+
+const parisFW = EDITORIAL_COVER_IMAGES.parisFW;
+const milanFW = EDITORIAL_COVER_IMAGES.milanFW;
+const nycFW = EDITORIAL_COVER_IMAGES.nycFW;
+const londonFW = EDITORIAL_COVER_IMAGES.londonFW;
+const saoPauloFW = EDITORIAL_COVER_IMAGES.saoPauloFW;
+const missUniverso = EDITORIAL_COVER_IMAGES.missUniverso;
+const mexicanaUniversal = EDITORIAL_COVER_IMAGES.mexicanaUniversal;
+const missMundo = EDITORIAL_COVER_IMAGES.missMundo;
+const missInternational = EDITORIAL_COVER_IMAGES.missInternational;
+const missGrand = EDITORIAL_COVER_IMAGES.missGrand;
+const missSupranational = EDITORIAL_COVER_IMAGES.missSupranational;
+const missEarth = EDITORIAL_COVER_IMAGES.missEarth;
 
 export interface PageantInfo {
   slug: string;
