@@ -1,0 +1,1 @@
+DELETE FROM public.articles WHERE article_type IN ('guide','special') AND (cover_image_url LIKE '%wikipedia%' OR cover_image_url LIKE '%weserv%');
