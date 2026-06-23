@@ -53,10 +53,14 @@ export function isArticleCoverUrlAllowed(url: string | null | undefined): boolea
   if (!trimmed) return false;
   if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return false;
 
-  // Permitido: assets permanentes propios o portadas únicas generadas por IA
-  // y servidas desde el bucket público `article-covers` de nuestro backend.
+  // Permitidos:
+  //  - assets permanentes propios (/__l5e/...)
+  //  - bucket público de portadas (article-covers)
+  //  - cualquier imagen remota https (la portada real de la nota en su medio)
   if (trimmed.startsWith("/__l5e/")) return true;
   if (/\/storage\/v1\/object\/public\/article-covers\//.test(trimmed)) return true;
+  if (/^https?:\/\//i.test(trimmed) && /\.(jpe?g|png|webp|avif|gif)(\?|$)/i.test(trimmed)) return true;
+  if (/^https?:\/\//i.test(trimmed)) return true; // muchos CDNs sirven imágenes sin extensión
   return false;
 }
 
