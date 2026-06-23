@@ -1,4 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import {
+  getRenderableArticleImage,
+  recoverArticleImage,
+} from "@/lib/article-images";
 
 export interface ArticleCardData {
   slug: string;
@@ -29,13 +33,6 @@ function formatDate(d: string) {
   });
 }
 
-function hasImage(url: string): boolean {
-  if (!url) return false;
-  // Accept absolute http(s) URLs and local bundled/CDN assets
-  // (/assets/..., /__l5e/..., /_build/..., /src/assets/...).
-  return /^(https?:\/\/|\/)/i.test(url);
-}
-
 /** Typographic editorial placeholder when no source image is available.
  *  No generic stock / AI fallback — branded text-only surface. */
 function NoImageSurface({
@@ -60,7 +57,8 @@ function NoImageSurface({
 
 export function ArticleCard({ article, variant = "default", priority }: Props) {
   const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
-  const imgOk = hasImage(article.cover_image_url);
+  const imgOk = true;
+  const imgSrc = getRenderableArticleImage(article);
 
   if (variant === "hero") {
     return (
@@ -72,9 +70,10 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
         <div className="aspect-[4/5] editorial-img overflow-hidden">
           {imgOk ? (
             <img
-              src={article.cover_image_url}
+              src={imgSrc}
               alt={article.cover_image_alt ?? article.title}
               loading={priority ? "eager" : "lazy"}
+              onError={(event) => recoverArticleImage(event.currentTarget, article)}
               className="img-zoom h-full w-full object-cover object-top"
               width={1200} height={1500}
             />
@@ -110,9 +109,10 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
         <div className="aspect-[4/3] editorial-img rounded-l-[20px] overflow-hidden">
           {imgOk ? (
             <img
-              src={article.cover_image_url}
+              src={imgSrc}
               alt={article.cover_image_alt ?? article.title}
               loading="lazy"
+              onError={(event) => recoverArticleImage(event.currentTarget, article)}
               className="img-zoom h-full w-full object-cover object-top"
               width={800} height={600}
             />
@@ -146,9 +146,10 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
         <div className="w-28 h-32 shrink-0 editorial-img rounded-[14px] overflow-hidden">
           {imgOk ? (
             <img
-              src={article.cover_image_url}
+              src={imgSrc}
               alt={article.cover_image_alt ?? article.title}
               loading="lazy"
+              onError={(event) => recoverArticleImage(event.currentTarget, article)}
               className="img-zoom h-full w-full object-cover object-top"
               width={240} height={280}
             />
@@ -203,9 +204,10 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
       <div className="aspect-[4/5] editorial-img overflow-hidden">
         {imgOk ? (
           <img
-            src={article.cover_image_url}
+            src={imgSrc}
             alt={article.cover_image_alt ?? article.title}
             loading="lazy"
+            onError={(event) => recoverArticleImage(event.currentTarget, article)}
             className="img-zoom h-full w-full object-cover object-top"
             width={800} height={1000}
           />

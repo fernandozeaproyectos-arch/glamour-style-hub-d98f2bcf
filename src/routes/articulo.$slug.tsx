@@ -4,6 +4,7 @@ import { getArticleBySlug } from "@/lib/articles.functions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ArticleCard, type ArticleCardData } from "@/components/ArticleCard";
+import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 
 const articleQuery = (slug: string) => queryOptions({
   queryKey: ["article", slug],
@@ -14,6 +15,8 @@ export const Route = createFileRoute("/articulo/$slug")({
   head: ({ loaderData }: { loaderData?: { article?: any } }) => {
     const a = loaderData?.article;
     if (!a) return { meta: [{ title: "Artículo · Glamour & Estilo" }] };
+    const image = getRenderableArticleImage(a);
+    const absoluteImage = image.startsWith("/") ? `https://glamouryestilo.com${image}` : image;
     return {
       meta: [
         { title: `${a.title} · Glamour & Estilo` },
@@ -22,11 +25,11 @@ export const Route = createFileRoute("/articulo/$slug")({
         { property: "og:type", content: "article" },
         { property: "og:title", content: a.title },
         { property: "og:description", content: a.excerpt },
-        { property: "og:image", content: a.cover_image_url },
+        { property: "og:image", content: absoluteImage },
         { property: "article:published_time", content: a.published_at },
         { property: "article:section", content: a.category_slug },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:image", content: a.cover_image_url },
+        { name: "twitter:image", content: absoluteImage },
       ],
       links: [{ rel: "canonical", href: `/articulo/${a.slug}` }],
       scripts: [
@@ -37,7 +40,7 @@ export const Route = createFileRoute("/articulo/$slug")({
             "@type": "NewsArticle",
             headline: a.title,
             description: a.excerpt,
-            image: [a.cover_image_url],
+            image: [absoluteImage],
             datePublished: a.published_at,
             author: { "@type": "Person", name: a.author },
             publisher: {
@@ -69,6 +72,7 @@ function ArticlePage() {
   const { data } = useSuspenseQuery(articleQuery(slug));
   const a = data.article!;
   const related = data.related as ArticleCardData[];
+  const coverImage = getRenderableArticleImage(a);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -96,12 +100,13 @@ function ArticlePage() {
             </div>
           </header>
 
-          {a.cover_image_url && /^(https?:\/\/|\/)/i.test(a.cover_image_url) && (
+          {coverImage && (
             <div className="mx-auto max-w-5xl px-4">
               <div className="w-full bg-ink overflow-hidden shadow-[var(--shadow-luxe)] aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4] max-h-[90vh]">
                 <img
-                  src={a.cover_image_url}
+                  src={coverImage}
                   alt={a.cover_image_alt ?? a.title}
+                  onError={(event) => recoverArticleImage(event.currentTarget, a)}
                   className="w-full h-full object-cover object-top"
                   width={1920} height={2400}
                 />

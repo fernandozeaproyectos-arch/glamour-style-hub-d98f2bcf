@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { ArticleCardData } from "./ArticleCard";
+import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 
 const categoryLabels: Record<string, string> = {
   moda: "Moda",
@@ -58,6 +59,7 @@ export function VogueCard({
   showAuthor = true,
 }: VogueCardProps) {
   const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
+  const imgSrc = getRenderableArticleImage(article);
   const titleSize =
     size === "lg"
       ? "text-2xl sm:text-[26px]"
@@ -72,17 +74,12 @@ export function VogueCard({
       className="vogue-card group"
     >
       <div className="vogue-card-img">
-        {article.cover_image_url && /^https?:\/\//i.test(article.cover_image_url) ? (
-          <img
-            src={article.cover_image_url}
-            alt={article.cover_image_alt ?? article.title}
-            loading="lazy"
-          />
-        ) : (
-          <div className="h-full w-full bg-[linear-gradient(135deg,#f7f1e6,#efe6d3)] flex items-center justify-center p-6">
-            <span className="font-display italic text-ink/55 text-center text-lg line-clamp-4">{article.title}</span>
-          </div>
-        )}
+        <img
+          src={imgSrc}
+          alt={article.cover_image_alt ?? article.title}
+          loading="lazy"
+          onError={(event) => recoverArticleImage(event.currentTarget, article)}
+        />
       </div>
       <div className="pt-5">
         <span className="vogue-eyebrow">{catLabel}</span>

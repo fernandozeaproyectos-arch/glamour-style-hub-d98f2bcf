@@ -1,8 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getRenderableArticleImage } from "@/lib/article-images";
 
 const ARTICLE_CARD_FIELDS = "slug, title, excerpt, cover_image_url, cover_image_alt, category_slug, published_at, reading_minutes, author";
+
+function normalizeArticleCover<T extends { title: string; category_slug?: string | null; tags?: string[] | null; cover_image_url?: string | null; cover_image_alt?: string | null }>(article: T): T {
+  const cover = getRenderableArticleImage(article);
+  return {
+    ...article,
+    cover_image_url: cover,
+    cover_image_alt: article.cover_image_alt || article.title,
+  };
+}
 
 export const getHomeArticles = createServerFn({ method: "GET" }).handler(async () => {
   // Top 6 for the hero slider — visual carousel requires a real cover image.
@@ -37,8 +47,10 @@ export const getHomeArticles = createServerFn({ method: "GET" }).handler(async (
   );
 
   return {
-    slider: slider ?? [],
-    sections: perCategory.filter((s) => s.articles.length > 0),
+    slider: (slider ?? []).map(normalizeArticleCover),
+    sections: perCategory
+      .map((s) => ({ ...s, articles: s.articles.map(normalizeArticleCover) }))
+      .filter((s) => s.articles.length > 0),
   };
 });
 
@@ -63,7 +75,7 @@ export const getArticlesByCategory = createServerFn({ method: "GET" })
       .order("published_at", { ascending: false })
       .limit(36);
 
-    return { category, articles: articles ?? [] };
+    return { category, articles: (articles ?? []).map(normalizeArticleCover) };
   });
 
 export const getArticleBySlug = createServerFn({ method: "GET" })
@@ -79,6 +91,7 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
       .maybeSingle();
 
     if (!article) return { article: null, related: [] };
+    const normalizedArticle = normalizeArticleCover(article);
 
     // Increment views (fire & forget)
     await supabaseAdmin
@@ -95,7 +108,7 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
       .order("published_at", { ascending: false })
       .limit(4);
 
-    return { article, related: related ?? [] };
+    return { article: normalizedArticle, related: (related ?? []).map(normalizeArticleCover) };
   });
 
 export const searchArticles = createServerFn({ method: "GET" })
@@ -112,5 +125,5 @@ export const searchArticles = createServerFn({ method: "GET" })
       .or(`title.ilike.%${term}%,excerpt.ilike.%${term}%`)
       .order("published_at", { ascending: false })
       .limit(40);
-    return { results: results ?? [] };
+    return { results: (results ?? []).map(normalizeArticleCover) };
   });

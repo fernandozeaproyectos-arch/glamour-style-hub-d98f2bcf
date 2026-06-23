@@ -11,6 +11,7 @@ import { TrendingStrip } from "@/components/TrendingStrip";
 import { NewsletterPremium } from "@/components/NewsletterPremium";
 import { TripleCategoryRow } from "@/components/TripleCategoryRow";
 import { VogueCard, VogueSectionHeader } from "@/components/VogueSection";
+import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 
 interface CategoryMeta {
   slug: string;
@@ -137,17 +138,12 @@ function HomePage() {
                         </span>
                         <div className="flex-1 min-w-0">
                           <div className="vogue-card-img mb-3" style={{ aspectRatio: "4 / 3" }}>
-                            {a.cover_image_url && /^https?:\/\//i.test(a.cover_image_url) ? (
-                              <img
-                                src={a.cover_image_url}
-                                alt={a.cover_image_alt ?? a.title}
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div className="h-full w-full bg-[linear-gradient(135deg,#f7f1e6,#efe6d3)] flex items-center justify-center p-3">
-                                <span className="font-display italic text-ink/55 text-xs text-center line-clamp-3">{a.title}</span>
-                              </div>
-                            )}
+                            <img
+                              src={getRenderableArticleImage(a)}
+                              alt={a.cover_image_alt ?? a.title}
+                              loading="lazy"
+                              onError={(event) => recoverArticleImage(event.currentTarget, a)}
+                            />
                           </div>
                           <h3 className="vogue-card-title text-[15px] leading-snug line-clamp-3">
                             {a.title}

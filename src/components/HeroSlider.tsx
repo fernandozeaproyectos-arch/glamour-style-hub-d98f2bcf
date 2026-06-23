@@ -4,6 +4,7 @@ import Autoplay from "embla-carousel-autoplay";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
 import type { ArticleCardData } from "./ArticleCard";
+import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 
 const categoryLabels: Record<string, string> = {
   moda: "Fashion", belleza: "Beauty", celebridades: "Celebridades",
@@ -39,6 +40,7 @@ export function HeroSlider({ articles }: Props) {
 
           {articles.map((article, i) => {
             const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
+            const imgSrc = getRenderableArticleImage(article);
             return (
               <div key={article.slug} className="relative flex-[0_0_100%] min-w-0 h-full">
                 <Link
@@ -48,9 +50,10 @@ export function HeroSlider({ articles }: Props) {
                 >
                   <div className="relative h-full w-full editorial-img bg-ink">
                     <img
-                      src={article.cover_image_url}
+                      src={imgSrc}
                       alt={article.cover_image_alt ?? article.title}
                       loading={i === 0 ? "eager" : "lazy"}
+                      onError={(event) => recoverArticleImage(event.currentTarget, article)}
                       className="h-full w-full object-cover object-top"
                       style={{ objectPosition: "center top" }}
                       width={1920}
