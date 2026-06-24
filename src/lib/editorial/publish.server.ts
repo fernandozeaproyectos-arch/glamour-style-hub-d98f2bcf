@@ -125,14 +125,15 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         continue;
       }
 
-      // ----- Portada ÚNICA y obligatoria (portada = OG = thumb = SEO)
-      //
-      // Estrategia (sin IA, sin créditos):
-      //   1. Usar la imagen real que trajo la nota (RSS / generador propio).
-      //   2. Si no es válida, scrapear og:image del medio original.
-      //   3. Como último recurso, un asset oficial que NO esté ya usado por
-      //      otra noticia. Si tampoco hay → se descarta la nota.
-      // Cada paso valida unicidad contra la BD (índice único en cover_image_url).
+      // Dedup por fingerprint ANTES de validar imagen: evita reprocesar
+      // notas que ya existen (perfil/ranking/special diarios) y consumir
+      // ancho de banda validando portadas que de todas formas no se van
+      // a publicar.
+      const fp = await sha1(d.fingerprintInput);
+      const { data: existing } = await supabaseAdmin
+        .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
+      if (existing) { skipped++; continue; }
+
       const altCheck = validateAlt(d);
       if (!altCheck.ok) {
         skipped++;
