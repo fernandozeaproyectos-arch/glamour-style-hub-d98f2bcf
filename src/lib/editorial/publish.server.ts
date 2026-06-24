@@ -160,13 +160,24 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
           .from("articles").select("id").eq("cover_image_url", trimmed).maybeSingle();
         if (urlClash) return null;
 
-        const fp = await fingerprintImage(trimmed);
-        if (!fp) return null;
+        // Para assets locales (/__l5e/...) el hash perceptual se basa en la URL
+        // (es estable, el contenido del asset no cambia). Para remotos,
+        // descargamos los bytes y computamos SHA-256 real.
+        let hash: string;
+        let etag: string | null = null;
+        if (isLocalAsset(trimmed)) {
+          hash = await sha1(`local:${trimmed}`);
+        } else {
+          const fp = await fingerprintImage(trimmed);
+          if (!fp) return null;
+          hash = fp.hash;
+          etag = fp.etag;
+        }
         const { data: hashClash } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_hash", fp.hash).maybeSingle();
+          .from("articles").select("id").eq("cover_image_hash", hash).maybeSingle();
         if (hashClash) return null;
 
-        return { url: trimmed, hash: fp.hash, etag: fp.etag };
+        return { url: trimmed, hash, etag };
       };
 
       let picked: PickedCover | null = await tryCover(d.coverImageUrl);
