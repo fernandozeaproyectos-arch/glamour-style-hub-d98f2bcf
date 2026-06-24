@@ -204,10 +204,7 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         continue;
       }
 
-      const fp = await sha1(d.fingerprintInput);
-      const { data: existing } = await supabaseAdmin
-        .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
-      if (existing) { skipped++; continue; }
+      // (fingerprint ya computado y verificado al inicio del loop)
 
       const slug = `${slugify(d.title)}-${fp.slice(0, 6)}`;
       const wordCount = plain.split(/\s+/).length;
