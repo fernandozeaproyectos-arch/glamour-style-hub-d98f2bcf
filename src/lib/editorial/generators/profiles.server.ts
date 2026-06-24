@@ -79,7 +79,7 @@ export async function collectProfileDrafts(limit = 3): Promise<DraftArticle[]> {
       tags: ["certamenes", "Perfiles", "Modelos latinoamericanas", row.title ?? "Reinas"].filter(Boolean) as string[],
       coverImageUrl: row.cover_image_url,
       coverImageAlt: row.name,
-      fingerprintInput: `propio:profile:${row.slug}:${new Date().toISOString().slice(0, 10)}`,
+      fingerprintInput: `propio:profile:${row.slug}`,
       sourceName: "GlamouryEstilo",
       sourceUrl: "",
     });

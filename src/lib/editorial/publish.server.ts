@@ -125,14 +125,15 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         continue;
       }
 
-      // ----- Portada ÚNICA y obligatoria (portada = OG = thumb = SEO)
-      //
-      // Estrategia (sin IA, sin créditos):
-      //   1. Usar la imagen real que trajo la nota (RSS / generador propio).
-      //   2. Si no es válida, scrapear og:image del medio original.
-      //   3. Como último recurso, un asset oficial que NO esté ya usado por
-      //      otra noticia. Si tampoco hay → se descarta la nota.
-      // Cada paso valida unicidad contra la BD (índice único en cover_image_url).
+      // Dedup por fingerprint ANTES de validar imagen: evita reprocesar
+      // notas que ya existen (perfil/ranking/special diarios) y consumir
+      // ancho de banda validando portadas que de todas formas no se van
+      // a publicar.
+      const fp = await sha1(d.fingerprintInput);
+      const { data: existing } = await supabaseAdmin
+        .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
+      if (existing) { skipped++; continue; }
+
       const altCheck = validateAlt(d);
       if (!altCheck.ok) {
         skipped++;
@@ -160,13 +161,24 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
           .from("articles").select("id").eq("cover_image_url", trimmed).maybeSingle();
         if (urlClash) return null;
 
-        const fp = await fingerprintImage(trimmed);
-        if (!fp) return null;
+        // Para assets locales (/__l5e/...) el hash perceptual se basa en la URL
+        // (es estable, el contenido del asset no cambia). Para remotos,
+        // descargamos los bytes y computamos SHA-256 real.
+        let hash: string;
+        let etag: string | null = null;
+        if (isLocalAsset(trimmed)) {
+          hash = await sha1(`local:${trimmed}`);
+        } else {
+          const fp = await fingerprintImage(trimmed);
+          if (!fp) return null;
+          hash = fp.hash;
+          etag = fp.etag;
+        }
         const { data: hashClash } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_hash", fp.hash).maybeSingle();
+          .from("articles").select("id").eq("cover_image_hash", hash).maybeSingle();
         if (hashClash) return null;
 
-        return { url: trimmed, hash: fp.hash, etag: fp.etag };
+        return { url: trimmed, hash, etag };
       };
 
       let picked: PickedCover | null = await tryCover(d.coverImageUrl);
@@ -192,10 +204,7 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         continue;
       }
 
-      const fp = await sha1(d.fingerprintInput);
-      const { data: existing } = await supabaseAdmin
-        .from("articles").select("id").eq("fingerprint", fp).maybeSingle();
-      if (existing) { skipped++; continue; }
+      // (fingerprint ya computado y verificado al inicio del loop)
 
       const slug = `${slugify(d.title)}-${fp.slice(0, 6)}`;
       const wordCount = plain.split(/\s+/).length;
