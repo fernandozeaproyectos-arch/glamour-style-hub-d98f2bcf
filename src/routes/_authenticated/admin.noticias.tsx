@@ -203,7 +203,9 @@ function AdminNoticias() {
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div>
             <span className="eyebrow">Panel</span>
-            <h1 className="font-display text-2xl text-gold">Publicar noticia</h1>
+            <h1 className="font-display text-2xl text-gold">
+              {editingId ? "Editar noticia" : "Publicar noticia"}
+            </h1>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/admin/talento" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
