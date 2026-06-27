@@ -1,0 +1,256 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { getIsAdmin } from "@/lib/talent.functions";
+import {
+  createNewsArticle,
+  listMyNews,
+  deleteNewsArticle,
+  toggleNewsPublished,
+} from "@/lib/news.functions";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { LogOut, Trash2, ExternalLink } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/admin/noticias")({
+  head: () => ({
+    meta: [
+      { title: "Publicar noticia · Admin" },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
+  }),
+  component: AdminNoticias,
+});
+
+const CATS = [
+  { slug: "certamenes", name: "Certámenes" },
+  { slug: "moda", name: "Moda" },
+  { slug: "belleza", name: "Belleza" },
+  { slug: "celebridades", name: "Celebridades" },
+  { slug: "glamour", name: "Glamour" },
+  { slug: "turismo", name: "Turismo" },
+] as const;
+
+function AdminNoticias() {
+  const navigate = useNavigate();
+  const checkAdmin = useServerFn(getIsAdmin);
+  const create = useServerFn(createNewsArticle);
+  const list = useServerFn(listMyNews);
+  const del = useServerFn(deleteNewsArticle);
+  const toggle = useServerFn(toggleNewsPublished);
+
+  const adminQ = useQuery({ queryKey: ["is-admin"], queryFn: () => checkAdmin() });
+  const listQ = useQuery({
+    queryKey: ["my-news"],
+    queryFn: () => list(),
+    enabled: adminQ.data?.isAdmin === true,
+  });
+
+  const [title, setTitle] = useState("");
+  const [excerpt, setExcerpt] = useState("");
+  const [content, setContent] = useState("");
+  const [category, setCategory] = useState<typeof CATS[number]["slug"]>("certamenes");
+  const [coverUrl, setCoverUrl] = useState("");
+  const [coverAlt, setCoverAlt] = useState("");
+  const [tagsStr, setTagsStr] = useState("");
+  const [author, setAuthor] = useState("Redacción Glamour & Estilo");
+  const [isPublished, setIsPublished] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
+      const res = await create({
+        data: {
+          title, excerpt, content,
+          category_slug: category,
+          cover_image_url: coverUrl,
+          cover_image_alt: coverAlt || title,
+          tags, author,
+          is_published: isPublished,
+        },
+      });
+      toast.success("Noticia publicada");
+      setTitle(""); setExcerpt(""); setContent("");
+      setCoverUrl(""); setCoverAlt(""); setTagsStr("");
+      listQ.refetch();
+      if (isPublished) window.open(`/articulo/${res.slug}`, "_blank");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al publicar");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function onSignOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/auth" });
+  }
+
+  if (adminQ.isLoading) {
+    return <div className="min-h-screen grid place-items-center bg-background">Cargando…</div>;
+  }
+  if (!adminQ.data?.isAdmin) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-background px-4">
+        <div className="max-w-md text-center">
+          <h1 className="font-display text-2xl text-gold">Acceso restringido</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Tu cuenta no tiene permisos de administrador.</p>
+          <Button onClick={onSignOut} className="mt-6" variant="outline">Cerrar sesión</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div>
+            <span className="eyebrow">Panel</span>
+            <h1 className="font-display text-2xl text-gold">Publicar noticia</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link to="/admin/talento" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
+              Talento
+            </Link>
+            <Button onClick={onSignOut} variant="ghost" size="sm">
+              <LogOut className="w-4 h-4 mr-2" /> Salir
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-10 grid lg:grid-cols-[1fr_400px] gap-10">
+        <form onSubmit={onSubmit} className="space-y-5 bg-card border border-border p-6">
+          <div>
+            <Label htmlFor="title">Título *</Label>
+            <Input id="title" required minLength={8} maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Categoría *</Label>
+              <Select value={category} onValueChange={(v) => setCategory(v as typeof category)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {CATS.map((c) => <SelectItem key={c.slug} value={c.slug}>{c.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="author">Autor</Label>
+              <Input id="author" value={author} onChange={(e) => setAuthor(e.target.value)} />
+            </div>
+          </div>
+
+          <div>
+            <Label htmlFor="excerpt">Resumen / bajada * <span className="text-muted-foreground text-xs">({excerpt.length}/300)</span></Label>
+            <Textarea id="excerpt" required minLength={20} maxLength={300} rows={2} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
+          </div>
+
+          <div>
+            <Label htmlFor="content">Contenido * <span className="text-muted-foreground text-xs">(texto plano o HTML; doble salto = párrafo nuevo)</span></Label>
+            <Textarea id="content" required minLength={80} rows={14} value={content} onChange={(e) => setContent(e.target.value)} />
+          </div>
+
+          <div>
+            <Label htmlFor="cover">URL de portada *</Label>
+            <Input id="cover" type="url" required value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} placeholder="https://..." />
+          </div>
+
+          <div>
+            <Label htmlFor="alt">Texto alternativo de la imagen *</Label>
+            <Input id="alt" required minLength={4} maxLength={160} value={coverAlt} onChange={(e) => setCoverAlt(e.target.value)} placeholder="Descripción de la foto" />
+          </div>
+
+          <div>
+            <Label htmlFor="tags">Etiquetas (separadas por coma, máx. 6)</Label>
+            <Input id="tags" value={tagsStr} onChange={(e) => setTagsStr(e.target.value)} placeholder="miss universo, venezuela, 2026" />
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Switch checked={isPublished} onCheckedChange={setIsPublished} id="pub" />
+            <Label htmlFor="pub">Publicar inmediatamente</Label>
+          </div>
+
+          {coverUrl && (
+            <div className="border border-border p-2">
+              <img src={coverUrl} alt="" className="w-full h-48 object-cover" onError={(e) => { e.currentTarget.style.opacity = "0.3"; }} />
+            </div>
+          )}
+
+          <Button type="submit" disabled={saving} className="w-full bg-ink text-primary-foreground hover:bg-gold hover:text-ink uppercase tracking-widest text-xs h-12 rounded-none">
+            {saving ? "Publicando…" : isPublished ? "Publicar noticia" : "Guardar como borrador"}
+          </Button>
+        </form>
+
+        <aside className="space-y-4">
+          <h2 className="font-display text-xl text-gold">Últimas publicadas</h2>
+          {listQ.isLoading && <p className="text-sm text-muted-foreground">Cargando…</p>}
+          <ul className="space-y-3">
+            {(listQ.data?.items ?? []).map((it) => (
+              <li key={it.id} className="border border-border bg-card p-3">
+                <div className="flex items-start gap-3">
+                  {it.cover_image_url && (
+                    <img src={it.cover_image_url} alt="" className="w-16 h-16 object-cover flex-shrink-0" />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium line-clamp-2">{it.title}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge variant="outline" className="text-[10px]">{it.category_slug}</Badge>
+                      {it.is_published ? (
+                        <Badge className="text-[10px] bg-green-700">Publicada</Badge>
+                      ) : (
+                        <Badge variant="secondary" className="text-[10px]">Borrador</Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mt-2">
+                  <a href={`/articulo/${it.slug}`} target="_blank" rel="noopener" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+                    <ExternalLink className="w-3 h-3" /> Ver
+                  </a>
+                  <button
+                    type="button"
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                    onClick={async () => {
+                      await toggle({ data: { id: it.id, is_published: !it.is_published } });
+                      listQ.refetch();
+                    }}
+                  >
+                    {it.is_published ? "Despublicar" : "Publicar"}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-xs text-destructive hover:text-red-400 inline-flex items-center gap-1 ml-auto"
+                    onClick={async () => {
+                      if (!confirm("¿Eliminar esta noticia?")) return;
+                      await del({ data: { id: it.id } });
+                      toast.success("Eliminada");
+                      listQ.refetch();
+                    }}
+                  >
+                    <Trash2 className="w-3 h-3" /> Borrar
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </main>
+    </div>
+  );
+}
