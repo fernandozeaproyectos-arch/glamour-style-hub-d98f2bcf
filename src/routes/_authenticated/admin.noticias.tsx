@@ -343,6 +343,14 @@ function AdminNoticias() {
                   </a>
                   <button
                     type="button"
+                    className="text-xs text-gold hover:text-foreground inline-flex items-center gap-1 disabled:opacity-50"
+                    disabled={loadingEdit}
+                    onClick={() => onEdit(it.id)}
+                  >
+                    <Pencil className="w-3 h-3" /> Editar
+                  </button>
+                  <button
+                    type="button"
                     className="text-xs text-muted-foreground hover:text-foreground"
                     onClick={async () => {
                       await toggle({ data: { id: it.id, is_published: !it.is_published } });
