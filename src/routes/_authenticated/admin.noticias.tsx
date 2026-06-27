@@ -73,6 +73,39 @@ function AdminNoticias() {
   const [isPublished, setIsPublished] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loadingEdit, setLoadingEdit] = useState(false);
+
+  function resetForm() {
+    setTitle(""); setExcerpt(""); setContent("");
+    setCategory("certamenes");
+    setCoverUrl(""); setCoverAlt(""); setTagsStr("");
+    setAuthor("Redacción Glamour & Estilo");
+    setIsPublished(true);
+    setEditingId(null);
+  }
+
+  async function onEdit(id: string) {
+    setLoadingEdit(true);
+    try {
+      const a = await fetchOne({ data: { id } });
+      setEditingId(a.id);
+      setTitle(a.title ?? "");
+      setExcerpt(a.excerpt ?? "");
+      setContent(a.content ?? "");
+      setCategory((a.category_slug as typeof CATS[number]["slug"]) ?? "certamenes");
+      setCoverUrl(a.cover_image_url ?? "");
+      setCoverAlt(a.cover_image_alt ?? "");
+      setTagsStr((a.tags ?? []).join(", "));
+      setAuthor(a.author ?? "Redacción Glamour & Estilo");
+      setIsPublished(!!a.is_published);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al cargar la noticia");
+    } finally {
+      setLoadingEdit(false);
+    }
+  }
 
   async function onCoverFile(file: File | null) {
     if (!file) return;
