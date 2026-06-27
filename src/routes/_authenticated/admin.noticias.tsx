@@ -11,6 +11,8 @@ import {
   deleteNewsArticle,
   toggleNewsPublished,
   uploadCoverImage,
+  getNewsArticle,
+  updateNewsArticle,
 } from "@/lib/news.functions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
