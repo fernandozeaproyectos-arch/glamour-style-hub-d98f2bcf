@@ -68,6 +68,41 @@ function AdminNoticias() {
   const [author, setAuthor] = useState("Redacción Glamour & Estilo");
   const [isPublished, setIsPublished] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  async function onCoverFile(file: File | null) {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp|avif|gif)$/i.test(file.type)) {
+      toast.error("Formato no soportado. Usa JPG, PNG, WebP, AVIF o GIF.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      toast.error("La imagen pesa más de 8 MB.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const buf = await file.arrayBuffer();
+      // arrayBuffer → base64 (chunked para evitar stack overflow)
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      const CHUNK = 0x8000;
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + CHUNK)));
+      }
+      const base64 = btoa(bin);
+      const res = await upload({
+        data: { filename: file.name, contentType: file.type, base64 },
+      });
+      setCoverUrl(res.url);
+      if (!coverAlt) setCoverAlt(file.name.replace(/\.[^.]+$/, ""));
+      toast.success("Imagen cargada");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al subir la imagen");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
