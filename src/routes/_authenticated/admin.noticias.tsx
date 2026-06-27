@@ -10,6 +10,7 @@ import {
   listMyNews,
   deleteNewsArticle,
   toggleNewsPublished,
+  uploadCoverImage,
 } from "@/lib/news.functions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -48,6 +49,7 @@ function AdminNoticias() {
   const list = useServerFn(listMyNews);
   const del = useServerFn(deleteNewsArticle);
   const toggle = useServerFn(toggleNewsPublished);
+  const upload = useServerFn(uploadCoverImage);
 
   const adminQ = useQuery({ queryKey: ["is-admin"], queryFn: () => checkAdmin() });
   const listQ = useQuery({
@@ -66,9 +68,48 @@ function AdminNoticias() {
   const [author, setAuthor] = useState("Redacción Glamour & Estilo");
   const [isPublished, setIsPublished] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  async function onCoverFile(file: File | null) {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp|avif|gif)$/i.test(file.type)) {
+      toast.error("Formato no soportado. Usa JPG, PNG, WebP, AVIF o GIF.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      toast.error("La imagen pesa más de 8 MB.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const buf = await file.arrayBuffer();
+      // arrayBuffer → base64 (chunked para evitar stack overflow)
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      const CHUNK = 0x8000;
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + CHUNK)));
+      }
+      const base64 = btoa(bin);
+      const res = await upload({
+        data: { filename: file.name, contentType: file.type, base64 },
+      });
+      setCoverUrl(res.url);
+      if (!coverAlt) setCoverAlt(file.name.replace(/\.[^.]+$/, ""));
+      toast.success("Imagen cargada");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al subir la imagen");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!coverUrl) {
+      toast.error("Debes cargar una imagen de portada.");
+      return;
+    }
     setSaving(true);
     try {
       const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
@@ -166,10 +207,35 @@ function AdminNoticias() {
             <Textarea id="content" required minLength={80} rows={14} value={content} onChange={(e) => setContent(e.target.value)} />
           </div>
 
-          <div>
-            <Label htmlFor="cover">URL de portada *</Label>
-            <Input id="cover" type="url" required value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} placeholder="https://..." />
+          <div className="space-y-2">
+            <Label htmlFor="cover-file">Imagen de portada *</Label>
+            <Input
+              id="cover-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+              disabled={uploading}
+              onChange={(e) => onCoverFile(e.target.files?.[0] ?? null)}
+            />
+            <p className="text-xs text-muted-foreground">
+              JPG, PNG, WebP, AVIF o GIF · máx. 8 MB. {uploading && "Subiendo…"}
+            </p>
+            <details className="text-xs">
+              <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+                ¿Prefieres pegar una URL?
+              </summary>
+              <Input
+                className="mt-2"
+                type="url"
+                value={coverUrl}
+                onChange={(e) => setCoverUrl(e.target.value)}
+                placeholder="https://..."
+              />
+            </details>
+            {coverUrl && (
+              <input type="hidden" name="cover_url_set" value="1" />
+            )}
           </div>
+
 
           <div>
             <Label htmlFor="alt">Texto alternativo de la imagen *</Label>

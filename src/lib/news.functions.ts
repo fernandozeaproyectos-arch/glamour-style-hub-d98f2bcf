@@ -123,3 +123,49 @@ export const toggleNewsPublished = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
+
+export const uploadCoverImage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      filename: z.string().trim().min(1).max(160),
+      contentType: z.string().trim().regex(/^image\/(jpeg|jpg|png|webp|avif|gif)$/i),
+      // base64 sin prefijo data:
+      base64: z.string().min(20).max(15_000_000),
+    }).parse(d)
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const ext = (data.filename.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const safeBase = data.filename
+      .replace(/\.[^.]+$/, "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "cover";
+    const path = `manual/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeBase}.${ext}`;
+
+    // decode base64 → Uint8Array
+    const bin = atob(data.base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+    const { error: upErr } = await supabaseAdmin.storage
+      .from("article-covers")
+      .upload(path, bytes, { contentType: data.contentType, upsert: false });
+    if (upErr) throw new Error(upErr.message);
+
+    // URL firmada de muy larga duración (~10 años)
+    const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+    const { data: signed, error: signErr } = await supabaseAdmin.storage
+      .from("article-covers")
+      .createSignedUrl(path, TEN_YEARS);
+    if (signErr || !signed?.signedUrl) throw new Error(signErr?.message || "No se pudo firmar la URL");
+
+    return { url: signed.signedUrl, path };
+  });
+
