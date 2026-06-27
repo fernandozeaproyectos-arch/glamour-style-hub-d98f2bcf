@@ -203,10 +203,35 @@ function AdminNoticias() {
             <Textarea id="content" required minLength={80} rows={14} value={content} onChange={(e) => setContent(e.target.value)} />
           </div>
 
-          <div>
-            <Label htmlFor="cover">URL de portada *</Label>
-            <Input id="cover" type="url" required value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} placeholder="https://..." />
+          <div className="space-y-2">
+            <Label htmlFor="cover-file">Imagen de portada *</Label>
+            <Input
+              id="cover-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+              disabled={uploading}
+              onChange={(e) => onCoverFile(e.target.files?.[0] ?? null)}
+            />
+            <p className="text-xs text-muted-foreground">
+              JPG, PNG, WebP, AVIF o GIF · máx. 8 MB. {uploading && "Subiendo…"}
+            </p>
+            <details className="text-xs">
+              <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+                ¿Prefieres pegar una URL?
+              </summary>
+              <Input
+                className="mt-2"
+                type="url"
+                value={coverUrl}
+                onChange={(e) => setCoverUrl(e.target.value)}
+                placeholder="https://..."
+              />
+            </details>
+            {coverUrl && (
+              <input type="hidden" name="cover_url_set" value="1" />
+            )}
           </div>
+
 
           <div>
             <Label htmlFor="alt">Texto alternativo de la imagen *</Label>
