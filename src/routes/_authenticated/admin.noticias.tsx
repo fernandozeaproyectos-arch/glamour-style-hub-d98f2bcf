@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, Trash2, ExternalLink } from "lucide-react";
+import { LogOut, Trash2, ExternalLink, Pencil, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/noticias")({
   head: () => ({
