@@ -106,6 +106,10 @@ function AdminNoticias() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!coverUrl) {
+      toast.error("Debes cargar una imagen de portada.");
+      return;
+    }
     setSaving(true);
     try {
       const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
