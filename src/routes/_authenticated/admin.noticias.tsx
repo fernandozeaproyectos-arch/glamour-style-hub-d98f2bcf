@@ -11,6 +11,8 @@ import {
   deleteNewsArticle,
   toggleNewsPublished,
   uploadCoverImage,
+  getNewsArticle,
+  updateNewsArticle,
 } from "@/lib/news.functions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, Trash2, ExternalLink } from "lucide-react";
+import { LogOut, Trash2, ExternalLink, Pencil, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/noticias")({
   head: () => ({
@@ -50,6 +52,8 @@ function AdminNoticias() {
   const del = useServerFn(deleteNewsArticle);
   const toggle = useServerFn(toggleNewsPublished);
   const upload = useServerFn(uploadCoverImage);
+  const fetchOne = useServerFn(getNewsArticle);
+  const update = useServerFn(updateNewsArticle);
 
   const adminQ = useQuery({ queryKey: ["is-admin"], queryFn: () => checkAdmin() });
   const listQ = useQuery({
@@ -69,6 +73,39 @@ function AdminNoticias() {
   const [isPublished, setIsPublished] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loadingEdit, setLoadingEdit] = useState(false);
+
+  function resetForm() {
+    setTitle(""); setExcerpt(""); setContent("");
+    setCategory("certamenes");
+    setCoverUrl(""); setCoverAlt(""); setTagsStr("");
+    setAuthor("Redacción Glamour & Estilo");
+    setIsPublished(true);
+    setEditingId(null);
+  }
+
+  async function onEdit(id: string) {
+    setLoadingEdit(true);
+    try {
+      const a = await fetchOne({ data: { id } });
+      setEditingId(a.id);
+      setTitle(a.title ?? "");
+      setExcerpt(a.excerpt ?? "");
+      setContent(a.content ?? "");
+      setCategory((a.category_slug as typeof CATS[number]["slug"]) ?? "certamenes");
+      setCoverUrl(a.cover_image_url ?? "");
+      setCoverAlt(a.cover_image_alt ?? "");
+      setTagsStr((a.tags ?? []).join(", "));
+      setAuthor(a.author ?? "Redacción Glamour & Estilo");
+      setIsPublished(!!a.is_published);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al cargar la noticia");
+    } finally {
+      setLoadingEdit(false);
+    }
+  }
 
   async function onCoverFile(file: File | null) {
     if (!file) return;
@@ -113,23 +150,28 @@ function AdminNoticias() {
     setSaving(true);
     try {
       const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
-      const res = await create({
-        data: {
-          title, excerpt, content,
-          category_slug: category,
-          cover_image_url: coverUrl,
-          cover_image_alt: coverAlt || title,
-          tags, author,
-          is_published: isPublished,
-        },
-      });
-      toast.success("Noticia publicada");
-      setTitle(""); setExcerpt(""); setContent("");
-      setCoverUrl(""); setCoverAlt(""); setTagsStr("");
-      listQ.refetch();
-      if (isPublished) window.open(`/articulo/${res.slug}`, "_blank");
+      const payload = {
+        title, excerpt, content,
+        category_slug: category,
+        cover_image_url: coverUrl,
+        cover_image_alt: coverAlt || title,
+        tags, author,
+        is_published: isPublished,
+      };
+      if (editingId) {
+        await update({ data: { id: editingId, ...payload } });
+        toast.success("Noticia actualizada");
+        resetForm();
+        listQ.refetch();
+      } else {
+        const res = await create({ data: payload });
+        toast.success("Noticia publicada");
+        resetForm();
+        listQ.refetch();
+        if (isPublished) window.open(`/articulo/${res.slug}`, "_blank");
+      }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al publicar");
+      toast.error(err instanceof Error ? err.message : "Error al guardar");
     } finally {
       setSaving(false);
     }
@@ -161,7 +203,9 @@ function AdminNoticias() {
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div>
             <span className="eyebrow">Panel</span>
-            <h1 className="font-display text-2xl text-gold">Publicar noticia</h1>
+            <h1 className="font-display text-2xl text-gold">
+              {editingId ? "Editar noticia" : "Publicar noticia"}
+            </h1>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/admin/talento" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
@@ -258,10 +302,18 @@ function AdminNoticias() {
             </div>
           )}
 
-          <Button type="submit" disabled={saving} className="w-full bg-ink text-primary-foreground hover:bg-gold hover:text-ink uppercase tracking-widest text-xs h-12 rounded-none">
-            {saving ? "Publicando…" : isPublished ? "Publicar noticia" : "Guardar como borrador"}
-          </Button>
+          <div className="flex gap-2">
+            <Button type="submit" disabled={saving} className="flex-1 bg-ink text-primary-foreground hover:bg-gold hover:text-ink uppercase tracking-widest text-xs h-12 rounded-none">
+              {saving ? "Guardando…" : editingId ? "Actualizar noticia" : isPublished ? "Publicar noticia" : "Guardar como borrador"}
+            </Button>
+            {editingId && (
+              <Button type="button" variant="outline" onClick={resetForm} className="h-12 rounded-none uppercase tracking-widest text-xs">
+                <X className="w-4 h-4 mr-2" /> Cancelar
+              </Button>
+            )}
+          </div>
         </form>
+
 
         <aside className="space-y-4">
           <h2 className="font-display text-xl text-gold">Últimas publicadas</h2>
@@ -289,6 +341,14 @@ function AdminNoticias() {
                   <a href={`/articulo/${it.slug}`} target="_blank" rel="noopener" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
                     <ExternalLink className="w-3 h-3" /> Ver
                   </a>
+                  <button
+                    type="button"
+                    className="text-xs text-gold hover:text-foreground inline-flex items-center gap-1 disabled:opacity-50"
+                    disabled={loadingEdit}
+                    onClick={() => onEdit(it.id)}
+                  >
+                    <Pencil className="w-3 h-3" /> Editar
+                  </button>
                   <button
                     type="button"
                     className="text-xs text-muted-foreground hover:text-foreground"
