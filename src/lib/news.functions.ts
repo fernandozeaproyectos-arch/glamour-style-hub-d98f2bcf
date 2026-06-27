@@ -124,6 +124,68 @@ export const toggleNewsPublished = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+export const getNewsArticle = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
+      .from("articles")
+      .select("id, slug, title, excerpt, content, category_slug, cover_image_url, cover_image_alt, tags, author, is_published")
+      .eq("id", data.id)
+      .single();
+    if (error) throw new Error(error.message);
+    return row;
+  });
+
+export const updateNewsArticle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().trim().min(8).max(200),
+      excerpt: z.string().trim().min(20).max(300),
+      content: z.string().trim().min(80).max(60000),
+      category_slug: z.enum(CATEGORY_SLUGS),
+      cover_image_url: z.string().trim().url().max(800),
+      cover_image_alt: z.string().trim().min(4).max(160),
+      tags: z.array(z.string().trim().min(2).max(40)).max(6).default([]),
+      is_published: z.boolean().default(true),
+      author: z.string().trim().min(2).max(80),
+    }).parse(d)
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const plain = stripHtml(data.content);
+    const wordCount = plain.split(/\s+/).filter(Boolean).length;
+    const readingMinutes = Math.max(2, Math.round(wordCount / 220));
+    const contentHtml = /<p|<h\d|<ul|<ol|<blockquote/.test(data.content)
+      ? data.content
+      : data.content
+          .split(/\n\s*\n/)
+          .map((p) => `<p>${p.trim().replace(/\n/g, "<br />")}</p>`)
+          .join("\n");
+    const { error } = await supabaseAdmin
+      .from("articles")
+      .update({
+        title: data.title,
+        excerpt: data.excerpt,
+        content: contentHtml,
+        category_slug: data.category_slug,
+        cover_image_url: data.cover_image_url,
+        cover_image_alt: data.cover_image_alt,
+        tags: data.tags,
+        author: data.author,
+        is_published: data.is_published,
+        reading_minutes: readingMinutes,
+      })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
 export const uploadCoverImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
