@@ -302,10 +302,18 @@ function AdminNoticias() {
             </div>
           )}
 
-          <Button type="submit" disabled={saving} className="w-full bg-ink text-primary-foreground hover:bg-gold hover:text-ink uppercase tracking-widest text-xs h-12 rounded-none">
-            {saving ? "Publicando…" : isPublished ? "Publicar noticia" : "Guardar como borrador"}
-          </Button>
+          <div className="flex gap-2">
+            <Button type="submit" disabled={saving} className="flex-1 bg-ink text-primary-foreground hover:bg-gold hover:text-ink uppercase tracking-widest text-xs h-12 rounded-none">
+              {saving ? "Guardando…" : editingId ? "Actualizar noticia" : isPublished ? "Publicar noticia" : "Guardar como borrador"}
+            </Button>
+            {editingId && (
+              <Button type="button" variant="outline" onClick={resetForm} className="h-12 rounded-none uppercase tracking-widest text-xs">
+                <X className="w-4 h-4 mr-2" /> Cancelar
+              </Button>
+            )}
+          </div>
         </form>
+
 
         <aside className="space-y-4">
           <h2 className="font-display text-xl text-gold">Últimas publicadas</h2>
