@@ -150,23 +150,28 @@ function AdminNoticias() {
     setSaving(true);
     try {
       const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
-      const res = await create({
-        data: {
-          title, excerpt, content,
-          category_slug: category,
-          cover_image_url: coverUrl,
-          cover_image_alt: coverAlt || title,
-          tags, author,
-          is_published: isPublished,
-        },
-      });
-      toast.success("Noticia publicada");
-      setTitle(""); setExcerpt(""); setContent("");
-      setCoverUrl(""); setCoverAlt(""); setTagsStr("");
-      listQ.refetch();
-      if (isPublished) window.open(`/articulo/${res.slug}`, "_blank");
+      const payload = {
+        title, excerpt, content,
+        category_slug: category,
+        cover_image_url: coverUrl,
+        cover_image_alt: coverAlt || title,
+        tags, author,
+        is_published: isPublished,
+      };
+      if (editingId) {
+        await update({ data: { id: editingId, ...payload } });
+        toast.success("Noticia actualizada");
+        resetForm();
+        listQ.refetch();
+      } else {
+        const res = await create({ data: payload });
+        toast.success("Noticia publicada");
+        resetForm();
+        listQ.refetch();
+        if (isPublished) window.open(`/articulo/${res.slug}`, "_blank");
+      }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al publicar");
+      toast.error(err instanceof Error ? err.message : "Error al guardar");
     } finally {
       setSaving(false);
     }
