@@ -52,6 +52,8 @@ function AdminNoticias() {
   const del = useServerFn(deleteNewsArticle);
   const toggle = useServerFn(toggleNewsPublished);
   const upload = useServerFn(uploadCoverImage);
+  const fetchOne = useServerFn(getNewsArticle);
+  const update = useServerFn(updateNewsArticle);
 
   const adminQ = useQuery({ queryKey: ["is-admin"], queryFn: () => checkAdmin() });
   const listQ = useQuery({
