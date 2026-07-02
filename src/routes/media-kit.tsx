@@ -216,21 +216,16 @@ function MediaKitPage() {
 
         {/* AUDIENCIA */}
         <Section eyebrow="Audiencia" title="Alcance y comunidad" icon={BarChart3} alt>
-          <p className="text-xs text-white/40 uppercase tracking-[0.2em] mb-8">
-            Datos por actualizar con Analytics y Meta Business
-          </p>
-          <div className="grid gap-5 grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 grid-cols-2 lg:grid-cols-4">
             {[
-              "Visitas mensuales",
-              "Usuarios únicos",
-              "Seguidores Instagram",
-              "Tasa de engagement",
-              "Suscriptores newsletter",
-              "Países principales",
-            ].map((k) => (
-              <div key={k} className="border border-gold/30 p-6">
-                <div className="text-[10px] tracking-[0.22em] uppercase text-gold font-semibold">{k}</div>
-                <div className="mt-3 font-display text-4xl text-white/40">—</div>
+              { label: "Visitas mensuales", value: "40.000 – 50.000" },
+              { label: "Usuarios únicos", value: "25.000 – 30.000" },
+              { label: "Seguidores Instagram", value: "+23K" },
+              { label: "Países principales", value: "EE.UU, México y LATAM" },
+            ].map((s) => (
+              <div key={s.label} className="border border-gold/30 p-6">
+                <div className="text-[10px] tracking-[0.22em] uppercase text-gold font-semibold">{s.label}</div>
+                <div className="mt-3 font-display text-3xl sm:text-4xl text-white">{s.value}</div>
               </div>
             ))}
           </div>
