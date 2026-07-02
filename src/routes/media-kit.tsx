@@ -177,9 +177,9 @@ function MediaKitPage() {
         </section>
 
         {/* QUIÉNES SOMOS */}
-        <Section eyebrow="Quiénes somos" title="Revista digital premium" icon={Sparkles}>
+        <Section eyebrow="Quiénes somos" icon={Sparkles}>
           <p className="font-serif-editorial text-xl leading-relaxed text-white/85 max-w-3xl">
-            Glamour & Estilo es una publicación editorial en español dedicada a moda, belleza, celebridades y lifestyle de
+            Glamour & Estilo es una publicación editorial dedicada a moda, belleza, celebridades y lifestyle de
             lujo. Cubrimos las tendencias, los rostros y los eventos que definen la conversación cultural en Latinoamérica
             y el mundo hispanohablante.
           </p>
@@ -291,7 +291,7 @@ function Section({
   alt,
 }: {
   eyebrow: string;
-  title: string;
+  title?: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
   children: React.ReactNode;
   alt?: boolean;
@@ -303,8 +303,12 @@ function Section({
           <Icon size={16} className="opacity-80" />
           <span className="text-[11px] tracking-[0.28em] uppercase font-semibold">{eyebrow}</span>
         </div>
-        <h2 className="mt-4 font-display text-4xl sm:text-6xl text-white tracking-tight">{title}</h2>
-        <div className="divider-gold w-24 my-8" />
+        {title ? (
+          <>
+            <h2 className="mt-4 font-display text-4xl sm:text-6xl text-white tracking-tight">{title}</h2>
+            <div className="divider-gold w-24 my-8" />
+          </>
+        ) : null}
         <div>{children}</div>
       </div>
     </section>
