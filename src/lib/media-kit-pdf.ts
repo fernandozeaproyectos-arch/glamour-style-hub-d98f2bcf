@@ -461,7 +461,7 @@ function renderContact(ctx: Ctx) {
   const items = [
     ["EMAIL", "contacto@glamouryestilo.com"],
     ["SITIO WEB", "glamouryestilo.com"],
-    ["INSTAGRAM", "@glamouryestilo"],
+    ["INSTAGRAM", "@glamouryestilo.official"],
     ["PUBLICIDAD", "glamouryestilo.com/talento"],
   ];
   for (const [k, v] of items) {
