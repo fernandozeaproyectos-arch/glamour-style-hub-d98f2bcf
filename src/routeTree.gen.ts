@@ -13,6 +13,7 @@ import { Route as TalentoRouteImport } from './routes/talento'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as MediaKitRouteImport } from './routes/media-kit'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CategoryRouteImport } from './routes/$category'
@@ -45,6 +46,11 @@ const SitemapNewsDotxmlRoute = SitemapNewsDotxmlRouteImport.update({
 const PrivacidadRoute = PrivacidadRouteImport.update({
   id: '/privacidad',
   path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaKitRoute = MediaKitRouteImport.update({
+  id: '/media-kit',
+  path: '/media-kit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BuscarRoute = BuscarRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/$category': typeof CategoryRoute
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/media-kit': typeof MediaKitRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/$category': typeof CategoryRoute
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/media-kit': typeof MediaKitRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/$category': typeof CategoryRoute
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/media-kit': typeof MediaKitRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/$category'
     | '/auth'
     | '/buscar'
+    | '/media-kit'
     | '/privacidad'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/$category'
     | '/auth'
     | '/buscar'
+    | '/media-kit'
     | '/privacidad'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/$category'
     | '/auth'
     | '/buscar'
+    | '/media-kit'
     | '/privacidad'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -236,6 +248,7 @@ export interface RootRouteChildren {
   CategoryRoute: typeof CategoryRoute
   AuthRoute: typeof AuthRoute
   BuscarRoute: typeof BuscarRoute
+  MediaKitRoute: typeof MediaKitRoute
   PrivacidadRoute: typeof PrivacidadRoute
   SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -275,6 +288,13 @@ declare module '@tanstack/react-router' {
       path: '/privacidad'
       fullPath: '/privacidad'
       preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media-kit': {
+      id: '/media-kit'
+      path: '/media-kit'
+      fullPath: '/media-kit'
+      preLoaderRoute: typeof MediaKitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/buscar': {
@@ -401,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoryRoute: CategoryRoute,
   AuthRoute: AuthRoute,
   BuscarRoute: BuscarRoute,
+  MediaKitRoute: MediaKitRoute,
   PrivacidadRoute: PrivacidadRoute,
   SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
