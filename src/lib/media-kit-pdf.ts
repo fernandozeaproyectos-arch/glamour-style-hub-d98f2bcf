@@ -313,27 +313,18 @@ function renderTalent(ctx: Ctx) {
   drawFooter(ctx);
 }
 
-// ————— Audiencia (placeholders)
+// ————— Audiencia
 function renderAudience(ctx: Ctx) {
   newPage(ctx);
   contentPageHeader(ctx, "Audiencia", "Alcance y comunidad");
 
   let y = M + 45;
-  drawBody(
-    ctx.doc,
-    "[Datos por actualizar con Google Analytics y Meta Business antes de publicar]",
-    y,
-    { size: 9, color: MUTED }
-  );
-  y += 12;
 
   const stats = [
-    ["Visitas mensuales", "—"],
-    ["Usuarios únicos", "—"],
-    ["Seguidores Instagram", "—"],
-    ["Tasa de engagement", "—"],
-    ["Suscriptores newsletter", "—"],
-    ["Países principales", "—"],
+    ["Visitas mensuales", "40.000 – 50.000"],
+    ["Usuarios únicos", "25.000 – 30.000"],
+    ["Seguidores Instagram", "+23K"],
+    ["Países principales", "EE.UU, México y LATAM"],
   ];
 
   const colW = (W - M * 2 - 10) / 2;
