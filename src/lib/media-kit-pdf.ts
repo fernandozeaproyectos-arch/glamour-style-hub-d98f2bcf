@@ -106,70 +106,133 @@ function newPage(ctx: Ctx) {
   paintBackground(ctx.doc);
 }
 
+// ————— Ornamento dorado (línea · rombo · línea)
+function drawOrnament(doc: jsPDF, cx: number, y: number, halfWidth = 30) {
+  const [gr, gg, gb] = hex(GOLD);
+  doc.setDrawColor(gr, gg, gb);
+  doc.setFillColor(gr, gg, gb);
+  doc.setLineWidth(0.3);
+  doc.line(cx - halfWidth, y, cx - 4, y);
+  doc.line(cx + 4, y, cx + halfWidth, y);
+  // Rombo
+  doc.triangle(cx, y - 1.6, cx - 1.6, y, cx + 1.6, y, "F");
+  doc.triangle(cx, y + 1.6, cx - 1.6, y, cx + 1.6, y, "F");
+}
+
+// ————— Esquinas decorativas en la caja indicada
+function drawCorners(doc: jsPDF, x: number, y: number, w: number, h: number, len = 4) {
+  const [gr, gg, gb] = hex(GOLD);
+  doc.setDrawColor(gr, gg, gb);
+  doc.setLineWidth(0.4);
+  // TL
+  doc.line(x, y, x + len, y);
+  doc.line(x, y, x, y + len);
+  // TR
+  doc.line(x + w - len, y, x + w, y);
+  doc.line(x + w, y, x + w, y + len);
+  // BL
+  doc.line(x, y + h - len, x, y + h);
+  doc.line(x, y + h, x + len, y + h);
+  // BR
+  doc.line(x + w - len, y + h, x + w, y + h);
+  doc.line(x + w, y + h - len, x + w, y + h);
+}
+
 // ————— Portada
 function renderCover(ctx: Ctx) {
   const { doc, logo } = ctx;
   paintBackground(doc);
 
-  // Marco dorado interior
   const [gr, gg, gb] = hex(GOLD);
-  doc.setDrawColor(gr, gg, gb);
-  doc.setLineWidth(0.4);
-  doc.rect(M - 3, M - 3, W - (M - 3) * 2, H - (M - 3) * 2);
+  const [ir, ig, ib] = hex(IVORY);
 
-  // Logo centrado
-  const logoW = 110;
+  // Doble marco dorado (exterior fino + interior)
+  doc.setDrawColor(gr, gg, gb);
+  doc.setLineWidth(0.5);
+  doc.rect(M - 4, M - 4, W - (M - 4) * 2, H - (M - 4) * 2);
+  doc.setLineWidth(0.15);
+  doc.rect(M - 1, M - 1, W - (M - 1) * 2, H - (M - 1) * 2);
+
+  // Esquinas ornamentales en las 4 esquinas exteriores
+  drawCorners(doc, M - 4, M - 4, W - (M - 4) * 2, H - (M - 4) * 2, 6);
+
+  // Eyebrow superior
+  doc.setTextColor(gr, gg, gb);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
+  doc.text("EDICIÓN 2026", W / 2, 40, { align: "center", charSpace: 3.2 });
+  drawOrnament(doc, W / 2, 45, 22);
+
+  // Logo centrado (más grande)
+  const logoW = 125;
   const ratio = logo.height / logo.width;
   const logoH = logoW * ratio;
-  doc.addImage(logo, "PNG", (W - logoW) / 2, 80, logoW, logoH);
+  const logoY = 65;
+  doc.addImage(logo, "PNG", (W - logoW) / 2, logoY, logoW, logoH);
 
-  // Divider dorado
-  const dividerY = 80 + logoH + 22;
-  drawGoldRule(doc, dividerY, W / 2 - 30, W / 2 + 30);
+  // Ornamento
+  const dividerY = logoY + logoH + 20;
+  drawOrnament(doc, W / 2, dividerY, 45);
 
-  // Título Media Kit
-  const [ir, ig, ib] = hex(IVORY);
+  // Título Media Kit — dos líneas
   doc.setTextColor(ir, ig, ib);
   doc.setFont("times", "normal");
-  doc.setFontSize(38);
-  doc.text("MEDIA KIT", W / 2, dividerY + 18, { align: "center", charSpace: 3 });
+  doc.setFontSize(48);
+  doc.text("MEDIA KIT", W / 2, dividerY + 22, { align: "center", charSpace: 4 });
 
   doc.setTextColor(gr, gg, gb);
   doc.setFont("times", "italic");
-  doc.setFontSize(22);
-  doc.text("2026", W / 2, dividerY + 32, { align: "center" });
+  doc.setFontSize(28);
+  doc.text("Volumen 2026", W / 2, dividerY + 38, { align: "center" });
 
   // Tagline
+  drawOrnament(doc, W / 2, dividerY + 52, 32);
   doc.setTextColor(ir, ig, ib);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.text("MODA · BELLEZA · CERTÁMENES · PERSONALIDADES · LIFESTYLE", W / 2, dividerY + 46, {
+  doc.setFontSize(8.5);
+  doc.text("MODA · BELLEZA · CERTÁMENES · PERSONALIDADES · LIFESTYLE", W / 2, dividerY + 60, {
     align: "center",
-    charSpace: 1.6,
+    charSpace: 2,
   });
 
-  // Contacto pie
-  drawGoldRule(doc, H - 45, W / 2 - 40, W / 2 + 40);
+  // Contacto pie con marco
+  const footY = H - 55;
+  drawOrnament(doc, W / 2, footY, 40);
   doc.setTextColor(gr, gg, gb);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.text("CONTACTO COMERCIAL", W / 2, H - 38, { align: "center", charSpace: 1.4 });
+  doc.text("CONTACTO COMERCIAL", W / 2, footY + 10, { align: "center", charSpace: 1.6 });
 
   doc.setTextColor(ir, ig, ib);
+  doc.setFont("times", "italic");
+  doc.setFontSize(12);
+  doc.text("contacto@glamouryestilo.com", W / 2, footY + 20, { align: "center" });
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text("contacto@glamouryestilo.com  ·  glamouryestilo.com", W / 2, H - 30, { align: "center" });
-
-  // (Sin footer en la portada)
+  doc.setFontSize(9);
+  doc.text("glamouryestilo.com  ·  @glamouryestilo.official", W / 2, footY + 27, { align: "center" });
 }
 
 // ————— Página de contenido base
 function contentPageHeader(ctx: Ctx, eyebrow: string, title: string) {
   paintBackground(ctx.doc);
-  drawEyebrow(ctx.doc, eyebrow, M + 8);
-  drawSectionTitle(ctx.doc, title, M + 22);
-  drawGoldRule(ctx.doc, M + 27, M, M + 60);
+
+  // Marco interior sutil
+  const [gr, gg, gb] = hex(GOLD);
+  ctx.doc.setDrawColor(gr, gg, gb);
+  ctx.doc.setLineWidth(0.1);
+  ctx.doc.rect(M - 2, M - 2, W - (M - 2) * 2, H - (M - 2) * 2);
+
+  // Sección número (folio decorativo)
+  ctx.doc.setTextColor(...hex(GOLD_DEEP));
+  ctx.doc.setFont("times", "italic");
+  ctx.doc.setFontSize(9);
+  ctx.doc.text(`No. ${String(ctx.page - 1).padStart(2, "0")}`, W - M, M + 6, { align: "right" });
+
+  drawEyebrow(ctx.doc, eyebrow, M + 10);
+  drawSectionTitle(ctx.doc, title, M + 26);
+  drawGoldRule(ctx.doc, M + 32, M, M + 70);
 }
+
 
 // ————— Quiénes somos
 function renderAbout(ctx: Ctx) {
