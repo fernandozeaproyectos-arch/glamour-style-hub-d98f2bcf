@@ -272,7 +272,7 @@ function MediaKitPage() {
           <div className="grid gap-8 sm:grid-cols-2 max-w-3xl">
             <ContactItem k="Email" v="contacto@glamouryestilo.com" href="mailto:contacto@glamouryestilo.com" />
             <ContactItem k="Sitio web" v="glamouryestilo.com" href="https://glamouryestilo.com" />
-            <ContactItem k="Instagram" v="@glamouryestilo" href="https://instagram.com/glamouryestilo" icon={Instagram} />
+            <ContactItem k="Instagram" v="@glamouryestilo.official" href="https://instagram.com/glamouryestilo.official" icon={Instagram} />
             <ContactItem k="Publicidad" v="glamouryestilo.com/talento" href="/talento" />
           </div>
         </Section>
