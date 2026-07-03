@@ -487,7 +487,7 @@ function MediaKitPage() {
             </h2>
             <GoldOrnament className="mt-10" />
 
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 max-w-3xl mx-auto">
+            <div className="mt-14 grid gap-6 sm:grid-cols-3 max-w-3xl mx-auto">
               <ContactItem k="Email" v="contacto@glamouryestilo.com" href="mailto:contacto@glamouryestilo.com" icon={Mail} />
               <ContactItem k="Sitio web" v="glamouryestilo.com" href="https://glamouryestilo.com" icon={Globe} />
               <ContactItem
@@ -496,7 +496,6 @@ function MediaKitPage() {
                 href="https://instagram.com/glamouryestilo.official"
                 icon={Instagram}
               />
-              <ContactItem k="Publicidad" v="glamouryestilo.com/talento" href="/talento" icon={Sparkles} />
             </div>
 
             <img
