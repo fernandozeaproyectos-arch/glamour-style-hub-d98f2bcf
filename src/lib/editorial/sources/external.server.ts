@@ -78,7 +78,7 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
         type: "external",
         title: item.title,
         excerpt: buildExcerpt(paragraphs[0]),
-        contentHtml: buildHtml(paragraphs, source.name, item.link),
+        contentHtml: buildHtml(paragraphs),
         categorySlug: source.category,
         tags: deriveTags(item.title, source.category),
         coverImageUrl: img,
