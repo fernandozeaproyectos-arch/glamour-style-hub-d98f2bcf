@@ -190,9 +190,13 @@ function renderCover(ctx: Ctx) {
   doc.setTextColor(ir, ig, ib);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
-  doc.text("MODA  ·  BELLEZA  ·  CERTÁMENES  ·  PERSONALIDADES  ·  LIFESTYLE", W / 2, dividerY + 60, {
+  doc.text("MODA  ·  BELLEZA  ·  CERTÁMENES", W / 2, dividerY + 58, {
     align: "center",
-    charSpace: 0.6,
+    charSpace: 1.2,
+  });
+  doc.text("PERSONALIDADES  ·  LIFESTYLE", W / 2, dividerY + 64, {
+    align: "center",
+    charSpace: 1.2,
   });
 
   // Contacto pie con marco
