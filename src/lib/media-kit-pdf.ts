@@ -189,10 +189,14 @@ function renderCover(ctx: Ctx) {
   drawOrnament(doc, W / 2, dividerY + 52, 32);
   doc.setTextColor(ir, ig, ib);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
-  doc.text("MODA · BELLEZA · CERTÁMENES · PERSONALIDADES · LIFESTYLE", W / 2, dividerY + 60, {
+  doc.setFontSize(7);
+  doc.text("MODA  ·  BELLEZA  ·  CERTÁMENES", W / 2, dividerY + 58, {
     align: "center",
-    charSpace: 2,
+    charSpace: 1.2,
+  });
+  doc.text("PERSONALIDADES  ·  LIFESTYLE", W / 2, dividerY + 64, {
+    align: "center",
+    charSpace: 1.2,
   });
 
   // Contacto pie con marco
@@ -267,12 +271,12 @@ function renderAbout(ctx: Ctx) {
   for (const [k, v] of pillars) {
     ctx.doc.setTextColor(gr, gg, gb);
     ctx.doc.setFont("times", "normal");
-    ctx.doc.setFontSize(11);
-    ctx.doc.text(k, M, y, { charSpace: 1.4 });
+    ctx.doc.setFontSize(10.5);
+    ctx.doc.text(k, M, y, { charSpace: 0.6 });
     ctx.doc.setTextColor(ir, ig, ib);
     ctx.doc.setFont("helvetica", "normal");
     ctx.doc.setFontSize(10);
-    ctx.doc.text(v, M + 45, y);
+    ctx.doc.text(v, M + 62, y);
     y += 8;
   }
 
@@ -411,7 +415,13 @@ function renderAudience(ctx: Ctx) {
     ctx.doc.text(label.toUpperCase(), x + 4, yy + 7, { charSpace: 1 });
     ctx.doc.setTextColor(ir, ig, ib);
     ctx.doc.setFont("times", "normal");
-    ctx.doc.setFontSize(22);
+    const maxTextW = colW - 8;
+    let fs = 22;
+    ctx.doc.setFontSize(fs);
+    while (ctx.doc.getTextWidth(value) > maxTextW && fs > 11) {
+      fs -= 1;
+      ctx.doc.setFontSize(fs);
+    }
     ctx.doc.text(value, x + 4, yy + 20);
   });
 
@@ -648,7 +658,7 @@ export async function generateMediaKitPdf() {
     // Repintar solo la esquina del número (sobre negro)
     const [ir, ig, ib] = hex(INK);
     doc.setFillColor(ir, ig, ib);
-    doc.rect(W - M - 22, H - M / 2 - 4, 22, 6, "F");
+    doc.rect(W - M - 30, H - M / 2 - 6, 30, 10, "F");
     const [gr, gg, gb] = hex(GOLD_DEEP);
     doc.setTextColor(gr, gg, gb);
     doc.setFont("helvetica", "normal");
