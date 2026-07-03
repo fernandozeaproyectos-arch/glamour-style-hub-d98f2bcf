@@ -45,8 +45,9 @@ const PILLARS = [
   { n: "03", k: "Certámenes", d: "Miss Universe, Grand, Earth, Mundo." },
   { n: "04", k: "Glamour", d: "Alfombras rojas y la vida social de la élite." },
   { n: "05", k: "Turismo", d: "Destinos, hoteles y experiencias de lujo." },
-  { n: "06", k: "Personalidades", d: "Perfiles y entrevistas editoriales." },
-  { n: "07", k: "Talento", d: "Directorio profesional de imagen." },
+  { n: "06", k: "Gastronomía", d: "Restaurantes, chefs y cultura culinaria de autor." },
+  { n: "07", k: "Personalidades", d: "Perfiles y entrevistas editoriales." },
+  { n: "08", k: "Talento", d: "Directorio profesional de imagen." },
 ];
 
 const TARIFAS = [
@@ -111,12 +112,12 @@ const TARIFAS = [
 ];
 
 const PAGEANTS = [
-  { name: "Miss Universe", note: "Cobertura editorial completa" },
-  { name: "Miss Grand International", note: "Favoritas, perfiles y análisis" },
-  { name: "Miss Earth", note: "Enfoque en propósito y sostenibilidad" },
-  { name: "Miss Mundo", note: "Ruta a la corona" },
-  { name: "Miss International", note: "Perfiles y cobertura" },
-  { name: "Miss Supranational", note: "Análisis editorial" },
+  { name: "Miss Universe" },
+  { name: "Miss Grand International" },
+  { name: "Miss Earth" },
+  { name: "Miss Mundo" },
+  { name: "Miss International" },
+  { name: "Miss Supranational" },
 ];
 
 const TALENT_ROWS = [
@@ -355,7 +356,6 @@ function MediaKitPage() {
                       <div className="font-display text-lg text-white group-hover:text-gold transition-colors">
                         {p.name}
                       </div>
-                      <div className="text-xs text-white/50 mt-0.5">{p.note}</div>
                     </div>
                     <Star size={12} className="text-gold/60 shrink-0" />
                   </div>
@@ -374,8 +374,9 @@ function MediaKitPage() {
         <Section eyebrow="Directorio" title="De talento" icon={Users}>
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             <p className="font-serif-editorial text-xl sm:text-2xl text-white/85 leading-relaxed">
-              Una vitrina permanente de casting donde marcas y agencias pueden identificar modelos, reinas de belleza,
-              conductoras, influencers y personalidades para campañas, eventos y producciones editoriales.
+              Talento es nuestra red curada de modelos, reinas de belleza, conductoras, influencers y personalidades
+              que se suman a Glamour & Estilo para acceder a vinculación con marcas, campañas y producciones
+              editoriales. Una vitrina permanente donde agencias y marcas identifican los rostros que necesitan.
             </p>
             <div>
               {TALENT_ROWS.map(([a, b]) => (
@@ -487,7 +488,7 @@ function MediaKitPage() {
             </h2>
             <GoldOrnament className="mt-10" />
 
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 max-w-3xl mx-auto">
+            <div className="mt-14 grid gap-6 sm:grid-cols-3 max-w-3xl mx-auto">
               <ContactItem k="Email" v="contacto@glamouryestilo.com" href="mailto:contacto@glamouryestilo.com" icon={Mail} />
               <ContactItem k="Sitio web" v="glamouryestilo.com" href="https://glamouryestilo.com" icon={Globe} />
               <ContactItem
@@ -496,7 +497,6 @@ function MediaKitPage() {
                 href="https://instagram.com/glamouryestilo.official"
                 icon={Instagram}
               />
-              <ContactItem k="Publicidad" v="glamouryestilo.com/talento" href="/talento" icon={Sparkles} />
             </div>
 
             <img
