@@ -267,12 +267,12 @@ function renderAbout(ctx: Ctx) {
   for (const [k, v] of pillars) {
     ctx.doc.setTextColor(gr, gg, gb);
     ctx.doc.setFont("times", "normal");
-    ctx.doc.setFontSize(11);
-    ctx.doc.text(k, M, y, { charSpace: 1.4 });
+    ctx.doc.setFontSize(10.5);
+    ctx.doc.text(k, M, y, { charSpace: 0.6 });
     ctx.doc.setTextColor(ir, ig, ib);
     ctx.doc.setFont("helvetica", "normal");
     ctx.doc.setFontSize(10);
-    ctx.doc.text(v, M + 45, y);
+    ctx.doc.text(v, M + 62, y);
     y += 8;
   }
 
