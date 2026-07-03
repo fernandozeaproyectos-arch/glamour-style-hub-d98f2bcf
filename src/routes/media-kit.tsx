@@ -374,8 +374,9 @@ function MediaKitPage() {
         <Section eyebrow="Directorio" title="De talento" icon={Users}>
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             <p className="font-serif-editorial text-xl sm:text-2xl text-white/85 leading-relaxed">
-              Una vitrina permanente de casting donde marcas y agencias pueden identificar modelos, reinas de belleza,
-              conductoras, influencers y personalidades para campañas, eventos y producciones editoriales.
+              Talento es nuestra red curada de modelos, reinas de belleza, conductoras, influencers y personalidades
+              que se suman a Glamour & Estilo para acceder a vinculación con marcas, campañas y producciones
+              editoriales. Una vitrina permanente donde agencias y marcas identifican los rostros que necesitan.
             </p>
             <div>
               {TALENT_ROWS.map(([a, b]) => (
