@@ -45,8 +45,9 @@ const PILLARS = [
   { n: "03", k: "Certámenes", d: "Miss Universe, Grand, Earth, Mundo." },
   { n: "04", k: "Glamour", d: "Alfombras rojas y la vida social de la élite." },
   { n: "05", k: "Turismo", d: "Destinos, hoteles y experiencias de lujo." },
-  { n: "06", k: "Personalidades", d: "Perfiles y entrevistas editoriales." },
-  { n: "07", k: "Talento", d: "Directorio profesional de imagen." },
+  { n: "06", k: "Gastronomía", d: "Restaurantes, chefs y cultura culinaria de autor." },
+  { n: "07", k: "Personalidades", d: "Perfiles y entrevistas editoriales." },
+  { n: "08", k: "Talento", d: "Directorio profesional de imagen." },
 ];
 
 const TARIFAS = [
