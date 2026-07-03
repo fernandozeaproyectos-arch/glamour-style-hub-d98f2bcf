@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Facebook, Music2, Youtube, Twitter } from "lucide-react";
+import { Instagram } from "lucide-react";
 import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
 const COL1 = [
