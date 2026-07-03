@@ -411,7 +411,13 @@ function renderAudience(ctx: Ctx) {
     ctx.doc.text(label.toUpperCase(), x + 4, yy + 7, { charSpace: 1 });
     ctx.doc.setTextColor(ir, ig, ib);
     ctx.doc.setFont("times", "normal");
-    ctx.doc.setFontSize(22);
+    const maxTextW = colW - 8;
+    let fs = 22;
+    ctx.doc.setFontSize(fs);
+    while (ctx.doc.getTextWidth(value) > maxTextW && fs > 11) {
+      fs -= 1;
+      ctx.doc.setFontSize(fs);
+    }
     ctx.doc.text(value, x + 4, yy + 20);
   });
 
