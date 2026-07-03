@@ -112,12 +112,12 @@ const TARIFAS = [
 ];
 
 const PAGEANTS = [
-  { name: "Miss Universe", note: "Cobertura editorial completa" },
-  { name: "Miss Grand International", note: "Favoritas, perfiles y análisis" },
-  { name: "Miss Earth", note: "Enfoque en propósito y sostenibilidad" },
-  { name: "Miss Mundo", note: "Ruta a la corona" },
-  { name: "Miss International", note: "Perfiles y cobertura" },
-  { name: "Miss Supranational", note: "Análisis editorial" },
+  { name: "Miss Universe" },
+  { name: "Miss Grand International" },
+  { name: "Miss Earth" },
+  { name: "Miss Mundo" },
+  { name: "Miss International" },
+  { name: "Miss Supranational" },
 ];
 
 const TALENT_ROWS = [
