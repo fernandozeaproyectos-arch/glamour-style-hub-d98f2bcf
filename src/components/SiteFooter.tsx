@@ -96,24 +96,15 @@ export function SiteFooter() {
           <div className="md:col-span-2">
             <h4 className="text-[10px] uppercase tracking-[0.28em] mb-4" style={{ color: 'var(--gold)' }}>Síguenos</h4>
             <div className="flex gap-3">
-              {[
-                { icon: Instagram, href: "https://www.instagram.com/glamouryestilo.official/", label: "Instagram" },
-                { icon: Facebook, href: "#", label: "Facebook" },
-                { icon: Music2, href: "#", label: "TikTok" },
-                { icon: Youtube, href: "#", label: "YouTube" },
-                { icon: Twitter, href: "#", label: "Twitter" },
-              ].map(({ icon: Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="text-white/70 hover:text-gold transition-colors"
-                >
-                  <Icon size={16} />
-                </a>
-              ))}
+              <a
+                href="https://www.instagram.com/glamouryestilo.official/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="text-white/70 hover:text-gold transition-colors"
+              >
+                <Instagram size={16} />
+              </a>
             </div>
           </div>
         </div>
