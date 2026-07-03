@@ -306,10 +306,12 @@ function renderPageants(ctx: Ctx) {
   drawEyebrow(ctx.doc, "Cobertura permanente", y);
   y += 10;
   const c = [
-    "MISS UNIVERSE — cobertura editorial completa",
-    "MISS GRAND INTERNATIONAL — favoritas, perfiles y análisis",
-    "MISS EARTH — enfoque en propósito y sostenibilidad",
-    "MISS MUNDO / MISS INTERNATIONAL / MISS SUPRANATIONAL",
+    "MISS UNIVERSE",
+    "MISS GRAND INTERNATIONAL",
+    "MISS EARTH",
+    "MISS MUNDO",
+    "MISS INTERNATIONAL",
+    "MISS SUPRANATIONAL",
   ];
   const [gr, gg, gb] = hex(GOLD);
   const [ir, ig, ib] = hex(IVORY);
