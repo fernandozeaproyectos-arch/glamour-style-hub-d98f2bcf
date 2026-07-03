@@ -347,7 +347,7 @@ function renderTalent(ctx: Ctx) {
   let y = M + 45;
   y = drawBody(
     ctx.doc,
-    "Una vitrina permanente de casting donde marcas y agencias pueden identificar modelos, reinas de belleza, conductoras, influencers y personalidades para campañas, eventos y producciones editoriales.",
+    "Talento es nuestra red curada de modelos, reinas de belleza, conductoras, influencers y personalidades que se suman a Glamour & Estilo para acceder a vinculación con marcas, campañas y producciones editoriales. Una vitrina permanente donde agencias y marcas identifican los rostros que necesitan.",
     y,
     { size: 12 }
   );
