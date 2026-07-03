@@ -654,7 +654,7 @@ export async function generateMediaKitPdf() {
     // Repintar solo la esquina del número (sobre negro)
     const [ir, ig, ib] = hex(INK);
     doc.setFillColor(ir, ig, ib);
-    doc.rect(W - M - 22, H - M / 2 - 4, 22, 6, "F");
+    doc.rect(W - M - 30, H - M / 2 - 6, 30, 10, "F");
     const [gr, gg, gb] = hex(GOLD_DEEP);
     doc.setTextColor(gr, gg, gb);
     doc.setFont("helvetica", "normal");
