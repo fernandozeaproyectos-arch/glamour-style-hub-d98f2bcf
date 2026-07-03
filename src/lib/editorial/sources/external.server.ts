@@ -32,10 +32,8 @@ const SOURCES: SourceDef[] = [
 const STOCK_RE = /(unsplash|pexels|pixabay|istockphoto|gettyimages|shutterstock|stock\.adobe|placehold)/i;
 const LOGO_RE  = /(logo|sprite|icon|avatar|placeholder|default[-_]?(image|cover|thumb))/i;
 
-function buildHtml(paragraphs: string[], sourceName: string, link: string): string {
-  const body = paragraphs.filter(Boolean).map((p) => `<p>${p}</p>`).join("\n");
-  const footer = `<p><em>Información reportada originalmente por ${sourceName}. <a href="${link}" target="_blank" rel="noopener noreferrer">Leer la nota completa en la fuente original</a>.</em></p>`;
-  return body + "\n" + footer;
+function buildHtml(paragraphs: string[]): string {
+  return paragraphs.filter(Boolean).map((p) => `<p>${p}</p>`).join("\n");
 }
 
 function buildExcerpt(text: string, max = 220): string {
@@ -80,7 +78,7 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
         type: "external",
         title: item.title,
         excerpt: buildExcerpt(paragraphs[0]),
-        contentHtml: buildHtml(paragraphs, source.name, item.link),
+        contentHtml: buildHtml(paragraphs),
         categorySlug: source.category,
         tags: deriveTags(item.title, source.category),
         coverImageUrl: img,
