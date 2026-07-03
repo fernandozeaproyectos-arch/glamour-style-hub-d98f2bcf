@@ -528,7 +528,6 @@ function renderContact(ctx: Ctx) {
     ["EMAIL", "contacto@glamouryestilo.com"],
     ["SITIO WEB", "glamouryestilo.com"],
     ["INSTAGRAM", "@glamouryestilo.official"],
-    ["PUBLICIDAD", "glamouryestilo.com/talento"],
   ];
   for (const [k, v] of items) {
     ctx.doc.setTextColor(gr, gg, gb);
