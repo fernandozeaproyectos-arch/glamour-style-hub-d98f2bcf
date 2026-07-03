@@ -257,6 +257,7 @@ function renderAbout(ctx: Ctx) {
     ["CERTÁMENES", "Cobertura especializada de Miss Universe, Miss Grand, Miss Earth y Miss Mundo."],
     ["GLAMOUR", "Alfombras rojas, eventos y la vida social de la élite."],
     ["TURISMO", "Destinos, hoteles y experiencias de lujo."],
+    ["GASTRONOMÍA", "Restaurantes, chefs y cultura culinaria de autor."],
     ["PERSONALIDADES", "Perfiles, entrevistas y portadas editoriales."],
     ["TALENTO", "Directorio profesional de modelos, reinas e influencers."],
   ];
