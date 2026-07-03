@@ -356,7 +356,6 @@ function MediaKitPage() {
                       <div className="font-display text-lg text-white group-hover:text-gold transition-colors">
                         {p.name}
                       </div>
-                      <div className="text-xs text-white/50 mt-0.5">{p.note}</div>
                     </div>
                     <Star size={12} className="text-gold/60 shrink-0" />
                   </div>
