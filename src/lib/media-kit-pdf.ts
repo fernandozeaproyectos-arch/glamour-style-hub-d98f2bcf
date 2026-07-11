@@ -176,23 +176,23 @@ function renderCover(ctx: Ctx) {
 
   // Metric row on black
   const stats: [string, string][] = [
-    ["40–50K", "Visitas mensuales"],
+    ["40–50K", "Visitas / mes"],
     ["25–30K", "Usuarios únicos"],
     ["+23K",   "Instagram"],
     ["LATAM",  "Alcance"],
   ];
   const colW = (W - M * 2) / stats.length;
-  const sy = H - 58;
-  rule(doc, sy - 10, "#3a2f16", M, W - M, 0.3);
+  const sy = H - 70;
+  rule(doc, sy - 12, "#3a2f16", M, W - M, 0.3);
   stats.forEach(([v, k], i) => {
     const cx = M + colW * i + colW / 2;
     text(doc, v, cx, sy, { size: 20, color: GOLD, font: "times", align: "center" });
-    text(doc, k.toUpperCase(), cx, sy + 6, { size: 7.5, color: NEUTRAL_400, style: "bold", charSpace: 1, align: "center" });
+    text(doc, k.toUpperCase(), cx, sy + 7, { size: 7, color: NEUTRAL_400, style: "bold", charSpace: 0.8, align: "center" });
   });
 
-  // Contact line on gold gradient foot
-  text(doc, "contacto@glamouryestilo.com  ·  glamouryestilo.com  ·  @glamouryestilo.official", W / 2, H - 10, {
-    size: 8, color: INK, style: "bold", align: "center", charSpace: 0.6,
+  // Contact line on gold gradient foot (dark ink for contrast on gold)
+  text(doc, "contacto@glamouryestilo.com   ·   glamouryestilo.com   ·   @glamouryestilo.official", W / 2, H - 14, {
+    size: 8.5, color: INK, style: "bold", align: "center", charSpace: 0.4,
   });
 }
 
