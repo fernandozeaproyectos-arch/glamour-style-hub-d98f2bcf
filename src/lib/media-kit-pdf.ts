@@ -156,8 +156,8 @@ function renderCover(ctx: Ctx) {
   doc.addImage(logo, "PNG", M, (46 - logoH) / 2, logoW, logoH);
 
   // Media kit label on top-right (dark ink so it's legible on gold)
-  text(doc, "MEDIA KIT · 2026", W - M, 27, {
-    size: 8, color: INK, style: "bold", align: "right", charSpace: 1.8,
+  text(doc, "MEDIA KIT · 2026", W - M - 2, 27, {
+    size: 8, color: INK, style: "bold", align: "right", charSpace: 1.2,
   });
 
   // Big headline (centered on dark)
