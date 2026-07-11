@@ -191,8 +191,8 @@ function renderCover(ctx: Ctx) {
   });
 
   // Contact line on gold gradient foot (dark ink for contrast on gold)
-  text(doc, "contacto@glamouryestilo.com   ·   glamouryestilo.com   ·   @glamouryestilo.official", W / 2, H - 14, {
-    size: 8.5, color: INK, style: "bold", align: "center", charSpace: 0.4,
+  text(doc, "contacto@glamouryestilo.com  ·  glamouryestilo.com  ·  @glamouryestilo.official", W / 2, H - 14, {
+    size: 8, color: INK, style: "bold", align: "center", charSpace: 0.2,
   });
 }
 
