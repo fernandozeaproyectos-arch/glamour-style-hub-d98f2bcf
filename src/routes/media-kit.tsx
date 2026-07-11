@@ -1,17 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  Download,
-  Sparkles,
-  Crown,
-  Users,
-  BarChart3,
-  Mail,
-  Instagram,
-  FileText,
-  Globe,
-  Star,
-  ArrowRight,
+  Download, ArrowRight, ArrowUpRight, Sparkles, Crown, Users,
+  BarChart3, Mail, Instagram, Globe, Check,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -28,10 +19,7 @@ export const Route = createFileRoute("/media-kit")({
           "Media Kit editorial de Glamour & Estilo — audiencia, formatos publicitarios, tarifas y paquetes a la medida para marcas de moda, belleza, certámenes y lifestyle de lujo.",
       },
       { property: "og:title", content: "Media Kit 2026 · Glamour & Estilo" },
-      {
-        property: "og:description",
-        content: "Publicidad, patrocinios y alianzas editoriales en Glamour & Estilo.",
-      },
+      { property: "og:description", content: "Publicidad, patrocinios y alianzas editoriales." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,34 +28,37 @@ export const Route = createFileRoute("/media-kit")({
 });
 
 const PILLARS = [
-  { n: "01", k: "Moda", d: "Colecciones, pasarelas y street style de las capitales." },
-  { n: "02", k: "Belleza", d: "Tendencias, skincare y cultura del cuidado." },
-  { n: "03", k: "Certámenes", d: "Miss Universe, Grand, Earth, Mundo." },
-  { n: "04", k: "Glamour", d: "Alfombras rojas y la vida social de la élite." },
-  { n: "05", k: "Turismo", d: "Destinos, hoteles y experiencias de lujo." },
-  { n: "06", k: "Gastronomía", d: "Restaurantes, chefs y cultura culinaria de autor." },
-  { n: "07", k: "Personalidades", d: "Perfiles y entrevistas editoriales." },
-  { n: "08", k: "Talento", d: "Directorio profesional de imagen." },
+  { k: "Moda", d: "Colecciones, pasarelas y street style de las capitales." },
+  { k: "Belleza", d: "Tendencias, skincare y cultura del cuidado." },
+  { k: "Certámenes", d: "Miss Universe, Grand, Earth, Mundo." },
+  { k: "Glamour", d: "Alfombras rojas y la vida social de la élite." },
+  { k: "Turismo", d: "Destinos, hoteles y experiencias de lujo." },
+  { k: "Gastronomía", d: "Restaurantes, chefs y cultura culinaria." },
+  { k: "Personalidades", d: "Perfiles y entrevistas editoriales." },
+  { k: "Talento", d: "Directorio profesional de imagen." },
+];
+
+const STATS = [
+  { v: "40–50K", k: "Visitas mensuales", s: "sesiones únicas" },
+  { v: "25–30K", k: "Usuarios únicos", s: "por mes" },
+  { v: "+23K", k: "Comunidad IG", s: "@glamouryestilo.official" },
+  { v: "LATAM", k: "Alcance", s: "EE.UU · México · Latam" },
 ];
 
 const TARIFAS = [
   {
-    letter: "A",
-    title: "Contenido patrocinado",
+    id: "A", title: "Contenido patrocinado",
     subtitle: "Producción editorial con etiqueta transparente de patrocinio.",
-    head: ["Producto", "Incluye", "Tarifa (USD)"],
     rows: [
       ["Nota / reseña publicada", "Redacción + publicación", "$100 – $200"],
-      ["Publirreportaje", "Editorial + etiqueta + difusión en redes", "$250 – $500"],
-      ["Cobertura editorial de evento", "Certamen, fashion week, lanzamiento", "$300 – $600"],
+      ["Publirreportaje", "Editorial + difusión en redes", "$250 – $500"],
+      ["Cobertura editorial de evento", "Certamen · Fashion week · Lanzamiento", "$300 – $600"],
       ["Entrevista / perfil", "Producción, edición y publicación", "$250 – $450"],
     ],
   },
   {
-    letter: "B",
-    title: "Publicidad display",
+    id: "B", title: "Publicidad display",
     subtitle: "Banners visibles en las principales secciones del sitio.",
-    head: ["Formato", "Ubicación", "Tarifa (USD)"],
     rows: [
       ["Banner Home", "Página principal", "$300 – $600 /mes"],
       ["Banner de sección", "Moda, Belleza, Certámenes, etc.", "$150 – $300 /mes"],
@@ -75,49 +66,66 @@ const TARIFAS = [
     ],
   },
   {
-    letter: "C",
-    title: "Instagram",
+    id: "C", title: "Instagram + Newsletter",
     subtitle: "Difusión en @glamouryestilo.official y newsletter editorial.",
-    head: ["Producto", "Tarifa (USD)"],
     rows: [
-      ["Post en feed", "$80 – $250"],
-      ["Reel patrocinado", "$120 – $350"],
-      ["Paquete de 3 stories", "$60 – $150"],
-      ["Mención en newsletter", "$100 – $200"],
+      ["Post en feed", "Contenido curado", "$80 – $250"],
+      ["Reel patrocinado", "Producción + edición", "$120 – $350"],
+      ["Paquete de 3 stories", "Con enlace / mención", "$60 – $150"],
+      ["Mención en newsletter", "Audiencia editorial", "$100 – $200"],
     ],
   },
   {
-    letter: "D",
-    title: "Directorio de Talento",
-    subtitle: "Planes dirigidos al talento profesional del directorio.",
-    head: ["Plan", "Incluye", "Tarifa (USD/mes)"],
+    id: "D", title: "Directorio de Talento",
+    subtitle: "Planes para el talento profesional del directorio.",
     rows: [
       ["Perfil Básico", "Visibilidad estándar en directorio", "Gratuito"],
-      ["Perfil Destacado", "Prioridad + insignia Destacado", "$15 – $30"],
-      ["Perfil Premium", "Book profesional + redes + castings", "$40 – $80"],
+      ["Perfil Destacado", "Prioridad + insignia Destacado", "$15 – $30 /mes"],
+      ["Perfil Premium", "Book profesional + redes + castings", "$40 – $80 /mes"],
+    ],
+  },
+];
+
+const PACKAGES = [
+  {
+    name: "Lanzamiento",
+    price: "$500 – $900",
+    tagline: "Ideal para debut de producto o colección.",
+    features: [
+      "1 Publirreportaje editorial",
+      "1 mes de banner de sección",
+      "1 post + 3 stories en Instagram",
+      "Difusión en newsletter",
     ],
   },
   {
-    letter: "E",
-    title: "Paquetes combo",
-    subtitle: "Combinaciones diseñadas para campañas integrales.",
-    head: ["Paquete", "Incluye", "Tarifa (USD)"],
-    rows: [
-      ["Lanzamiento de producto", "Publirreportaje + banner 1 mes + 1 IG + 3 stories", "$500 – $900"],
-      ["Presencia Trimestral", "3 notas + banner sección + 2 IG/mes + newsletter", "$1,200 – $2,000"],
-      ["Alianza Anual", "Cobertura recurrente + Especial Certámenes + campaña IG", "$4,500 – $8,000"],
-      ["A la medida", "Combinación personalizada según objetivos", "Cotización"],
+    name: "Presencia Trimestral",
+    price: "$1,200 – $2,000",
+    tagline: "Para marcas que buscan cadencia editorial.",
+    highlight: true,
+    features: [
+      "3 notas editoriales al trimestre",
+      "Banner de sección permanente",
+      "2 publicaciones IG por mes",
+      "Menciones en newsletter",
+    ],
+  },
+  {
+    name: "Alianza Anual",
+    price: "$4,500 – $8,000",
+    tagline: "Cobertura recurrente + Especiales.",
+    features: [
+      "Cobertura editorial recurrente",
+      "Especial Certámenes patrocinado",
+      "Campaña Instagram integral",
+      "Reporte de resultados",
     ],
   },
 ];
 
 const PAGEANTS = [
-  { name: "Miss Universe" },
-  { name: "Miss Grand International" },
-  { name: "Miss Earth" },
-  { name: "Miss Mundo" },
-  { name: "Miss International" },
-  { name: "Miss Supranational" },
+  "Miss Universe", "Miss Grand International", "Miss Earth",
+  "Miss Mundo", "Miss International", "Miss Supranational",
 ];
 
 const TALENT_ROWS = [
@@ -128,306 +136,236 @@ const TALENT_ROWS = [
   ["Personalidades públicas", "Cultura · Entretenimiento · Sociales"],
 ];
 
-function GoldOrnament({ className = "" }: { className?: string }) {
-  return (
-    <div className={`flex items-center justify-center gap-3 ${className}`}>
-      <span className="h-px w-16 bg-gradient-to-r from-transparent to-gold/60" />
-      <span className="text-gold text-sm">✦</span>
-      <span className="h-px w-16 bg-gradient-to-l from-transparent to-gold/60" />
-    </div>
-  );
-}
-
-function Tarifario({ t }: { t: (typeof TARIFAS)[number] }) {
-  return (
-    <div className="group relative border border-gold/20 bg-gradient-to-b from-white/[0.03] to-transparent backdrop-blur-sm transition-colors hover:border-gold/50">
-      {/* Corner marks */}
-      <span className="absolute -top-px -left-px h-3 w-3 border-t border-l border-gold" />
-      <span className="absolute -top-px -right-px h-3 w-3 border-t border-r border-gold" />
-      <span className="absolute -bottom-px -left-px h-3 w-3 border-b border-l border-gold" />
-      <span className="absolute -bottom-px -right-px h-3 w-3 border-b border-r border-gold" />
-
-      <div className="flex items-center gap-5 px-6 sm:px-8 py-6 border-b border-gold/20">
-        <div className="shrink-0 grid place-items-center h-14 w-14 border border-gold/60 text-gold font-display text-2xl italic">
-          {t.letter}
-        </div>
-        <div className="min-w-0">
-          <h3 className="font-display text-2xl sm:text-3xl text-white tracking-tight">{t.title}</h3>
-          <p className="mt-1 text-xs sm:text-sm text-white/60">{t.subtitle}</p>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr>
-              {t.head.map((h) => (
-                <th
-                  key={h}
-                  className="text-left px-6 sm:px-8 py-4 font-sans text-[10px] tracking-[0.24em] uppercase font-semibold text-gold-bright/80 bg-black/40"
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {t.rows.map((r, i) => (
-              <tr key={i} className="border-t border-white/5 hover:bg-white/[0.02] transition-colors">
-                {r.map((c, j) => (
-                  <td
-                    key={j}
-                    className={`px-6 sm:px-8 py-4 text-white/90 ${
-                      j === t.head.length - 1
-                        ? "text-gold font-display italic text-base sm:text-lg text-right whitespace-nowrap"
-                        : "font-serif-editorial not-italic"
-                    }`}
-                  >
-                    {c}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 function MediaKitPage() {
   const [loading, setLoading] = useState(false);
 
   async function onDownload() {
     setLoading(true);
-    try {
-      await generateMediaKitPdf();
-    } catch (e) {
-      console.error(e);
-      alert("No pudimos generar el PDF. Intenta de nuevo.");
-    } finally {
-      setLoading(false);
-    }
+    try { await generateMediaKitPdf(); }
+    catch (e) { console.error(e); alert("No pudimos generar el PDF. Intenta de nuevo."); }
+    finally { setLoading(false); }
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-white text-neutral-900">
       <SiteHeader />
 
-      {/* Botón fijo de descarga */}
+      {/* Sticky download */}
       <button
         onClick={onDownload}
         disabled={loading}
-        className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 px-6 py-4 bg-gold text-ink font-sans text-[11px] tracking-[0.24em] uppercase font-bold shadow-[0_20px_60px_-15px_rgba(199,167,107,0.55)] hover:bg-white transition-colors disabled:opacity-70"
+        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-xs font-semibold text-white shadow-[0_10px_40px_-10px_rgba(0,0,0,0.4)] hover:bg-neutral-800 transition-all disabled:opacity-70"
       >
-        <Download size={15} />
+        <Download size={14} />
         {loading ? "Generando…" : "Descargar PDF"}
       </button>
 
-      <main className="flex-1 bg-ink text-white overflow-hidden">
-        {/* ============ HERO ============ */}
-        <section className="relative border-b border-gold/20">
-          {/* Ambient gold glow */}
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[70vh] w-[70vh] rounded-full blur-3xl opacity-[0.18]"
-                 style={{ background: "radial-gradient(circle, var(--gold) 0%, transparent 70%)" }} />
-            <div className="absolute inset-0 opacity-[0.05]"
-                 style={{
-                   backgroundImage:
-                     "linear-gradient(rgba(199,167,107,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(199,167,107,.4) 1px, transparent 1px)",
-                   backgroundSize: "80px 80px",
-                 }} />
+      <main className="flex-1">
+        {/* ============ HERO — Stripe/Apple style ============ */}
+        <section className="relative overflow-hidden">
+          {/* Colorful ambient gradient — Stripe signature */}
+          <div className="pointer-events-none absolute inset-0 -z-10">
+            <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full opacity-40 blur-3xl"
+              style={{ background: "radial-gradient(circle, #a78bfa 0%, transparent 70%)" }} />
+            <div className="absolute top-20 right-0 h-[500px] w-[500px] rounded-full opacity-40 blur-3xl"
+              style={{ background: "radial-gradient(circle, #38bdf8 0%, transparent 70%)" }} />
+            <div className="absolute bottom-0 left-1/3 h-[500px] w-[500px] rounded-full opacity-35 blur-3xl"
+              style={{ background: "radial-gradient(circle, #fb7185 0%, transparent 70%)" }} />
           </div>
 
-          {/* Corner frame */}
-          <div className="absolute inset-6 sm:inset-10 pointer-events-none">
-            <span className="absolute top-0 left-0 h-8 w-8 border-t border-l border-gold/50" />
-            <span className="absolute top-0 right-0 h-8 w-8 border-t border-r border-gold/50" />
-            <span className="absolute bottom-0 left-0 h-8 w-8 border-b border-l border-gold/50" />
-            <span className="absolute bottom-0 right-0 h-8 w-8 border-b border-r border-gold/50" />
-          </div>
-
-          <div className="relative mx-auto max-w-5xl px-5 sm:px-8 py-28 sm:py-40 text-center">
-            <div className="inline-flex items-center gap-3 text-gold text-[10px] tracking-[0.35em] uppercase font-semibold">
-              <span className="h-px w-8 bg-gold/60" />
-              Edición 2026
-              <span className="h-px w-8 bg-gold/60" />
+          <div className="mx-auto max-w-7xl px-6 pt-24 pb-32 sm:pt-32 sm:pb-40 lg:pt-40">
+            <div className="inline-flex items-center gap-2 rounded-full border border-neutral-900/10 bg-white/60 px-4 py-1.5 text-xs font-medium text-neutral-700 backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Media Kit · Edición 2026
             </div>
 
-            <img
-              src={logoAsset.url}
-              alt="Glamour & Estilo"
-              className="mx-auto mt-10 h-32 sm:h-44 w-auto drop-shadow-[0_10px_40px_rgba(199,167,107,0.25)]"
-            />
-
-            <GoldOrnament className="mt-12" />
-
-            <h1 className="mt-10 font-display text-6xl sm:text-8xl lg:text-9xl tracking-[0.08em] text-white leading-none">
-              MEDIA
-              <span className="block gradient-gold-text italic font-normal tracking-normal mt-2">Kit</span>
+            <h1 className="mt-8 max-w-5xl font-display text-5xl leading-[1.02] tracking-tight text-neutral-950 sm:text-7xl lg:text-[8.5rem]">
+              Editorial<br />
+              <span className="italic bg-gradient-to-r from-indigo-600 via-fuchsia-500 to-rose-500 bg-clip-text text-transparent">
+                para marcas
+              </span>{" "}
+              con visión.
             </h1>
 
-            <p className="mt-10 max-w-2xl mx-auto font-serif-editorial italic text-xl sm:text-2xl text-white/70 leading-relaxed">
-              La conversación cultural del mundo hispanohablante — moda, belleza, certámenes y lifestyle de lujo.
+            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-neutral-700 sm:text-xl">
+              Glamour & Estilo conecta a marcas premium con la audiencia hispanohablante de moda, belleza,
+              certámenes y lifestyle de lujo. Cobertura editorial, formatos publicitarios y paquetes a la medida.
             </p>
 
-            <p className="mt-10 text-[11px] tracking-[0.32em] uppercase text-gold-bright/80 font-semibold">
-              Moda · Belleza · Certámenes · Personalidades · Lifestyle
-            </p>
-
-            <button
-              onClick={onDownload}
-              disabled={loading}
-              className="group relative inline-flex items-center gap-3 mt-14 px-12 py-5 bg-gold text-ink hover:bg-white transition-all text-[11px] uppercase tracking-[0.28em] font-bold disabled:opacity-70 shadow-[0_20px_60px_-20px_rgba(199,167,107,0.7)]"
-            >
-              <Download size={15} />
-              {loading ? "Generando PDF…" : "Descargar Media Kit"}
-              <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-            </button>
-          </div>
-        </section>
-
-        {/* ============ QUIÉNES SOMOS ============ */}
-        <Section eyebrow="Quiénes somos" icon={Sparkles}>
-          <div className="grid lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-5">
-              <p className="font-display text-5xl sm:text-6xl text-white leading-[1.05] tracking-tight">
-                Editorial <span className="italic gradient-gold-text">premium</span>, voz cultural.
-              </p>
-              <GoldOrnament className="mt-8 justify-start" />
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <button
+                onClick={onDownload}
+                disabled={loading}
+                className="group inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-neutral-800 disabled:opacity-70"
+              >
+                <Download size={16} />
+                {loading ? "Generando PDF…" : "Descargar Media Kit"}
+                <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+              </button>
+              <a
+                href="mailto:contacto@glamouryestilo.com?subject=Consulta%20Media%20Kit"
+                className="inline-flex items-center gap-2 rounded-full border border-neutral-900/15 bg-white px-6 py-3.5 text-sm font-semibold text-neutral-900 transition-all hover:border-neutral-900/40"
+              >
+                Hablar con el equipo <ArrowUpRight size={16} />
+              </a>
             </div>
-            <div className="lg:col-span-7">
-              <p className="font-serif-editorial text-xl sm:text-2xl leading-relaxed text-white/85">
-                Glamour & Estilo es una publicación editorial dedicada a moda, belleza, celebridades y lifestyle de lujo.
-                Cubrimos las tendencias, los rostros y los eventos que definen la conversación cultural en Latinoamérica
-                y el mundo hispanohablante.
-              </p>
-              <div className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                {PILLARS.map((p) => (
-                  <div key={p.k} className="group relative pl-6">
-                    <div className="absolute left-0 top-0 font-display italic text-gold-deep text-sm tracking-widest">
-                      {p.n}
-                    </div>
-                    <div className="ml-6 border-l border-gold/40 pl-5 group-hover:border-gold transition-colors">
-                      <div className="font-display text-xl text-gold tracking-wide">{p.k.toUpperCase()}</div>
-                      <div className="text-sm text-white/60 mt-1 leading-relaxed">{p.d}</div>
-                    </div>
+
+            {/* Metric strip */}
+            <div className="mt-24 grid grid-cols-2 gap-6 border-t border-neutral-900/10 pt-10 sm:grid-cols-4 sm:gap-10">
+              {STATS.map((s) => (
+                <div key={s.k}>
+                  <div className="font-display text-4xl tracking-tight text-neutral-950 sm:text-5xl">
+                    {s.v}
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Section>
-
-        {/* ============ CERTÁMENES ============ */}
-        <section className="relative border-b border-white/5 bg-gradient-to-b from-black to-ink overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none opacity-40"
-               style={{
-                 backgroundImage:
-                   "radial-gradient(ellipse at top right, rgba(199,167,107,.15), transparent 60%), radial-gradient(ellipse at bottom left, rgba(199,167,107,.1), transparent 60%)",
-               }} />
-          <div className="relative mx-auto max-w-6xl px-5 sm:px-8 py-24 sm:py-32">
-            <div className="flex items-center gap-3 text-gold">
-              <Crown size={16} />
-              <span className="text-[11px] tracking-[0.32em] uppercase font-semibold">Especial editorial</span>
-            </div>
-            <h2 className="mt-6 font-display text-5xl sm:text-7xl text-white tracking-tight leading-[1.05]">
-              Certámenes de <span className="italic gradient-gold-text">belleza</span>
-            </h2>
-            <div className="divider-gold w-32 my-10" />
-
-            <div className="grid lg:grid-cols-2 gap-12 items-start">
-              <p className="font-serif-editorial text-xl sm:text-2xl text-white/85 leading-relaxed">
-                Nuestra cobertura especializada en certámenes internacionales es el diferenciador editorial más fuerte
-                de Glamour & Estilo. Seguimos la ruta completa: preliminares, gala final, entrevistas, análisis de
-                favoritas y perfiles de reinas rumbo a los grandes escenarios.
-              </p>
-
-              <div className="grid gap-3">
-                {PAGEANTS.map((p, i) => (
-                  <div
-                    key={p.name}
-                    className="flex items-baseline gap-5 border-b border-gold/15 pb-3 group hover:border-gold/60 transition-colors"
-                  >
-                    <span className="font-display italic text-gold-deep text-sm">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-display text-lg text-white group-hover:text-gold transition-colors">
-                        {p.name}
-                      </div>
-                    </div>
-                    <Star size={12} className="text-gold/60 shrink-0" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <p className="mt-16 max-w-3xl font-serif-editorial italic text-lg sm:text-xl text-gold-bright/90 leading-relaxed border-l-2 border-gold pl-6">
-              Ideal para marcas de belleza, joyería, moda de gala, turismo internacional y organizaciones oficiales de
-              certámenes que buscan audiencia calificada y contexto editorial serio.
-            </p>
-          </div>
-        </section>
-
-        {/* ============ TALENTO ============ */}
-        <Section eyebrow="Directorio" title="De talento" icon={Users}>
-          <div className="grid lg:grid-cols-2 gap-12 items-start">
-            <p className="font-serif-editorial text-xl sm:text-2xl text-white/85 leading-relaxed">
-              Talento es nuestra red curada de modelos, reinas de belleza, conductoras, influencers y personalidades
-              que se suman a Glamour & Estilo para acceder a vinculación con marcas, campañas y producciones
-              editoriales. Una vitrina permanente donde agencias y marcas identifican los rostros que necesitan.
-            </p>
-            <div>
-              {TALENT_ROWS.map(([a, b]) => (
-                <div
-                  key={a}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 py-4 border-b border-gold/15 items-baseline"
-                >
-                  <span className="font-display text-lg sm:text-xl text-white">{a}</span>
-                  <span className="text-xs sm:text-sm text-gold-bright/80 tracking-wider text-right">{b}</span>
+                  <div className="mt-2 text-sm font-medium text-neutral-900">{s.k}</div>
+                  <div className="text-xs text-neutral-500">{s.s}</div>
                 </div>
               ))}
             </div>
           </div>
-        </Section>
+        </section>
 
-        {/* ============ AUDIENCIA ============ */}
-        <section className="relative border-b border-white/5 bg-black overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none opacity-[0.04]"
-               style={{
-                 backgroundImage:
-                   "linear-gradient(rgba(199,167,107,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(199,167,107,.5) 1px, transparent 1px)",
-                 backgroundSize: "60px 60px",
-               }} />
-          <div className="relative mx-auto max-w-6xl px-5 sm:px-8 py-24 sm:py-32">
-            <div className="flex items-center gap-3 text-gold">
-              <BarChart3 size={16} />
-              <span className="text-[11px] tracking-[0.32em] uppercase font-semibold">Audiencia</span>
+        {/* ============ POSITIONING ============ */}
+        <section className="border-t border-neutral-900/10 bg-neutral-50">
+          <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
+            <SectionEyebrow icon={Sparkles}>Quiénes somos</SectionEyebrow>
+            <div className="mt-6 grid gap-12 lg:grid-cols-12">
+              <h2 className="lg:col-span-6 font-display text-4xl leading-[1.05] tracking-tight text-neutral-950 sm:text-6xl">
+                Una voz cultural
+                <br />
+                <span className="text-neutral-500">para el mundo hispanohablante.</span>
+              </h2>
+              <div className="lg:col-span-6 lg:pt-2">
+                <p className="text-lg leading-relaxed text-neutral-700 sm:text-xl">
+                  Glamour & Estilo es una publicación digital dedicada a moda, belleza, celebridades
+                  y lifestyle de lujo. Cubrimos las tendencias, los rostros y los eventos que definen
+                  la conversación cultural en Latinoamérica.
+                </p>
+              </div>
             </div>
-            <h2 className="mt-6 font-display text-5xl sm:text-7xl text-white tracking-tight">
-              Alcance <span className="italic gradient-gold-text">& comunidad</span>
-            </h2>
-            <div className="divider-gold w-32 my-10" />
 
-            <div className="grid gap-6 grid-cols-2 lg:grid-cols-4">
-              {[
-                { label: "Visitas mensuales", value: "40–50K", small: "sesiones únicas" },
-                { label: "Usuarios únicos", value: "25–30K", small: "por mes" },
-                { label: "Instagram", value: "+23K", small: "@glamouryestilo.official" },
-                { label: "Alcance", value: "LATAM", small: "EE.UU · México · LATAM" },
-              ].map((s) => (
-                <div
-                  key={s.label}
-                  className="group relative p-8 border border-gold/25 bg-gradient-to-br from-white/[0.04] to-transparent hover:border-gold/70 hover:from-gold/[0.08] transition-all"
-                >
-                  <span className="absolute -top-px -left-px h-2.5 w-2.5 border-t border-l border-gold" />
-                  <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border-b border-r border-gold" />
-                  <div className="text-[10px] tracking-[0.26em] uppercase text-gold-bright font-bold">{s.label}</div>
-                  <div className="mt-6 font-display text-4xl sm:text-5xl text-white group-hover:gradient-gold-text transition-all leading-none">
-                    {s.value}
+            <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 sm:grid-cols-2 lg:grid-cols-4">
+              {PILLARS.map((p, i) => (
+                <div key={p.k} className="group relative bg-white p-8 transition-colors hover:bg-neutral-50">
+                  <div className="text-xs font-medium tabular-nums text-neutral-400">
+                    {String(i + 1).padStart(2, "0")}
                   </div>
-                  <div className="mt-4 text-[11px] text-white/50 tracking-wide">{s.small}</div>
+                  <div className="mt-4 font-display text-2xl text-neutral-950">{p.k}</div>
+                  <div className="mt-2 text-sm leading-relaxed text-neutral-600">{p.d}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============ CERTÁMENES ============ */}
+        <section className="border-t border-neutral-900/10 bg-neutral-950 text-white overflow-hidden">
+          <div className="relative mx-auto max-w-7xl px-6 py-24 sm:py-32">
+            <div className="pointer-events-none absolute -right-20 top-0 h-96 w-96 rounded-full opacity-30 blur-3xl"
+              style={{ background: "radial-gradient(circle, #f472b6 0%, transparent 70%)" }} />
+            <div className="pointer-events-none absolute -left-20 bottom-0 h-96 w-96 rounded-full opacity-30 blur-3xl"
+              style={{ background: "radial-gradient(circle, #818cf8 0%, transparent 70%)" }} />
+
+            <div className="relative grid gap-16 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <SectionEyebrow icon={Crown} dark>Especial editorial</SectionEyebrow>
+                <h2 className="mt-6 font-display text-4xl leading-[1.05] tracking-tight sm:text-6xl">
+                  Certámenes de belleza.
+                </h2>
+                <p className="mt-6 text-lg leading-relaxed text-white/70">
+                  Nuestra cobertura especializada en certámenes internacionales es el diferenciador
+                  editorial más fuerte de Glamour & Estilo. Preliminares, gala final, entrevistas y
+                  análisis de favoritas.
+                </p>
+                <p className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-6 text-sm leading-relaxed text-white/80">
+                  Ideal para marcas de belleza, joyería, moda de gala, turismo internacional y
+                  organizaciones oficiales que buscan audiencia calificada.
+                </p>
+              </div>
+
+              <div className="lg:col-span-7">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {PAGEANTS.map((p, i) => (
+                    <div
+                      key={p}
+                      className="group flex items-center gap-4 rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur transition-colors hover:border-white/30 hover:bg-white/10"
+                    >
+                      <span className="font-display italic text-white/40 text-sm tabular-nums">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-display text-xl">{p}</span>
+                      <ArrowUpRight size={16} className="ml-auto text-white/40 group-hover:text-white transition-colors" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ TALENTO ============ */}
+        <section className="border-t border-neutral-900/10 bg-white">
+          <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
+            <div className="grid gap-16 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <SectionEyebrow icon={Users}>Directorio</SectionEyebrow>
+                <h2 className="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-neutral-950 sm:text-6xl">
+                  Talento.
+                </h2>
+                <p className="mt-6 text-lg leading-relaxed text-neutral-700">
+                  Red curada de modelos, reinas de belleza, conductoras, influencers y personalidades
+                  que se suman a Glamour & Estilo para acceder a vinculación con marcas, campañas y
+                  producciones editoriales.
+                </p>
+              </div>
+
+              <div className="lg:col-span-7">
+                <div className="divide-y divide-neutral-900/10 rounded-2xl border border-neutral-900/10">
+                  {TALENT_ROWS.map(([a, b]) => (
+                    <div key={a} className="grid grid-cols-[1fr_auto] items-baseline gap-4 p-6 sm:p-7">
+                      <span className="font-display text-xl text-neutral-950 sm:text-2xl">{a}</span>
+                      <span className="text-xs text-neutral-500 sm:text-sm">{b}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ AUDIENCIA — Stripe metric cards ============ */}
+        <section className="border-t border-neutral-900/10 bg-gradient-to-b from-neutral-50 to-white">
+          <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
+            <div className="max-w-3xl">
+              <SectionEyebrow icon={BarChart3}>Audiencia</SectionEyebrow>
+              <h2 className="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-neutral-950 sm:text-6xl">
+                Alcance y comunidad.
+              </h2>
+              <p className="mt-6 text-lg leading-relaxed text-neutral-700">
+                Audiencia editorial cualificada, activa en canales propios y redes sociales, con
+                fuerte presencia en Estados Unidos, México y el resto de Latinoamérica.
+              </p>
+            </div>
+
+            <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {STATS.map((s, i) => (
+                <div
+                  key={s.k}
+                  className="group relative overflow-hidden rounded-2xl border border-neutral-900/10 bg-white p-8 transition-all hover:-translate-y-0.5 hover:shadow-[0_20px_60px_-25px_rgba(0,0,0,0.25)]"
+                >
+                  <div className="absolute inset-x-0 top-0 h-1 opacity-70"
+                    style={{
+                      background: [
+                        "linear-gradient(90deg,#818cf8,#a78bfa)",
+                        "linear-gradient(90deg,#38bdf8,#818cf8)",
+                        "linear-gradient(90deg,#f472b6,#fb7185)",
+                        "linear-gradient(90deg,#fbbf24,#f472b6)",
+                      ][i % 4],
+                    }}
+                  />
+                  <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500">{s.k}</div>
+                  <div className="mt-6 font-display text-5xl tracking-tight text-neutral-950">{s.v}</div>
+                  <div className="mt-3 text-sm text-neutral-500">{s.s}</div>
                 </div>
               ))}
             </div>
@@ -435,77 +373,138 @@ function MediaKitPage() {
         </section>
 
         {/* ============ TARIFARIO ============ */}
-        <Section eyebrow="Tarifario 2026" title="Formatos publicitarios" icon={FileText}>
-          <p className="max-w-2xl font-serif-editorial text-lg text-white/70 -mt-4 mb-12">
-            Cinco líneas de productos comerciales pensadas para marcas, agencias y campañas — con precios abiertos y
-            paquetes a la medida.
-          </p>
-          <div className="space-y-10">
-            {TARIFAS.map((t) => (
-              <Tarifario key={t.letter} t={t} />
-            ))}
-          </div>
-
-          <div className="relative mt-16 overflow-hidden border border-gold/40 p-10 sm:p-16 text-center bg-gradient-to-br from-black via-ink to-black">
-            <div className="absolute inset-0 opacity-20 pointer-events-none"
-                 style={{ background: "radial-gradient(circle at center, var(--gold) 0%, transparent 60%)" }} />
-            <span className="absolute -top-px -left-px h-4 w-4 border-t border-l border-gold" />
-            <span className="absolute -top-px -right-px h-4 w-4 border-t border-r border-gold" />
-            <span className="absolute -bottom-px -left-px h-4 w-4 border-b border-l border-gold" />
-            <span className="absolute -bottom-px -right-px h-4 w-4 border-b border-r border-gold" />
-
-            <div className="relative">
-              <div className="text-gold text-[10px] tracking-[0.32em] uppercase font-bold">A la medida</div>
-              <GoldOrnament className="my-6" />
-              <p className="font-serif-editorial italic text-2xl sm:text-3xl text-white max-w-2xl mx-auto leading-snug">
-                ¿Buscas algo distinto? Diseñamos paquetes a la medida para campañas especiales, certámenes, activaciones
-                con talento o alianzas anuales.
+        <section className="border-t border-neutral-900/10 bg-white">
+          <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
+            <div className="max-w-3xl">
+              <SectionEyebrow>Tarifario 2026</SectionEyebrow>
+              <h2 className="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-neutral-950 sm:text-6xl">
+                Formatos publicitarios.
+              </h2>
+              <p className="mt-6 text-lg leading-relaxed text-neutral-700">
+                Cuatro líneas de productos comerciales con precios abiertos, más paquetes combinados
+                para campañas integrales.
               </p>
-              <a
-                href="mailto:contacto@glamouryestilo.com?subject=Cotización%20caso%20especial"
-                className="inline-flex items-center gap-2 mt-10 px-10 py-4 bg-gold text-ink hover:bg-white transition-colors text-[11px] uppercase tracking-[0.28em] font-bold"
-              >
-                <Mail size={14} /> Cotizar caso especial
-              </a>
+            </div>
+
+            <div className="mt-16 space-y-6">
+              {TARIFAS.map((t) => (
+                <div key={t.id} className="overflow-hidden rounded-2xl border border-neutral-900/10 bg-white">
+                  <div className="flex flex-wrap items-center gap-4 border-b border-neutral-900/10 bg-neutral-50 px-6 py-5 sm:px-8">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-neutral-900 font-display text-lg text-white">
+                      {t.id}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display text-xl text-neutral-950 sm:text-2xl">{t.title}</h3>
+                      <p className="text-sm text-neutral-500">{t.subtitle}</p>
+                    </div>
+                  </div>
+                  <div className="divide-y divide-neutral-900/10">
+                    {t.rows.map(([a, b, c], i) => (
+                      <div key={i} className="grid grid-cols-1 gap-2 px-6 py-5 sm:grid-cols-[1.2fr_1.5fr_auto] sm:items-center sm:gap-8 sm:px-8">
+                        <div className="font-medium text-neutral-950">{a}</div>
+                        <div className="text-sm text-neutral-600">{b}</div>
+                        <div className="font-display text-lg text-neutral-950 sm:text-right">{c}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Packages */}
+            <div className="mt-24">
+              <div className="max-w-3xl">
+                <SectionEyebrow>Paquetes combinados</SectionEyebrow>
+                <h3 className="mt-6 font-display text-3xl tracking-tight text-neutral-950 sm:text-5xl">
+                  Diseñados para campañas integrales.
+                </h3>
+              </div>
+
+              <div className="mt-12 grid gap-6 lg:grid-cols-3">
+                {PACKAGES.map((p) => (
+                  <div
+                    key={p.name}
+                    className={`relative rounded-2xl border p-8 transition-all ${
+                      p.highlight
+                        ? "border-transparent bg-neutral-950 text-white shadow-[0_30px_80px_-30px_rgba(0,0,0,0.5)]"
+                        : "border-neutral-900/10 bg-white hover:border-neutral-900/25"
+                    }`}
+                  >
+                    {p.highlight && (
+                      <span className="absolute -top-3 left-8 rounded-full bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-rose-500 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
+                        Más elegido
+                      </span>
+                    )}
+                    <div className={`text-xs font-semibold uppercase tracking-wider ${p.highlight ? "text-white/60" : "text-neutral-500"}`}>
+                      {p.name}
+                    </div>
+                    <div className="mt-6 font-display text-4xl tracking-tight">{p.price}</div>
+                    <div className={`mt-2 text-sm ${p.highlight ? "text-white/70" : "text-neutral-600"}`}>{p.tagline}</div>
+                    <div className={`my-6 h-px ${p.highlight ? "bg-white/15" : "bg-neutral-900/10"}`} />
+                    <ul className="space-y-3">
+                      {p.features.map((f) => (
+                        <li key={f} className="flex items-start gap-3 text-sm">
+                          <Check size={16} className={p.highlight ? "mt-0.5 shrink-0 text-emerald-400" : "mt-0.5 shrink-0 text-emerald-600"} />
+                          <span className={p.highlight ? "text-white/90" : "text-neutral-700"}>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {/* CTA custom */}
+              <div className="mt-10 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-neutral-900/10 bg-neutral-50 p-8 sm:p-10">
+                <div className="max-w-xl">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500">A la medida</div>
+                  <div className="mt-2 font-display text-2xl tracking-tight text-neutral-950 sm:text-3xl">
+                    ¿Buscas algo distinto? Diseñamos paquetes para campañas especiales.
+                  </div>
+                </div>
+                <a
+                  href="mailto:contacto@glamouryestilo.com?subject=Cotización%20caso%20especial"
+                  className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-neutral-800"
+                >
+                  <Mail size={16} /> Cotizar
+                </a>
+              </div>
+
+              <p className="mt-6 text-center text-xs text-neutral-400">
+                Precios sujetos a cambio. IVA no incluido. Tipo de cambio referencial.
+              </p>
             </div>
           </div>
-
-          <p className="mt-8 text-xs text-white/40 italic text-center">
-            Precios sujetos a cambio. IVA no incluido. Tipo de cambio referencial.
-          </p>
-        </Section>
+        </section>
 
         {/* ============ CONTACTO ============ */}
-        <section className="relative border-t border-gold/20 bg-gradient-to-b from-ink to-black overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none opacity-30"
-               style={{ background: "radial-gradient(ellipse at center, rgba(199,167,107,.18), transparent 60%)" }} />
-          <div className="relative mx-auto max-w-5xl px-5 sm:px-8 py-24 sm:py-32 text-center">
-            <div className="inline-flex items-center gap-3 text-gold text-[10px] tracking-[0.32em] uppercase font-bold">
-              <span className="h-px w-8 bg-gold/60" /> Contacto <span className="h-px w-8 bg-gold/60" />
-            </div>
-            <h2 className="mt-8 font-display text-5xl sm:text-7xl text-white tracking-tight">
-              Trabajemos <span className="italic gradient-gold-text">juntos</span>
-            </h2>
-            <GoldOrnament className="mt-10" />
-
-            <div className="mt-14 grid gap-6 sm:grid-cols-3 max-w-3xl mx-auto">
-              <ContactItem k="Email" v="contacto@glamouryestilo.com" href="mailto:contacto@glamouryestilo.com" icon={Mail} />
-              <ContactItem k="Sitio web" v="glamouryestilo.com" href="https://glamouryestilo.com" icon={Globe} />
-              <ContactItem
-                k="Instagram"
-                v="@glamouryestilo.official"
-                href="https://instagram.com/glamouryestilo.official"
-                icon={Instagram}
-              />
+        <section className="relative overflow-hidden border-t border-neutral-900/10 bg-neutral-950 text-white">
+          <div className="pointer-events-none absolute inset-0 -z-0">
+            <div className="absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 opacity-40 blur-3xl"
+              style={{ background: "radial-gradient(ellipse, #6366f1 0%, transparent 60%)" }} />
+          </div>
+          <div className="relative mx-auto max-w-7xl px-6 py-24 sm:py-32">
+            <div className="max-w-3xl">
+              <SectionEyebrow dark>Contacto</SectionEyebrow>
+              <h2 className="mt-6 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
+                Trabajemos<br />
+                <span className="italic bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-rose-300 bg-clip-text text-transparent">
+                  juntos.
+                </span>
+              </h2>
+              <p className="mt-6 text-lg leading-relaxed text-white/70">
+                Cuéntanos qué necesitas. Enviamos propuestas a la medida en menos de 48 horas.
+              </p>
             </div>
 
-            <img
-              src={logoAsset.url}
-              alt="Glamour & Estilo"
-              className="mx-auto mt-20 h-16 w-auto opacity-70"
-            />
-            <div className="mt-6 text-[10px] tracking-[0.32em] uppercase text-gold-deep">
-              © 2026 · Glamour & Estilo
+            <div className="mt-14 grid gap-4 sm:grid-cols-3">
+              <ContactCard k="Email" v="contacto@glamouryestilo.com" href="mailto:contacto@glamouryestilo.com" icon={Mail} />
+              <ContactCard k="Sitio web" v="glamouryestilo.com" href="https://glamouryestilo.com" icon={Globe} />
+              <ContactCard k="Instagram" v="@glamouryestilo.official" href="https://instagram.com/glamouryestilo.official" icon={Instagram} />
+            </div>
+
+            <div className="mt-20 flex items-center gap-4 border-t border-white/10 pt-10">
+              <img src={logoAsset.url} alt="Glamour & Estilo" className="h-10 w-auto opacity-90" />
+              <div className="text-xs uppercase tracking-widest text-white/50">© 2026 Glamour & Estilo</div>
             </div>
           </div>
         </section>
@@ -516,66 +515,31 @@ function MediaKitPage() {
   );
 }
 
-function Section({
-  eyebrow,
-  title,
-  icon: Icon,
-  children,
-  alt,
-}: {
-  eyebrow: string;
-  title?: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  children: React.ReactNode;
-  alt?: boolean;
-}) {
+function SectionEyebrow({
+  children, icon: Icon, dark,
+}: { children: React.ReactNode; icon?: React.ComponentType<{ size?: number; className?: string }>; dark?: boolean }) {
   return (
-    <section className={`relative border-b border-white/5 ${alt ? "bg-black/40" : ""}`}>
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 py-24 sm:py-32">
-        <div className="flex items-center gap-3 text-gold">
-          <Icon size={16} className="opacity-80" />
-          <span className="text-[11px] tracking-[0.32em] uppercase font-semibold">{eyebrow}</span>
-        </div>
-        {title ? (
-          <>
-            <h2 className="mt-6 font-display text-5xl sm:text-7xl text-white tracking-tight leading-[1.05]">
-              {title}
-            </h2>
-            <div className="divider-gold w-32 my-10" />
-          </>
-        ) : (
-          <div className="mt-6" />
-        )}
-        <div>{children}</div>
-      </div>
-    </section>
+    <div className={`inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] ${dark ? "text-white/70" : "text-neutral-500"}`}>
+      {Icon && <Icon size={14} className="opacity-80" />}
+      {children}
+    </div>
   );
 }
 
-function ContactItem({
-  k,
-  v,
-  href,
-  icon: Icon,
-}: {
-  k: string;
-  v: string;
-  href: string;
-  icon?: React.ComponentType<{ size?: number }>;
-}) {
+function ContactCard({
+  k, v, href, icon: Icon,
+}: { k: string; v: string; href: string; icon: React.ComponentType<{ size?: number }> }) {
   return (
     <a
       href={href}
-      className="group relative block border border-gold/25 hover:border-gold/70 bg-gradient-to-br from-white/[0.03] to-transparent hover:from-gold/[0.06] p-6 sm:p-8 text-left transition-all"
+      className="group flex flex-col justify-between gap-6 rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur transition-all hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/10"
     >
-      <span className="absolute -top-px -left-px h-2.5 w-2.5 border-t border-l border-gold" />
-      <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border-b border-r border-gold" />
-      <div className="text-[10px] tracking-[0.26em] uppercase text-gold-bright font-bold flex items-center gap-2">
-        {Icon ? <Icon size={12} /> : null}
-        {k}
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
+        <Icon size={14} /> {k}
       </div>
-      <div className="mt-3 font-display text-xl sm:text-2xl text-white group-hover:text-gold transition-colors break-all">
-        {v}
+      <div className="flex items-end justify-between gap-3">
+        <span className="font-display text-lg break-all sm:text-xl">{v}</span>
+        <ArrowUpRight size={18} className="shrink-0 text-white/50 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white" />
       </div>
     </a>
   );

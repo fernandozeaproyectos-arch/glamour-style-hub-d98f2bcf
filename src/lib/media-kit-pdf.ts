@@ -2,17 +2,35 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
-// Paleta editorial (coincide con la web)
-const INK = "#0A0A0A";
-const GOLD = "#C9A659";
-const GOLD_DEEP = "#9a7e44";
-const IVORY = "#FAF8F6";
-const MUTED = "#8a8580";
+/**
+ * Media Kit 2026 — Stripe / Apple inspired.
+ * Clean, corporate, premium. Light background, bold sans headings,
+ * subtle color gradient accents. A4 portrait.
+ */
 
-// A4 in mm
+// Palette
+const INK = "#0A0A0A";
+const NEAR_BLACK = "#171717";
+const NEUTRAL_500 = "#737373";
+const NEUTRAL_400 = "#a3a3a3";
+const NEUTRAL_200 = "#e5e5e5";
+const NEUTRAL_100 = "#f5f5f5";
+const NEUTRAL_50  = "#fafafa";
+const WHITE = "#ffffff";
+const ACCENT = "#6366f1";     // indigo-500
+const ACCENT_2 = "#ec4899";   // pink-500
+const ACCENT_3 = "#f97316";   // orange-500
+const EMERALD = "#10b981";
+
+// A4 mm
 const W = 210;
 const H = 297;
-const M = 15; // margen
+const M = 18;
+
+function hex(c: string): [number, number, number] {
+  const n = parseInt(c.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
 
 async function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -24,425 +42,347 @@ async function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-function hex(c: string): [number, number, number] {
-  const n = parseInt(c.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
+interface Ctx { doc: jsPDF; logo: HTMLImageElement; page: number }
 
-interface Ctx {
-  doc: jsPDF;
-  logo: HTMLImageElement;
-  page: number;
-  pages: number;
-}
-
-function paintBackground(doc: jsPDF) {
-  const [r, g, b] = hex(INK);
-  doc.setFillColor(r, g, b);
+function fillPage(doc: jsPDF, color: string) {
+  doc.setFillColor(...hex(color));
   doc.rect(0, 0, W, H, "F");
 }
 
-function drawGoldRule(doc: jsPDF, y: number, xStart = M, xEnd = W - M) {
-  const [r, g, b] = hex(GOLD);
-  doc.setDrawColor(r, g, b);
-  doc.setLineWidth(0.3);
-  doc.line(xStart, y, xEnd, y);
-}
-
-function drawEyebrow(doc: jsPDF, text: string, y: number) {
-  const [r, g, b] = hex(GOLD);
-  doc.setTextColor(r, g, b);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.text(text.toUpperCase(), M, y, { charSpace: 1.2 });
-  drawGoldRule(doc, y + 2, M, M + 40);
-}
-
-function drawSectionTitle(doc: jsPDF, title: string, y: number) {
-  const [r, g, b] = hex(IVORY);
-  doc.setTextColor(r, g, b);
-  doc.setFont("times", "normal");
-  doc.setFontSize(28);
-  doc.text(title, M, y);
-}
-
-function drawBody(doc: jsPDF, text: string, y: number, opts?: { maxWidth?: number; size?: number; color?: string }) {
-  const [r, g, b] = hex(opts?.color ?? IVORY);
-  doc.setTextColor(r, g, b);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(opts?.size ?? 11);
-  const maxW = opts?.maxWidth ?? W - M * 2;
-  const lines = doc.splitTextToSize(text, maxW);
-  doc.text(lines, M, y);
-  return y + lines.length * (opts?.size ? opts.size * 0.45 : 5);
-}
-
-function drawFooter(ctx: Ctx) {
-  const { doc, logo, page, pages } = ctx;
-  // Marca de agua logo (baja opacidad simulada con posición pequeña sobre negro)
-  const logoW = 22;
-  const ratio = logo.height / logo.width;
-  const logoH = logoW * ratio;
-  try {
-    (doc as any).saveGraphicsState?.();
-    (doc as any).setGState?.(new (doc as any).GState({ opacity: 0.35 }));
-    doc.addImage(logo, "PNG", (W - logoW) / 2, H - M - logoH + 2, logoW, logoH);
-    (doc as any).restoreGraphicsState?.();
-  } catch {
-    doc.addImage(logo, "PNG", (W - logoW) / 2, H - M - logoH + 2, logoW, logoH);
+function text(
+  doc: jsPDF,
+  s: string,
+  x: number,
+  y: number,
+  opts: { size?: number; color?: string; font?: "helvetica" | "times"; style?: "normal" | "bold" | "italic"; align?: "left" | "center" | "right"; charSpace?: number; maxWidth?: number } = {}
+) {
+  doc.setTextColor(...hex(opts.color ?? INK));
+  doc.setFont(opts.font ?? "helvetica", opts.style ?? "normal");
+  doc.setFontSize(opts.size ?? 10);
+  const options: any = {};
+  if (opts.align) options.align = opts.align;
+  if (opts.charSpace !== undefined) options.charSpace = opts.charSpace;
+  if (opts.maxWidth) {
+    const lines = doc.splitTextToSize(s, opts.maxWidth);
+    doc.text(lines, x, y, options);
+    return y + lines.length * (opts.size ?? 10) * 0.42;
   }
-
-  const [r, g, b] = hex(GOLD_DEEP);
-  doc.setTextColor(r, g, b);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.text("glamouryestilo.com", M, H - M / 2);
-  doc.text(`${String(page).padStart(2, "0")} / ${String(pages).padStart(2, "0")}`, W - M, H - M / 2, { align: "right" });
+  doc.text(s, x, y, options);
+  return y + (opts.size ?? 10) * 0.42;
 }
 
-function newPage(ctx: Ctx) {
+function rule(doc: jsPDF, y: number, color = NEUTRAL_200, x1 = M, x2 = W - M, w = 0.15) {
+  doc.setDrawColor(...hex(color));
+  doc.setLineWidth(w);
+  doc.line(x1, y, x2, y);
+}
+
+function eyebrow(doc: jsPDF, s: string, y: number, color = NEUTRAL_500) {
+  text(doc, s.toUpperCase(), M, y, { size: 7.5, color, style: "bold", charSpace: 1.6 });
+}
+
+// Simulated gradient bar composed of many thin vertical rects.
+function gradientBar(doc: jsPDF, x: number, y: number, w: number, h: number, stops: string[]) {
+  const steps = 60;
+  const cols = stops.map(hex);
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    const seg = t * (cols.length - 1);
+    const idx = Math.floor(seg);
+    const localT = seg - idx;
+    const a = cols[idx];
+    const b = cols[Math.min(idx + 1, cols.length - 1)];
+    const r = Math.round(a[0] + (b[0] - a[0]) * localT);
+    const g = Math.round(a[1] + (b[1] - a[1]) * localT);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * localT);
+    doc.setFillColor(r, g, bl);
+    doc.rect(x + (w / steps) * i, y, w / steps + 0.15, h, "F");
+  }
+}
+
+function drawFooter(ctx: Ctx, dark = false) {
+  const { doc, page } = ctx;
+  const fg = dark ? NEUTRAL_400 : NEUTRAL_500;
+  rule(ctx.doc, H - M - 6, dark ? "#262626" : NEUTRAL_200);
+  text(doc, "Glamour & Estilo — Media Kit 2026", M, H - M, { size: 7.5, color: fg });
+  text(doc, `${String(page).padStart(2, "0")}`, W - M, H - M, { size: 7.5, color: fg, align: "right" });
+}
+
+function newPage(ctx: Ctx, bg = WHITE) {
   ctx.doc.addPage();
   ctx.page += 1;
-  paintBackground(ctx.doc);
+  fillPage(ctx.doc, bg);
 }
 
-// ————— Ornamento dorado (línea · rombo · línea)
-function drawOrnament(doc: jsPDF, cx: number, y: number, halfWidth = 30) {
-  const [gr, gg, gb] = hex(GOLD);
-  doc.setDrawColor(gr, gg, gb);
-  doc.setFillColor(gr, gg, gb);
-  doc.setLineWidth(0.3);
-  doc.line(cx - halfWidth, y, cx - 4, y);
-  doc.line(cx + 4, y, cx + halfWidth, y);
-  // Rombo
-  doc.triangle(cx, y - 1.6, cx - 1.6, y, cx + 1.6, y, "F");
-  doc.triangle(cx, y + 1.6, cx - 1.6, y, cx + 1.6, y, "F");
-}
-
-// ————— Esquinas decorativas en la caja indicada
-function drawCorners(doc: jsPDF, x: number, y: number, w: number, h: number, len = 4) {
-  const [gr, gg, gb] = hex(GOLD);
-  doc.setDrawColor(gr, gg, gb);
-  doc.setLineWidth(0.4);
-  // TL
-  doc.line(x, y, x + len, y);
-  doc.line(x, y, x, y + len);
-  // TR
-  doc.line(x + w - len, y, x + w, y);
-  doc.line(x + w, y, x + w, y + len);
-  // BL
-  doc.line(x, y + h - len, x, y + h);
-  doc.line(x, y + h, x + len, y + h);
-  // BR
-  doc.line(x + w - len, y + h, x + w, y + h);
-  doc.line(x + w, y + h - len, x + w, y + h);
-}
-
-// ————— Portada
+// ————— COVER
 function renderCover(ctx: Ctx) {
   const { doc, logo } = ctx;
-  paintBackground(doc);
+  fillPage(doc, WHITE);
 
-  const [gr, gg, gb] = hex(GOLD);
-  const [ir, ig, ib] = hex(IVORY);
+  // Colorful gradient block hero (Stripe-inspired)
+  gradientBar(doc, 0, 0, W, 130, [ACCENT, "#8b5cf6", ACCENT_2, "#f43f5e", ACCENT_3]);
 
-  // Doble marco dorado (exterior fino + interior)
-  doc.setDrawColor(gr, gg, gb);
-  doc.setLineWidth(0.5);
-  doc.rect(M - 4, M - 4, W - (M - 4) * 2, H - (M - 4) * 2);
-  doc.setLineWidth(0.15);
-  doc.rect(M - 1, M - 1, W - (M - 1) * 2, H - (M - 1) * 2);
+  // White overlay softening bottom of gradient for logo contrast
+  doc.setFillColor(255, 255, 255);
+  (doc as any).saveGraphicsState?.();
+  (doc as any).setGState?.(new (doc as any).GState({ opacity: 0.12 }));
+  doc.rect(0, 90, W, 40, "F");
+  (doc as any).restoreGraphicsState?.();
 
-  // Esquinas ornamentales en las 4 esquinas exteriores
-  drawCorners(doc, M - 4, M - 4, W - (M - 4) * 2, H - (M - 4) * 2, 6);
-
-  // Eyebrow superior
-  doc.setTextColor(gr, gg, gb);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.text("EDICIÓN 2026", W / 2, 40, { align: "center", charSpace: 3.2 });
-  drawOrnament(doc, W / 2, 45, 22);
-
-  // Logo centrado (más grande)
-  const logoW = 125;
+  // Logo (white monochrome effect via placement over gradient)
+  const logoW = 55;
   const ratio = logo.height / logo.width;
   const logoH = logoW * ratio;
-  const logoY = 65;
-  doc.addImage(logo, "PNG", (W - logoW) / 2, logoY, logoW, logoH);
+  doc.addImage(logo, "PNG", M, M, logoW, logoH);
 
-  // Ornamento
-  const dividerY = logoY + logoH + 20;
-  drawOrnament(doc, W / 2, dividerY, 45);
-
-  // Título Media Kit — dos líneas
-  doc.setTextColor(ir, ig, ib);
-  doc.setFont("times", "normal");
-  doc.setFontSize(48);
-  doc.text("MEDIA KIT", W / 2, dividerY + 22, { align: "center", charSpace: 4 });
-
-  doc.setTextColor(gr, gg, gb);
-  doc.setFont("times", "italic");
-  doc.setFontSize(28);
-  doc.text("Volumen 2026", W / 2, dividerY + 38, { align: "center" });
-
-  // Tagline
-  drawOrnament(doc, W / 2, dividerY + 52, 32);
-  doc.setTextColor(ir, ig, ib);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.text("MODA  ·  BELLEZA  ·  CERTÁMENES", W / 2, dividerY + 58, {
-    align: "center",
-    charSpace: 1.2,
-  });
-  doc.text("PERSONALIDADES  ·  LIFESTYLE", W / 2, dividerY + 64, {
-    align: "center",
-    charSpace: 1.2,
+  text(doc, "Media Kit · 2026", W - M, M + 8, {
+    size: 8, color: WHITE, style: "bold", align: "right", charSpace: 1.4,
   });
 
-  // Contacto pie con marco
-  const footY = H - 55;
-  drawOrnament(doc, W / 2, footY, 40);
-  doc.setTextColor(gr, gg, gb);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9);
-  doc.text("CONTACTO COMERCIAL", W / 2, footY + 10, { align: "center", charSpace: 1.6 });
+  // Big headline
+  const titleY = 165;
+  text(doc, "Editorial", M, titleY, { size: 46, color: INK, font: "times" });
+  text(doc, "para marcas", M, titleY + 18, { size: 46, color: ACCENT, font: "times", style: "italic" });
+  text(doc, "con visión.", M, titleY + 36, { size: 46, color: INK, font: "times" });
 
-  doc.setTextColor(ir, ig, ib);
-  doc.setFont("times", "italic");
-  doc.setFontSize(12);
-  doc.text("contacto@glamouryestilo.com", W / 2, footY + 20, { align: "center" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.text("glamouryestilo.com  ·  @glamouryestilo.official", W / 2, footY + 27, { align: "center" });
+  // Subtitle
+  text(
+    doc,
+    "Glamour & Estilo conecta a marcas premium con la audiencia hispanohablante de moda, belleza, certámenes y lifestyle de lujo.",
+    M, titleY + 55,
+    { size: 11, color: NEUTRAL_500, maxWidth: W - M * 2 }
+  );
+
+  // Metric row
+  const stats: [string, string][] = [
+    ["40–50K", "Visitas mensuales"],
+    ["25–30K", "Usuarios únicos"],
+    ["+23K",   "Instagram"],
+    ["LATAM",  "Alcance"],
+  ];
+  const colW = (W - M * 2) / stats.length;
+  const sy = H - 46;
+  rule(doc, sy - 8);
+  stats.forEach(([v, k], i) => {
+    const x = M + colW * i;
+    text(doc, v, x, sy, { size: 20, color: INK, font: "times" });
+    text(doc, k, x, sy + 6, { size: 7.5, color: NEUTRAL_500, style: "bold", charSpace: 1 });
+  });
+
+  // Contact line
+  text(doc, "contacto@glamouryestilo.com  ·  glamouryestilo.com  ·  @glamouryestilo.official", M, H - 12, {
+    size: 8, color: NEUTRAL_500,
+  });
 }
 
-// ————— Página de contenido base
-function contentPageHeader(ctx: Ctx, eyebrow: string, title: string) {
-  paintBackground(ctx.doc);
-
-  // Marco interior sutil
-  const [gr, gg, gb] = hex(GOLD);
-  ctx.doc.setDrawColor(gr, gg, gb);
-  ctx.doc.setLineWidth(0.1);
-  ctx.doc.rect(M - 2, M - 2, W - (M - 2) * 2, H - (M - 2) * 2);
-
-  // Sección número (folio decorativo)
-  ctx.doc.setTextColor(...hex(GOLD_DEEP));
-  ctx.doc.setFont("times", "italic");
-  ctx.doc.setFontSize(9);
-  ctx.doc.text(`No. ${String(ctx.page - 1).padStart(2, "0")}`, W - M, M + 6, { align: "right" });
-
-  drawEyebrow(ctx.doc, eyebrow, M + 10);
-  drawSectionTitle(ctx.doc, title, M + 26);
-  drawGoldRule(ctx.doc, M + 32, M, M + 70);
+// ————— Page shell (light)
+function pageHeader(ctx: Ctx, sectionNo: string, section: string) {
+  fillPage(ctx.doc, WHITE);
+  // Tiny gradient chip
+  gradientBar(ctx.doc, M, M, 24, 1.2, [ACCENT, ACCENT_2, ACCENT_3]);
+  text(ctx.doc, sectionNo, M, M + 6, { size: 7.5, color: NEUTRAL_500, style: "bold", charSpace: 1.4 });
+  text(ctx.doc, section.toUpperCase(), M + 12, M + 6, { size: 7.5, color: NEUTRAL_500, style: "bold", charSpace: 1.4 });
 }
 
+function heroTitle(ctx: Ctx, title: string, italic: string, y: number) {
+  text(ctx.doc, title, M, y, { size: 34, color: INK, font: "times" });
+  text(ctx.doc, italic, M, y + 12, { size: 34, color: ACCENT, font: "times", style: "italic" });
+}
 
-// ————— Quiénes somos
+// ————— About
 function renderAbout(ctx: Ctx) {
   newPage(ctx);
-  contentPageHeader(ctx, "Quiénes somos", "Revista digital premium");
+  pageHeader(ctx, "01", "Quiénes somos");
+  heroTitle(ctx, "Una voz cultural", "para el mundo hispanohablante.", 55);
 
-  let y = M + 42;
-  y = drawBody(
+  let y = 92;
+  y = text(
     ctx.doc,
-    "Glamour & Estilo es una publicación editorial en español dedicada a moda, belleza, celebridades y lifestyle de lujo. Cubrimos las tendencias, los rostros y los eventos que definen la conversación cultural en Latinoamérica y el mundo hispanohablante.",
-    y,
-    { maxWidth: W - M * 2, size: 12 }
+    "Glamour & Estilo es una publicación digital dedicada a moda, belleza, celebridades y lifestyle de lujo. Cubrimos las tendencias, los rostros y los eventos que definen la conversación cultural en Latinoamérica.",
+    M, y, { size: 11, color: NEUTRAL_500, maxWidth: W - M * 2 }
   );
 
   y += 8;
-  drawEyebrow(ctx.doc, "Siete pilares editoriales", y);
-  y += 10;
-
-  const pillars = [
-    ["MODA", "Colecciones, pasarelas y street style de las semanas de la moda."],
-    ["BELLEZA", "Tendencias, skincare, makeup y cultura del cuidado personal."],
-    ["CERTÁMENES", "Cobertura especializada de Miss Universe, Miss Grand, Miss Earth y Miss Mundo."],
-    ["GLAMOUR", "Alfombras rojas, eventos y la vida social de la élite."],
-    ["TURISMO", "Destinos, hoteles y experiencias de lujo."],
-    ["GASTRONOMÍA", "Restaurantes, chefs y cultura culinaria de autor."],
-    ["PERSONALIDADES", "Perfiles, entrevistas y portadas editoriales."],
-    ["TALENTO", "Directorio profesional de modelos, reinas e influencers."],
-  ];
-
-  const [gr, gg, gb] = hex(GOLD);
-  const [ir, ig, ib] = hex(IVORY);
-  for (const [k, v] of pillars) {
-    ctx.doc.setTextColor(gr, gg, gb);
-    ctx.doc.setFont("times", "normal");
-    ctx.doc.setFontSize(10.5);
-    ctx.doc.text(k, M, y, { charSpace: 0.6 });
-    ctx.doc.setTextColor(ir, ig, ib);
-    ctx.doc.setFont("helvetica", "normal");
-    ctx.doc.setFontSize(10);
-    ctx.doc.text(v, M + 62, y);
-    y += 8;
-  }
-
-  y += 4;
-  drawGoldRule(ctx.doc, y);
+  eyebrow(ctx.doc, "Pilares editoriales", y);
   y += 8;
-  drawBody(
-    ctx.doc,
-    "Autoridad editorial en cobertura de certámenes internacionales de belleza — un diferenciador que ninguna otra revista lifestyle en español ofrece con nuestra profundidad.",
-    y,
-    { maxWidth: W - M * 2, size: 11, color: GOLD }
-  );
 
-  drawFooter(ctx);
-}
-
-// ————— Especial Certámenes
-function renderPageants(ctx: Ctx) {
-  newPage(ctx);
-  contentPageHeader(ctx, "Especial", "Certámenes de belleza");
-
-  let y = M + 45;
-  y = drawBody(
-    ctx.doc,
-    "Nuestra cobertura especializada en certámenes internacionales es el diferenciador editorial más fuerte de Glamour & Estilo. Seguimos la ruta completa: preliminares, gala final, entrevistas, análisis de favoritas y perfiles de reinas nacionales rumbo a los grandes escenarios.",
-    y,
-    { size: 12 }
-  );
-
-  y += 10;
-  drawEyebrow(ctx.doc, "Cobertura permanente", y);
-  y += 10;
-  const c = [
-    "MISS UNIVERSE",
-    "MISS GRAND INTERNATIONAL",
-    "MISS EARTH",
-    "MISS MUNDO",
-    "MISS INTERNATIONAL",
-    "MISS SUPRANATIONAL",
+  const pillars: [string, string][] = [
+    ["Moda", "Colecciones, pasarelas y street style."],
+    ["Belleza", "Tendencias, skincare y cuidado personal."],
+    ["Certámenes", "Miss Universe, Grand, Earth, Mundo."],
+    ["Glamour", "Alfombras rojas y vida social de la élite."],
+    ["Turismo", "Destinos, hoteles y experiencias de lujo."],
+    ["Gastronomía", "Restaurantes, chefs y cultura culinaria."],
+    ["Personalidades", "Perfiles y entrevistas editoriales."],
+    ["Talento", "Directorio profesional de imagen."],
   ];
-  const [gr, gg, gb] = hex(GOLD);
-  const [ir, ig, ib] = hex(IVORY);
-  for (const line of c) {
-    ctx.doc.setDrawColor(gr, gg, gb);
-    ctx.doc.setLineWidth(0.3);
-    ctx.doc.line(M, y - 3, M + 4, y - 3);
-    ctx.doc.setTextColor(ir, ig, ib);
-    ctx.doc.setFont("helvetica", "normal");
-    ctx.doc.setFontSize(11);
-    ctx.doc.text(line, M + 8, y);
-    y += 8;
-  }
-
-  y += 8;
-  drawGoldRule(ctx.doc, y);
-  y += 10;
-  drawBody(
-    ctx.doc,
-    "Ideal para marcas de belleza, joyería, moda de gala, turismo internacional y organizaciones oficiales de certámenes que buscan audiencia calificada y contexto editorial serio.",
-    y,
-    { size: 11, color: GOLD }
-  );
-
-  drawFooter(ctx);
-}
-
-// ————— Directorio de Talento
-function renderTalent(ctx: Ctx) {
-  newPage(ctx);
-  contentPageHeader(ctx, "Directorio", "De talento");
-
-  let y = M + 45;
-  y = drawBody(
-    ctx.doc,
-    "Talento es nuestra red curada de modelos, reinas de belleza, conductoras, influencers y personalidades que se suman a Glamour & Estilo para acceder a vinculación con marcas, campañas y producciones editoriales. Una vitrina permanente donde agencias y marcas identifican los rostros que necesitan.",
-    y,
-    { size: 12 }
-  );
-
-  y += 8;
-  drawEyebrow(ctx.doc, "Perfiles disponibles", y);
-  y += 10;
-  const rows = [
-    ["Modelos profesionales", "Editorial, comercial, pasarela"],
-    ["Reinas de belleza", "Nacionales e internacionales"],
-    ["Conductoras y presentadoras", "TV, digital, eventos"],
-    ["Influencers y creadoras", "Moda, belleza, lifestyle"],
-    ["Personalidades públicas", "Cultura, entretenimiento, sociales"],
-  ];
-  const [gr, gg, gb] = hex(GOLD);
-  const [ir, ig, ib] = hex(IVORY);
-  for (const [a, b] of rows) {
-    ctx.doc.setTextColor(gr, gg, gb);
-    ctx.doc.setFont("times", "normal");
-    ctx.doc.setFontSize(11);
-    ctx.doc.text(a, M, y);
-    ctx.doc.setTextColor(ir, ig, ib);
-    ctx.doc.setFont("helvetica", "normal");
-    ctx.doc.setFontSize(10);
-    ctx.doc.text(b, M + 70, y);
-    y += 8;
-  }
-
-  drawFooter(ctx);
-}
-
-// ————— Audiencia
-function renderAudience(ctx: Ctx) {
-  newPage(ctx);
-  contentPageHeader(ctx, "Audiencia", "Alcance y comunidad");
-
-  let y = M + 45;
-
-  const stats = [
-    ["Visitas mensuales", "40.000 – 50.000"],
-    ["Usuarios únicos", "25.000 – 30.000"],
-    ["Seguidores Instagram", "+23K"],
-    ["Países principales", "EE.UU, México y LATAM"],
-  ];
-
-  const colW = (W - M * 2 - 10) / 2;
-  const rowH = 26;
-  const [gr, gg, gb] = hex(GOLD);
-  const [ir, ig, ib] = hex(IVORY);
-  stats.forEach(([label, value], i) => {
+  const cellW = (W - M * 2) / 2;
+  const cellH = 22;
+  pillars.forEach(([k, v], i) => {
     const col = i % 2;
     const row = Math.floor(i / 2);
-    const x = M + col * (colW + 10);
-    const yy = y + row * (rowH + 6);
-    ctx.doc.setDrawColor(gr, gg, gb);
-    ctx.doc.setLineWidth(0.3);
-    ctx.doc.rect(x, yy, colW, rowH);
-    ctx.doc.setTextColor(gr, gg, gb);
-    ctx.doc.setFont("helvetica", "bold");
-    ctx.doc.setFontSize(8);
-    ctx.doc.text(label.toUpperCase(), x + 4, yy + 7, { charSpace: 1 });
-    ctx.doc.setTextColor(ir, ig, ib);
-    ctx.doc.setFont("times", "normal");
-    const maxTextW = colW - 8;
-    let fs = 22;
-    ctx.doc.setFontSize(fs);
-    while (ctx.doc.getTextWidth(value) > maxTextW && fs > 11) {
-      fs -= 1;
-      ctx.doc.setFontSize(fs);
-    }
-    ctx.doc.text(value, x + 4, yy + 20);
+    const x = M + col * cellW;
+    const yy = y + row * cellH;
+    // Divider grid
+    ctx.doc.setDrawColor(...hex(NEUTRAL_200));
+    ctx.doc.setLineWidth(0.1);
+    ctx.doc.line(x, yy, x + cellW, yy);
+    text(ctx.doc, String(i + 1).padStart(2, "0"), x, yy + 6, { size: 7, color: NEUTRAL_400, style: "bold" });
+    text(ctx.doc, k, x, yy + 13, { size: 14, color: INK, font: "times" });
+    text(ctx.doc, v, x, yy + 18, { size: 9, color: NEUTRAL_500, maxWidth: cellW - 6 });
+  });
+  // Closing rule for the grid
+  ctx.doc.setDrawColor(...hex(NEUTRAL_200));
+  ctx.doc.setLineWidth(0.1);
+  ctx.doc.line(M, y + Math.ceil(pillars.length / 2) * cellH, W - M, y + Math.ceil(pillars.length / 2) * cellH);
+
+  drawFooter(ctx);
+}
+
+// ————— Pageants
+function renderPageants(ctx: Ctx) {
+  newPage(ctx);
+  pageHeader(ctx, "02", "Especial editorial");
+  heroTitle(ctx, "Certámenes", "de belleza.", 55);
+
+  let y = 92;
+  y = text(
+    ctx.doc,
+    "Cobertura especializada en certámenes internacionales — el diferenciador editorial más fuerte de Glamour & Estilo. Preliminares, gala final, entrevistas y análisis de favoritas.",
+    M, y, { size: 11, color: NEUTRAL_500, maxWidth: W - M * 2 }
+  );
+
+  y += 8;
+  const list = ["Miss Universe", "Miss Grand International", "Miss Earth", "Miss Mundo", "Miss International", "Miss Supranational"];
+  const colW = (W - M * 2 - 6) / 2;
+  const rowH = 16;
+  list.forEach((name, i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const x = M + col * (colW + 6);
+    const yy = y + row * (rowH + 4);
+    // Card
+    ctx.doc.setDrawColor(...hex(NEUTRAL_200));
+    ctx.doc.setLineWidth(0.2);
+    ctx.doc.roundedRect(x, yy, colW, rowH, 2, 2, "S");
+    text(ctx.doc, String(i + 1).padStart(2, "0"), x + 5, yy + 10, { size: 8, color: NEUTRAL_400, font: "times", style: "italic" });
+    text(ctx.doc, name, x + 16, yy + 10, { size: 12, color: INK, font: "times" });
+  });
+
+  y += Math.ceil(list.length / 2) * (rowH + 4) + 8;
+  // Callout
+  ctx.doc.setFillColor(...hex(NEUTRAL_50));
+  ctx.doc.roundedRect(M, y, W - M * 2, 26, 3, 3, "F");
+  gradientBar(ctx.doc, M, y, 1.5, 26, [ACCENT, ACCENT_2]);
+  text(
+    ctx.doc,
+    "Ideal para marcas de belleza, joyería, moda de gala, turismo internacional y organizaciones oficiales que buscan audiencia calificada.",
+    M + 8, y + 10, { size: 10, color: NEAR_BLACK, maxWidth: W - M * 2 - 12 }
+  );
+
+  drawFooter(ctx);
+}
+
+// ————— Talent
+function renderTalent(ctx: Ctx) {
+  newPage(ctx);
+  pageHeader(ctx, "03", "Directorio");
+  heroTitle(ctx, "Talento.", "Red curada.", 55);
+
+  let y = 92;
+  y = text(
+    ctx.doc,
+    "Modelos, reinas de belleza, conductoras, influencers y personalidades que se suman a Glamour & Estilo para acceder a vinculación con marcas, campañas y producciones editoriales.",
+    M, y, { size: 11, color: NEUTRAL_500, maxWidth: W - M * 2 }
+  );
+
+  y += 10;
+  const rows: [string, string][] = [
+    ["Modelos profesionales", "Editorial · Comercial · Pasarela"],
+    ["Reinas de belleza", "Nacionales e internacionales"],
+    ["Conductoras y presentadoras", "TV · Digital · Eventos"],
+    ["Influencers y creadoras", "Moda · Belleza · Lifestyle"],
+    ["Personalidades públicas", "Cultura · Entretenimiento · Sociales"],
+  ];
+  ctx.doc.setDrawColor(...hex(NEUTRAL_200));
+  ctx.doc.setLineWidth(0.15);
+  ctx.doc.roundedRect(M, y, W - M * 2, rows.length * 14 + 4, 3, 3, "S");
+  rows.forEach(([a, b], i) => {
+    const yy = y + 10 + i * 14;
+    text(ctx.doc, a, M + 6, yy, { size: 12, color: INK, font: "times" });
+    text(ctx.doc, b, W - M - 6, yy, { size: 9, color: NEUTRAL_500, align: "right" });
+    if (i < rows.length - 1) rule(ctx.doc, yy + 4, NEUTRAL_200, M + 6, W - M - 6, 0.1);
   });
 
   drawFooter(ctx);
 }
 
-// ————— Tabla genérica de tarifario
+// ————— Audience
+function renderAudience(ctx: Ctx) {
+  newPage(ctx);
+  pageHeader(ctx, "04", "Audiencia");
+  heroTitle(ctx, "Alcance", "y comunidad.", 55);
+
+  let y = 92;
+  y = text(
+    ctx.doc,
+    "Audiencia editorial cualificada con fuerte presencia en Estados Unidos, México y el resto de Latinoamérica.",
+    M, y, { size: 11, color: NEUTRAL_500, maxWidth: W - M * 2 }
+  );
+  y += 10;
+
+  const stats: [string, string, string][] = [
+    ["40–50K",  "Visitas mensuales",  "sesiones únicas"],
+    ["25–30K",  "Usuarios únicos",    "por mes"],
+    ["+23K",    "Instagram",          "@glamouryestilo.official"],
+    ["LATAM",   "Alcance geográfico", "EE.UU · México · Latam"],
+  ];
+  const colW = (W - M * 2 - 6) / 2;
+  const cardH = 44;
+  const accents = [ACCENT, ACCENT_2, ACCENT_3, EMERALD];
+  stats.forEach(([v, k, s], i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const x = M + col * (colW + 6);
+    const yy = y + row * (cardH + 6);
+    ctx.doc.setDrawColor(...hex(NEUTRAL_200));
+    ctx.doc.setLineWidth(0.2);
+    ctx.doc.roundedRect(x, yy, colW, cardH, 3, 3, "S");
+    // Top accent gradient bar
+    gradientBar(ctx.doc, x, yy, colW, 1.6, [accents[i % accents.length], accents[(i + 1) % accents.length]]);
+    text(ctx.doc, k.toUpperCase(), x + 6, yy + 10, { size: 7.5, color: NEUTRAL_500, style: "bold", charSpace: 1.2 });
+    // Fit big number
+    let fs = 28;
+    ctx.doc.setFont("times", "normal");
+    ctx.doc.setFontSize(fs);
+    while (ctx.doc.getTextWidth(v) > colW - 12 && fs > 14) {
+      fs -= 1; ctx.doc.setFontSize(fs);
+    }
+    text(ctx.doc, v, x + 6, yy + 28, { size: fs, color: INK, font: "times" });
+    text(ctx.doc, s, x + 6, yy + 38, { size: 8, color: NEUTRAL_500 });
+  });
+
+  drawFooter(ctx);
+}
+
+// ————— Pricing table (single page per group)
 function renderPricingTable(
   ctx: Ctx,
-  eyebrow: string,
+  no: string,
+  eyebrowText: string,
   title: string,
+  titleItalic: string,
   intro: string,
   head: string[],
   body: string[][]
 ) {
   newPage(ctx);
-  contentPageHeader(ctx, eyebrow, title);
+  pageHeader(ctx, no, eyebrowText);
+  heroTitle(ctx, title, titleItalic, 55);
 
-  let y = M + 45;
+  let y = 92;
   if (intro) {
-    y = drawBody(ctx.doc, intro, y, { size: 11 });
+    y = text(ctx.doc, intro, M, y, { size: 11, color: NEUTRAL_500, maxWidth: W - M * 2 });
     y += 4;
   }
 
@@ -453,151 +393,170 @@ function renderPricingTable(
     theme: "plain",
     margin: { left: M, right: M },
     styles: {
-      font: "helvetica",
-      fontSize: 10,
-      textColor: hex(IVORY),
-      cellPadding: 3.2,
-      lineColor: hex(GOLD_DEEP),
-      lineWidth: 0.1,
+      font: "helvetica", fontSize: 10,
+      textColor: hex(NEAR_BLACK),
+      cellPadding: { top: 5, right: 5, bottom: 5, left: 5 },
+      lineColor: hex(NEUTRAL_200), lineWidth: 0.1,
     },
     headStyles: {
-      font: "helvetica",
-      fontStyle: "bold",
-      fontSize: 9,
-      textColor: hex(INK),
-      fillColor: hex(GOLD),
-      cellPadding: 3.5,
+      font: "helvetica", fontStyle: "bold", fontSize: 8,
+      textColor: hex(NEUTRAL_500), fillColor: hex(NEUTRAL_50),
+      cellPadding: { top: 4, right: 5, bottom: 4, left: 5 },
       halign: "left",
     },
-    bodyStyles: {
-      fillColor: [18, 18, 18],
-    },
-    alternateRowStyles: { fillColor: [10, 10, 10] },
     columnStyles: {
-      [head.length - 1]: { halign: "right", textColor: hex(GOLD), fontStyle: "bold" },
+      [head.length - 1]: { halign: "right", font: "times", fontSize: 12, textColor: hex(INK) },
     },
+    alternateRowStyles: { fillColor: hex(WHITE) },
+    bodyStyles: { fillColor: hex(WHITE) },
     rowPageBreak: "avoid",
-    pageBreak: "avoid",
   });
 
   drawFooter(ctx);
 }
 
-// ————— Casos + CTA a medida
-function renderCasesAndCTA(ctx: Ctx) {
+// ————— Packages
+function renderPackages(ctx: Ctx) {
   newPage(ctx);
-  contentPageHeader(ctx, "Alianzas", "Casos de éxito");
+  pageHeader(ctx, "09", "Paquetes combinados");
+  heroTitle(ctx, "Diseñados", "para campañas integrales.", 55);
 
-  let y = M + 45;
-  drawBody(
+  let y = 92;
+  y = text(
     ctx.doc,
-    "Marcas que han confiado en Glamour & Estilo —",
-    y,
-    { size: 11, color: GOLD }
+    "Combinaciones de formatos pensadas para lanzamientos, presencia recurrente y alianzas anuales.",
+    M, y, { size: 11, color: NEUTRAL_500, maxWidth: W - M * 2 }
   );
-  y += 10;
-  drawBody(
-    ctx.doc,
-    "[Sección editable — se completa conforme se cierren campañas y alianzas comerciales]",
-    y,
-    { size: 9, color: MUTED }
-  );
+  y += 8;
 
-  y += 30;
-  drawGoldRule(ctx.doc, y);
-  y += 12;
+  const packs = [
+    {
+      name: "LANZAMIENTO", price: "$500 – $900",
+      features: ["1 Publirreportaje", "1 mes de banner", "1 post + 3 stories IG", "Mención newsletter"],
+    },
+    {
+      name: "TRIMESTRAL", price: "$1,200 – $2,000", highlight: true,
+      features: ["3 notas editoriales", "Banner sección permanente", "2 publicaciones IG/mes", "Menciones newsletter"],
+    },
+    {
+      name: "ANUAL", price: "$4,500 – $8,000",
+      features: ["Cobertura recurrente", "Especial Certámenes", "Campaña IG integral", "Reporte de resultados"],
+    },
+  ];
 
-  ctx.doc.setTextColor(...hex(GOLD));
-  ctx.doc.setFont("times", "italic");
-  ctx.doc.setFontSize(18);
-  const q = ctx.doc.splitTextToSize(
-    "¿Buscas algo distinto? Diseñamos paquetes a la medida para campañas especiales, certámenes, activaciones con talento o alianzas anuales.",
-    W - M * 2
-  );
-  ctx.doc.text(q, M, y);
-  y += q.length * 8 + 6;
+  const colW = (W - M * 2 - 8) / 3;
+  const cardH = 108;
+  packs.forEach((p, i) => {
+    const x = M + i * (colW + 4);
+    if (p.highlight) {
+      ctx.doc.setFillColor(...hex(INK));
+      ctx.doc.roundedRect(x, y, colW, cardH, 4, 4, "F");
+    } else {
+      ctx.doc.setDrawColor(...hex(NEUTRAL_200));
+      ctx.doc.setLineWidth(0.2);
+      ctx.doc.roundedRect(x, y, colW, cardH, 4, 4, "S");
+    }
+    if (p.highlight) gradientBar(ctx.doc, x, y, colW, 1.8, [ACCENT, ACCENT_2, ACCENT_3]);
 
-  ctx.doc.setTextColor(...hex(IVORY));
-  ctx.doc.setFont("helvetica", "normal");
-  ctx.doc.setFontSize(10);
-  ctx.doc.text("Cotiza tu caso con nuestro equipo comercial.", M, y);
+    const fg = p.highlight ? WHITE : INK;
+    const mut = p.highlight ? NEUTRAL_400 : NEUTRAL_500;
+    text(ctx.doc, p.name, x + 7, y + 12, { size: 7.5, color: mut, style: "bold", charSpace: 1.4 });
+    text(ctx.doc, p.price, x + 7, y + 28, { size: 18, color: fg, font: "times" });
+    rule(ctx.doc, y + 34, p.highlight ? "#262626" : NEUTRAL_200, x + 7, x + colW - 7, 0.15);
+    p.features.forEach((f, j) => {
+      const fy = y + 44 + j * 10;
+      // check dot
+      ctx.doc.setFillColor(...hex(EMERALD));
+      ctx.doc.circle(x + 9, fy - 1.5, 0.9, "F");
+      text(ctx.doc, f, x + 13, fy, { size: 9, color: fg, maxWidth: colW - 20 });
+    });
+  });
+
+  y += cardH + 12;
+
+  // CTA a la medida
+  ctx.doc.setFillColor(...hex(NEUTRAL_50));
+  ctx.doc.roundedRect(M, y, W - M * 2, 34, 4, 4, "F");
+  gradientBar(ctx.doc, M, y, 2, 34, [ACCENT, ACCENT_2]);
+  text(ctx.doc, "A LA MEDIDA", M + 8, y + 10, { size: 7.5, color: NEUTRAL_500, style: "bold", charSpace: 1.4 });
+  text(ctx.doc,
+    "¿Buscas algo distinto? Diseñamos paquetes para campañas especiales, certámenes o alianzas.",
+    M + 8, y + 18, { size: 11, color: INK, font: "times", maxWidth: W - M * 2 - 60 });
+  text(ctx.doc, "contacto@glamouryestilo.com", W - M - 8, y + 22, { size: 10, color: ACCENT, style: "bold", align: "right" });
 
   drawFooter(ctx);
 }
 
-// ————— Contacto
+// ————— Contact
 function renderContact(ctx: Ctx) {
-  newPage(ctx);
-  contentPageHeader(ctx, "Contacto", "Trabajemos juntos");
+  newPage(ctx, INK);
+  // Gradient hero band at top
+  gradientBar(ctx.doc, 0, 0, W, 80, [ACCENT, "#8b5cf6", ACCENT_2, "#f43f5e"]);
 
-  let y = M + 55;
-  const [gr, gg, gb] = hex(GOLD);
-  const [ir, ig, ib] = hex(IVORY);
+  const { doc, logo } = ctx;
+  const logoW = 42;
+  const ratio = logo.height / logo.width;
+  doc.addImage(logo, "PNG", M, M, logoW, logoW * ratio);
+  text(doc, "CONTACTO · 2026", W - M, M + 8, { size: 7.5, color: WHITE, style: "bold", align: "right", charSpace: 1.4 });
 
-  const items = [
+  text(doc, "Trabajemos", M, 115, { size: 42, color: WHITE, font: "times" });
+  text(doc, "juntos.", M, 132, { size: 42, color: "#c7d2fe", font: "times", style: "italic" });
+
+  text(doc, "Cuéntanos qué necesitas. Enviamos propuestas a la medida en menos de 48 horas.",
+    M, 148, { size: 11, color: "#a3a3a3", maxWidth: W - M * 2 });
+
+  // Contact cards
+  const items: [string, string][] = [
     ["EMAIL", "contacto@glamouryestilo.com"],
     ["SITIO WEB", "glamouryestilo.com"],
     ["INSTAGRAM", "@glamouryestilo.official"],
   ];
-  for (const [k, v] of items) {
-    ctx.doc.setTextColor(gr, gg, gb);
-    ctx.doc.setFont("helvetica", "bold");
-    ctx.doc.setFontSize(9);
-    ctx.doc.text(k, M, y, { charSpace: 1.4 });
-    ctx.doc.setTextColor(ir, ig, ib);
-    ctx.doc.setFont("times", "normal");
-    ctx.doc.setFontSize(16);
-    ctx.doc.text(v, M, y + 8);
-    drawGoldRule(ctx.doc, y + 13);
-    y += 24;
-  }
+  const cardH = 24;
+  const startY = 165;
+  items.forEach(([k, v], i) => {
+    const y = startY + i * (cardH + 5);
+    doc.setDrawColor(...hex("#404040"));
+    doc.setLineWidth(0.2);
+    doc.roundedRect(M, y, W - M * 2, cardH, 3, 3, "S");
+    text(doc, k, M + 6, y + 9, { size: 7.5, color: NEUTRAL_400, style: "bold", charSpace: 1.4 });
+    text(doc, v, M + 6, y + 18, { size: 14, color: WHITE, font: "times" });
+  });
 
-  y += 10;
-  ctx.doc.setTextColor(...hex(MUTED));
-  ctx.doc.setFont("helvetica", "italic");
-  ctx.doc.setFontSize(8);
-  const note = ctx.doc.splitTextToSize(
-    "Precios sujetos a cambio sin previo aviso. IVA no incluido. Tipo de cambio referencial. Cotización personalizada disponible a solicitud.",
-    W - M * 2
-  );
-  ctx.doc.text(note, M, y);
-
-  drawFooter(ctx);
+  // Footer note
+  rule(doc, H - M - 6, "#262626");
+  text(doc, "Precios sujetos a cambio · IVA no incluido · Tipo de cambio referencial",
+    M, H - M, { size: 7.5, color: NEUTRAL_400 });
+  text(doc, `${String(ctx.page).padStart(2, "0")}`, W - M, H - M, {
+    size: 7.5, color: NEUTRAL_400, align: "right",
+  });
 }
 
+// ————— Main
 export async function generateMediaKitPdf() {
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
   const logo = await loadImage(logoAsset.url);
+  const ctx: Ctx = { doc, logo, page: 1 };
 
-  const ctx: Ctx = { doc, logo, page: 1, pages: 0 };
-
-  // Portada
   renderCover(ctx);
-
-  // Contenido
   renderAbout(ctx);
   renderPageants(ctx);
   renderTalent(ctx);
   renderAudience(ctx);
 
   renderPricingTable(
-    ctx,
-    "Tarifario · A",
-    "Contenido patrocinado",
+    ctx, "05", "Tarifario · A", "Contenido", "patrocinado.",
     "Producción editorial con etiqueta transparente de patrocinio.",
     ["Producto", "Incluye", "Tarifa (USD)"],
     [
       ["Nota / reseña publicada", "Redacción + publicación", "$100 – $200"],
-      ["Publirreportaje", "Editorial + etiqueta + difusión en redes", "$250 – $500"],
-      ["Cobertura editorial de evento", "Certamen, fashion week, lanzamiento", "$300 – $600"],
+      ["Publirreportaje", "Editorial + difusión en redes", "$250 – $500"],
+      ["Cobertura editorial de evento", "Certamen · Fashion week · Lanzamiento", "$300 – $600"],
       ["Entrevista / perfil", "Producción, edición y publicación", "$250 – $450"],
     ]
   );
 
   renderPricingTable(
-    ctx,
-    "Tarifario · B",
-    "Publicidad display",
+    ctx, "06", "Tarifario · B", "Publicidad", "display.",
     "Banners visibles en las principales secciones del sitio.",
     ["Formato", "Ubicación", "Tarifa (USD)"],
     [
@@ -608,24 +567,20 @@ export async function generateMediaKitPdf() {
   );
 
   renderPricingTable(
-    ctx,
-    "Tarifario · C",
-    "Instagram",
-    "Difusión en @glamouryestilo y newsletter editorial.",
-    ["Producto", "Tarifa (USD)"],
+    ctx, "07", "Tarifario · C", "Instagram", "+ Newsletter.",
+    "Difusión en @glamouryestilo.official y newsletter editorial.",
+    ["Producto", "Detalle", "Tarifa (USD)"],
     [
-      ["Post en feed", "$80 – $250"],
-      ["Reel patrocinado", "$120 – $350"],
-      ["Paquete de 3 stories", "$60 – $150"],
-      ["Mención en newsletter", "$100 – $200"],
+      ["Post en feed", "Contenido curado", "$80 – $250"],
+      ["Reel patrocinado", "Producción + edición", "$120 – $350"],
+      ["Paquete de 3 stories", "Con enlace / mención", "$60 – $150"],
+      ["Mención en newsletter", "Audiencia editorial", "$100 – $200"],
     ]
   );
 
   renderPricingTable(
-    ctx,
-    "Tarifario · D",
-    "Directorio de Talento",
-    "Planes dirigidos al talento profesional que forma parte del directorio.",
+    ctx, "08", "Tarifario · D", "Directorio", "de Talento.",
+    "Planes dirigidos al talento profesional del directorio.",
     ["Plan", "Incluye", "Tarifa (USD/mes)"],
     [
       ["Perfil Básico", "Visibilidad estándar en directorio", "Gratuito"],
@@ -634,39 +589,8 @@ export async function generateMediaKitPdf() {
     ]
   );
 
-  renderPricingTable(
-    ctx,
-    "Tarifario · E",
-    "Paquetes combo",
-    "Combinaciones diseñadas para campañas integrales.",
-    ["Paquete", "Incluye", "Tarifa (USD)"],
-    [
-      ["Lanzamiento de producto", "Publirreportaje + banner 1 mes + 1 IG + 3 stories", "$500 – $900"],
-      ["Presencia Trimestral", "3 notas + banner sección + 2 IG/mes + newsletter", "$1,200 – $2,000"],
-      ["Alianza Anual", "Cobertura recurrente + Especial Certámenes + campaña IG", "$4,500 – $8,000"],
-      ["A la medida", "Combinación personalizada según objetivos", "Cotización"],
-    ]
-  );
-
-  renderCasesAndCTA(ctx);
+  renderPackages(ctx);
   renderContact(ctx);
-
-  // Rellenar total de páginas en todos los footers ya dibujados: re-render números.
-  const total = (doc as any).internal.getNumberOfPages();
-  for (let p = 2; p <= total; p++) {
-    doc.setPage(p);
-    // Repintar solo la esquina del número (sobre negro)
-    const [ir, ig, ib] = hex(INK);
-    doc.setFillColor(ir, ig, ib);
-    doc.rect(W - M - 30, H - M / 2 - 6, 30, 10, "F");
-    const [gr, gg, gb] = hex(GOLD_DEEP);
-    doc.setTextColor(gr, gg, gb);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.text(`${String(p).padStart(2, "0")} / ${String(total).padStart(2, "0")}`, W - M, H - M / 2, {
-      align: "right",
-    });
-  }
 
   doc.save("Glamour-y-Estilo-Media-Kit-2026.pdf");
 }
