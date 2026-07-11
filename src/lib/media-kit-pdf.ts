@@ -17,10 +17,13 @@ const NEUTRAL_200 = "#e5e5e5";
 const NEUTRAL_100 = "#f5f5f5";
 const NEUTRAL_50  = "#fafafa";
 const WHITE = "#ffffff";
-const ACCENT = "#6366f1";     // indigo-500
-const ACCENT_2 = "#ec4899";   // pink-500
-const ACCENT_3 = "#f97316";   // orange-500
-const EMERALD = "#10b981";
+const ACCENT = "#c9a24a";       // gold (logo)
+const ACCENT_2 = "#e9c877";     // light gold
+const ACCENT_3 = "#8a6a2a";     // deep gold
+const GOLD = "#c9a24a";
+const GOLD_LIGHT = "#e9c877";
+const GOLD_DEEP = "#8a6a2a";
+const EMERALD = "#c9a24a";
 
 // A4 mm
 const W = 210;
