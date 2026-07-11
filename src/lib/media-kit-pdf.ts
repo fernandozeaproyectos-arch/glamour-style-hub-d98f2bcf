@@ -124,42 +124,47 @@ function renderCover(ctx: Ctx) {
   // Full black background — no white edges
   fillPage(doc, INK);
 
-  // Alternating black ↔ gold gradient bands (edge-to-edge, no white)
-  gradientBar(doc, 0, 0, W, 70, [INK, GOLD_DEEP, GOLD, GOLD_LIGHT]);
-  // Solid black mid band
+  // Top band: black → gold gradient (edge-to-edge)
+  gradientBar(doc, 0, 0, W, 46, [INK, GOLD_DEEP, GOLD]);
+  // Solid black mid section
   doc.setFillColor(...hex(INK));
-  doc.rect(0, 70, W, 90, "F");
-  // Thin gold divider
-  doc.setFillColor(...hex(GOLD));
-  doc.rect(0, 160, W, 0.8, "F");
-  // Lower black block with gold gradient foot
-  doc.setFillColor(...hex(INK));
-  doc.rect(0, 160.8, W, H - 160.8, "F");
-  gradientBar(doc, 0, H - 30, W, 30, [INK, GOLD_DEEP, GOLD]);
+  doc.rect(0, 46, W, H - 46 - 46, "F");
+  // Bottom band: gold → black gradient (mirror of top)
+  gradientBar(doc, 0, H - 46, W, 46, [GOLD, GOLD_DEEP, INK]);
 
-  // Corner gold ticks (frame accents)
+  // Thin gold hairlines separating bands
+  doc.setFillColor(...hex(GOLD_LIGHT));
+  doc.rect(0, 46, W, 0.3, "F");
+  doc.rect(0, H - 46 - 0.3, W, 0.3, "F");
+
+  // Corner ticks (subtle, on black)
   doc.setDrawColor(...hex(GOLD));
   doc.setLineWidth(0.4);
-  doc.line(M, M, M + 10, M);
-  doc.line(M, M, M, M + 10);
-  doc.line(W - M, M, W - M - 10, M);
-  doc.line(W - M, M, W - M, M + 10);
+  doc.line(M, 54, M + 10, 54);
+  doc.line(M, 54, M, 64);
+  doc.line(W - M, 54, W - M - 10, 54);
+  doc.line(W - M, 54, W - M, 64);
+  doc.line(M, H - 54, M + 10, H - 54);
+  doc.line(M, H - 54, M, H - 64);
+  doc.line(W - M, H - 54, W - M - 10, H - 54);
+  doc.line(W - M, H - 54, W - M, H - 64);
 
   // Logo top-left over the gradient
-  const logoW = 55;
+  const logoW = 46;
   const ratio = logo.height / logo.width;
   const logoH = logoW * ratio;
-  doc.addImage(logo, "PNG", M, M + 6, logoW, logoH);
+  doc.addImage(logo, "PNG", M, (46 - logoH) / 2, logoW, logoH);
 
-  text(doc, "MEDIA KIT · 2026", W - M, M + 14, {
-    size: 8, color: GOLD_LIGHT, style: "bold", align: "right", charSpace: 1.8,
+  // Media kit label on top-right (dark ink so it's legible on gold)
+  text(doc, "MEDIA KIT · 2026", W - M - 2, 27, {
+    size: 8, color: INK, style: "bold", align: "right", charSpace: 1.2,
   });
 
   // Big headline (centered on dark)
-  const titleY = 105;
-  text(doc, "Editorial", W / 2, titleY, { size: 46, color: WHITE, font: "times", align: "center" });
-  text(doc, "para marcas", W / 2, titleY + 18, { size: 46, color: GOLD, font: "times", style: "italic", align: "center" });
-  text(doc, "con visión.", W / 2, titleY + 36, { size: 46, color: WHITE, font: "times", align: "center" });
+  const titleY = 118;
+  text(doc, "Editorial", W / 2, titleY, { size: 44, color: WHITE, font: "times", align: "center" });
+  text(doc, "para marcas", W / 2, titleY + 18, { size: 44, color: GOLD, font: "times", style: "italic", align: "center" });
+  text(doc, "con visión.", W / 2, titleY + 36, { size: 44, color: WHITE, font: "times", align: "center" });
 
   // Subtitle
   text(
@@ -171,23 +176,23 @@ function renderCover(ctx: Ctx) {
 
   // Metric row on black
   const stats: [string, string][] = [
-    ["40–50K", "Visitas mensuales"],
+    ["40–50K", "Visitas / mes"],
     ["25–30K", "Usuarios únicos"],
     ["+23K",   "Instagram"],
     ["LATAM",  "Alcance"],
   ];
   const colW = (W - M * 2) / stats.length;
-  const sy = H - 58;
-  rule(doc, sy - 10, "#3a2f16", M, W - M, 0.3);
+  const sy = H - 70;
+  rule(doc, sy - 12, "#3a2f16", M, W - M, 0.3);
   stats.forEach(([v, k], i) => {
     const cx = M + colW * i + colW / 2;
     text(doc, v, cx, sy, { size: 20, color: GOLD, font: "times", align: "center" });
-    text(doc, k.toUpperCase(), cx, sy + 6, { size: 7.5, color: NEUTRAL_400, style: "bold", charSpace: 1, align: "center" });
+    text(doc, k.toUpperCase(), cx, sy + 7, { size: 7, color: NEUTRAL_400, style: "bold", charSpace: 0.8, align: "center" });
   });
 
-  // Contact line on gold gradient foot
-  text(doc, "contacto@glamouryestilo.com  ·  glamouryestilo.com  ·  @glamouryestilo.official", W / 2, H - 10, {
-    size: 8, color: INK, style: "bold", align: "center", charSpace: 0.6,
+  // Contact line on gold gradient foot (dark ink for contrast on gold)
+  text(doc, "contacto@glamouryestilo.com  ·  glamouryestilo.com  ·  @glamouryestilo.official", W / 2, H - 14, {
+    size: 8, color: INK, style: "bold", align: "center", charSpace: 0.2,
   });
 }
 
