@@ -510,46 +510,81 @@ function renderPackages(ctx: Ctx) {
 
 // ————— Contact
 function renderContact(ctx: Ctx) {
-  newPage(ctx, INK);
-  // Gradient hero band at top
-  gradientBar(ctx.doc, 0, 0, W, 80, [ACCENT, "#8b5cf6", ACCENT_2, "#f43f5e"]);
-
+  ctx.doc.addPage();
+  ctx.page += 1;
   const { doc, logo } = ctx;
-  const logoW = 42;
+
+  // Full black background — edge to edge
+  fillPage(doc, INK);
+
+  // Top gradient band (mirrors cover)
+  gradientBar(doc, 0, 0, W, 46, [INK, GOLD_DEEP, GOLD]);
+  // Bottom gradient band
+  gradientBar(doc, 0, H - 46, W, 46, [GOLD, GOLD_DEEP, INK]);
+  // Hairlines
+  doc.setFillColor(...hex(GOLD_LIGHT));
+  doc.rect(0, 46, W, 0.3, "F");
+  doc.rect(0, H - 46 - 0.3, W, 0.3, "F");
+
+  // Corner ticks
+  doc.setDrawColor(...hex(GOLD));
+  doc.setLineWidth(0.4);
+  doc.line(M, 54, M + 10, 54);
+  doc.line(M, 54, M, 64);
+  doc.line(W - M, 54, W - M - 10, 54);
+  doc.line(W - M, 54, W - M, 64);
+  doc.line(M, H - 54, M + 10, H - 54);
+  doc.line(M, H - 54, M, H - 64);
+  doc.line(W - M, H - 54, W - M - 10, H - 54);
+  doc.line(W - M, H - 54, W - M, H - 64);
+
+  // Logo top-left over gradient
+  const logoW = 46;
   const ratio = logo.height / logo.width;
-  doc.addImage(logo, "PNG", M, M, logoW, logoW * ratio);
-  text(doc, "CONTACTO · 2026", W - M, M + 8, { size: 7.5, color: WHITE, style: "bold", align: "right", charSpace: 1.4 });
+  const logoH = logoW * ratio;
+  doc.addImage(logo, "PNG", M, (46 - logoH) / 2, logoW, logoH);
 
-  text(doc, "Trabajemos", M, 115, { size: 42, color: WHITE, font: "times" });
-  text(doc, "juntos.", M, 132, { size: 42, color: "#c7d2fe", font: "times", style: "italic" });
+  // Eyebrow top-right (dark ink on gold)
+  text(doc, "CONTACTO · 2026", W - M - 2, 27, {
+    size: 8, color: INK, style: "bold", align: "right", charSpace: 1.2,
+  });
 
-  text(doc, "Cuéntanos qué necesitas. Enviamos propuestas a la medida en menos de 48 horas.",
-    M, 148, { size: 11, color: "#a3a3a3", maxWidth: W - M * 2 });
+  // Headline centered on black mid section
+  const titleY = 92;
+  text(doc, "Trabajemos", W / 2, titleY, { size: 44, color: WHITE, font: "times", align: "center" });
+  text(doc, "juntos.", W / 2, titleY + 18, { size: 44, color: GOLD, font: "times", style: "italic", align: "center" });
 
-  // Contact cards
+  text(
+    doc,
+    "Cuéntanos qué necesitas. Enviamos propuestas a la medida en menos de 48 horas.",
+    W / 2, titleY + 34,
+    { size: 11, color: NEUTRAL_400, maxWidth: W - M * 2 - 20, align: "center" }
+  );
+
+  // Contact cards (centered, narrower)
   const items: [string, string][] = [
     ["EMAIL", "contacto@glamouryestilo.com"],
     ["SITIO WEB", "glamouryestilo.com"],
     ["INSTAGRAM", "@glamouryestilo.official"],
   ];
-  const cardH = 24;
-  const startY = 165;
+  const cardW = W - M * 2 - 30;
+  const cardX = (W - cardW) / 2;
+  const cardH = 22;
+  const startY = 158;
   items.forEach(([k, v], i) => {
-    const y = startY + i * (cardH + 5);
-    doc.setDrawColor(...hex("#404040"));
-    doc.setLineWidth(0.2);
-    doc.roundedRect(M, y, W - M * 2, cardH, 3, 3, "S");
-    text(doc, k, M + 6, y + 9, { size: 7.5, color: NEUTRAL_400, style: "bold", charSpace: 1.4 });
-    text(doc, v, M + 6, y + 18, { size: 14, color: WHITE, font: "times" });
+    const y = startY + i * (cardH + 6);
+    doc.setDrawColor(...hex("#3a2f16"));
+    doc.setLineWidth(0.3);
+    doc.roundedRect(cardX, y, cardW, cardH, 3, 3, "S");
+    // Gold accent bar
+    gradientBar(doc, cardX, y, 1.6, cardH, [GOLD, GOLD_LIGHT]);
+    text(doc, k, cardX + 8, y + 9, { size: 7.5, color: GOLD_LIGHT, style: "bold", charSpace: 1.4 });
+    text(doc, v, cardX + 8, y + 17, { size: 13, color: WHITE, font: "times" });
   });
 
-  // Footer note
-  rule(doc, H - M - 6, "#262626");
+  // Footer note over gold bottom band (dark ink for contrast)
   text(doc, "Precios sujetos a cambio · IVA no incluido · Tipo de cambio referencial",
-    M, H - M, { size: 7.5, color: NEUTRAL_400 });
-  text(doc, `${String(ctx.page).padStart(2, "0")}`, W - M, H - M, {
-    size: 7.5, color: NEUTRAL_400, align: "right",
-  });
+    W / 2, H - 14, { size: 8, color: INK, style: "bold", align: "center", charSpace: 0.2 });
 }
 
 // ————— Main
