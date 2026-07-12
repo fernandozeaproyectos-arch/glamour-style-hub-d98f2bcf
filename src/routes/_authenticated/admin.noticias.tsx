@@ -43,6 +43,7 @@ const CATS = [
   { slug: "celebridades", name: "Celebridades" },
   { slug: "glamour", name: "Glamour" },
   { slug: "turismo", name: "Turismo" },
+  { slug: "gastronomia", name: "Gastronomía" },
 ] as const;
 
 function AdminNoticias() {
