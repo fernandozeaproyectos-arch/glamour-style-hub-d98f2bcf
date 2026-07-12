@@ -15,6 +15,7 @@ const NAV: NavItem[] = [
   { label: "Certámenes", category: "certamenes" },
   { label: "Glamour", category: "glamour" },
   { label: "Turismo", category: "turismo" },
+  { label: "Gastronomía", category: "gastronomia" },
   { label: "Personalidades", to: "/personalidades" },
   { label: "Talento", to: "/talento" },
 ];
