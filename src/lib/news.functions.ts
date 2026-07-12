@@ -1,52 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const CATEGORY_SLUGS = ["certamenes", "moda", "belleza", "celebridades", "glamour", "turismo"] as const;
-
-function slugify(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .slice(0, 90);
-}
-
-async function sha1(input: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(input));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-}
-
-async function assertAdmin(context: { supabase: any; userId: string }) {
-  const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-  if (!data) throw new Error("Forbidden");
-}
+import {
+  assertAdmin,
+  newsArticleInputSchema,
+  sha1,
+  slugify,
+  stripHtml,
+  toContentHtml,
+  updateNewsArticleInputSchema,
+} from "@/lib/news-utils";
 
 export const createNewsArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z.object({
-      title: z.string().trim().min(8).max(200),
-      excerpt: z.string().trim().min(20).max(300),
-      content: z.string().trim().min(80).max(60000),
-      category_slug: z.enum(CATEGORY_SLUGS),
-      cover_image_url: z.string().trim().min(1).max(2000).refine(
-        (v) => /^https?:\/\//i.test(v) || v.startsWith("/__l5e/") || v.startsWith("/"),
-        "URL de imagen inválida",
-      ),
-      cover_image_alt: z.string().trim().min(4).max(160),
-      tags: z.array(z.string().trim().min(2).max(40)).max(6).default([]),
-      is_published: z.boolean().default(true),
-      author: z.string().trim().min(2).max(80).default("Redacción Glamour & Estilo"),
-    }).parse(d)
-  )
+  .inputValidator((d: unknown) => newsArticleInputSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
 
@@ -58,12 +25,7 @@ export const createNewsArticle = createServerFn({ method: "POST" })
     const slug = `${slugify(data.title)}-${fp.slice(0, 6)}`;
 
     // Wrap plain text into paragraphs if no HTML provided
-    const contentHtml = /<p|<h\d|<ul|<ol|<blockquote/.test(data.content)
-      ? data.content
-      : data.content
-          .split(/\n\s*\n/)
-          .map((p) => `<p>${p.trim().replace(/\n/g, "<br />")}</p>`)
-          .join("\n");
+    const contentHtml = toContentHtml(data.content);
 
     const { data: inserted, error } = await supabaseAdmin
       .from("articles")
@@ -144,35 +106,14 @@ export const getNewsArticle = createServerFn({ method: "GET" })
 
 export const updateNewsArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z.object({
-      id: z.string().uuid(),
-      title: z.string().trim().min(8).max(200),
-      excerpt: z.string().trim().min(20).max(300),
-      content: z.string().trim().min(80).max(60000),
-      category_slug: z.enum(CATEGORY_SLUGS),
-      cover_image_url: z.string().trim().min(1).max(2000).refine(
-        (v) => /^https?:\/\//i.test(v) || v.startsWith("/__l5e/") || v.startsWith("/"),
-        "URL de imagen inválida",
-      ),
-      cover_image_alt: z.string().trim().min(4).max(160),
-      tags: z.array(z.string().trim().min(2).max(40)).max(6).default([]),
-      is_published: z.boolean().default(true),
-      author: z.string().trim().min(2).max(80),
-    }).parse(d)
-  )
+  .inputValidator((d: unknown) => updateNewsArticleInputSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const plain = stripHtml(data.content);
     const wordCount = plain.split(/\s+/).filter(Boolean).length;
     const readingMinutes = Math.max(2, Math.round(wordCount / 220));
-    const contentHtml = /<p|<h\d|<ul|<ol|<blockquote/.test(data.content)
-      ? data.content
-      : data.content
-          .split(/\n\s*\n/)
-          .map((p) => `<p>${p.trim().replace(/\n/g, "<br />")}</p>`)
-          .join("\n");
+    const contentHtml = toContentHtml(data.content);
     const { error } = await supabaseAdmin
       .from("articles")
       .update({
