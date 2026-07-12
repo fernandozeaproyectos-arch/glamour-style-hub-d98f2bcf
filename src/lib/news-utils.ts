@@ -52,7 +52,7 @@ export function toContentHtml(content: string): string {
     .join("\n");
 }
 
-export async function assertAdmin(context: { supabase: { rpc: (...args: any[]) => Promise<{ data: unknown }> }; userId: string }) {
+export async function assertAdmin(context: any) {
   const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!data) throw new Error("Forbidden");
 }
