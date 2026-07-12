@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CATEGORY_SLUGS = ["certamenes", "moda", "belleza", "celebridades", "glamour", "turismo"] as const;
+export const CATEGORY_SLUGS = ["certamenes", "moda", "belleza", "celebridades", "glamour", "turismo", "gastronomia"] as const;
 
 const imageUrlSchema = z.string().trim().min(1).max(2000).refine(
   (v) => /^https?:\/\//i.test(v) || v.startsWith("/__l5e/") || v.startsWith("/"),
