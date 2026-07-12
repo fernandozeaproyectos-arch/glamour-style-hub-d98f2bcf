@@ -34,15 +34,16 @@ export function HeroSlider({ articles }: Props) {
 
   return (
     <section className="relative bg-ink overflow-hidden sm:h-[92vh] sm:min-h-[640px] sm:max-h-[860px]">
-      <div className="overflow-hidden h-full" ref={emblaRef}>
-        <div className="flex h-full">
+      <div className="overflow-hidden h-auto sm:h-full" ref={emblaRef}>
+        <div className="flex h-auto sm:h-full items-stretch">
 
 
           {articles.map((article, i) => {
             const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
             const imgSrc = getRenderableArticleImage(article);
             return (
-              <div key={article.slug} className="relative flex-[0_0_100%] min-w-0 h-full">
+              <div key={article.slug} className="relative flex-[0_0_100%] min-w-0 h-auto sm:h-full">
+
                 <Link
                   to="/articulo/$slug"
                   params={{ slug: article.slug }}
