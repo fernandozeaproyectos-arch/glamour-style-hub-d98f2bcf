@@ -67,14 +67,14 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
         params={{ slug: article.slug }}
         className="group relative block overflow-hidden bg-ink rounded-[20px] card-luxe"
       >
-        <div className="aspect-[4/5] editorial-img overflow-hidden">
+        <div className="aspect-[4/3] sm:aspect-[3/2] editorial-img bg-cream overflow-hidden">
           {imgOk ? (
             <img
               src={imgSrc}
               alt={article.cover_image_alt ?? article.title}
               loading={priority ? "eager" : "lazy"}
               onError={(event) => recoverArticleImage(event.currentTarget, article)}
-              className="img-zoom h-full w-full object-cover object-top"
+              className="img-zoom h-full w-full object-contain object-center"
               width={1200} height={1500}
             />
           ) : (
@@ -113,7 +113,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
               alt={article.cover_image_alt ?? article.title}
               loading="lazy"
               onError={(event) => recoverArticleImage(event.currentTarget, article)}
-              className="img-zoom h-full w-full object-cover object-top"
+              className="img-zoom h-full w-full object-contain object-center"
               width={800} height={600}
             />
           ) : (
@@ -150,7 +150,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
               alt={article.cover_image_alt ?? article.title}
               loading="lazy"
               onError={(event) => recoverArticleImage(event.currentTarget, article)}
-              className="img-zoom h-full w-full object-cover object-top"
+              className="img-zoom h-full w-full object-contain object-center"
               width={240} height={280}
             />
           ) : (
@@ -201,14 +201,14 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
       params={{ slug: article.slug }}
       className="group flex flex-col card-luxe"
     >
-      <div className="aspect-[4/5] editorial-img overflow-hidden">
+      <div className="aspect-[4/3] sm:aspect-[3/2] editorial-img bg-cream overflow-hidden">
         {imgOk ? (
           <img
             src={imgSrc}
             alt={article.cover_image_alt ?? article.title}
             loading="lazy"
             onError={(event) => recoverArticleImage(event.currentTarget, article)}
-            className="img-zoom h-full w-full object-cover object-top"
+            className="img-zoom h-full w-full object-contain object-center"
             width={800} height={1000}
           />
         ) : (
