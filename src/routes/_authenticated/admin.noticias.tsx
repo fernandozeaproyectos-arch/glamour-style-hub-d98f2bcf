@@ -76,6 +76,7 @@ function AdminNoticias() {
   const [uploading, setUploading] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loadingEdit, setLoadingEdit] = useState(false);
+  const [formError, setFormError] = useState("");
 
   function resetForm() {
     setTitle(""); setExcerpt(""); setContent("");
@@ -144,16 +145,23 @@ function AdminNoticias() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setFormError("");
     const t = title.trim();
     const ex = excerpt.trim();
     const alt = (coverAlt || title).trim();
     const plainLen = content.replace(/<[^>]+>/g, "").trim().length;
 
-    if (t.length < 8) return toast.error(`El título es muy corto (${t.length}/8).`);
-    if (ex.length < 20) return toast.error(`El resumen es muy corto (${ex.length}/20).`);
-    if (!coverUrl) return toast.error("Debes cargar una imagen de portada.");
-    if (alt.length < 4) return toast.error("El texto alternativo debe tener al menos 4 caracteres.");
-    if (plainLen < 80) return toast.error(`El contenido es muy corto (${plainLen}/80 caracteres).`);
+    const fail = (message: string) => {
+      setFormError(message);
+      toast.error(message);
+    };
+
+    if (uploading) return fail("Espera a que termine de subir la imagen.");
+    if (t.length < 8) return fail(`El título es muy corto (${t.length}/8).`);
+    if (ex.length < 20) return fail(`El resumen es muy corto (${ex.length}/20).`);
+    if (!coverUrl) return fail("Debes cargar una imagen de portada.");
+    if (alt.length < 4) return fail("El texto alternativo debe tener al menos 4 caracteres.");
+    if (plainLen < 80) return fail(`El contenido es muy corto (${plainLen}/80 caracteres).`);
 
     setSaving(true);
     try {
@@ -180,7 +188,9 @@ function AdminNoticias() {
       }
     } catch (err) {
       console.error("[admin.noticias] save error", err);
-      toast.error(err instanceof Error ? err.message : "Error al guardar");
+      const message = err instanceof Error ? err.message : "Error al guardar";
+      setFormError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -323,8 +333,14 @@ function AdminNoticias() {
             </div>
           )}
 
+          {formError && (
+            <div className="border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+              {formError}
+            </div>
+          )}
+
           <div className="flex gap-2">
-            <Button type="submit" disabled={saving} className="flex-1 bg-ink text-primary-foreground hover:bg-gold hover:text-ink uppercase tracking-widest text-xs h-12 rounded-none">
+            <Button type="submit" disabled={saving || uploading} className="flex-1 bg-ink text-primary-foreground hover:bg-gold hover:text-ink uppercase tracking-widest text-xs h-12 rounded-none">
               {saving ? "Guardando…" : editingId ? "Actualizar noticia" : isPublished ? "Publicar noticia" : "Guardar como borrador"}
             </Button>
             {editingId && (

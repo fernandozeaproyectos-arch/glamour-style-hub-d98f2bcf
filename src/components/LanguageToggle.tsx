@@ -34,8 +34,10 @@ function setLang(target: "es" | "en") {
 
 export function LanguageToggle() {
   const [lang, setLangState] = useState<"es" | "en">("es");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     setLangState(getCurrentLang());
 
     if (document.getElementById("google-translate-script")) return;
@@ -61,6 +63,8 @@ export function LanguageToggle() {
 
   const next: "es" | "en" = lang === "es" ? "en" : "es";
   const label = lang === "es" ? "Translate to English" : "Traducir a Español";
+
+  if (!mounted) return null;
 
   return (
     <>
@@ -116,9 +120,11 @@ function FlagIcon({ code }: { code: "mx" | "us" }) {
   return (
     <svg width="22" height="16" viewBox="0 0 19 10" aria-hidden className="rounded-sm shadow-sm">
       <rect width="19" height="10" fill="#fff" />
-      {[0, 2, 4, 6, 8].map((y) => (
-        <rect key={y} y={y} width="19" height="0.77" fill="#b22234" />
-      ))}
+      <rect y="0" width="19" height="0.77" fill="#b22234" />
+      <rect y="2" width="19" height="0.77" fill="#b22234" />
+      <rect y="4" width="19" height="0.77" fill="#b22234" />
+      <rect y="6" width="19" height="0.77" fill="#b22234" />
+      <rect y="8" width="19" height="0.77" fill="#b22234" />
       <rect width="8" height="5.38" fill="#3c3b6e" />
     </svg>
   );
