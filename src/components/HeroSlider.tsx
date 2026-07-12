@@ -54,7 +54,7 @@ export function HeroSlider({ articles }: Props) {
                       alt={article.cover_image_alt ?? article.title}
                       loading={i === 0 ? "eager" : "lazy"}
                       onError={(event) => recoverArticleImage(event.currentTarget, article)}
-                      className="h-full w-full object-cover object-center sm:object-top"
+                      className="h-full w-full object-contain sm:object-cover object-center sm:object-top"
                       width={1920}
                       height={1200}
                     />
