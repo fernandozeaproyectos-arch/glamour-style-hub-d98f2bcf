@@ -253,7 +253,7 @@ function AdminNoticias() {
 
           <div>
             <Label htmlFor="excerpt">Resumen / bajada * <span className="text-muted-foreground text-xs">({excerpt.length}/300)</span></Label>
-            <Textarea id="excerpt" required minLength={20} maxLength={300} rows={2} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
+            <Textarea id="excerpt" maxLength={300} rows={2} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
           </div>
 
           <div>
