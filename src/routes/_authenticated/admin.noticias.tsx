@@ -232,7 +232,7 @@ function AdminNoticias() {
         <form onSubmit={onSubmit} noValidate className="space-y-5 bg-card border border-border p-6">
           <div>
             <Label htmlFor="title">Título *</Label>
-            <Input id="title" required minLength={8} maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+            <Input id="title" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
