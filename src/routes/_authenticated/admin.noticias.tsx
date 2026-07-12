@@ -144,24 +144,26 @@ function AdminNoticias() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!coverUrl) {
-      toast.error("Debes cargar una imagen de portada.");
-      return;
-    }
+    const t = title.trim();
+    const ex = excerpt.trim();
+    const alt = (coverAlt || title).trim();
     const plainLen = content.replace(/<[^>]+>/g, "").trim().length;
-    if (plainLen < 80) {
-      toast.error(`El contenido es muy corto (${plainLen}/80 caracteres).`);
-      return;
-    }
+
+    if (t.length < 8) return toast.error(`El título es muy corto (${t.length}/8).`);
+    if (ex.length < 20) return toast.error(`El resumen es muy corto (${ex.length}/20).`);
+    if (!coverUrl) return toast.error("Debes cargar una imagen de portada.");
+    if (alt.length < 4) return toast.error("El texto alternativo debe tener al menos 4 caracteres.");
+    if (plainLen < 80) return toast.error(`El contenido es muy corto (${plainLen}/80 caracteres).`);
+
     setSaving(true);
     try {
-      const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
+      const tags = tagsStr.split(",").map((s) => s.trim()).filter(Boolean);
       const payload = {
-        title, excerpt, content,
+        title: t, excerpt: ex, content,
         category_slug: category,
         cover_image_url: coverUrl,
-        cover_image_alt: coverAlt || title,
-        tags, author,
+        cover_image_alt: alt,
+        tags, author: author.trim() || "Redacción Glamour & Estilo",
         is_published: isPublished,
       };
       if (editingId) {
@@ -177,11 +179,13 @@ function AdminNoticias() {
         if (isPublished) window.open(`/articulo/${res.slug}`, "_blank");
       }
     } catch (err) {
+      console.error("[admin.noticias] save error", err);
       toast.error(err instanceof Error ? err.message : "Error al guardar");
     } finally {
       setSaving(false);
     }
   }
+
 
   async function onSignOut() {
     await supabase.auth.signOut();
