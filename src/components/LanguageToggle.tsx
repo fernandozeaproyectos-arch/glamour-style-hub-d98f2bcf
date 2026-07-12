@@ -34,8 +34,10 @@ function setLang(target: "es" | "en") {
 
 export function LanguageToggle() {
   const [lang, setLangState] = useState<"es" | "en">("es");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     setLangState(getCurrentLang());
 
     if (document.getElementById("google-translate-script")) return;
@@ -61,6 +63,8 @@ export function LanguageToggle() {
 
   const next: "es" | "en" = lang === "es" ? "en" : "es";
   const label = lang === "es" ? "Translate to English" : "Traducir a Español";
+
+  if (!mounted) return null;
 
   return (
     <>
