@@ -144,24 +144,26 @@ function AdminNoticias() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!coverUrl) {
-      toast.error("Debes cargar una imagen de portada.");
-      return;
-    }
+    const t = title.trim();
+    const ex = excerpt.trim();
+    const alt = (coverAlt || title).trim();
     const plainLen = content.replace(/<[^>]+>/g, "").trim().length;
-    if (plainLen < 80) {
-      toast.error(`El contenido es muy corto (${plainLen}/80 caracteres).`);
-      return;
-    }
+
+    if (t.length < 8) return toast.error(`El título es muy corto (${t.length}/8).`);
+    if (ex.length < 20) return toast.error(`El resumen es muy corto (${ex.length}/20).`);
+    if (!coverUrl) return toast.error("Debes cargar una imagen de portada.");
+    if (alt.length < 4) return toast.error("El texto alternativo debe tener al menos 4 caracteres.");
+    if (plainLen < 80) return toast.error(`El contenido es muy corto (${plainLen}/80 caracteres).`);
+
     setSaving(true);
     try {
-      const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
+      const tags = tagsStr.split(",").map((s) => s.trim()).filter(Boolean);
       const payload = {
-        title, excerpt, content,
+        title: t, excerpt: ex, content,
         category_slug: category,
         cover_image_url: coverUrl,
-        cover_image_alt: coverAlt || title,
-        tags, author,
+        cover_image_alt: alt,
+        tags, author: author.trim() || "Redacción Glamour & Estilo",
         is_published: isPublished,
       };
       if (editingId) {
@@ -177,11 +179,13 @@ function AdminNoticias() {
         if (isPublished) window.open(`/articulo/${res.slug}`, "_blank");
       }
     } catch (err) {
+      console.error("[admin.noticias] save error", err);
       toast.error(err instanceof Error ? err.message : "Error al guardar");
     } finally {
       setSaving(false);
     }
   }
+
 
   async function onSignOut() {
     await supabase.auth.signOut();
@@ -225,10 +229,10 @@ function AdminNoticias() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-10 grid lg:grid-cols-[1fr_400px] gap-10">
-        <form onSubmit={onSubmit} className="space-y-5 bg-card border border-border p-6">
+        <form onSubmit={onSubmit} noValidate className="space-y-5 bg-card border border-border p-6">
           <div>
             <Label htmlFor="title">Título *</Label>
-            <Input id="title" required minLength={8} maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+            <Input id="title" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -249,7 +253,7 @@ function AdminNoticias() {
 
           <div>
             <Label htmlFor="excerpt">Resumen / bajada * <span className="text-muted-foreground text-xs">({excerpt.length}/300)</span></Label>
-            <Textarea id="excerpt" required minLength={20} maxLength={300} rows={2} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
+            <Textarea id="excerpt" maxLength={300} rows={2} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
           </div>
 
           <div>
@@ -300,7 +304,7 @@ function AdminNoticias() {
 
           <div>
             <Label htmlFor="alt">Texto alternativo de la imagen *</Label>
-            <Input id="alt" required minLength={4} maxLength={160} value={coverAlt} onChange={(e) => setCoverAlt(e.target.value)} placeholder="Descripción de la foto" />
+            <Input id="alt" maxLength={160} value={coverAlt} onChange={(e) => setCoverAlt(e.target.value)} placeholder="Descripción de la foto" />
           </div>
 
           <div>
