@@ -33,7 +33,7 @@ export function HeroSlider({ articles }: Props) {
   if (!articles.length) return null;
 
   return (
-    <section className="relative bg-ink overflow-hidden h-[92vh] min-h-[640px] max-h-[860px]">
+    <section className="relative bg-ink overflow-hidden aspect-[4/3] sm:aspect-auto sm:h-[92vh] sm:min-h-[640px] sm:max-h-[860px]">
       <div className="overflow-hidden h-full" ref={emblaRef}>
         <div className="flex h-full">
 
