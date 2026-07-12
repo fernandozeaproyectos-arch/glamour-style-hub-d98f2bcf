@@ -229,7 +229,7 @@ function AdminNoticias() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-10 grid lg:grid-cols-[1fr_400px] gap-10">
-        <form onSubmit={onSubmit} className="space-y-5 bg-card border border-border p-6">
+        <form onSubmit={onSubmit} noValidate className="space-y-5 bg-card border border-border p-6">
           <div>
             <Label htmlFor="title">Título *</Label>
             <Input id="title" required minLength={8} maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
