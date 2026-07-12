@@ -24,6 +24,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { LogOut, Trash2, ExternalLink, Pencil, X } from "lucide-react";
+import { RichTextEditor } from "@/components/RichTextEditor";
 
 export const Route = createFileRoute("/_authenticated/admin/noticias")({
   head: () => ({
@@ -247,8 +248,19 @@ function AdminNoticias() {
           </div>
 
           <div>
-            <Label htmlFor="content">Contenido * <span className="text-muted-foreground text-xs">(texto plano o HTML; doble salto = párrafo nuevo)</span></Label>
-            <Textarea id="content" required minLength={80} rows={14} value={content} onChange={(e) => setContent(e.target.value)} />
+            <Label>Contenido * <span className="text-muted-foreground text-xs">(editor con formato: títulos, negritas, listas, enlaces…)</span></Label>
+            <div className="mt-2">
+              <RichTextEditor
+                value={content}
+                onChange={setContent}
+                placeholder="Escribe aquí el cuerpo de la noticia. Usa la barra de herramientas para dar formato."
+              />
+            </div>
+            {content.replace(/<[^>]+>/g, "").trim().length < 80 && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Mínimo 80 caracteres de texto ({content.replace(/<[^>]+>/g, "").trim().length}/80).
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
