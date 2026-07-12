@@ -37,7 +37,10 @@ export const createNewsArticle = createServerFn({ method: "POST" })
       excerpt: z.string().trim().min(20).max(300),
       content: z.string().trim().min(80).max(60000),
       category_slug: z.enum(CATEGORY_SLUGS),
-      cover_image_url: z.string().trim().url().max(800),
+      cover_image_url: z.string().trim().min(1).max(2000).refine(
+        (v) => /^https?:\/\//i.test(v) || v.startsWith("/__l5e/") || v.startsWith("/"),
+        "URL de imagen inválida",
+      ),
       cover_image_alt: z.string().trim().min(4).max(160),
       tags: z.array(z.string().trim().min(2).max(40)).max(6).default([]),
       is_published: z.boolean().default(true),
