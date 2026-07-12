@@ -33,7 +33,7 @@ export function HeroSlider({ articles }: Props) {
   if (!articles.length) return null;
 
   return (
-    <section className="relative bg-ink overflow-hidden aspect-[4/3] sm:aspect-auto sm:h-[92vh] sm:min-h-[640px] sm:max-h-[860px]">
+    <section className="relative bg-ink overflow-hidden sm:h-[92vh] sm:min-h-[640px] sm:max-h-[860px]">
       <div className="overflow-hidden h-full" ref={emblaRef}>
         <div className="flex h-full">
 
@@ -48,7 +48,8 @@ export function HeroSlider({ articles }: Props) {
                   params={{ slug: article.slug }}
                   className="group block relative h-full"
                 >
-                  <div className="relative h-full w-full editorial-img bg-ink">
+                  {/* Imagen */}
+                  <div className="relative w-full editorial-img bg-ink aspect-[4/3] sm:aspect-auto sm:h-full">
                     <img
                       src={imgSrc}
                       alt={article.cover_image_alt ?? article.title}
@@ -58,22 +59,23 @@ export function HeroSlider({ articles }: Props) {
                       width={1920}
                       height={1200}
                     />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/15" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
+                    <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/15" />
+                    <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
                   </div>
-                  <div className="absolute inset-x-0 bottom-0">
-                    <div className="mx-auto max-w-[1400px] px-6 sm:px-10 pb-24 sm:pb-32 text-white">
+                  {/* Texto: estático debajo en móvil, superpuesto en desktop */}
+                  <div className="bg-ink px-6 py-8 sm:p-0 sm:bg-transparent sm:absolute sm:inset-x-0 sm:bottom-0">
+                    <div className="mx-auto max-w-[1400px] sm:px-10 sm:pb-32 text-white">
                       <div className={`max-w-3xl ${i === selected ? "reveal-up" : ""}`}>
-                        <h1 className="font-display font-medium text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] leading-[1.05] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[16ch]">
+                        <span className="eyebrow !text-gold-bright">{catLabel}</span>
+                        <h1 className="mt-3 sm:mt-0 font-display font-medium text-2xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] leading-[1.1] sm:leading-[1.05] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[16ch]">
                           {article.title}
                         </h1>
 
-                        <p className="mt-6 text-base sm:text-lg max-w-xl text-white/85 line-clamp-2 leading-relaxed">
+                        <p className="mt-4 sm:mt-6 text-sm sm:text-lg max-w-xl text-white/85 line-clamp-2 leading-relaxed">
                           {article.excerpt}
                         </p>
                         <span
-                          className="mt-8 inline-flex items-center gap-3 px-7 py-3.5 text-[11px] uppercase tracking-[0.26em] font-semibold text-ink transition-all duration-300 hover:brightness-110"
+                          className="mt-6 sm:mt-8 inline-flex items-center gap-3 px-6 sm:px-7 py-3 sm:py-3.5 text-[11px] uppercase tracking-[0.26em] font-semibold text-ink transition-all duration-300 hover:brightness-110"
                           style={{ background: 'var(--gold)' }}
                         >
                           Ver más <ChevronRight size={14} />
@@ -87,6 +89,7 @@ export function HeroSlider({ articles }: Props) {
           })}
         </div>
       </div>
+
 
       <button
         type="button" aria-label="Anterior"
