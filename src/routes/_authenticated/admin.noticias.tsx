@@ -148,6 +148,11 @@ function AdminNoticias() {
       toast.error("Debes cargar una imagen de portada.");
       return;
     }
+    const plainLen = content.replace(/<[^>]+>/g, "").trim().length;
+    if (plainLen < 80) {
+      toast.error(`El contenido es muy corto (${plainLen}/80 caracteres).`);
+      return;
+    }
     setSaving(true);
     try {
       const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
