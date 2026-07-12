@@ -304,7 +304,7 @@ function AdminNoticias() {
 
           <div>
             <Label htmlFor="alt">Texto alternativo de la imagen *</Label>
-            <Input id="alt" required minLength={4} maxLength={160} value={coverAlt} onChange={(e) => setCoverAlt(e.target.value)} placeholder="Descripción de la foto" />
+            <Input id="alt" maxLength={160} value={coverAlt} onChange={(e) => setCoverAlt(e.target.value)} placeholder="Descripción de la foto" />
           </div>
 
           <div>
