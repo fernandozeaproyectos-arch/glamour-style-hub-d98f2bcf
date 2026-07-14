@@ -102,13 +102,13 @@ function ArticlePage() {
 
           {coverImage && (
             <div className="mx-auto max-w-5xl px-4">
-              <div className="w-full bg-ink overflow-hidden shadow-[var(--shadow-luxe)] aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4] max-h-[90vh]">
+              <div className="w-full bg-ink overflow-hidden shadow-[var(--shadow-luxe)] aspect-[4/3] sm:aspect-[3/2] lg:aspect-[3/2] max-h-[90vh]">
                 <img
                   src={coverImage}
                   alt={a.cover_image_alt ?? a.title}
                   onError={(event) => recoverArticleImage(event.currentTarget, a)}
-                  className="w-full h-full object-cover object-top"
-                  width={1920} height={2400}
+                  className="w-full h-full object-contain object-center"
+                  width={1920} height={1280}
                 />
               </div>
             </div>
