@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ArticleCard, type ArticleCardData } from "@/components/ArticleCard";
 import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
+import { absoluteRouteUrl, toShareImage } from "@/lib/seo";
 
 const articleQuery = (slug: string) => queryOptions({
   queryKey: ["article", slug],
@@ -16,7 +17,9 @@ export const Route = createFileRoute("/articulo/$slug")({
     const a = loaderData?.article;
     if (!a) return { meta: [{ title: "Artículo · Glamour & Estilo" }] };
     const image = getRenderableArticleImage(a);
-    const absoluteImage = image.startsWith("/") ? `https://glamouryestilo.com${image}` : image;
+    const absoluteImage = toShareImage(image);
+    const canonicalUrl = absoluteRouteUrl(`/articulo/${a.slug}`);
+    const imageAlt = a.cover_image_alt ?? a.title;
     return {
       meta: [
         { title: `${a.title} · Glamour & Estilo` },
@@ -25,13 +28,22 @@ export const Route = createFileRoute("/articulo/$slug")({
         { property: "og:type", content: "article" },
         { property: "og:title", content: a.title },
         { property: "og:description", content: a.excerpt },
+        { property: "og:url", content: canonicalUrl },
+        { property: "og:site_name", content: "Glamour & Estilo" },
         { property: "og:image", content: absoluteImage },
+        { property: "og:image:secure_url", content: absoluteImage },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: imageAlt },
         { property: "article:published_time", content: a.published_at },
         { property: "article:section", content: a.category_slug },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: a.title },
+        { name: "twitter:description", content: a.excerpt },
         { name: "twitter:image", content: absoluteImage },
+        { name: "twitter:image:alt", content: imageAlt },
       ],
-      links: [{ rel: "canonical", href: `/articulo/${a.slug}` }],
+      links: [{ rel: "canonical", href: canonicalUrl }],
       scripts: [
         {
           type: "application/ld+json",
