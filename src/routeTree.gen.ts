@@ -24,6 +24,7 @@ import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
 import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
+import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
 import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
@@ -103,6 +104,12 @@ const AuthenticatedAdminTalentoRoute =
     path: '/admin/talento',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminPersonalidadesRoute =
+  AuthenticatedAdminPersonalidadesRouteImport.update({
+    id: '/admin/personalidades',
+    path: '/admin/personalidades',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminNoticiasRoute =
   AuthenticatedAdminNoticiasRouteImport.update({
     id: '/admin/noticias',
@@ -137,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
+  '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
@@ -156,6 +164,7 @@ export interface FileRoutesByTo {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
+  '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
@@ -177,6 +186,7 @@ export interface FileRoutesById {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/_authenticated/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
+  '/_authenticated/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades/'
     | '/admin/noticias'
+    | '/admin/personalidades'
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades'
     | '/admin/noticias'
+    | '/admin/personalidades'
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
@@ -237,6 +249,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades/'
     | '/_authenticated/admin/noticias'
+    | '/_authenticated/admin/personalidades'
     | '/_authenticated/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
@@ -367,6 +380,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTalentoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/personalidades': {
+      id: '/_authenticated/admin/personalidades'
+      path: '/admin/personalidades'
+      fullPath: '/admin/personalidades'
+      preLoaderRoute: typeof AuthenticatedAdminPersonalidadesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/noticias': {
       id: '/_authenticated/admin/noticias'
       path: '/admin/noticias'
@@ -393,11 +413,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminNoticiasRoute: typeof AuthenticatedAdminNoticiasRoute
+  AuthenticatedAdminPersonalidadesRoute: typeof AuthenticatedAdminPersonalidadesRoute
   AuthenticatedAdminTalentoRoute: typeof AuthenticatedAdminTalentoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminNoticiasRoute: AuthenticatedAdminNoticiasRoute,
+  AuthenticatedAdminPersonalidadesRoute: AuthenticatedAdminPersonalidadesRoute,
   AuthenticatedAdminTalentoRoute: AuthenticatedAdminTalentoRoute,
 }
 
