@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getPersonalityBySlug } from "@/lib/personalities.functions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { absoluteRouteUrl, toShareImage } from "@/lib/seo";
 
 const personalityQuery = (slug: string) =>
   queryOptions({
@@ -16,18 +17,29 @@ export const Route = createFileRoute("/personalidades/$slug")({
     if (!p) return { meta: [{ title: "Personalidad · Glamour & Estilo" }] };
     const title = `${p.name} · ${p.title ?? "Personalidades"} · Glamour & Estilo`;
     const desc = p.short_bio ?? `${p.name}, una de las personalidades destacadas en Glamour & Estilo.`;
+    const image = toShareImage(p.cover_image_url);
+    const canonicalUrl = absoluteRouteUrl(`/personalidades/${p.slug}`);
     return {
       meta: [
         { title },
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
-        { property: "og:image", content: p.cover_image_url },
+        { property: "og:url", content: canonicalUrl },
+        { property: "og:site_name", content: "Glamour & Estilo" },
         { property: "og:type", content: "profile" },
+        { property: "og:image", content: image },
+        { property: "og:image:secure_url", content: image },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: p.name },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:image", content: p.cover_image_url },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: desc },
+        { name: "twitter:image", content: image },
+        { name: "twitter:image:alt", content: p.name },
       ],
-      links: [{ rel: "canonical", href: `/personalidades/${p.slug}` }],
+      links: [{ rel: "canonical", href: canonicalUrl }],
     };
   },
   loader: async ({ context, params }) => {
