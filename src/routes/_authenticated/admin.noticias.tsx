@@ -228,7 +228,10 @@ function AdminNoticias() {
               {editingId ? "Editar noticia" : "Publicar noticia"}
             </h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <Link to="/admin/personalidades" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
+              Personalidades
+            </Link>
             <Link to="/admin/talento" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
               Talento
             </Link>
