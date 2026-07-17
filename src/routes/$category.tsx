@@ -16,13 +16,28 @@ const categoryQuery = (category: string) =>
 export const Route = createFileRoute("/$category")({
   head: ({ params }) => {
     const label = params.category.charAt(0).toUpperCase() + params.category.slice(1);
+    const title = `${label} · Glamour & Estilo`;
+    const description = `Las últimas noticias y tendencias de ${label.toLowerCase()} en Glamour & Estilo.`;
+    const canonicalUrl = `https://glamouryestilo.com/${params.category}`;
+    const image = "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp";
     return {
       meta: [
-        { title: `${label} · Glamour & Estilo` },
-        { name: "description", content: `Las últimas noticias y tendencias de ${label.toLowerCase()} en Glamour & Estilo.` },
-        { property: "og:title", content: `${label} · Glamour & Estilo` },
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: canonicalUrl },
+        { property: "og:type", content: "website" },
+        { property: "og:image", content: image },
+        { property: "og:image:secure_url", content: image },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: image },
       ],
-      links: [{ rel: "canonical", href: `/${params.category}` }],
+      links: [{ rel: "canonical", href: canonicalUrl }],
     };
   },
   loader: async ({ context, params }) => {
