@@ -24,10 +24,11 @@ const COL2: Col2Item[] = [
 ];
 
 const COL3 = [
-  { label: "Quiénes Somos", to: "/personalidades" as const },
-  { label: "Contacto", to: "/talento" as const },
-  { label: "Publicidad", to: "/talento" as const },
-  { label: "Términos y Condiciones", to: "/privacidad" as const },
+  { label: "Quiénes Somos", to: "/nosotros" as const },
+  { label: "Contacto", to: "/contacto" as const },
+  { label: "Estándares Editoriales", to: "/estandares-editoriales" as const },
+  { label: "Media Kit", to: "/media-kit" as const },
+  { label: "Aviso de Privacidad", to: "/privacidad" as const },
 ];
 
 export function SiteFooter() {
