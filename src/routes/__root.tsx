@@ -52,14 +52,50 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+const ORG_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "NewsMediaOrganization",
+  name: "Glamour & Estilo",
+  alternateName: "Glamour y Estilo",
+  url: "https://glamouryestilo.com",
+  logo: "https://glamouryestilo.com/__l5e/assets-v1/3a9433c9-4297-4aa6-9fa9-4c5180a5dc15/logo-square.png",
+  inLanguage: "es",
+  description: "Portal editorial de moda, belleza, celebridades, certámenes, glamour y turismo de lujo en español.",
+  foundingDate: "2026",
+  sameAs: [
+    "https://www.instagram.com/glamouryestilo.official/",
+  ],
+  contactPoint: [{
+    "@type": "ContactPoint",
+    contactType: "editorial",
+    email: "contacto@glamouryestilo.com",
+    availableLanguage: ["Spanish", "English"],
+  }],
+};
+
+const WEBSITE_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Glamour & Estilo",
+  url: "https://glamouryestilo.com",
+  inLanguage: "es",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: "https://glamouryestilo.com/buscar?q={search_term_string}",
+    "query-input": "required name=search_term_string",
+  },
+};
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "kKf9hBKAo36dT6RbbVZqc79rE5a9NvV1WqbOD6BQNbk" },
       { title: "Glamour & Estilo · Moda, Belleza, Celebridades y Glamour" },
       { name: "description", content: "El portal definitivo de moda, belleza, celebridades, glamour y turismo de lujo en español. Las historias que definen el estilo, cada día." },
       { name: "author", content: "Glamour & Estilo" },
+      { name: "publisher", content: "Glamour & Estilo" },
       { name: "keywords", content: "moda, belleza, celebridades, glamour, turismo, lujo, tendencias, vogue, fashion, beauty" },
       { property: "og:title", content: "Glamour & Estilo · Moda, Belleza, Celebridades y Glamour" },
       { property: "og:description", content: "El portal definitivo de moda, belleza, celebridades, glamour y turismo de lujo en español. Las historias que definen el estilo, cada día." },
@@ -70,15 +106,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@glamouryestilo" },
       { name: "twitter:title", content: "Glamour & Estilo · Moda, Belleza, Celebridades y Glamour" },
       { name: "twitter:description", content: "El portal definitivo de moda, belleza, celebridades, glamour y turismo de lujo en español. Las historias que definen el estilo, cada día." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,700&family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
-      { rel: "canonical", href: "/" },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", href: "/favicon.png" },
+    ],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify(ORG_JSONLD) },
+      { type: "application/ld+json", children: JSON.stringify(WEBSITE_JSONLD) },
     ],
   }),
   shellComponent: RootShell,

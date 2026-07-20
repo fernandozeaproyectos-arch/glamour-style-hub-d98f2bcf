@@ -7,8 +7,9 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const SITE = "https://glamouryestilo.com";
         const staticUrls = [
-          "", "/moda", "/belleza", "/certamenes", "/glamour", "/turismo",
-          "/personalidades", "/talento", "/buscar", "/privacidad",
+          "", "/moda", "/belleza", "/certamenes", "/glamour", "/turismo", "/gastronomia",
+          "/personalidades", "/talento", "/buscar",
+          "/nosotros", "/contacto", "/estandares-editoriales", "/media-kit", "/privacidad",
         ];
         try {
           const supabase = createClient(

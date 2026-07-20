@@ -13,7 +13,10 @@ import { Route as TalentoRouteImport } from './routes/talento'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as NosotrosRouteImport } from './routes/nosotros'
 import { Route as MediaKitRouteImport } from './routes/media-kit'
+import { Route as EstandaresEditorialesRouteImport } from './routes/estandares-editoriales'
+import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CategoryRouteImport } from './routes/$category'
@@ -49,9 +52,24 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
   path: '/privacidad',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NosotrosRoute = NosotrosRouteImport.update({
+  id: '/nosotros',
+  path: '/nosotros',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MediaKitRoute = MediaKitRouteImport.update({
   id: '/media-kit',
   path: '/media-kit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstandaresEditorialesRoute = EstandaresEditorialesRouteImport.update({
+  id: '/estandares-editoriales',
+  path: '/estandares-editoriales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BuscarRoute = BuscarRouteImport.update({
@@ -134,7 +152,10 @@ export interface FileRoutesByFullPath {
   '/$category': typeof CategoryRoute
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/contacto': typeof ContactoRoute
+  '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/media-kit': typeof MediaKitRoute
+  '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -154,7 +175,10 @@ export interface FileRoutesByTo {
   '/$category': typeof CategoryRoute
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/contacto': typeof ContactoRoute
+  '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/media-kit': typeof MediaKitRoute
+  '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -176,7 +200,10 @@ export interface FileRoutesById {
   '/$category': typeof CategoryRoute
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/contacto': typeof ContactoRoute
+  '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/media-kit': typeof MediaKitRoute
+  '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -198,7 +225,10 @@ export interface FileRouteTypes {
     | '/$category'
     | '/auth'
     | '/buscar'
+    | '/contacto'
+    | '/estandares-editoriales'
     | '/media-kit'
+    | '/nosotros'
     | '/privacidad'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -218,7 +248,10 @@ export interface FileRouteTypes {
     | '/$category'
     | '/auth'
     | '/buscar'
+    | '/contacto'
+    | '/estandares-editoriales'
     | '/media-kit'
+    | '/nosotros'
     | '/privacidad'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -239,7 +272,10 @@ export interface FileRouteTypes {
     | '/$category'
     | '/auth'
     | '/buscar'
+    | '/contacto'
+    | '/estandares-editoriales'
     | '/media-kit'
+    | '/nosotros'
     | '/privacidad'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -261,7 +297,10 @@ export interface RootRouteChildren {
   CategoryRoute: typeof CategoryRoute
   AuthRoute: typeof AuthRoute
   BuscarRoute: typeof BuscarRoute
+  ContactoRoute: typeof ContactoRoute
+  EstandaresEditorialesRoute: typeof EstandaresEditorialesRoute
   MediaKitRoute: typeof MediaKitRoute
+  NosotrosRoute: typeof NosotrosRoute
   PrivacidadRoute: typeof PrivacidadRoute
   SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -303,11 +342,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nosotros': {
+      id: '/nosotros'
+      path: '/nosotros'
+      fullPath: '/nosotros'
+      preLoaderRoute: typeof NosotrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/media-kit': {
       id: '/media-kit'
       path: '/media-kit'
       fullPath: '/media-kit'
       preLoaderRoute: typeof MediaKitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estandares-editoriales': {
+      id: '/estandares-editoriales'
+      path: '/estandares-editoriales'
+      fullPath: '/estandares-editoriales'
+      preLoaderRoute: typeof EstandaresEditorialesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/buscar': {
@@ -443,7 +503,10 @@ const rootRouteChildren: RootRouteChildren = {
   CategoryRoute: CategoryRoute,
   AuthRoute: AuthRoute,
   BuscarRoute: BuscarRoute,
+  ContactoRoute: ContactoRoute,
+  EstandaresEditorialesRoute: EstandaresEditorialesRoute,
   MediaKitRoute: MediaKitRoute,
+  NosotrosRoute: NosotrosRoute,
   PrivacidadRoute: PrivacidadRoute,
   SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -457,13 +520,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
