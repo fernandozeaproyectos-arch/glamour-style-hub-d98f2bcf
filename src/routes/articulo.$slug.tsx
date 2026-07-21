@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ArticleCard, type ArticleCardData } from "@/components/ArticleCard";
 import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
-import { absoluteRouteUrl, toShareImage } from "@/lib/seo";
+import { absoluteRouteUrl, articleShareImageUrl } from "@/lib/seo";
 
 const articleQuery = (slug: string) => queryOptions({
   queryKey: ["article", slug],
@@ -16,8 +16,7 @@ export const Route = createFileRoute("/articulo/$slug")({
   head: ({ loaderData }: { loaderData?: { article?: any } }) => {
     const a = loaderData?.article;
     if (!a) return { meta: [{ title: "Artículo · Glamour & Estilo" }] };
-    const image = getRenderableArticleImage(a);
-    const absoluteImage = toShareImage(image);
+    const absoluteImage = articleShareImageUrl(a.slug);
     const canonicalUrl = absoluteRouteUrl(`/articulo/${a.slug}`);
     const imageAlt = a.cover_image_alt ?? a.title;
     return {

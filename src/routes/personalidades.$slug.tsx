@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getPersonalityBySlug } from "@/lib/personalities.functions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { absoluteRouteUrl, toShareImage } from "@/lib/seo";
+import { absoluteRouteUrl, articleShareImageUrl } from "@/lib/seo";
 
 const personalityQuery = (slug: string) =>
   queryOptions({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/personalidades/$slug")({
     if (!p) return { meta: [{ title: "Personalidad · Glamour & Estilo" }] };
     const title = `${p.name} · ${p.title ?? "Personalidades"} · Glamour & Estilo`;
     const desc = p.short_bio ?? `${p.name}, una de las personalidades destacadas en Glamour & Estilo.`;
-    const image = toShareImage(p.cover_image_url);
+    const image = articleShareImageUrl(p.slug);
     const canonicalUrl = absoluteRouteUrl(`/personalidades/${p.slug}`);
     return {
       meta: [
