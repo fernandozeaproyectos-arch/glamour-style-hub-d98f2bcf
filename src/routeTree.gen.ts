@@ -29,6 +29,7 @@ import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
 import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
 import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
+import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 
@@ -134,6 +135,11 @@ const AuthenticatedAdminNoticiasRoute =
     path: '/admin/noticias',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicOgSlugDotjpgRoute = ApiPublicOgSlugDotjpgRouteImport.update({
+  id: '/api/public/og/$slug.jpg',
+  path: '/api/public/og/$slug.jpg',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksEditorialCycleRoute =
   ApiPublicHooksEditorialCycleRouteImport.update({
     id: '/api/public/hooks/editorial-cycle',
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByTo {
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/og/$slug.jpg'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/og/$slug.jpg'
   id:
     | '__root__'
     | '/'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/og/$slug.jpg'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -310,6 +322,7 @@ export interface RootRouteChildren {
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
+  ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -454,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminNoticiasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/og/$slug.jpg': {
+      id: '/api/public/og/$slug.jpg'
+      path: '/api/public/og/$slug.jpg'
+      fullPath: '/api/public/og/$slug.jpg'
+      preLoaderRoute: typeof ApiPublicOgSlugDotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/editorial-cycle': {
       id: '/api/public/hooks/editorial-cycle'
       path: '/api/public/hooks/editorial-cycle'
@@ -516,6 +536,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
+  ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

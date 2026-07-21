@@ -70,9 +70,10 @@ async function fetchAsResponse(url: string): Promise<Response> {
 export const Route = createFileRoute("/api/public/og/$slug.jpg")({
   server: {
     handlers: {
-      GET: async ({ params }) => {
+      GET: async ({ params }: { params: Record<string, string> }) => {
+        const slug = params.slug ?? params["slug.jpg"] ?? "";
         try {
-          const url = await resolveImageUrl(params.slug);
+          const url = await resolveImageUrl(slug);
           return await fetchAsResponse(url);
         } catch {
           return await fetchAsResponse(DEFAULT_IMAGE);
