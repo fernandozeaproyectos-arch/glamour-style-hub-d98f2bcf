@@ -92,6 +92,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "google-site-verification", content: "kKf9hBKAo36dT6RbbVZqc79rE5a9NvV1WqbOD6BQNbk" },
+      // Requisito clave para aparecer en Google Discover: permite miniaturas grandes.
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+      { name: "googlebot", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
       { title: "Glamour & Estilo · Moda, Belleza, Celebridades y Glamour" },
       { name: "description", content: "El portal definitivo de moda, belleza, celebridades, glamour y turismo de lujo en español. Las historias que definen el estilo, cada día." },
       { name: "author", content: "Glamour & Estilo" },
