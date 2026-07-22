@@ -15,6 +15,7 @@ import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]x
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as NosotrosRouteImport } from './routes/nosotros'
 import { Route as MediaKitRouteImport } from './routes/media-kit'
+import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as EstandaresEditorialesRouteImport } from './routes/estandares-editoriales'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as BuscarRouteImport } from './routes/buscar'
@@ -61,6 +62,11 @@ const NosotrosRoute = NosotrosRouteImport.update({
 const MediaKitRoute = MediaKitRouteImport.update({
   id: '/media-kit',
   path: '/media-kit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
+  id: '/feed.xml',
+  path: '/feed.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstandaresEditorialesRoute = EstandaresEditorialesRouteImport.update({
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/buscar': typeof BuscarRoute
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/media-kit': typeof MediaKitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/buscar': typeof BuscarRoute
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/media-kit': typeof MediaKitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/buscar': typeof BuscarRoute
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
+  '/feed.xml': typeof FeedDotxmlRoute
   '/media-kit': typeof MediaKitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/buscar'
     | '/contacto'
     | '/estandares-editoriales'
+    | '/feed.xml'
     | '/media-kit'
     | '/nosotros'
     | '/privacidad'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/buscar'
     | '/contacto'
     | '/estandares-editoriales'
+    | '/feed.xml'
     | '/media-kit'
     | '/nosotros'
     | '/privacidad'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/buscar'
     | '/contacto'
     | '/estandares-editoriales'
+    | '/feed.xml'
     | '/media-kit'
     | '/nosotros'
     | '/privacidad'
@@ -311,6 +323,7 @@ export interface RootRouteChildren {
   BuscarRoute: typeof BuscarRoute
   ContactoRoute: typeof ContactoRoute
   EstandaresEditorialesRoute: typeof EstandaresEditorialesRoute
+  FeedDotxmlRoute: typeof FeedDotxmlRoute
   MediaKitRoute: typeof MediaKitRoute
   NosotrosRoute: typeof NosotrosRoute
   PrivacidadRoute: typeof PrivacidadRoute
@@ -367,6 +380,13 @@ declare module '@tanstack/react-router' {
       path: '/media-kit'
       fullPath: '/media-kit'
       preLoaderRoute: typeof MediaKitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed.xml': {
+      id: '/feed.xml'
+      path: '/feed.xml'
+      fullPath: '/feed.xml'
+      preLoaderRoute: typeof FeedDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estandares-editoriales': {
@@ -525,6 +545,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuscarRoute: BuscarRoute,
   ContactoRoute: ContactoRoute,
   EstandaresEditorialesRoute: EstandaresEditorialesRoute,
+  FeedDotxmlRoute: FeedDotxmlRoute,
   MediaKitRoute: MediaKitRoute,
   NosotrosRoute: NosotrosRoute,
   PrivacidadRoute: PrivacidadRoute,
