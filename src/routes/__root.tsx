@@ -9,6 +9,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Toaster } from "@/components/ui/sonner";
 
+
+
 function NotFoundComponent() {
   return (
     <div className="min-h-screen flex flex-col">

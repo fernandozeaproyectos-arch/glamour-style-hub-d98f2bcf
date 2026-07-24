@@ -37,8 +37,18 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Moda, belleza, celebridades, lifestyle y certámenes internacionales. La revista digital de referencia en español." },
       { property: "og:title", content: "Glamour & Estilo" },
       { property: "og:description", content: "Las historias que definen el estilo, cada día." },
+      { property: "og:url", content: "https://glamouryestilo.com/" },
+      { property: "og:image", content: "https://glamouryestilo.com/api/public/og/home.jpg" },
+      { property: "og:image:secure_url", content: "https://glamouryestilo.com/api/public/og/home.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Glamour & Estilo" },
+      { name: "twitter:image", content: "https://glamouryestilo.com/api/public/og/home.jpg" },
+      { name: "twitter:image:alt", content: "Glamour & Estilo" },
     ],
+    links: [{ rel: "canonical", href: "https://glamouryestilo.com/" }],
   }),
+
   loader: ({ context }) => context.queryClient.ensureQueryData(homeQuery),
   component: HomePage,
 });
