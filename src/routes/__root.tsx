@@ -8,6 +8,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Toaster } from "@/components/ui/sonner";
+import { DEFAULT_SHARE_IMAGE, SITE_URL } from "@/lib/seo";
+
 
 function NotFoundComponent() {
   return (
