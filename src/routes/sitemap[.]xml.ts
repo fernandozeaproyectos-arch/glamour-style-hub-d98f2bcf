@@ -17,21 +17,25 @@ export const Route = createFileRoute("/sitemap.xml")({
             process.env.SUPABASE_PUBLISHABLE_KEY!,
             { auth: { persistSession: false, autoRefreshToken: false } },
           );
-          const { data: articles } = await supabase
+          const { data: articles, error: articlesError } = await supabase
             .from("articles")
-            .select("slug, published_at, updated_at")
+            .select("slug, published_at")
+            .eq("is_published", true)
             .order("published_at", { ascending: false })
             .limit(5000);
-          const { data: personalities } = await supabase
+          if (articlesError) console.error("[sitemap.xml] articles error", articlesError);
+          const { data: personalities, error: personalitiesError } = await supabase
             .from("personalities")
             .select("slug, updated_at")
             .limit(1000);
+          if (personalitiesError) console.error("[sitemap.xml] personalities error", personalitiesError);
 
           const entries = [
             ...staticUrls.map((p) => `<url><loc>${SITE}${p}</loc><changefreq>daily</changefreq></url>`),
-            ...(articles ?? []).map((a) => `<url><loc>${SITE}/articulo/${a.slug}</loc><lastmod>${new Date(a.updated_at ?? a.published_at).toISOString()}</lastmod></url>`),
-            ...(personalities ?? []).map((p) => `<url><loc>${SITE}/personalidades/${p.slug}</loc><lastmod>${new Date(p.updated_at ?? Date.now()).toISOString()}</lastmod></url>`),
+            ...(articles ?? []).map((a) => `<url><loc>${SITE}/articulo/${a.slug}</loc><lastmod>${new Date(a.published_at).toISOString()}</lastmod></url>`),
+            ...(personalities ?? []).map((p) => `<url><loc>${SITE}/personalidades/${p.slug}</loc>${p.updated_at ? `<lastmod>${new Date(p.updated_at).toISOString()}</lastmod>` : ""}</url>`),
           ].join("\n  ");
+
 
           const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
