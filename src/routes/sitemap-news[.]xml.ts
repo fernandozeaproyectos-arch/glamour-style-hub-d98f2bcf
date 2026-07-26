@@ -20,9 +20,11 @@ export const Route = createFileRoute("/sitemap-news.xml")({
           const { data } = await supabase
             .from("articles")
             .select("slug, title, published_at")
+            .eq("is_published", true)
             .gte("published_at", cutoff)
             .order("published_at", { ascending: false })
             .limit(1000);
+
 
           const urls = (data ?? []).map((a) => `
   <url>
