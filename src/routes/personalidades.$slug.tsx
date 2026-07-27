@@ -13,7 +13,7 @@ const personalityQuery = (slug: string) =>
 
 export const Route = createFileRoute("/personalidades/$slug")({
   head: ({ loaderData }) => {
-    const p = (loaderData as { personality?: { slug: string; name: string; title: string | null; short_bio: string | null; cover_image_url: string } } | undefined)?.personality;
+    const p = (loaderData as { personality?: { slug: string; name: string; title: string | null; short_bio: string | null; cover_image_url: string; origin?: string | null; instagram_handle?: string | null } } | undefined)?.personality;
     if (!p) return { meta: [{ title: "Personalidad · Glamour & Estilo" }] };
     const title = `${p.name} · ${p.title ?? "Personalidades"} · Glamour & Estilo`;
     const desc = p.short_bio ?? `${p.name}, una de las personalidades destacadas en Glamour & Estilo.`;
@@ -40,6 +40,27 @@ export const Route = createFileRoute("/personalidades/$slug")({
         { name: "twitter:image:alt", content: p.name },
       ],
       links: [{ rel: "canonical", href: canonicalUrl }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            name: title,
+            url: canonicalUrl,
+            inLanguage: "es",
+            mainEntity: {
+              "@type": "Person",
+              name: p.name,
+              jobTitle: p.title ?? "Personalidad",
+              description: desc,
+              image,
+              nationality: p.origin || undefined,
+              sameAs: p.instagram_handle ? [`https://www.instagram.com/${p.instagram_handle.replace(/^@/, "")}/`] : undefined,
+            },
+          }),
+        },
+      ],
     };
   },
   loader: async ({ context, params }) => {

@@ -33,16 +33,20 @@ const homeQuery = queryOptions({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Glamour & Estilo · Revista digital premium de Moda, Belleza y Celebridades" },
+      { title: "Glamour & Estilo · Moda y belleza latina" },
       { name: "description", content: "Moda, belleza, celebridades, lifestyle y certámenes internacionales. La revista digital de referencia en español." },
-      { property: "og:title", content: "Glamour & Estilo" },
+      { property: "og:title", content: "Glamour & Estilo · Moda y belleza latina" },
       { property: "og:description", content: "Las historias que definen el estilo, cada día." },
       { property: "og:url", content: "https://glamouryestilo.com/" },
+      { property: "og:type", content: "website" },
       { property: "og:image", content: "https://glamouryestilo.com/api/public/og/home.jpg" },
       { property: "og:image:secure_url", content: "https://glamouryestilo.com/api/public/og/home.jpg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Glamour & Estilo" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Glamour & Estilo · Moda y belleza latina" },
+      { name: "twitter:description", content: "Moda, belleza, celebridades, lifestyle y certámenes internacionales." },
       { name: "twitter:image", content: "https://glamouryestilo.com/api/public/og/home.jpg" },
       { name: "twitter:image:alt", content: "Glamour & Estilo" },
     ],

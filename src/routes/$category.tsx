@@ -38,6 +38,24 @@ export const Route = createFileRoute("/$category")({
         { name: "twitter:image", content: image },
       ],
       links: [{ rel: "canonical", href: canonicalUrl }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: title,
+            description,
+            url: canonicalUrl,
+            inLanguage: "es",
+            isPartOf: {
+              "@type": "WebSite",
+              name: "Glamour & Estilo",
+              url: "https://glamouryestilo.com",
+            },
+          }),
+        },
+      ],
     };
   },
   loader: async ({ context, params }) => {
