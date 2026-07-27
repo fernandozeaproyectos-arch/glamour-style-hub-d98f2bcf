@@ -10,7 +10,7 @@ export const Route = createFileRoute("/talento")({
   head: () => ({
     meta: [
       { title: "Directorio de Talento · Glamour & Estilo" },
-      { name: "description", content: "Forma parte del Directorio de Talento Glamour y Estilo: modelos, reinas de belleza, conductoras, influencers y personalidades de imagen pública conectando con oportunidades profesionales." },
+      { name: "description", content: "Forma parte del Directorio de Talento Glamour & Estilo: modelos, reinas de belleza, conductoras, influencers y personalidades de imagen pública conectando con oportunidades profesionales." },
       { property: "og:title", content: "Directorio de Talento · Glamour & Estilo" },
       { property: "og:description", content: "Conecta tu imagen, talento y experiencia con oportunidades profesionales del sector empresarial, publicitario y de entretenimiento." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp" },
