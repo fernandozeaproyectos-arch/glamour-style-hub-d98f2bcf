@@ -60,7 +60,12 @@ const ORG_JSONLD = {
   name: "Glamour & Estilo",
   alternateName: "Glamour y Estilo",
   url: "https://glamouryestilo.com",
-  logo: "https://glamouryestilo.com/__l5e/assets-v1/3a9433c9-4297-4aa6-9fa9-4c5180a5dc15/logo-square.png",
+  logo: {
+    "@type": "ImageObject",
+    url: "https://glamouryestilo.com/__l5e/assets-v1/3a9433c9-4297-4aa6-9fa9-4c5180a5dc15/logo-square.png",
+    width: 512,
+    height: 512,
+  },
   inLanguage: "es",
   description: "Portal editorial de moda, belleza, celebridades, certámenes, glamour y turismo de lujo en español.",
   foundingDate: "2026",

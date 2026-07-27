@@ -19,6 +19,8 @@ export const Route = createFileRoute("/articulo/$slug")({
     const absoluteImage = articleShareImageUrl(a.slug);
     const canonicalUrl = absoluteRouteUrl(`/articulo/${a.slug}`);
     const imageAlt = a.cover_image_alt ?? a.title;
+    const publishedAt = a.published_at;
+    const plainBody = String(a.content ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     return {
       meta: [
         { title: `${a.title} · Glamour & Estilo` },
@@ -34,7 +36,8 @@ export const Route = createFileRoute("/articulo/$slug")({
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
         { property: "og:image:alt", content: imageAlt },
-        { property: "article:published_time", content: a.published_at },
+        { property: "article:published_time", content: publishedAt },
+        { property: "article:modified_time", content: publishedAt },
         { property: "article:section", content: a.category_slug },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: a.title },
@@ -52,13 +55,26 @@ export const Route = createFileRoute("/articulo/$slug")({
             headline: a.title,
             description: a.excerpt,
             image: [absoluteImage],
-            datePublished: a.published_at,
+            mainEntityOfPage: {
+              "@type": "WebPage",
+              "@id": canonicalUrl,
+            },
+            datePublished: publishedAt,
+            dateModified: publishedAt,
+            inLanguage: "es",
             author: { "@type": "Person", name: a.author },
             publisher: {
               "@type": "Organization",
               name: "Glamour & Estilo",
+              logo: {
+                "@type": "ImageObject",
+                url: "https://glamouryestilo.com/__l5e/assets-v1/3a9433c9-4297-4aa6-9fa9-4c5180a5dc15/logo-square.png",
+                width: 512,
+                height: 512,
+              },
             },
             articleSection: a.category_slug,
+            articleBody: plainBody.slice(0, 5000),
           }),
         },
       ],
