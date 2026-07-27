@@ -1,0 +1,24 @@
+# Glamour & Estilo
+
+> Revista digital en español sobre moda, belleza, celebridades, certámenes, glamour, turismo de lujo y talento latinoamericano.
+
+Glamour & Estilo publica cobertura editorial diaria con foco en actualidad verificada, perfiles, guías y tendencias para la audiencia hispanohablante.
+
+## Secciones
+
+- [Inicio](/): Portada editorial con las noticias y especiales recientes.
+- [Moda](/moda): Tendencias, pasarelas, diseñadores y estilo latinoamericano.
+- [Belleza](/belleza): Maquillaje, skincare, bienestar y estética.
+- [Certámenes](/certamenes): Cobertura de concursos de belleza y modelos latinoamericanas.
+- [Celebridades](/celebridades): Actualidad de figuras públicas y alfombras rojas.
+- [Glamour](/glamour): Eventos, lujo, cultura visual y estilo.
+- [Turismo](/turismo): Destinos, hoteles y viajes de lujo.
+- [Gastronomía](/gastronomia): Experiencias culinarias y tendencias gourmet.
+- [Personalidades](/personalidades): Perfiles de modelos, celebridades y talentos destacados.
+
+## Transparencia
+
+- [Quiénes Somos](/nosotros): Información editorial, misión y enfoque regional.
+- [Estándares Editoriales](/estandares-editoriales): Principios de verificación, correcciones, fuentes e imágenes.
+- [Contacto](/contacto): Canales para prensa, publicidad, colaboraciones y correcciones.
+- [Aviso de Privacidad](/privacidad): Política de tratamiento de datos personales.

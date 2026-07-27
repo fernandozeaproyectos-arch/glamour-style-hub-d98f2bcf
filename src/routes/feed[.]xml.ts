@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * RSS 2.0 feed para Google News, Discover y agregadores.
- * Últimos 50 artículos publicados con imagen destacada.
+ * Últimos 50 artículos publicados con miniatura estable en dominio propio.
  */
 export const Route = createFileRoute("/feed.xml")({
   server: {
@@ -37,9 +37,7 @@ export const Route = createFileRoute("/feed.xml")({
             .map((a) => {
               const link = `${SITE}/articulo/${a.slug}`;
               const pubDate = new Date(a.published_at).toUTCString();
-              const imageUrl =
-                a.cover_image_url ||
-                `${SITE}/api/public/og/${encodeURIComponent(a.slug)}.jpg`;
+              const imageUrl = `${SITE}/api/public/og/${encodeURIComponent(a.slug)}.jpg`;
               const category = capitalize(a.category_slug ?? "");
               const description = (a.excerpt ?? "").substring(0, 500);
               return `
@@ -54,6 +52,7 @@ export const Route = createFileRoute("/feed.xml")({
       <enclosure url="${escapeXml(imageUrl)}" type="image/jpeg" length="0" />
       <media:content url="${escapeXml(imageUrl)}" medium="image" />
       <media:thumbnail url="${escapeXml(imageUrl)}" />
+      <source url="${SITE}/feed.xml">Glamour &amp; Estilo</source>
     </item>`;
             })
             .join("");
@@ -93,7 +92,7 @@ export const Route = createFileRoute("/feed.xml")({
 function escapeXml(s: string): string {
   return s.replace(
     /[<>&'"]/g,
-    (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]!),
+    (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c] ?? c),
   );
 }
 
