@@ -31,6 +31,7 @@ import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
 import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
 import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
@@ -147,6 +148,11 @@ const AuthenticatedAdminNoticiasRoute =
     path: '/admin/noticias',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOgSlugDotjpgRoute = ApiPublicOgSlugDotjpgRouteImport.update({
   id: '/api/public/og/$slug.jpg',
   path: '/api/public/og/$slug.jpg',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades': typeof PersonalidadesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
@@ -238,6 +246,7 @@ export interface FileRoutesById {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/_authenticated/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/talento/gracias'
     | '/personalidades/'
+    | '/.lovable/oauth/consent'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/talento'
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/talento/gracias'
     | '/personalidades'
+    | '/.lovable/oauth/consent'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/talento'
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/talento/gracias'
     | '/personalidades/'
+    | '/.lovable/oauth/consent'
     | '/_authenticated/admin/noticias'
     | '/_authenticated/admin/personalidades'
     | '/_authenticated/admin/talento'
@@ -346,6 +358,7 @@ export interface RootRouteChildren {
   ArticuloSlugRoute: typeof ArticuloSlugRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
   ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
@@ -507,6 +520,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminNoticiasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/og/$slug.jpg': {
       id: '/api/public/og/$slug.jpg'
       path: '/api/public/og/$slug.jpg'
@@ -576,6 +596,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArticuloSlugRoute: ArticuloSlugRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
   ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
