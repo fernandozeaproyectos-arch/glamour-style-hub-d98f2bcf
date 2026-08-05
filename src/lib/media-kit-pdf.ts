@@ -627,10 +627,10 @@ export async function generateMediaKitPdf() {
     "Difusión en @glamouryestilo.official y newsletter editorial.",
     ["Producto", "Detalle", "Tarifa (USD)"],
     [
-      ["Post en feed", "Contenido curado", "$80 – $250"],
-      ["Reel patrocinado", "Producción + edición", "$120 – $350"],
-      ["Paquete de 3 stories", "Con enlace / mención", "$60 – $150"],
-      ["Mención en newsletter", "Audiencia editorial", "$100 – $200"],
+      ["Post en feed", "Contenido curado", "$125 – $390"],
+      ["Reel patrocinado", "Producción + edición", "$185 – $545"],
+      ["Paquete de 3 stories", "Con enlace / mención", "$95 – $235"],
+      ["Mención en newsletter", "Audiencia editorial", "$155 – $310"],
     ]
   );
 
