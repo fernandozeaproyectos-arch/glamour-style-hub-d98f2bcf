@@ -49,7 +49,8 @@ export function SiteFooter() {
               {COL1.map((c) => (
                 <li key={c.label}>
                   {"to" in c ? (
-                    <Link to={c.to} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                    <Link to={c.to!} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+
                       {c.label}
                     </Link>
                   ) : (
