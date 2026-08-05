@@ -1,0 +1,1 @@
+UPDATE public.instagram_posts SET status = 'publicado', instagram_media_id = '18115163344852321', error_message = NULL WHERE id = 'b417c0aa-0e86-4d26-b413-f14950c33c32';
