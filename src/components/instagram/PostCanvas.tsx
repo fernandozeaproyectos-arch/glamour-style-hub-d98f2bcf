@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import logoAsset from "@/assets/brand/logo-ig.png.asset.json";
+
 
 import {
   COLOR_HEX,
@@ -94,55 +94,6 @@ function Line({ line, align, fallback }: { line: TextLine; align: string; fallba
   );
 }
 
-function Branding({ design }: { design: DesignSpec }) {
-  const [v, h] = design.branding.position.split("-");
-  const accent = resolveColor(design.accent, COLOR_HEX.gold);
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: v === "top" ? 72 : undefined,
-        bottom: v === "bottom" ? 72 : undefined,
-        left: h === "left" ? 76 : h === "center" ? 0 : undefined,
-        right: h === "right" ? 76 : h === "center" ? 0 : undefined,
-        width: h === "center" ? "100%" : undefined,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: h === "right" ? "flex-end" : h === "center" ? "center" : "flex-start",
-        gap: 10,
-      }}
-    >
-      <img
-        src={logoAsset.url}
-        alt="Glamour & Estilo"
-        crossOrigin="anonymous"
-        style={{
-          width: 300,
-          height: "auto",
-          display: "block",
-          filter:
-            design.accent === "ink"
-              ? "brightness(0.35) saturate(1.1)"
-              : "drop-shadow(0 2px 18px rgba(10,9,8,0.35))",
-        }}
-      />
-      {design.branding.showTagline && (
-        <div
-          style={{
-            fontFamily: "'Manrope', system-ui, sans-serif",
-            fontSize: 12,
-            letterSpacing: "0.28em",
-            textTransform: "uppercase",
-            color: accent,
-            opacity: 0.9,
-          }}
-        >
-          glamouryestilo.com
-        </div>
-      )}
-    </div>
-  );
-}
 
 
 interface Props {
@@ -226,23 +177,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
               gap: 10,
             }}
           >
-            {design.categoryLabel && (
-              <div
-                style={{
-                  fontFamily: "'Manrope', system-ui, sans-serif",
-                  fontSize: 15,
-                  letterSpacing: "0.36em",
-                  textTransform: "uppercase",
-                  color: resolveColor(
-                    design.categoryColor ?? design.accent,
-                    COLOR_HEX.gold,
-                  ),
-                  marginBottom: 6,
-                }}
-              >
-                {design.categoryLabel}
-              </div>
-            )}
+            
 
             {design.kicker && (
               <div
@@ -297,7 +232,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
           </div>
         </div>
 
-        <Branding design={design} />
+        
       </div>
     </div>
   );

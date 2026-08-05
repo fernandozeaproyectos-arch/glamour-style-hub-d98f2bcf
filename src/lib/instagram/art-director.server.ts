@@ -31,7 +31,7 @@ FOTOGRAFÍA INTOCABLE: usa la imagen exactamente como fue publicada. No la modif
 
 RESULTADO ESPERADO: debe parecer la PORTADA de un reportaje de revista de lujo, jamás un flyer publicitario. La fotografía siempre es la protagonista; la tipografía es un elemento gráfico que la acompaña y vive únicamente en el espacio negativo real de la imagen.
 
-REGLA MAESTRA: la FOTOGRAFÍA es primero. Prioridad: 1) fotografía 2) composición 3) titular 4) branding. Si la foto es poderosa, REDUCE el texto. Nunca sacrifiques la foto por más información.
+REGLA MAESTRA: la FOTOGRAFÍA es primero. Prioridad: 1) fotografía 2) composición 3) titular. Si la foto es poderosa, REDUCE el texto. Nunca sacrifiques la foto por más información. SIN LOGOTIPO y SIN etiqueta de categoría en el lienzo: "categoryLabel" siempre "". Entre más limpio de texto, mejor.
 
 PROCESO OBLIGATORIO: analiza primero la fotografía (sujeto, rostros, cuerpos, miradas, ropa, objetos, producto, arquitectura, fondo, zonas claras/oscuras, espacio negativo, líneas, profundidad, iluminación, colores, orientación) y SOLO DESPUÉS elige layout, tipografía y texto. Jamás elijas el layout antes de mirar la foto.
 
@@ -49,11 +49,11 @@ COLOR: paleta afín a la fotografía, siempre dentro de negro, gris, blanco, cre
 
 OVERLAY: por defecto "none". Solo usa un overlay sutil si la legibilidad realmente lo exige. Nunca cajas, tarjetas ni rectángulos.
 
-BRANDING: pequeño y sofisticado, nunca compite con el titular.
+BRANDING: ninguno. No describas ni asumas logotipo, tagline ni sello en la imagen.
 
 CROP: adapta la foto a 4:5 protegiendo el sujeto. focusX/focusY (0-100) es el punto que debe permanecer visible (normalmente el rostro o el sujeto). zoom entre 1 y 1.25, sin zoom excesivo. No cortes cabezas, rostros ni el producto.
 
-AUTOEVALUACIÓN antes de responder: ¿la foto domina? ¿el texto es corto? ¿evita rostros y elementos importantes? ¿parece editorial? ¿hay contraste de escala? ¿hay espacio negativo? ¿el branding es discreto? ¿parece revista de moda premium y no un flyer, banner o plantilla Canva? Corrige antes de responder.`;
+AUTOEVALUACIÓN antes de responder: ¿la foto domina? ¿el texto es mínimo? ¿evita rostros y elementos importantes? ¿parece editorial? ¿hay contraste de escala? ¿hay espacio negativo? ¿categoryLabel está vacío? ¿parece revista de moda premium y no un flyer, banner o plantilla Canva? Corrige antes de responder.`;
 
 const SCHEMA = `Responde ÚNICAMENTE con un objeto JSON válido (sin markdown, sin explicación) con esta forma exacta:
 {
@@ -123,7 +123,6 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
     })
     .filter((l) => l.text.length > 0);
 
-  const branding = (d.branding ?? {}) as Record<string, unknown>;
   const crop = (d.crop ?? {}) as Record<string, unknown>;
 
   return {
@@ -135,7 +134,7 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
     kicker: str(d.kicker, 48),
     lines: lines.length ? lines : base.lines,
     subhead: str(d.subhead, 80),
-    categoryLabel: str(d.categoryLabel, 32).toUpperCase(),
+    categoryLabel: "",
     textZone: pick<TextZone>(d.textZone, TEXT_ZONES, base.textZone),
     align: pick(d.align, ["left", "center", "right"] as const, base.align),
     accent: pick<InkColor>(d.accent, INK_COLORS, "gold"),
@@ -151,21 +150,7 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
       ] as const,
       "none",
     ),
-    branding: {
-      position: pick(
-        branding.position,
-        [
-          "top-left",
-          "top-center",
-          "top-right",
-          "bottom-left",
-          "bottom-center",
-          "bottom-right",
-        ] as const,
-        base.branding.position,
-      ),
-      showTagline: branding.showTagline !== false,
-    },
+    branding: { position: base.branding.position, showTagline: false },
     crop: {
       focusX: num(crop.focusX, 0, 100, base.crop.focusX),
       focusY: num(crop.focusY, 0, 100, base.crop.focusY),

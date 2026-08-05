@@ -21,7 +21,7 @@ import {
   updateInstagramPost,
 } from "@/lib/instagram.functions";
 import {
-  CATEGORY_LABELS,
+
   COLOR_HEX,
   DEFAULT_DESIGN,
   INK_COLORS,
@@ -550,52 +550,7 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <Label className="text-xs uppercase tracking-widest">Categoría visible</Label>
-            <Select
-              value={design.categoryLabel || "none"}
-              onValueChange={(v) => setDesign((d) => ({ ...d, categoryLabel: v === "none" ? "" : v }))}
-            >
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Sin categoría</SelectItem>
-                {CATEGORY_LABELS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            {design.categoryLabel && (
-              <div className="mt-2">
-                <ColorField
-                  label="Color"
-                  value={design.categoryColor ?? design.accent}
-                  fallback={COLOR_HEX.gold}
-                  onChange={(c) => setDesign((d) => ({ ...d, categoryColor: c }))}
-                />
-              </div>
-            )}
-          </div>
-          <div>
-            <Label className="text-xs uppercase tracking-widest">Branding</Label>
-            <Select
-              value={design.branding.position}
-              onValueChange={(v) =>
-                setDesign((d) => ({ ...d, branding: { ...d.branding, position: v as DesignSpec["branding"]["position"] } }))
-              }
-            >
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"].map((p) => (
-                  <SelectItem key={p} value={p}>{p}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <label className="flex items-end gap-2 pb-2 text-xs uppercase tracking-widest">
-            <Switch
-              checked={design.branding.showTagline}
-              onCheckedChange={(v) => setDesign((d) => ({ ...d, branding: { ...d.branding, showTagline: v } }))}
-            />
-            Tagline
-          </label>
+          
         </div>
 
         <div className="space-y-3 rounded-xl border border-border/60 p-4">
