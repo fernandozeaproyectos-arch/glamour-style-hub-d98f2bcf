@@ -479,6 +479,9 @@ function MediaKitPage() {
               <p className="mt-6 text-center text-xs text-neutral-400">
                 Precios sujetos a cambio. IVA no incluido. Tipo de cambio referencial.
               </p>
+              <p className="mt-2 text-center text-[11px] uppercase tracking-wider text-neutral-400">
+                Tarifas actualizadas — vigentes desde 2026.
+              </p>
             </div>
           </div>
         </section>
