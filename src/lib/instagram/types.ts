@@ -68,7 +68,7 @@ export type TextZone = (typeof TEXT_ZONES)[number];
 export const LINE_SIZES = ["xs", "sm", "md", "lg", "xl", "xxl"] as const;
 export type LineSize = (typeof LINE_SIZES)[number];
 
-export const LINE_STYLES = ["serif", "italic", "caps"] as const;
+export const LINE_STYLES = ["serif", "italic", "caps", "sans", "sans-caps"] as const;
 export type LineStyle = (typeof LINE_STYLES)[number];
 
 export const INK_COLORS = ["white", "cream", "ivory", "gold", "ink"] as const;
