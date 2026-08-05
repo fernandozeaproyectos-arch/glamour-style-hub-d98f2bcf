@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { generateMediaKitPdf } from "@/lib/media-kit-pdf";
 import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
-export const Route = createFileRoute("/media-kit")({
+export const Route = createFileRoute("/mediakit")({
   head: () => ({
     meta: [
       { title: "Media Kit 2026 · Glamour & Estilo" },

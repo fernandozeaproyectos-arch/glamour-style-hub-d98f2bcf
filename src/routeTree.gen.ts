@@ -14,7 +14,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as NosotrosRouteImport } from './routes/nosotros'
-import { Route as MediaKitRouteImport } from './routes/media-kit'
+import { Route as MediakitRouteImport } from './routes/mediakit'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as EstandaresEditorialesRouteImport } from './routes/estandares-editoriales'
 import { Route as ContactoRouteImport } from './routes/contacto'
@@ -59,9 +59,9 @@ const NosotrosRoute = NosotrosRouteImport.update({
   path: '/nosotros',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MediaKitRoute = MediaKitRouteImport.update({
-  id: '/media-kit',
-  path: '/media-kit',
+const MediakitRoute = MediakitRouteImport.update({
+  id: '/mediakit',
+  path: '/mediakit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
@@ -167,7 +167,7 @@ export interface FileRoutesByFullPath {
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/feed.xml': typeof FeedDotxmlRoute
-  '/media-kit': typeof MediaKitRoute
+  '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
@@ -192,7 +192,7 @@ export interface FileRoutesByTo {
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/feed.xml': typeof FeedDotxmlRoute
-  '/media-kit': typeof MediaKitRoute
+  '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
@@ -219,7 +219,7 @@ export interface FileRoutesById {
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/feed.xml': typeof FeedDotxmlRoute
-  '/media-kit': typeof MediaKitRoute
+  '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
@@ -246,7 +246,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/estandares-editoriales'
     | '/feed.xml'
-    | '/media-kit'
+    | '/mediakit'
     | '/nosotros'
     | '/privacidad'
     | '/sitemap-news.xml'
@@ -271,7 +271,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/estandares-editoriales'
     | '/feed.xml'
-    | '/media-kit'
+    | '/mediakit'
     | '/nosotros'
     | '/privacidad'
     | '/sitemap-news.xml'
@@ -297,7 +297,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/estandares-editoriales'
     | '/feed.xml'
-    | '/media-kit'
+    | '/mediakit'
     | '/nosotros'
     | '/privacidad'
     | '/sitemap-news.xml'
@@ -324,7 +324,7 @@ export interface RootRouteChildren {
   ContactoRoute: typeof ContactoRoute
   EstandaresEditorialesRoute: typeof EstandaresEditorialesRoute
   FeedDotxmlRoute: typeof FeedDotxmlRoute
-  MediaKitRoute: typeof MediaKitRoute
+  MediakitRoute: typeof MediakitRoute
   NosotrosRoute: typeof NosotrosRoute
   PrivacidadRoute: typeof PrivacidadRoute
   SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
@@ -375,11 +375,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NosotrosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/media-kit': {
-      id: '/media-kit'
-      path: '/media-kit'
-      fullPath: '/media-kit'
-      preLoaderRoute: typeof MediaKitRouteImport
+    '/mediakit': {
+      id: '/mediakit'
+      path: '/mediakit'
+      fullPath: '/mediakit'
+      preLoaderRoute: typeof MediakitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/feed.xml': {
@@ -546,7 +546,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactoRoute: ContactoRoute,
   EstandaresEditorialesRoute: EstandaresEditorialesRoute,
   FeedDotxmlRoute: FeedDotxmlRoute,
-  MediaKitRoute: MediaKitRoute,
+  MediakitRoute: MediakitRoute,
   NosotrosRoute: NosotrosRoute,
   PrivacidadRoute: PrivacidadRoute,
   SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,
