@@ -318,7 +318,7 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
     mutationFn: (mode: "full" | "headline" | "composition") =>
       regenerateInstagramPost({ data: { id: post.id, mode, notes: notes || undefined } }),
     onSuccess: (res) => {
-      setDesign({ ...DEFAULT_DESIGN, ...(res.post.design as unknown as DesignSpec) });
+      setDesign(cleanDesign(res.post.design as unknown as DesignSpec));
       onChanged();
       toast.success("Diseño regenerado");
     },
