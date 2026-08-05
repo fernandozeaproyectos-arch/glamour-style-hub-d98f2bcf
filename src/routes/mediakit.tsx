@@ -96,7 +96,7 @@ const TARIFAS = [
 const PACKAGES = [
   {
     name: "Lanzamiento",
-    price: "$500 – $900",
+    price: "$775 – $1,395",
     tagline: "Ideal para debut de producto o colección.",
     features: [
       "1 Publirreportaje editorial",
