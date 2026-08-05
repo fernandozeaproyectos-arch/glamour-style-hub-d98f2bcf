@@ -505,6 +505,10 @@ function renderPackages(ctx: Ctx) {
     M + 8, y + 18, { size: 11, color: INK, font: "times", maxWidth: W - M * 2 - 60 });
   text(ctx.doc, "contacto@glamouryestilo.com", W - M - 8, y + 22, { size: 10, color: ACCENT, style: "bold", align: "right" });
 
+  text(ctx.doc, "Tarifas actualizadas — vigentes desde 2026.", W / 2, y + 46, {
+    size: 8, color: NEUTRAL_400, align: "center", charSpace: 0.4,
+  });
+
   drawFooter(ctx);
 }
 
