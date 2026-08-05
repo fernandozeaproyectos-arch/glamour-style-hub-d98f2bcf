@@ -38,6 +38,7 @@ import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
 import { Route as ApiPublicIgIdDotjpgRouteImport } from './routes/api/public/ig/$id[.]jpg'
+import { Route as ApiPublicHooksInstagramSchedulerRouteImport } from './routes/api/public/hooks/instagram-scheduler'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 
@@ -191,6 +192,12 @@ const ApiPublicIgIdDotjpgRoute = ApiPublicIgIdDotjpgRouteImport.update({
   path: '/api/public/ig/$id.jpg',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksInstagramSchedulerRoute =
+  ApiPublicHooksInstagramSchedulerRouteImport.update({
+    id: '/api/public/hooks/instagram-scheduler',
+    path: '/api/public/hooks/instagram-scheduler',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksEditorialCycleRoute =
   ApiPublicHooksEditorialCycleRouteImport.update({
     id: '/api/public/hooks/editorial-cycle',
@@ -233,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
@@ -265,6 +273,7 @@ export interface FileRoutesByTo {
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
@@ -299,6 +308,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
@@ -333,6 +343,7 @@ export interface FileRouteTypes {
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/instagram-scheduler'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   fileRoutesByTo: FileRoutesByTo
@@ -365,6 +376,7 @@ export interface FileRouteTypes {
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/instagram-scheduler'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   id:
@@ -398,6 +410,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/instagram-scheduler'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   fileRoutesById: FileRoutesById
@@ -428,6 +441,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
+  ApiPublicHooksInstagramSchedulerRoute: typeof ApiPublicHooksInstagramSchedulerRoute
   ApiPublicIgIdDotjpgRoute: typeof ApiPublicIgIdDotjpgRoute
   ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
 }
@@ -637,6 +651,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIgIdDotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/instagram-scheduler': {
+      id: '/api/public/hooks/instagram-scheduler'
+      path: '/api/public/hooks/instagram-scheduler'
+      fullPath: '/api/public/hooks/instagram-scheduler'
+      preLoaderRoute: typeof ApiPublicHooksInstagramSchedulerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/editorial-cycle': {
       id: '/api/public/hooks/editorial-cycle'
       path: '/api/public/hooks/editorial-cycle'
@@ -707,6 +728,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
+  ApiPublicHooksInstagramSchedulerRoute: ApiPublicHooksInstagramSchedulerRoute,
   ApiPublicIgIdDotjpgRoute: ApiPublicIgIdDotjpgRoute,
   ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
 }
