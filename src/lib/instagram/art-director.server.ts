@@ -49,7 +49,7 @@ COLOR: paleta afín a la fotografía, siempre dentro de negro, gris, blanco, cre
 
 OVERLAY: por defecto "none". Solo usa un overlay sutil si la legibilidad realmente lo exige. Nunca cajas, tarjetas ni rectángulos.
 
-BRANDING: pequeño y sofisticado, nunca compite con el titular.
+BRANDING: ninguno. No describas ni asumas logotipo, tagline ni sello en la imagen.
 
 CROP: adapta la foto a 4:5 protegiendo el sujeto. focusX/focusY (0-100) es el punto que debe permanecer visible (normalmente el rostro o el sujeto). zoom entre 1 y 1.25, sin zoom excesivo. No cortes cabezas, rostros ni el producto.
 
