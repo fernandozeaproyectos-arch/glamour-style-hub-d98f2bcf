@@ -73,7 +73,9 @@ export default defineTool({
     if (type === "REELS" && !video_url) throw new ToolError("Para REELS necesitas video_url.");
     if (type === "IMAGE" && !image_url) throw new ToolError("Para IMAGE necesitas image_url.");
 
-    const { token, accountId } = igCredentials();
+    const token = igToken();
+    const accountId = await igAccountId(token);
+
 
     const params: Record<string, string> = { caption };
     if (type === "REELS") {
