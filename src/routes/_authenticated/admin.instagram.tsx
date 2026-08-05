@@ -265,8 +265,18 @@ function AdminInstagram() {
 /* Editor de post                                                      */
 /* ------------------------------------------------------------------ */
 
+/** Normaliza diseños antiguos: sin logotipo ni etiqueta de categoría. */
+function cleanDesign(raw: Partial<DesignSpec> | null | undefined): DesignSpec {
+  const merged = { ...DEFAULT_DESIGN, ...(raw ?? {}) } as DesignSpec;
+  return {
+    ...merged,
+    categoryLabel: "",
+    branding: { ...merged.branding, showTagline: false },
+  };
+}
+
 function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: () => void }) {
-  const [design, setDesign] = useState<DesignSpec>({ ...DEFAULT_DESIGN, ...post.design });
+  const [design, setDesign] = useState<DesignSpec>(() => cleanDesign(post.design));
   const [caption, setCaption] = useState(post.caption);
   const [hashtags, setHashtags] = useState((post.hashtags ?? []).join(" "));
   const [imageUrl, setImageUrl] = useState(post.image_url);
