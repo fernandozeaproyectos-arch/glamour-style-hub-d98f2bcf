@@ -3,6 +3,7 @@ import logoAsset from "@/assets/brand/logo-ig.png.asset.json";
 
 import {
   COLOR_HEX,
+  resolveColor,
   POST_H,
   POST_W,
   type DesignSpec,
@@ -71,7 +72,7 @@ function Line({ line, align, fallback }: { line: TextLine; align: string; fallba
         lineHeight: line.size === "xxl" || line.size === "xl" ? 0.94 : 1.06,
         letterSpacing: isCaps ? "0.05em" : line.size === "xxl" ? "-0.005em" : "0.005em",
         textTransform: isCaps ? "uppercase" : "none",
-        color: COLOR_HEX[line.color ?? fallback],
+        color: resolveColor(line.color, COLOR_HEX[fallback]),
         textAlign: align as "left",
         textShadow: "0 2px 26px rgba(10,9,8,0.22)",
         width: "100%",
@@ -84,7 +85,7 @@ function Line({ line, align, fallback }: { line: TextLine; align: string; fallba
 
 function Branding({ design }: { design: DesignSpec }) {
   const [v, h] = design.branding.position.split("-");
-  const accent = COLOR_HEX[design.accent === "ink" ? "ink" : "gold"];
+  const accent = resolveColor(design.accent, COLOR_HEX.gold);
   return (
     <div
       style={{
@@ -221,7 +222,10 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
                   fontSize: 15,
                   letterSpacing: "0.36em",
                   textTransform: "uppercase",
-                  color: COLOR_HEX[design.accent === "ink" ? "ink" : "gold"],
+                  color: resolveColor(
+                    design.categoryColor ?? design.accent,
+                    COLOR_HEX.gold,
+                  ),
                   marginBottom: 6,
                 }}
               >
@@ -235,7 +239,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
                   fontFamily: "'Playfair Display', Georgia, serif",
                   fontSize: 42,
                   fontStyle: "italic",
-                  color: COLOR_HEX[fallbackInk],
+                  color: resolveColor(design.kickerColor, COLOR_HEX[fallbackInk]),
                   textAlign: design.align,
                   width: "100%",
                 }}
@@ -249,7 +253,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
                 style={{
                   width: 96,
                   height: 1,
-                  background: COLOR_HEX[design.accent === "ink" ? "ink" : "gold"],
+                  background: resolveColor(design.accent, COLOR_HEX.gold),
                   opacity: 0.8,
                   margin: design.align === "center" ? "10px auto" : "10px 0",
                 }}
@@ -268,7 +272,10 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
                   fontSize: 26,
                   letterSpacing: "0.16em",
                   textTransform: "uppercase",
-                  color: COLOR_HEX[design.accent === "ink" ? "ink" : "gold"],
+                  color: resolveColor(
+                    design.subheadColor ?? design.accent,
+                    COLOR_HEX.gold,
+                  ),
                   textAlign: design.align,
                   width: "100%",
                 }}

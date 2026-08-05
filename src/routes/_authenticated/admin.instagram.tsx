@@ -22,6 +22,7 @@ import {
 } from "@/lib/instagram.functions";
 import {
   CATEGORY_LABELS,
+  COLOR_HEX,
   DEFAULT_DESIGN,
   INK_COLORS,
   LAYOUTS,
@@ -35,6 +36,8 @@ import {
   addDays,
   formatMxDate,
   mxToday,
+  resolveColor,
+  type ColorValue,
   type DesignSpec,
   type InstagramPostRow,
   type Slot,
@@ -527,12 +530,14 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
           </div>
           <div>
             <Label className="text-xs uppercase tracking-widest">Acento</Label>
-            <Select value={design.accent} onValueChange={(v) => setDesign((d) => ({ ...d, accent: v as DesignSpec["accent"] }))}>
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {INK_COLORS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <div className="mt-1">
+              <ColorField
+                label="Acento"
+                value={design.accent}
+                fallback={COLOR_HEX.gold}
+                onChange={(c) => setDesign((d) => ({ ...d, accent: c }))}
+              />
+            </div>
           </div>
           <div>
             <Label className="text-xs uppercase tracking-widest">Overlay</Label>
@@ -557,6 +562,16 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
                 {CATEGORY_LABELS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
               </SelectContent>
             </Select>
+            {design.categoryLabel && (
+              <div className="mt-2">
+                <ColorField
+                  label="Color"
+                  value={design.categoryColor ?? design.accent}
+                  fallback={COLOR_HEX.gold}
+                  onChange={(c) => setDesign((d) => ({ ...d, categoryColor: c }))}
+                />
+              </div>
+            )}
           </div>
           <div>
             <Label className="text-xs uppercase tracking-widest">Branding</Label>
@@ -585,11 +600,20 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
 
         <div className="space-y-3 rounded-xl border border-border/60 p-4">
           <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">Titular editorial</p>
-          <Input
-            value={design.kicker ?? ""}
-            onChange={(e) => setDesign((d) => ({ ...d, kicker: e.target.value }))}
-            placeholder="Kicker (opcional, muy corto)"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              value={design.kicker ?? ""}
+              onChange={(e) => setDesign((d) => ({ ...d, kicker: e.target.value }))}
+              placeholder="Kicker (opcional, muy corto)"
+              className="min-w-[180px] flex-1"
+            />
+            <ColorField
+              label="Color"
+              value={design.kickerColor}
+              fallback={design.accent === "ink" ? COLOR_HEX.ink : COLOR_HEX.cream}
+              onChange={(c) => setDesign((d) => ({ ...d, kickerColor: c }))}
+            />
+          </div>
           {design.lines.map((line, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2">
               <Input
@@ -609,12 +633,12 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
                   {LINE_STYLES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={line.color ?? "white"} onValueChange={(v) => setLine(i, { color: v as TextLine["color"] })}>
-                <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {INK_COLORS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <ColorField
+                label="Color"
+                value={line.color}
+                fallback={COLOR_HEX.white}
+                onChange={(c) => setLine(i, { color: c })}
+              />
               <Button
                 size="icon"
                 variant="ghost"
@@ -638,11 +662,20 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
               <Plus size={14} className="mr-1" /> Añadir línea
             </Button>
           )}
-          <Input
-            value={design.subhead ?? ""}
-            onChange={(e) => setDesign((d) => ({ ...d, subhead: e.target.value }))}
-            placeholder="Subtítulo muy corto (opcional)"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              value={design.subhead ?? ""}
+              onChange={(e) => setDesign((d) => ({ ...d, subhead: e.target.value }))}
+              placeholder="Subtítulo muy corto (opcional)"
+              className="min-w-[180px] flex-1"
+            />
+            <ColorField
+              label="Color"
+              value={design.subheadColor ?? design.accent}
+              fallback={COLOR_HEX.gold}
+              onChange={(c) => setDesign((d) => ({ ...d, subheadColor: c }))}
+            />
+          </div>
         </div>
 
         <div className="grid gap-5 rounded-xl border border-border/60 p-4 sm:grid-cols-2">
@@ -680,6 +713,53 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
           <PostCanvas ref={captureRef} imageSrc={dataUrl} design={design} scale={1} />
         </div>
       )}
+    </div>
+  );
+}
+
+
+/** Selector de color: paleta de marca + hex libre. */
+function ColorField({
+  label,
+  value,
+  fallback,
+  onChange,
+}: {
+  label: string;
+  value?: ColorValue;
+  fallback: string;
+  onChange: (color: ColorValue) => void;
+}) {
+  const hex = resolveColor(value, fallback);
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{label}</span>
+      <div className="flex items-center gap-1">
+        {INK_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            title={c}
+            onClick={() => onChange(c)}
+            className={`h-5 w-5 rounded-full border transition ${
+              value === c ? "border-foreground ring-2 ring-foreground/30" : "border-border"
+            }`}
+            style={{ background: COLOR_HEX[c] }}
+          />
+        ))}
+      </div>
+      <input
+        type="color"
+        aria-label={`${label} personalizado`}
+        value={hex}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-6 w-8 cursor-pointer rounded border border-border bg-transparent p-0"
+      />
+      <Input
+        value={hex}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-7 w-24 font-mono text-xs"
+      />
     </div>
   );
 }
