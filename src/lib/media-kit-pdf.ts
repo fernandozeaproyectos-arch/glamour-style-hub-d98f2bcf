@@ -452,15 +452,15 @@ function renderPackages(ctx: Ctx) {
 
   const packs = [
     {
-      name: "LANZAMIENTO", price: "$500 – $900",
+      name: "LANZAMIENTO", price: "$775 – $1,395",
       features: ["1 Publirreportaje", "1 mes de banner", "1 post + 3 stories IG", "Mención newsletter"],
     },
     {
-      name: "TRIMESTRAL", price: "$1,200 – $2,000", highlight: true,
+      name: "TRIMESTRAL", price: "$1,860 – $3,100", highlight: true,
       features: ["3 notas editoriales", "Banner sección permanente", "2 publicaciones IG/mes", "Menciones newsletter"],
     },
     {
-      name: "ANUAL", price: "$4,500 – $8,000",
+      name: "ANUAL", price: "$6,975 – $12,400",
       features: ["Cobertura recurrente", "Especial Certámenes", "Campaña IG integral", "Reporte de resultados"],
     },
   ];
