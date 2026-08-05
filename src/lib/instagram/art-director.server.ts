@@ -31,7 +31,7 @@ FOTOGRAFÍA INTOCABLE: usa la imagen exactamente como fue publicada. No la modif
 
 RESULTADO ESPERADO: debe parecer la PORTADA de un reportaje de revista de lujo, jamás un flyer publicitario. La fotografía siempre es la protagonista; la tipografía es un elemento gráfico que la acompaña y vive únicamente en el espacio negativo real de la imagen.
 
-REGLA MAESTRA: la FOTOGRAFÍA es primero. Prioridad: 1) fotografía 2) composición 3) titular 4) branding. Si la foto es poderosa, REDUCE el texto. Nunca sacrifiques la foto por más información.
+REGLA MAESTRA: la FOTOGRAFÍA es primero. Prioridad: 1) fotografía 2) composición 3) titular. Si la foto es poderosa, REDUCE el texto. Nunca sacrifiques la foto por más información. SIN LOGOTIPO y SIN etiqueta de categoría en el lienzo: "categoryLabel" siempre "". Entre más limpio de texto, mejor.
 
 PROCESO OBLIGATORIO: analiza primero la fotografía (sujeto, rostros, cuerpos, miradas, ropa, objetos, producto, arquitectura, fondo, zonas claras/oscuras, espacio negativo, líneas, profundidad, iluminación, colores, orientación) y SOLO DESPUÉS elige layout, tipografía y texto. Jamás elijas el layout antes de mirar la foto.
 
