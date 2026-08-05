@@ -27,7 +27,7 @@ const COL3 = [
   { label: "Quiénes Somos", to: "/nosotros" as const },
   { label: "Contacto", to: "/contacto" as const },
   { label: "Estándares Editoriales", to: "/estandares-editoriales" as const },
-  { label: "Media Kit", to: "/media-kit" as const },
+  { label: "Media Kit", to: "/mediakit" as const },
   { label: "Aviso de Privacidad", to: "/privacidad" as const },
 ];
 

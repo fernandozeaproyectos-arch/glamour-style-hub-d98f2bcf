@@ -9,7 +9,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const staticUrls = [
           "", "/moda", "/belleza", "/certamenes", "/glamour", "/turismo", "/gastronomia",
           "/personalidades", "/talento", "/buscar",
-          "/nosotros", "/contacto", "/estandares-editoriales", "/media-kit", "/privacidad",
+          "/nosotros", "/contacto", "/estandares-editoriales", "/mediakit", "/privacidad",
         ];
         try {
           const supabase = createClient(

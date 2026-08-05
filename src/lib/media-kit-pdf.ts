@@ -452,15 +452,15 @@ function renderPackages(ctx: Ctx) {
 
   const packs = [
     {
-      name: "LANZAMIENTO", price: "$500 – $900",
+      name: "LANZAMIENTO", price: "$775 – $1,395",
       features: ["1 Publirreportaje", "1 mes de banner", "1 post + 3 stories IG", "Mención newsletter"],
     },
     {
-      name: "TRIMESTRAL", price: "$1,200 – $2,000", highlight: true,
+      name: "TRIMESTRAL", price: "$1,860 – $3,100", highlight: true,
       features: ["3 notas editoriales", "Banner sección permanente", "2 publicaciones IG/mes", "Menciones newsletter"],
     },
     {
-      name: "ANUAL", price: "$4,500 – $8,000",
+      name: "ANUAL", price: "$6,975 – $12,400",
       features: ["Cobertura recurrente", "Especial Certámenes", "Campaña IG integral", "Reporte de resultados"],
     },
   ];
@@ -504,6 +504,10 @@ function renderPackages(ctx: Ctx) {
     "¿Buscas algo distinto? Diseñamos paquetes para campañas especiales, certámenes o alianzas.",
     M + 8, y + 18, { size: 11, color: INK, font: "times", maxWidth: W - M * 2 - 60 });
   text(ctx.doc, "contacto@glamouryestilo.com", W - M - 8, y + 22, { size: 10, color: ACCENT, style: "bold", align: "right" });
+
+  text(ctx.doc, "Tarifas actualizadas — vigentes desde 2026.", W / 2, y + 46, {
+    size: 8, color: NEUTRAL_400, align: "center", charSpace: 0.4,
+  });
 
   drawFooter(ctx);
 }
@@ -604,10 +608,10 @@ export async function generateMediaKitPdf() {
     "Producción editorial con etiqueta transparente de patrocinio.",
     ["Producto", "Incluye", "Tarifa (USD)"],
     [
-      ["Nota / reseña publicada", "Redacción + publicación", "$100 – $200"],
-      ["Publirreportaje", "Editorial + difusión en redes", "$250 – $500"],
-      ["Cobertura editorial de evento", "Certamen · Fashion week · Lanzamiento", "$300 – $600"],
-      ["Entrevista / perfil", "Producción, edición y publicación", "$250 – $450"],
+      ["Nota / reseña publicada", "Redacción + publicación", "$155 – $310"],
+      ["Publirreportaje", "Editorial + difusión en redes", "$390 – $775"],
+      ["Cobertura editorial de evento", "Certamen · Fashion week · Lanzamiento", "$465 – $930"],
+      ["Entrevista / perfil", "Producción, edición y publicación", "$390 – $700"],
     ]
   );
 
@@ -616,9 +620,9 @@ export async function generateMediaKitPdf() {
     "Banners visibles en las principales secciones del sitio.",
     ["Formato", "Ubicación", "Tarifa (USD)"],
     [
-      ["Banner Home", "Página principal", "$300 – $600 /mes"],
-      ["Banner de sección", "Moda, Belleza, Certámenes, etc.", "$150 – $300 /mes"],
-      ["Banner en artículo", "Dentro de nota", "$100 – $200 /mes"],
+      ["Banner Home", "Página principal", "$465 – $930 /mes"],
+      ["Banner de sección", "Moda, Belleza, Certámenes, etc.", "$235 – $465 /mes"],
+      ["Banner en artículo", "Dentro de nota", "$155 – $310 /mes"],
     ]
   );
 
@@ -627,10 +631,10 @@ export async function generateMediaKitPdf() {
     "Difusión en @glamouryestilo.official y newsletter editorial.",
     ["Producto", "Detalle", "Tarifa (USD)"],
     [
-      ["Post en feed", "Contenido curado", "$80 – $250"],
-      ["Reel patrocinado", "Producción + edición", "$120 – $350"],
-      ["Paquete de 3 stories", "Con enlace / mención", "$60 – $150"],
-      ["Mención en newsletter", "Audiencia editorial", "$100 – $200"],
+      ["Post en feed", "Contenido curado", "$125 – $390"],
+      ["Reel patrocinado", "Producción + edición", "$185 – $545"],
+      ["Paquete de 3 stories", "Con enlace / mención", "$95 – $235"],
+      ["Mención en newsletter", "Audiencia editorial", "$155 – $310"],
     ]
   );
 
