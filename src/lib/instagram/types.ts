@@ -193,7 +193,7 @@ export const DEFAULT_DESIGN: DesignSpec = {
   overlay: "subtle-bottom",
   branding: { position: "top-right", showTagline: true },
   crop: { focusX: 50, focusY: 40, zoom: 1 },
-  image: { brightness: 1, contrast: 1.02, saturation: 1 },
+  image: { brightness: 1, contrast: 1, saturation: 1 },
 };
 
 /** Fecha "YYYY-MM-DD" de hoy en Ciudad de México. */

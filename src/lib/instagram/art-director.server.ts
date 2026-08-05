@@ -125,7 +125,6 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
 
   const branding = (d.branding ?? {}) as Record<string, unknown>;
   const crop = (d.crop ?? {}) as Record<string, unknown>;
-  const image = (d.image ?? {}) as Record<string, unknown>;
 
   return {
     layout: pick<LayoutId>(
