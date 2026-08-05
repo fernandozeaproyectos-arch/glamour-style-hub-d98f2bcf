@@ -616,9 +616,9 @@ export async function generateMediaKitPdf() {
     "Banners visibles en las principales secciones del sitio.",
     ["Formato", "Ubicación", "Tarifa (USD)"],
     [
-      ["Banner Home", "Página principal", "$300 – $600 /mes"],
-      ["Banner de sección", "Moda, Belleza, Certámenes, etc.", "$150 – $300 /mes"],
-      ["Banner en artículo", "Dentro de nota", "$100 – $200 /mes"],
+      ["Banner Home", "Página principal", "$465 – $930 /mes"],
+      ["Banner de sección", "Moda, Belleza, Certámenes, etc.", "$235 – $465 /mes"],
+      ["Banner en artículo", "Dentro de nota", "$155 – $310 /mes"],
     ]
   );
 
