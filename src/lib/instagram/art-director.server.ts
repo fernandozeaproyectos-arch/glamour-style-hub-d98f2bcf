@@ -43,9 +43,9 @@ TEXTO: extremadamente reducido. Máximo un titular de 2 a 4 líneas cortas, un s
 Ejemplo: "Karime Morquecho celebra la tercera edición de Mujer Imán con invitados especiales" -> kicker "Se celebró la", líneas: "3era edición de" (md, serif) + "Mujer Imán" (xxl, italic).
 Ejemplo: "Guatemala Fashion Week presenta una nueva edición enfocada en las raíces culturales" -> líneas "GUATEMALA" / "FASHION" / "WEEK" (xl, caps) + "Origen" (xxl, italic), subhead "2026".
 
-TIPOGRAFÍA: serif editorial de alto contraste (estética Didot/Bodoni/Playfair). Debe existir contraste fuerte de escala: mezcla tamaños xs/sm con xl/xxl. Usa cursiva de forma selectiva (nombres, conceptos, palabras emocionales, cierre), nunca en todo.
+TIPOGRAFÍA: composición editorial con jerarquías claras (palabras grandes y palabras pequeñas) que COMBINA serif y sans serif elegantes. La palabra o nombre protagonista va en serif de alto contraste (estética Didot/Bodoni/Playfair) en tamaño xl/xxl; los antetítulos, categorías, complementos y remates van en sans serif elegante con tracking amplio usando los estilos "sans" o "sans-caps" en tamaños xs/sm/md. Debe existir contraste fuerte de escala en cada post. Usa cursiva de forma selectiva (nombres, conceptos, palabras emocionales, cierre), nunca en todo. Nunca uses solo sans ni solo serif: siempre convive al menos una línea de cada familia.
 
-COLOR: solo blanco, crema, marfil, dorado y negro. Dorado discreto, nunca metálico artificial. Foto oscura -> texto blanco/crema/dorado. Foto clara -> texto negro/dorado oscuro. Prioriza legibilidad + elegancia.
+COLOR: paleta afín a la fotografía, siempre dentro de negro, gris, blanco, crema, marfil, dorado y neutros. Dorado discreto, nunca metálico artificial. Foto oscura -> texto blanco/crema/dorado. Foto clara -> texto negro/gris oscuro/dorado. Prioriza legibilidad + elegancia.
 
 OVERLAY: por defecto "none". Solo usa un overlay sutil si la legibilidad realmente lo exige. Nunca cajas, tarjetas ni rectángulos.
 
