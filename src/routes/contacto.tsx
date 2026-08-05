@@ -56,7 +56,7 @@ function ContactPage() {
           <h2>Publicidad y marcas</h2>
           <p>
             Consulta nuestro{" "}
-            <a href="/media-kit">Media Kit</a> con datos de audiencia y tarifas, o
+            <a href="/mediakit">Media Kit</a> con datos de audiencia y tarifas, o
             escríbenos directamente.
           </p>
 
