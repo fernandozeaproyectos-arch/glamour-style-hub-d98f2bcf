@@ -604,10 +604,10 @@ export async function generateMediaKitPdf() {
     "Producción editorial con etiqueta transparente de patrocinio.",
     ["Producto", "Incluye", "Tarifa (USD)"],
     [
-      ["Nota / reseña publicada", "Redacción + publicación", "$100 – $200"],
-      ["Publirreportaje", "Editorial + difusión en redes", "$250 – $500"],
-      ["Cobertura editorial de evento", "Certamen · Fashion week · Lanzamiento", "$300 – $600"],
-      ["Entrevista / perfil", "Producción, edición y publicación", "$250 – $450"],
+      ["Nota / reseña publicada", "Redacción + publicación", "$155 – $310"],
+      ["Publirreportaje", "Editorial + difusión en redes", "$390 – $775"],
+      ["Cobertura editorial de evento", "Certamen · Fashion week · Lanzamiento", "$465 – $930"],
+      ["Entrevista / perfil", "Producción, edición y publicación", "$390 – $700"],
     ]
   );
 
