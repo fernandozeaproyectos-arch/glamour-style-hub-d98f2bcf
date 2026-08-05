@@ -151,21 +151,7 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
       ] as const,
       "none",
     ),
-    branding: {
-      position: pick(
-        branding.position,
-        [
-          "top-left",
-          "top-center",
-          "top-right",
-          "bottom-left",
-          "bottom-center",
-          "bottom-right",
-        ] as const,
-        base.branding.position,
-      ),
-      showTagline: branding.showTagline !== false,
-    },
+    branding: { position: base.branding.position, showTagline: false },
     crop: {
       focusX: num(crop.focusX, 0, 100, base.crop.focusX),
       focusY: num(crop.focusY, 0, 100, base.crop.focusY),
