@@ -265,8 +265,18 @@ function AdminInstagram() {
 /* Editor de post                                                      */
 /* ------------------------------------------------------------------ */
 
+/** Normaliza diseños antiguos: sin logotipo ni etiqueta de categoría. */
+function cleanDesign(raw: Partial<DesignSpec> | null | undefined): DesignSpec {
+  const merged = { ...DEFAULT_DESIGN, ...(raw ?? {}) } as DesignSpec;
+  return {
+    ...merged,
+    categoryLabel: "",
+    branding: { ...merged.branding, showTagline: false },
+  };
+}
+
 function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: () => void }) {
-  const [design, setDesign] = useState<DesignSpec>({ ...DEFAULT_DESIGN, ...post.design });
+  const [design, setDesign] = useState<DesignSpec>(() => cleanDesign(post.design));
   const [caption, setCaption] = useState(post.caption);
   const [hashtags, setHashtags] = useState((post.hashtags ?? []).join(" "));
   const [imageUrl, setImageUrl] = useState(post.image_url);
@@ -291,7 +301,7 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
   }, [imageUrl, loadImage]);
 
   useEffect(() => {
-    setDesign({ ...DEFAULT_DESIGN, ...post.design });
+    setDesign(cleanDesign(post.design));
     setCaption(post.caption);
     setHashtags((post.hashtags ?? []).join(" "));
   }, [post]);
@@ -318,7 +328,7 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
     mutationFn: (mode: "full" | "headline" | "composition") =>
       regenerateInstagramPost({ data: { id: post.id, mode, notes: notes || undefined } }),
     onSuccess: (res) => {
-      setDesign({ ...DEFAULT_DESIGN, ...(res.post.design as unknown as DesignSpec) });
+      setDesign(cleanDesign(res.post.design as unknown as DesignSpec));
       onChanged();
       toast.success("Diseño regenerado");
     },
