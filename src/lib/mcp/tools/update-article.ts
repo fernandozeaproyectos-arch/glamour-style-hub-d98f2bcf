@@ -29,7 +29,8 @@ export default defineTool({
       throw new ToolError(`Categoría inválida. Usa una de: ${CATEGORY_SLUGS.join(", ")}`);
     }
 
-    const patch: Record<string, unknown> = {};
+    type ArticleUpdate = Parameters<ReturnType<typeof supabaseForUser>["from"] extends (t: "articles") => infer T ? never : never>;
+    const patch: Record<string, any> = {};
     if (input.title) patch.title = input.title.trim();
     if (input.excerpt) patch.excerpt = input.excerpt.trim();
     if (input.category_slug) patch.category_slug = input.category_slug;
