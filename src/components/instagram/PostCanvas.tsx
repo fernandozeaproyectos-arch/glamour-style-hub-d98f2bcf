@@ -297,7 +297,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
           </div>
         </div>
 
-        <Branding design={design} />
+        
       </div>
     </div>
   );
