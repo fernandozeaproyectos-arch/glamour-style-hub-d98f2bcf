@@ -37,6 +37,7 @@ import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authen
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
+import { Route as ApiPublicIgIdDotjpgRouteImport } from './routes/api/public/ig/$id[.]jpg'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 
@@ -185,6 +186,11 @@ const ApiPublicOgSlugDotjpgRoute = ApiPublicOgSlugDotjpgRouteImport.update({
   path: '/api/public/og/$slug.jpg',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicIgIdDotjpgRoute = ApiPublicIgIdDotjpgRouteImport.update({
+  id: '/api/public/ig/$id.jpg',
+  path: '/api/public/ig/$id.jpg',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksEditorialCycleRoute =
   ApiPublicHooksEditorialCycleRouteImport.update({
     id: '/api/public/hooks/editorial-cycle',
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRoutesByTo {
@@ -258,6 +265,7 @@ export interface FileRoutesByTo {
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRoutesById {
@@ -291,6 +299,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRouteTypes {
@@ -324,6 +333,7 @@ export interface FileRouteTypes {
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   id:
     | '__root__'
@@ -387,6 +398,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   fileRoutesById: FileRoutesById
 }
@@ -416,6 +428,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
+  ApiPublicIgIdDotjpgRoute: typeof ApiPublicIgIdDotjpgRoute
   ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
 }
 
@@ -617,6 +630,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOgSlugDotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ig/$id.jpg': {
+      id: '/api/public/ig/$id.jpg'
+      path: '/api/public/ig/$id.jpg'
+      fullPath: '/api/public/ig/$id.jpg'
+      preLoaderRoute: typeof ApiPublicIgIdDotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/editorial-cycle': {
       id: '/api/public/hooks/editorial-cycle'
       path: '/api/public/hooks/editorial-cycle'
@@ -687,6 +707,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
+  ApiPublicIgIdDotjpgRoute: ApiPublicIgIdDotjpgRoute,
   ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
 }
 export const routeTree = rootRouteImport
