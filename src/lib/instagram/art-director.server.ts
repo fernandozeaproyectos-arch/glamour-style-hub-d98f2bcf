@@ -135,7 +135,7 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
     kicker: str(d.kicker, 48),
     lines: lines.length ? lines : base.lines,
     subhead: str(d.subhead, 80),
-    categoryLabel: str(d.categoryLabel, 32).toUpperCase(),
+    categoryLabel: "",
     textZone: pick<TextZone>(d.textZone, TEXT_ZONES, base.textZone),
     align: pick(d.align, ["left", "center", "right"] as const, base.align),
     accent: pick<InkColor>(d.accent, INK_COLORS, "gold"),
