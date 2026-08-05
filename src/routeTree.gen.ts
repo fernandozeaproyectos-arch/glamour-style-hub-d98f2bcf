@@ -16,6 +16,7 @@ import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as NosotrosRouteImport } from './routes/nosotros'
 import { Route as MediakitRouteImport } from './routes/mediakit'
 import { Route as MediaKitRouteImport } from './routes/media-kit'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as EstandaresEditorialesRouteImport } from './routes/estandares-editoriales'
 import { Route as ContactoRouteImport } from './routes/contacto'
@@ -28,9 +29,12 @@ import { Route as PersonalidadesIndexRouteImport } from './routes/personalidades
 import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
 import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
 import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
 import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
@@ -69,6 +73,11 @@ const MediakitRoute = MediakitRouteImport.update({
 const MediaKitRoute = MediaKitRouteImport.update({
   id: '/media-kit',
   path: '/media-kit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
@@ -130,6 +139,18 @@ const ArticuloSlugRoute = ArticuloSlugRouteImport.update({
   path: '/articulo/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminTalentoRoute =
   AuthenticatedAdminTalentoRouteImport.update({
     id: '/admin/talento',
@@ -147,6 +168,12 @@ const AuthenticatedAdminNoticiasRoute =
     id: '/admin/noticias',
     path: '/admin/noticias',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
@@ -179,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/mcp': typeof McpRoute
   '/media-kit': typeof MediaKitRoute
   '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
@@ -186,11 +214,14 @@ export interface FileRoutesByFullPath {
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
@@ -206,6 +237,7 @@ export interface FileRoutesByTo {
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/mcp': typeof McpRoute
   '/media-kit': typeof MediaKitRoute
   '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
@@ -213,11 +245,14 @@ export interface FileRoutesByTo {
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
@@ -235,6 +270,7 @@ export interface FileRoutesById {
   '/contacto': typeof ContactoRoute
   '/estandares-editoriales': typeof EstandaresEditorialesRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/mcp': typeof McpRoute
   '/media-kit': typeof MediaKitRoute
   '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
@@ -242,11 +278,14 @@ export interface FileRoutesById {
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/_authenticated/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
@@ -264,6 +303,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/estandares-editoriales'
     | '/feed.xml'
+    | '/mcp'
     | '/media-kit'
     | '/mediakit'
     | '/nosotros'
@@ -271,11 +311,14 @@ export interface FileRouteTypes {
     | '/sitemap-news.xml'
     | '/sitemap.xml'
     | '/talento'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
     | '/personalidades/$slug'
     | '/talento/gracias'
     | '/personalidades/'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/talento'
@@ -291,6 +334,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/estandares-editoriales'
     | '/feed.xml'
+    | '/mcp'
     | '/media-kit'
     | '/mediakit'
     | '/nosotros'
@@ -298,11 +342,14 @@ export interface FileRouteTypes {
     | '/sitemap-news.xml'
     | '/sitemap.xml'
     | '/talento'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
     | '/personalidades/$slug'
     | '/talento/gracias'
     | '/personalidades'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/talento'
@@ -319,6 +366,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/estandares-editoriales'
     | '/feed.xml'
+    | '/mcp'
     | '/media-kit'
     | '/mediakit'
     | '/nosotros'
@@ -326,11 +374,14 @@ export interface FileRouteTypes {
     | '/sitemap-news.xml'
     | '/sitemap.xml'
     | '/talento'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
     | '/personalidades/$slug'
     | '/talento/gracias'
     | '/personalidades/'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/noticias'
     | '/_authenticated/admin/personalidades'
     | '/_authenticated/admin/talento'
@@ -348,6 +399,7 @@ export interface RootRouteChildren {
   ContactoRoute: typeof ContactoRoute
   EstandaresEditorialesRoute: typeof EstandaresEditorialesRoute
   FeedDotxmlRoute: typeof FeedDotxmlRoute
+  McpRoute: typeof McpRoute
   MediaKitRoute: typeof MediaKitRoute
   MediakitRoute: typeof MediakitRoute
   NosotrosRoute: typeof NosotrosRoute
@@ -355,10 +407,13 @@ export interface RootRouteChildren {
   SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TalentoRoute: typeof TalentoRouteWithChildren
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ArticuloSlugRoute: typeof ArticuloSlugRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
   ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
@@ -413,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/media-kit'
       fullPath: '/media-kit'
       preLoaderRoute: typeof MediaKitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/feed.xml': {
@@ -499,6 +561,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticuloSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/talento': {
       id: '/_authenticated/admin/talento'
       path: '/admin/talento'
@@ -519,6 +595,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/noticias'
       preLoaderRoute: typeof AuthenticatedAdminNoticiasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
@@ -586,6 +669,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactoRoute: ContactoRoute,
   EstandaresEditorialesRoute: EstandaresEditorialesRoute,
   FeedDotxmlRoute: FeedDotxmlRoute,
+  McpRoute: McpRoute,
   MediaKitRoute: MediaKitRoute,
   MediakitRoute: MediakitRoute,
   NosotrosRoute: NosotrosRoute,
@@ -593,10 +677,14 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TalentoRoute: TalentoRouteWithChildren,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ArticuloSlugRoute: ArticuloSlugRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
   ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
