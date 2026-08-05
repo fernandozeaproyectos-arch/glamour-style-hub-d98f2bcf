@@ -226,23 +226,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
               gap: 10,
             }}
           >
-            {design.categoryLabel && (
-              <div
-                style={{
-                  fontFamily: "'Manrope', system-ui, sans-serif",
-                  fontSize: 15,
-                  letterSpacing: "0.36em",
-                  textTransform: "uppercase",
-                  color: resolveColor(
-                    design.categoryColor ?? design.accent,
-                    COLOR_HEX.gold,
-                  ),
-                  marginBottom: 6,
-                }}
-              >
-                {design.categoryLabel}
-              </div>
-            )}
+            
 
             {design.kicker && (
               <div
