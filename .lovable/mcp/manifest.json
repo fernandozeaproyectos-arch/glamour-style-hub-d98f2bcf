@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://fwsqyiejanceparincje.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "glamour-estilo",
+      "version": "0.1.0",
+      "title": "Glamour & Estilo"
+    },
+    "tools": [
+      {
+        "name": "get_brand_guidelines",
+        "title": "Guía editorial de marca",
+        "description": "Devuelve la guía editorial y de marca de Glamour & Estilo (tono de moda, glamour, certámenes de belleza y entretenimiento LATAM), estructura de artículos y reglas de imágenes.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_recent_articles",
+        "title": "Listar artículos recientes",
+        "description": "Lista los artículos más recientes de Glamour & Estilo (id, slug, título, categoría, estado de publicación y portada). Útil antes de actualizar o para evitar duplicados.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "description": "Cantidad de artículos a devolver (1-50, por defecto 10).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "category_slug": {
+              "description": "Filtrar por categoría: certamenes, moda, belleza, celebridades, glamour, turismo, gastronomia.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "publish_article",
+        "title": "Publicar artículo",
+        "description": "Crea y publica un artículo en Glamour & Estilo. Requiere portada real y única, cuerpo de 3 a 6 párrafos y categoría válida. Respeta la guía editorial (usa get_brand_guidelines antes).",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Título del artículo (8-200 caracteres, español)."
+            },
+            "excerpt": {
+              "type": "string",
+              "description": "Bajada/resumen (20-300 caracteres)."
+            },
+            "content": {
+              "type": "string",
+              "description": "Cuerpo en HTML (<p>, <h2>, <blockquote>) o texto con párrafos separados por línea en blanco."
+            },
+            "category_slug": {
+              "type": "string",
+              "description": "Categoría: certamenes, moda, belleza, celebridades, glamour, turismo o gastronomia."
+            },
+            "cover_image_url": {
+              "type": "string",
+              "description": "URL absoluta https de la imagen de portada real."
+            },
+            "cover_image_alt": {
+              "type": "string",
+              "description": "Texto alternativo descriptivo en español (4-160 caracteres)."
+            },
+            "tags": {
+              "description": "Hasta 6 etiquetas en español, minúsculas.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "author": {
+              "description": "Autor; por defecto 'Redacción Glamour & Estilo'.",
+              "type": "string"
+            },
+            "is_published": {
+              "description": "Publicar de inmediato (true por defecto).",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "title",
+            "excerpt",
+            "content",
+            "category_slug",
+            "cover_image_url",
+            "cover_image_alt"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_article",
+        "title": "Actualizar artículo",
+        "description": "Actualiza campos de un artículo existente de Glamour & Estilo (título, bajada, cuerpo, categoría, portada, etiquetas, autor o estado de publicación). Identifícalo por id o slug.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "UUID del artículo.",
+              "type": "string"
+            },
+            "slug": {
+              "description": "Slug del artículo (alternativa al id).",
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "excerpt": {
+              "type": "string"
+            },
+            "content": {
+              "description": "Nuevo cuerpo en HTML o texto con párrafos.",
+              "type": "string"
+            },
+            "category_slug": {
+              "type": "string"
+            },
+            "cover_image_url": {
+              "type": "string"
+            },
+            "cover_image_alt": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "author": {
+              "type": "string"
+            },
+            "is_published": {
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "publish_to_instagram",
+        "title": "Publicar en Instagram",
+        "description": "Publica una imagen o reel en la cuenta de Instagram @glamouryestilo.official usando Instagram API with Instagram Login (graph.instagram.com). El pie de foto debe seguir la guía editorial en español.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "image_url": {
+              "description": "URL pública https de la imagen (JPEG) para un post de foto.",
+              "type": "string"
+            },
+            "video_url": {
+              "description": "URL pública https del video MP4 para publicar como REELS.",
+              "type": "string"
+            },
+            "caption": {
+              "type": "string",
+              "description": "Pie de foto en español, elegante, con 1 a 3 hashtags relevantes."
+            },
+            "media_type": {
+              "description": "IMAGE (por defecto) o REELS. Usa REELS junto con video_url.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "caption"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
