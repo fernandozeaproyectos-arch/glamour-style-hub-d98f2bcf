@@ -235,6 +235,10 @@ function AdminNoticias() {
             <Link to="/admin/talento" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground">
               Talento
             </Link>
+            <Link to="/admin/instagram" className="text-xs uppercase tracking-widest text-gold-deep hover:text-foreground">
+              Instagram
+            </Link>
+
             <Button onClick={onSignOut} variant="ghost" size="sm">
               <LogOut className="w-4 h-4 mr-2" /> Salir
             </Button>
