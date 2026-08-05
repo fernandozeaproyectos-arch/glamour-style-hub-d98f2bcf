@@ -1,4 +1,6 @@
 import { forwardRef } from "react";
+import logoAsset from "@/assets/brand/logo-ig.png.asset.json";
+
 import {
   COLOR_HEX,
   POST_H,
@@ -83,7 +85,6 @@ function Line({ line, align, fallback }: { line: TextLine; align: string; fallba
 function Branding({ design }: { design: DesignSpec }) {
   const [v, h] = design.branding.position.split("-");
   const accent = COLOR_HEX[design.accent === "ink" ? "ink" : "gold"];
-  const ink = design.accent === "ink" ? COLOR_HEX.ink : COLOR_HEX.cream;
   return (
     <div
       style={{
@@ -96,33 +97,23 @@ function Branding({ design }: { design: DesignSpec }) {
         display: "flex",
         flexDirection: "column",
         alignItems: h === "right" ? "flex-end" : h === "center" ? "center" : "flex-start",
-        gap: 6,
+        gap: 10,
       }}
     >
-      <div
+      <img
+        src={logoAsset.url}
+        alt="Glamour & Estilo"
+        crossOrigin="anonymous"
         style={{
-          fontFamily: "'Manrope', system-ui, sans-serif",
-          fontSize: 17,
-          letterSpacing: "0.34em",
-          textTransform: "uppercase",
-          color: accent,
+          width: 300,
+          height: "auto",
+          display: "block",
+          filter:
+            design.accent === "ink"
+              ? "brightness(0.35) saturate(1.1)"
+              : "drop-shadow(0 2px 18px rgba(10,9,8,0.35))",
         }}
-      >
-        Glamour &amp;
-      </div>
-      <div
-        style={{
-          fontFamily: "'Playfair Display', Georgia, serif",
-          fontSize: 44,
-          letterSpacing: "0.14em",
-          textTransform: "uppercase",
-          lineHeight: 1,
-          color: ink,
-        }}
-      >
-        Estilo
-      </div>
-      <div style={{ width: 78, height: 1, background: accent, opacity: 0.75, marginTop: 4 }} />
+      />
       {design.branding.showTagline && (
         <div
           style={{
@@ -134,12 +125,13 @@ function Branding({ design }: { design: DesignSpec }) {
             opacity: 0.9,
           }}
         >
-          Celebridades · Moda · Belleza
+          glamouryestilo.com
         </div>
       )}
     </div>
   );
 }
+
 
 interface Props {
   imageSrc: string;
