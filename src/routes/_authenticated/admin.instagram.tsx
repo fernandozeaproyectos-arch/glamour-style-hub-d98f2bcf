@@ -21,7 +21,7 @@ import {
   updateInstagramPost,
 } from "@/lib/instagram.functions";
 import {
-  CATEGORY_LABELS,
+
   COLOR_HEX,
   DEFAULT_DESIGN,
   INK_COLORS,

@@ -123,7 +123,6 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
     })
     .filter((l) => l.text.length > 0);
 
-  const branding = (d.branding ?? {}) as Record<string, unknown>;
   const crop = (d.crop ?? {}) as Record<string, unknown>;
 
   return {
