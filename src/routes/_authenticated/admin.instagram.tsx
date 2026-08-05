@@ -291,7 +291,7 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
   }, [imageUrl, loadImage]);
 
   useEffect(() => {
-    setDesign({ ...DEFAULT_DESIGN, ...post.design });
+    setDesign(cleanDesign(post.design));
     setCaption(post.caption);
     setHashtags((post.hashtags ?? []).join(" "));
   }, [post]);
