@@ -2,6 +2,9 @@ import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
 import { CATEGORY_SLUGS, stripHtml, toContentHtml } from "@/lib/news-utils";
+import type { Database } from "@/integrations/supabase/types";
+
+type ArticleUpdate = Database["public"]["Tables"]["articles"]["Update"];
 
 export default defineTool({
   name: "update_article",
@@ -29,8 +32,7 @@ export default defineTool({
       throw new ToolError(`Categoría inválida. Usa una de: ${CATEGORY_SLUGS.join(", ")}`);
     }
 
-    type ArticleUpdate = Parameters<ReturnType<typeof supabaseForUser>["from"] extends (t: "articles") => infer T ? never : never>;
-    const patch: Record<string, any> = {};
+    const patch: ArticleUpdate = {};
     if (input.title) patch.title = input.title.trim();
     if (input.excerpt) patch.excerpt = input.excerpt.trim();
     if (input.category_slug) patch.category_slug = input.category_slug;
