@@ -119,7 +119,7 @@ const PACKAGES = [
   },
   {
     name: "Alianza Anual",
-    price: "$4,500 – $8,000",
+    price: "$6,975 – $12,400",
     tagline: "Cobertura recurrente + Especiales.",
     features: [
       "Cobertura editorial recurrente",
