@@ -107,7 +107,7 @@ const PACKAGES = [
   },
   {
     name: "Presencia Trimestral",
-    price: "$1,200 – $2,000",
+    price: "$1,860 – $3,100",
     tagline: "Para marcas que buscan cadencia editorial.",
     highlight: true,
     features: [
