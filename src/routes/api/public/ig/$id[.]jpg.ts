@@ -8,7 +8,7 @@ export const Route = createFileRoute("/api/public/ig/$id.jpg")({
   server: {
     handlers: {
       GET: async ({ params }) => {
-        const id = decodeURIComponent(params.id).replace(/\.jpe?g$/i, "");
+        const id = decodeURIComponent(params["id.jpg"]).replace(/\.jpe?g$/i, "");
         if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("Not found", { status: 404 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
