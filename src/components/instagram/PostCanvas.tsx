@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import logoAsset from "@/assets/brand/logo-ig.png.asset.json";
+
 
 import {
   COLOR_HEX,
