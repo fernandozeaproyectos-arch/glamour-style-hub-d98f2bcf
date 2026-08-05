@@ -37,16 +37,49 @@ async function igPost(path: string, params: Record<string, string>, token: strin
   return json;
 }
 
+async function igContainerStatus(containerId: string, token: string): Promise<string> {
+  const res = await fetch(
+    `${IG_API}/${containerId}?fields=status_code&access_token=${encodeURIComponent(token)}`,
+  );
+  const json = (await res.json().catch(() => ({}))) as { status_code?: string };
+  return json.status_code ?? "";
+}
+
 /** Publica una imagen ya renderizada. Devuelve el id del medio publicado. */
 export async function publishImageToInstagram(imageUrl: string, caption: string): Promise<string> {
   const token = igToken();
   const accountId = await igAccountId(token);
   const container = await igPost(`${accountId}/media`, { image_url: imageUrl, caption }, token);
   if (!container.id) throw new Error("Instagram no devolvió un contenedor de medios.");
-  const published = await igPost(`${accountId}/media_publish`, { creation_id: container.id }, token);
-  if (!published.id) throw new Error("Instagram no devolvió el id del medio publicado.");
-  return published.id;
+
+  // Aunque sea una imagen, el contenedor debe estar FINISHED antes de publicar.
+  // Publicar demasiado pronto devuelve "Media ID is not available".
+  for (let i = 0; i < 20; i++) {
+    const status = await igContainerStatus(container.id, token);
+    if (status === "FINISHED") break;
+    if (status === "ERROR" || status === "EXPIRED") {
+      throw new Error(`Instagram no pudo procesar la imagen (${status}).`);
+    }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+
+  // Reintentos cortos: la propagación del contenedor puede tardar unos segundos.
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const published = await igPost(`${accountId}/media_publish`, { creation_id: container.id }, token);
+      if (published.id) return published.id;
+      lastError = new Error("Instagram no devolvió el id del medio publicado.");
+    } catch (e) {
+      lastError = e;
+      const message = e instanceof Error ? e.message : String(e);
+      if (!/not available|not ready|try again|transient/i.test(message)) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 4000));
+  }
+  throw lastError instanceof Error ? lastError : new Error("Instagram no pudo publicar el medio.");
 }
+
 
 export function renderedPublicUrl(postId: string): string {
   return `${SITE_ORIGIN}/api/public/ig/${postId}.jpg`;
