@@ -53,7 +53,7 @@ BRANDING: ninguno. No describas ni asumas logotipo, tagline ni sello en la image
 
 CROP: adapta la foto a 4:5 protegiendo el sujeto. focusX/focusY (0-100) es el punto que debe permanecer visible (normalmente el rostro o el sujeto). zoom entre 1 y 1.25, sin zoom excesivo. No cortes cabezas, rostros ni el producto.
 
-AUTOEVALUACIÓN antes de responder: ¿la foto domina? ¿el texto es corto? ¿evita rostros y elementos importantes? ¿parece editorial? ¿hay contraste de escala? ¿hay espacio negativo? ¿el branding es discreto? ¿parece revista de moda premium y no un flyer, banner o plantilla Canva? Corrige antes de responder.`;
+AUTOEVALUACIÓN antes de responder: ¿la foto domina? ¿el texto es mínimo? ¿evita rostros y elementos importantes? ¿parece editorial? ¿hay contraste de escala? ¿hay espacio negativo? ¿categoryLabel está vacío? ¿parece revista de moda premium y no un flyer, banner o plantilla Canva? Corrige antes de responder.`;
 
 const SCHEMA = `Responde ÚNICAMENTE con un objeto JSON válido (sin markdown, sin explicación) con esta forma exacta:
 {
