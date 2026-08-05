@@ -96,22 +96,35 @@ export const CATEGORY_LABELS = [
   "TENDENCIAS",
 ] as const;
 
+/** Un token de la paleta ("gold") o un hex libre ("#ff3366"). */
+export type ColorValue = InkColor | string;
+
+/** Convierte un ColorValue en hex utilizable; cae al fallback si es inválido. */
+export function resolveColor(color: ColorValue | undefined, fallback: string): string {
+  if (!color) return fallback;
+  if (color in COLOR_HEX) return COLOR_HEX[color as InkColor];
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(color) ? color : fallback;
+}
+
 export interface TextLine {
   text: string;
   size: LineSize;
   style: LineStyle;
-  color?: InkColor;
+  color?: ColorValue;
 }
 
 export interface DesignSpec {
   layout: LayoutId;
   kicker?: string;
+  kickerColor?: ColorValue;
   lines: TextLine[];
   subhead?: string;
+  subheadColor?: ColorValue;
   categoryLabel?: string;
+  categoryColor?: ColorValue;
   textZone: TextZone;
   align: "left" | "center" | "right";
-  accent: InkColor;
+  accent: ColorValue;
   overlay:
     | "none"
     | "subtle-bottom"
