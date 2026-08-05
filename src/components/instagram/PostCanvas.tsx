@@ -61,16 +61,27 @@ function overlayStyle(overlay: DesignSpec["overlay"]): React.CSSProperties | nul
 }
 
 function Line({ line, align, fallback }: { line: TextLine; align: string; fallback: InkColor }) {
-  const isCaps = line.style === "caps";
+  const isSans = line.style === "sans" || line.style === "sans-caps";
+  const isCaps = line.style === "caps" || line.style === "sans-caps";
   return (
     <div
       style={{
-        fontFamily: "'Playfair Display', 'Bodoni Moda', Georgia, serif",
+        fontFamily: isSans
+          ? "'Manrope', system-ui, sans-serif"
+          : "'Playfair Display', 'Bodoni Moda', Georgia, serif",
         fontStyle: line.style === "italic" ? "italic" : "normal",
-        fontWeight: isCaps ? 500 : line.style === "italic" ? 500 : 400,
-        fontSize: SIZE_PX[line.size],
+        fontWeight: isSans ? 400 : isCaps ? 500 : line.style === "italic" ? 500 : 400,
+        fontSize: isSans ? SIZE_PX[line.size] * 0.72 : SIZE_PX[line.size],
         lineHeight: line.size === "xxl" || line.size === "xl" ? 0.94 : 1.06,
-        letterSpacing: isCaps ? "0.05em" : line.size === "xxl" ? "-0.005em" : "0.005em",
+        letterSpacing: isSans
+          ? isCaps
+            ? "0.22em"
+            : "0.08em"
+          : isCaps
+            ? "0.05em"
+            : line.size === "xxl"
+              ? "-0.005em"
+              : "0.005em",
         textTransform: isCaps ? "uppercase" : "none",
         color: resolveColor(line.color, COLOR_HEX[fallback]),
         textAlign: align as "left",

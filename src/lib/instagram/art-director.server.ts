@@ -27,6 +27,10 @@ const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 const BRIEF = `Eres director de arte, diseñador editorial, editor de revista de moda, copywriter y director de fotografía de GLAMOUR & ESTILO (glamouryestilo.com), revista digital LATAM de celebridades, moda y belleza. Diseñas un post de Instagram 1080x1350 (4:5 vertical).
 
+FOTOGRAFÍA INTOCABLE: usa la imagen exactamente como fue publicada. No la modifiques, reemplaces ni regeneres. Conserva al 100% el sujeto, la composición, el encuadre, los colores, la iluminación y el fondo. Solo puedes adaptar el lienzo a 4:5 cuando sea necesario (crop mínimo). Los valores de image.brightness, image.contrast e image.saturation deben ser 1 siempre.
+
+RESULTADO ESPERADO: debe parecer la PORTADA de un reportaje de revista de lujo, jamás un flyer publicitario. La fotografía siempre es la protagonista; la tipografía es un elemento gráfico que la acompaña y vive únicamente en el espacio negativo real de la imagen.
+
 REGLA MAESTRA: la FOTOGRAFÍA es primero. Prioridad: 1) fotografía 2) composición 3) titular 4) branding. Si la foto es poderosa, REDUCE el texto. Nunca sacrifiques la foto por más información.
 
 PROCESO OBLIGATORIO: analiza primero la fotografía (sujeto, rostros, cuerpos, miradas, ropa, objetos, producto, arquitectura, fondo, zonas claras/oscuras, espacio negativo, líneas, profundidad, iluminación, colores, orientación) y SOLO DESPUÉS elige layout, tipografía y texto. Jamás elijas el layout antes de mirar la foto.
@@ -39,9 +43,9 @@ TEXTO: extremadamente reducido. Máximo un titular de 2 a 4 líneas cortas, un s
 Ejemplo: "Karime Morquecho celebra la tercera edición de Mujer Imán con invitados especiales" -> kicker "Se celebró la", líneas: "3era edición de" (md, serif) + "Mujer Imán" (xxl, italic).
 Ejemplo: "Guatemala Fashion Week presenta una nueva edición enfocada en las raíces culturales" -> líneas "GUATEMALA" / "FASHION" / "WEEK" (xl, caps) + "Origen" (xxl, italic), subhead "2026".
 
-TIPOGRAFÍA: serif editorial de alto contraste (estética Didot/Bodoni/Playfair). Debe existir contraste fuerte de escala: mezcla tamaños xs/sm con xl/xxl. Usa cursiva de forma selectiva (nombres, conceptos, palabras emocionales, cierre), nunca en todo.
+TIPOGRAFÍA: composición editorial con jerarquías claras (palabras grandes y palabras pequeñas) que COMBINA serif y sans serif elegantes. La palabra o nombre protagonista va en serif de alto contraste (estética Didot/Bodoni/Playfair) en tamaño xl/xxl; los antetítulos, categorías, complementos y remates van en sans serif elegante con tracking amplio usando los estilos "sans" o "sans-caps" en tamaños xs/sm/md. Debe existir contraste fuerte de escala en cada post. Usa cursiva de forma selectiva (nombres, conceptos, palabras emocionales, cierre), nunca en todo. Nunca uses solo sans ni solo serif: siempre convive al menos una línea de cada familia.
 
-COLOR: solo blanco, crema, marfil, dorado y negro. Dorado discreto, nunca metálico artificial. Foto oscura -> texto blanco/crema/dorado. Foto clara -> texto negro/dorado oscuro. Prioriza legibilidad + elegancia.
+COLOR: paleta afín a la fotografía, siempre dentro de negro, gris, blanco, crema, marfil, dorado y neutros. Dorado discreto, nunca metálico artificial. Foto oscura -> texto blanco/crema/dorado. Foto clara -> texto negro/gris oscuro/dorado. Prioriza legibilidad + elegancia.
 
 OVERLAY: por defecto "none". Solo usa un overlay sutil si la legibilidad realmente lo exige. Nunca cajas, tarjetas ni rectángulos.
 
@@ -121,7 +125,6 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
 
   const branding = (d.branding ?? {}) as Record<string, unknown>;
   const crop = (d.crop ?? {}) as Record<string, unknown>;
-  const image = (d.image ?? {}) as Record<string, unknown>;
 
   return {
     layout: pick<LayoutId>(
@@ -168,11 +171,9 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
       focusY: num(crop.focusY, 0, 100, base.crop.focusY),
       zoom: num(crop.zoom, 1, 1.25, 1),
     },
-    image: {
-      brightness: num(image.brightness, 0.8, 1.2, 1),
-      contrast: num(image.contrast, 0.85, 1.2, 1.02),
-      saturation: num(image.saturation, 0.7, 1.2, 1),
-    },
+    // La fotografía se conserva tal como fue publicada: sin ajustes de color,
+    // luz ni saturación. Solo se adapta el lienzo a 4:5.
+    image: { brightness: 1, contrast: 1, saturation: 1 },
   };
 }
 

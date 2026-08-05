@@ -68,7 +68,7 @@ export type TextZone = (typeof TEXT_ZONES)[number];
 export const LINE_SIZES = ["xs", "sm", "md", "lg", "xl", "xxl"] as const;
 export type LineSize = (typeof LINE_SIZES)[number];
 
-export const LINE_STYLES = ["serif", "italic", "caps"] as const;
+export const LINE_STYLES = ["serif", "italic", "caps", "sans", "sans-caps"] as const;
 export type LineStyle = (typeof LINE_STYLES)[number];
 
 export const INK_COLORS = ["white", "cream", "ivory", "gold", "ink"] as const;
@@ -193,7 +193,7 @@ export const DEFAULT_DESIGN: DesignSpec = {
   overlay: "subtle-bottom",
   branding: { position: "top-right", showTagline: true },
   crop: { focusX: 50, focusY: 40, zoom: 1 },
-  image: { brightness: 1, contrast: 1.02, saturation: 1 },
+  image: { brightness: 1, contrast: 1, saturation: 1 },
 };
 
 /** Fecha "YYYY-MM-DD" de hoy en Ciudad de México. */
