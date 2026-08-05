@@ -88,18 +88,18 @@ export default defineTool({
     const container = await igPost(`${accountId}/media`, params, token);
     if (!container.id) throw new ToolError("Instagram no devolvió un contenedor de medios.");
 
-    // Los reels requieren procesamiento antes de publicarse.
-    if (type === "REELS") {
-      for (let i = 0; i < 12; i++) {
-        await new Promise((r) => setTimeout(r, 5000));
-        const res = await fetch(
-          `${IG_API}/${container.id}?fields=status_code&access_token=${encodeURIComponent(token)}`,
-        );
-        const status = (await res.json().catch(() => ({}))) as { status_code?: string };
-        if (status.status_code === "FINISHED") break;
-        if (status.status_code === "ERROR") throw new ToolError("Instagram falló al procesar el video.");
-      }
+    // Todo contenedor (imagen o reel) debe estar FINISHED antes de publicarse;
+    // publicar antes devuelve "Media ID is not available".
+    for (let i = 0; i < 20; i++) {
+      const res = await fetch(
+        `${IG_API}/${container.id}?fields=status_code&access_token=${encodeURIComponent(token)}`,
+      );
+      const status = (await res.json().catch(() => ({}))) as { status_code?: string };
+      if (status.status_code === "FINISHED") break;
+      if (status.status_code === "ERROR") throw new ToolError("Instagram falló al procesar el medio.");
+      await new Promise((r) => setTimeout(r, 3000));
     }
+
 
     const published = await igPost(`${accountId}/media_publish`, { creation_id: container.id }, token);
     return {
