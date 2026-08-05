@@ -170,6 +170,95 @@ export type Database = {
         }
         Relationships: []
       }
+      instagram_posts: {
+        Row: {
+          art_direction: Json
+          article_id: string | null
+          article_slug: string | null
+          caption: string
+          created_at: string
+          design: Json
+          error_message: string | null
+          hashtags: string[]
+          id: string
+          image_url: string
+          instagram_media_id: string | null
+          rendered_image_url: string | null
+          scheduled_at: string | null
+          scheduled_date: string | null
+          slot: string | null
+          source_title: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          art_direction?: Json
+          article_id?: string | null
+          article_slug?: string | null
+          caption?: string
+          created_at?: string
+          design?: Json
+          error_message?: string | null
+          hashtags?: string[]
+          id?: string
+          image_url: string
+          instagram_media_id?: string | null
+          rendered_image_url?: string | null
+          scheduled_at?: string | null
+          scheduled_date?: string | null
+          slot?: string | null
+          source_title: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          art_direction?: Json
+          article_id?: string | null
+          article_slug?: string | null
+          caption?: string
+          created_at?: string
+          design?: Json
+          error_message?: string | null
+          hashtags?: string[]
+          id?: string
+          image_url?: string
+          instagram_media_id?: string | null
+          rendered_image_url?: string | null
+          scheduled_at?: string | null
+          scheduled_date?: string | null
+          slot?: string | null
+          source_title?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "instagram_posts_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      instagram_settings: {
+        Row: {
+          auto_publish: boolean
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          auto_publish?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          auto_publish?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       personalities: {
         Row: {
           age: number | null

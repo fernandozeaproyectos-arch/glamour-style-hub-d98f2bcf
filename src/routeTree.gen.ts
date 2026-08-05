@@ -34,9 +34,12 @@ import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
 import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
 import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
+import { Route as AuthenticatedAdminInstagramRouteImport } from './routes/_authenticated/admin.instagram'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
+import { Route as ApiPublicIgIdDotjpgRouteImport } from './routes/api/public/ig/$id[.]jpg'
+import { Route as ApiPublicHooksInstagramSchedulerRouteImport } from './routes/api/public/hooks/instagram-scheduler'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 
@@ -169,6 +172,12 @@ const AuthenticatedAdminNoticiasRoute =
     path: '/admin/noticias',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminInstagramRoute =
+  AuthenticatedAdminInstagramRouteImport.update({
+    id: '/admin/instagram',
+    path: '/admin/instagram',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
@@ -185,6 +194,17 @@ const ApiPublicOgSlugDotjpgRoute = ApiPublicOgSlugDotjpgRouteImport.update({
   path: '/api/public/og/$slug.jpg',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicIgIdDotjpgRoute = ApiPublicIgIdDotjpgRouteImport.update({
+  id: '/api/public/ig/$id.jpg',
+  path: '/api/public/ig/$id.jpg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksInstagramSchedulerRoute =
+  ApiPublicHooksInstagramSchedulerRouteImport.update({
+    id: '/api/public/hooks/instagram-scheduler',
+    path: '/api/public/hooks/instagram-scheduler',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksEditorialCycleRoute =
   ApiPublicHooksEditorialCycleRouteImport.update({
     id: '/api/public/hooks/editorial-cycle',
@@ -222,11 +242,14 @@ export interface FileRoutesByFullPath {
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
+  '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRoutesByTo {
@@ -253,11 +276,14 @@ export interface FileRoutesByTo {
   '/personalidades': typeof PersonalidadesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
+  '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRoutesById {
@@ -286,11 +312,14 @@ export interface FileRoutesById {
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/_authenticated/admin/instagram': typeof AuthenticatedAdminInstagramRoute
   '/_authenticated/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/_authenticated/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
+  '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
 }
 export interface FileRouteTypes {
@@ -319,11 +348,14 @@ export interface FileRouteTypes {
     | '/personalidades/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/instagram'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/instagram-scheduler'
+    | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -350,11 +382,14 @@ export interface FileRouteTypes {
     | '/personalidades'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/instagram'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/instagram-scheduler'
+    | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   id:
     | '__root__'
@@ -382,11 +417,14 @@ export interface FileRouteTypes {
     | '/personalidades/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/_authenticated/admin/instagram'
     | '/_authenticated/admin/noticias'
     | '/_authenticated/admin/personalidades'
     | '/_authenticated/admin/talento'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/instagram-scheduler'
+    | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
   fileRoutesById: FileRoutesById
 }
@@ -416,6 +454,8 @@ export interface RootRouteChildren {
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
+  ApiPublicHooksInstagramSchedulerRoute: typeof ApiPublicHooksInstagramSchedulerRoute
+  ApiPublicIgIdDotjpgRoute: typeof ApiPublicIgIdDotjpgRoute
   ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
 }
 
@@ -596,6 +636,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminNoticiasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/instagram': {
+      id: '/_authenticated/admin/instagram'
+      path: '/admin/instagram'
+      fullPath: '/admin/instagram'
+      preLoaderRoute: typeof AuthenticatedAdminInstagramRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/.mcp/invoke-tool/$tool': {
       id: '/.mcp/invoke-tool/$tool'
       path: '/.mcp/invoke-tool/$tool'
@@ -617,6 +664,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOgSlugDotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ig/$id.jpg': {
+      id: '/api/public/ig/$id.jpg'
+      path: '/api/public/ig/$id.jpg'
+      fullPath: '/api/public/ig/$id.jpg'
+      preLoaderRoute: typeof ApiPublicIgIdDotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/instagram-scheduler': {
+      id: '/api/public/hooks/instagram-scheduler'
+      path: '/api/public/hooks/instagram-scheduler'
+      fullPath: '/api/public/hooks/instagram-scheduler'
+      preLoaderRoute: typeof ApiPublicHooksInstagramSchedulerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/editorial-cycle': {
       id: '/api/public/hooks/editorial-cycle'
       path: '/api/public/hooks/editorial-cycle'
@@ -635,12 +696,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminInstagramRoute: typeof AuthenticatedAdminInstagramRoute
   AuthenticatedAdminNoticiasRoute: typeof AuthenticatedAdminNoticiasRoute
   AuthenticatedAdminPersonalidadesRoute: typeof AuthenticatedAdminPersonalidadesRoute
   AuthenticatedAdminTalentoRoute: typeof AuthenticatedAdminTalentoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminInstagramRoute: AuthenticatedAdminInstagramRoute,
   AuthenticatedAdminNoticiasRoute: AuthenticatedAdminNoticiasRoute,
   AuthenticatedAdminPersonalidadesRoute: AuthenticatedAdminPersonalidadesRoute,
   AuthenticatedAdminTalentoRoute: AuthenticatedAdminTalentoRoute,
@@ -687,6 +750,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
+  ApiPublicHooksInstagramSchedulerRoute: ApiPublicHooksInstagramSchedulerRoute,
+  ApiPublicIgIdDotjpgRoute: ApiPublicIgIdDotjpgRoute,
   ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
 }
 export const routeTree = rootRouteImport
