@@ -82,7 +82,7 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
 
         {/* Search a la derecha */}
         <div className="flex items-center gap-4 ml-auto lg:ml-0">
-          <Link to="/buscar" className="opacity-90 hover:text-gold transition-colors" aria-label="Buscar">
+          <Link to="/buscar" search={{ q: "" }} className="opacity-90 hover:text-gold transition-colors" aria-label="Buscar">
             <Search size={18} />
           </Link>
           <button
@@ -116,6 +116,7 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
             <li className="pt-6 border-t border-white/10">
               <Link
                 to="/buscar"
+                search={{ q: "" }}
                 onClick={() => setOpen(false)}
                 className="font-display text-2xl tracking-[0.1em] uppercase opacity-90 hover:text-gold transition-colors"
               >

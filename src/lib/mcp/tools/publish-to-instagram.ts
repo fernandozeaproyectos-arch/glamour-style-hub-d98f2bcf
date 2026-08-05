@@ -4,16 +4,36 @@ import { runtimeEnv } from "../supabase";
 
 const IG_API = "https://graph.instagram.com/v23.0";
 
-function igCredentials() {
+function igToken() {
   const token = runtimeEnv("IG_ACCESS_TOKEN")?.trim();
-  const accountId = runtimeEnv("IG_BUSINESS_ACCOUNT_ID")?.trim();
-  if (!token || !accountId) {
+  if (!token) {
     throw new ToolError(
-      "Instagram no está configurado: faltan los secretos IG_ACCESS_TOKEN (formato IGAA...) e IG_BUSINESS_ACCOUNT_ID.",
+      "Instagram no está configurado: falta el secreto IG_ACCESS_TOKEN (formato IGAA...).",
     );
   }
-  return { token, accountId };
+  return token;
 }
+
+/**
+ * Con "Instagram API with Instagram Login" el id correcto es el que devuelve /me.
+ * Se resuelve en caliente para evitar depender de un id copiado del flujo antiguo.
+ */
+async function igAccountId(token: string) {
+  const res = await fetch(
+    `${IG_API}/me?fields=id,username&access_token=${encodeURIComponent(token)}`,
+  );
+  const json = (await res.json().catch(() => ({}))) as {
+    id?: string;
+    error?: { message?: string };
+  };
+  if (json.id) return json.id;
+  const fallback = runtimeEnv("IG_BUSINESS_ACCOUNT_ID")?.trim();
+  if (fallback) return fallback;
+  throw new ToolError(
+    `No se pudo resolver la cuenta de Instagram: ${json.error?.message ?? `HTTP ${res.status}`}`,
+  );
+}
+
 
 async function igPost(path: string, params: Record<string, string>, token: string) {
   const body = new URLSearchParams({ ...params, access_token: token });
@@ -53,7 +73,9 @@ export default defineTool({
     if (type === "REELS" && !video_url) throw new ToolError("Para REELS necesitas video_url.");
     if (type === "IMAGE" && !image_url) throw new ToolError("Para IMAGE necesitas image_url.");
 
-    const { token, accountId } = igCredentials();
+    const token = igToken();
+    const accountId = await igAccountId(token);
+
 
     const params: Record<string, string> = { caption };
     if (type === "REELS") {
