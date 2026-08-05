@@ -172,11 +172,9 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
       focusY: num(crop.focusY, 0, 100, base.crop.focusY),
       zoom: num(crop.zoom, 1, 1.25, 1),
     },
-    image: {
-      brightness: num(image.brightness, 0.8, 1.2, 1),
-      contrast: num(image.contrast, 0.85, 1.2, 1.02),
-      saturation: num(image.saturation, 0.7, 1.2, 1),
-    },
+    // La fotografía se conserva tal como fue publicada: sin ajustes de color,
+    // luz ni saturación. Solo se adapta el lienzo a 4:5.
+    image: { brightness: 1, contrast: 1, saturation: 1 },
   };
 }
 
