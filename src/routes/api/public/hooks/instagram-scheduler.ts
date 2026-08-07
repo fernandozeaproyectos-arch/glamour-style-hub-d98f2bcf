@@ -1,40 +1,117 @@
 /**
  * Cron del calendario editorial de Instagram.
- * Publica los posts PROGRAMADOS cuyo horario (hora de Ciudad de México) ya llegó
- * y reporta los huecos del calendario de los próximos 7 días.
+ * 1) Rellena el calendario generando y programando posts nuevos (si el auto-publicado está activo).
+ * 2) Renderiza en el servidor los posts que aún no tienen imagen 1080×1350.
+ * 3) Publica los posts PROGRAMADOS cuyo horario (hora de Ciudad de México) ya llegó.
  */
 import { createFileRoute } from "@tanstack/react-router";
 
+/** Genera y programa posts nuevos hasta llenar los próximos slots libres. */
+async function fillCalendar(db: Awaited<ReturnType<typeof import("@/lib/instagram/store.server").admin>>) {
+  const { nextFreeSlot, stripTags } = await import("@/lib/instagram/store.server");
+  const { slotInstant } = await import("@/lib/instagram/types");
+  const { directArt } = await import("@/lib/instagram/art-director.server");
+
+  const created: string[] = [];
+
+  const { count: pending } = await db
+    .from("instagram_posts")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "programado");
+  const target = 4; // un día completo de contenido siempre listo
+  let missing = Math.max(0, target - (pending ?? 0));
+  if (!missing) return created;
+
+  const { data: existing } = await db.from("instagram_posts").select("article_id");
+  const used = new Set((existing ?? []).map((p) => p.article_id).filter(Boolean) as string[]);
+
+  const { data: articles } = await db
+    .from("articles")
+    .select("id, slug, title, excerpt, content, category_slug, cover_image_url")
+    .eq("is_published", true)
+    .not("cover_image_url", "is", null)
+    .order("published_at", { ascending: false })
+    .limit(40);
+
+  for (const article of articles ?? []) {
+    if (!missing) break;
+    if (used.has(article.id) || !article.cover_image_url) continue;
+
+    const free = await nextFreeSlot(db);
+    if (!free) break;
+
+    try {
+      const result = await directArt({
+        imageUrl: article.cover_image_url,
+        title: article.title,
+        excerpt: article.excerpt ?? "",
+        bodyPlain: stripTags(article.content ?? ""),
+        categorySlug: article.category_slug ?? "",
+        mode: "full",
+      });
+      const { data: inserted, error } = await db
+        .from("instagram_posts")
+        .insert({
+          article_id: article.id,
+          article_slug: article.slug,
+          source_title: article.title,
+          image_url: article.cover_image_url,
+          art_direction: result.artDirection as never,
+          design: result.design as never,
+          caption: result.caption,
+          hashtags: result.hashtags,
+          status: "programado",
+          scheduled_date: free.date,
+          slot: free.slot,
+          scheduled_at: slotInstant(free.date, free.slot),
+        })
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      used.add(article.id);
+      created.push(inserted.id);
+      missing--;
+    } catch (e) {
+      console.error("[instagram-scheduler] generación falló", article.slug, e);
+    }
+  }
+  return created;
+}
+
 async function run() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { admin } = await import("@/lib/instagram/store.server");
+  const { ensureRendered } = await import("@/lib/instagram/pipeline.server");
   const { publishImageToInstagram } = await import("@/lib/instagram/publish.server");
   const { SLOTS, addDays, mxToday, slotInstant } = await import("@/lib/instagram/types");
+  const supabaseAdmin = await admin();
+
+  const { data: settings } = await supabaseAdmin
+    .from("instagram_settings")
+    .select("auto_publish")
+    .eq("id", true)
+    .maybeSingle();
+  const autoPublish = settings?.auto_publish ?? false;
+
+  const created = autoPublish ? await fillCalendar(supabaseAdmin) : [];
 
   const nowIso = new Date().toISOString();
   const { data: due } = await supabaseAdmin
     .from("instagram_posts")
-    .select("id, caption, hashtags, rendered_image_url")
+    .select("id, caption, hashtags, rendered_image_url, image_url, design")
     .eq("status", "programado")
     .not("scheduled_at", "is", null)
     .lte("scheduled_at", nowIso)
     .order("scheduled_at", { ascending: true })
-    .limit(6);
+    .limit(4);
 
   const published: string[] = [];
   const failed: { id: string; error: string }[] = [];
 
   for (const post of due ?? []) {
-    if (!post.rendered_image_url) {
-      failed.push({ id: post.id, error: "Sin render 1080×1350 aprobado." });
-      await supabaseAdmin
-        .from("instagram_posts")
-        .update({ status: "fallido", error_message: "Sin render 1080×1350 aprobado." })
-        .eq("id", post.id);
-      continue;
-    }
     const caption = [post.caption, (post.hashtags ?? []).join(" ")].filter(Boolean).join("\n\n");
     try {
-      const mediaId = await publishImageToInstagram(post.rendered_image_url, caption);
+      const imageUrl = await ensureRendered(supabaseAdmin, post);
+      const mediaId = await publishImageToInstagram(imageUrl, caption);
       await supabaseAdmin
         .from("instagram_posts")
         .update({ status: "publicado", instagram_media_id: mediaId, error_message: null })
@@ -73,6 +150,8 @@ async function run() {
   }
 
   return {
+    autoPublish,
+    created,
     published,
     failed,
     missingSlots: gaps.length,
@@ -80,6 +159,7 @@ async function run() {
     alert: gaps.length ? "Faltan contenidos aprobados para completar el calendario." : null,
   };
 }
+
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body, null, 2), {
