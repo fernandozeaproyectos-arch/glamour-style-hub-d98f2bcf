@@ -293,7 +293,7 @@ export async function renderPostJpegBase64(
           caps: true,
         },
         boxWidth,
-        18,
+        34,
       ),
     );
   }
