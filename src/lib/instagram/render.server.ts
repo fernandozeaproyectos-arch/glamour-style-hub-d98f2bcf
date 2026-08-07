@@ -218,17 +218,23 @@ function drawTextBlock(canvas: Canvas, block: Block, x: number, y: number, boxWi
   const ascender = (typo.font.ascender / typo.font.unitsPerEm) * typo.size;
   let cursor = y;
   for (const line of block.lines!) {
-    const width = measure(line, typo);
+    const run = glyphRun(line, typo);
     const lx =
-      align === "center" ? x + (boxWidth - width) / 2 : align === "right" ? x + boxWidth - width : x;
-    const path = typo.font.getPath(line, lx, cursor + ascender, typo.size, {
-      letterSpacing: typo.letterSpacing,
-      kerning: true,
+      align === "center"
+        ? x + (boxWidth - run.width) / 2
+        : align === "right"
+          ? x + boxWidth - run.width
+          : x;
+    let pen = lx;
+    run.glyphs.forEach((glyph, i) => {
+      const path = glyph.getPath(pen, cursor + ascender, typo.size);
+      fillPath(canvas, path, rgb, 1);
+      pen += run.advances[i]!;
     });
-    fillPath(canvas, path, rgb, 1);
     cursor += typo.size * typo.lineHeight;
   }
 }
+
 
 /** Genera el JPEG 1080×1350 del post y lo devuelve en base64. */
 export async function renderPostJpegBase64(
