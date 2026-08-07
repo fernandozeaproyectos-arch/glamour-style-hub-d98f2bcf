@@ -138,9 +138,10 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
       LAYOUTS.map((l) => l.id),
       base.layout,
     ),
-    kicker: str(d.kicker, 48),
+    // Jerarquía de dos niveles: sin kicker (tercer nivel) ni etiqueta de categoría.
+    kicker: "",
     lines: lines.length ? lines : base.lines,
-    subhead: str(d.subhead, 80),
+    subhead: str(d.subhead, 60),
     categoryLabel: "",
     textZone: pick<TextZone>(d.textZone, TEXT_ZONES, base.textZone),
     align: pick(d.align, ["left", "center", "right"] as const, base.align),
