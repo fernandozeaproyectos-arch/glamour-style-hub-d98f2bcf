@@ -4,7 +4,7 @@
  * visualmente idéntico al que se aprueba en el panel.
  */
 import jpeg from "jpeg-js";
-import opentype, { type Font } from "opentype.js";
+import { parse as parseFont, type Font, type Glyph } from "opentype.js";
 import { decode as decodePng } from "fast-png";
 
 import {
@@ -60,7 +60,7 @@ async function loadFont(key: FontKey): Promise<Font> {
   if (cached) return cached;
   const res = await fetch(FONT_URLS[key]);
   if (!res.ok) throw new Error(`No se pudo cargar la tipografía ${key} (HTTP ${res.status}).`);
-  const font = opentype.parse(await res.arrayBuffer());
+  const font = parseFont(await res.arrayBuffer());
   fontCache.set(key, font);
   return font;
 }
@@ -144,7 +144,7 @@ function lineTypography(
  * Recorre el texto glifo a glifo. Se evita `font.getPath`/`getAdvanceWidth`
  * porque el motor de shaping de opentype.js falla con algunas tablas GSUB.
  */
-function glyphRun(text: string, t: Typography): { glyphs: opentype.Glyph[]; advances: number[]; width: number } {
+function glyphRun(text: string, t: Typography): { glyphs: Glyph[]; advances: number[]; width: number } {
   const scale = t.size / t.font.unitsPerEm;
   const spacing = t.letterSpacing * t.size;
   const glyphs = [...text].map((ch) => t.font.charToGlyph(ch));
