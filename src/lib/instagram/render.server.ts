@@ -32,6 +32,7 @@ import {
   fillPath,
   hexToRgb,
   regionLuminance,
+  regionDetail,
   drawScrim,
   type Canvas,
   type SourceImage,
@@ -315,7 +316,7 @@ function chooseArea(
   const [vRaw, hRaw] = (design.textZone ?? "bottom-left").split("-");
   const wanted = `${vRaw ?? "bottom"}-${hRaw ?? "left"}`;
 
-  const candidates: Area[] = [
+  const candidates: Area[] = ([
     { left, right, top, bottom: top + maxH, v: "top", h: (hRaw as Area["h"]) ?? "left" },
     { left, right, top: bottom - maxH, bottom, v: "bottom", h: (hRaw as Area["h"]) ?? "left" },
     {
@@ -334,7 +335,7 @@ function chooseArea(
       v: "center",
       h: "right",
     },
-  ].filter((c) => c.right - c.left > 260 && c.bottom - c.top > 120);
+  ] as Area[]).filter((c) => c.right - c.left > 260 && c.bottom - c.top > 120);
 
   const scored = candidates.map((c) => ({
     area: c,
@@ -359,7 +360,7 @@ export async function renderPostJpegBase64(
   drawOverlay(canvas, design.overlay ?? "none");
 
   const seam = detectSeam(canvas);
-  const area = textArea(design, seam);
+  const area = chooseArea(canvas, design, seam);
   const align = (design.align ?? "left") as "left" | "center" | "right";
   const fallbackInk: InkColor = design.accent === "ink" ? "ink" : "cream";
 
