@@ -29,9 +29,9 @@ export const STORY_W = 1080;
 export const STORY_H = 1920;
 
 const MARGIN = 96;
-const PREVIEW_X = 120;
+const PREVIEW_X = 140;
 const PREVIEW_W = STORY_W - PREVIEW_X * 2;
-const PREVIEW_Y = 300;
+const PREVIEW_Y = 292;
 const PREVIEW_H = Math.round((PREVIEW_W * 5) / 4);
 
 const HANDLE = "@glamouryestilo.official";

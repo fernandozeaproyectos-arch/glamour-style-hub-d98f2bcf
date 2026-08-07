@@ -443,10 +443,19 @@ export async function renderPostJpegBase64(
   boxY = Math.min(Math.max(boxY, area.top), Math.max(area.top, area.bottom - totalHeight));
 
   // Legibilidad: degradado sutil solo detrás del texto, nunca un bloque opaco.
-  const primary = paras[0]?.typo.color ?? COLOR_HEX.cream;
-  const [pr, pg, pb] = hexToRgb(primary);
-  const textLum = (0.2126 * pr + 0.7152 * pg + 0.0722 * pb) / 255;
   const bgLum = regionLuminance(canvas, boxX, boxY, boxWidth, totalHeight);
+  const lumOf = (hex: string) => {
+    const [r, g, b] = hexToRgb(hex);
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  };
+  // Se toma el nivel con menos contraste (a veces es el subtítulo dorado).
+  const worst = paras
+    .map((p) => lumOf(p.typo.color))
+    .reduce(
+      (a, l) => (Math.abs(l - bgLum) < Math.abs(a - bgLum) ? l : a),
+      lumOf(paras[0]?.typo.color ?? COLOR_HEX.cream),
+    );
+  const textLum = worst;
   if (Math.abs(textLum - bgLum) < 0.42) {
     const scrim: [number, number, number] = textLum > 0.5 ? [10, 9, 8] : [246, 239, 227];
     drawScrim(canvas, boxX, boxY, boxWidth, totalHeight, scrim, 0.5, 150);
