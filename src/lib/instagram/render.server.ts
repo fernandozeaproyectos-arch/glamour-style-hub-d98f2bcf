@@ -1,7 +1,14 @@
 /**
  * Render 1080×1350 en el servidor, en JavaScript puro (sin navegador ni wasm).
- * Replica la composición de <PostCanvas /> para que el post automático sea
- * visualmente idéntico al que se aprueba en el panel.
+ *
+ * Reglas de portada (tapa de revista):
+ * - La fotografía es la protagonista y ocupa el 100% del fondo.
+ * - Zonas de seguridad: ningún texto entra en el 9% exterior del lienzo.
+ * - Todo el texto vive en UNA sola zona continua y nunca cruza la línea
+ *   divisoria de un collage.
+ * - Máximo dos niveles: titular corto + un subtítulo de una sola línea.
+ * - El bloque tipográfico nunca supera el 25% del área del lienzo.
+ * - Validación final: si el texto no cabe limpio, se acorta automáticamente.
  */
 import jpeg from "jpeg-js";
 import { parse as parseFont, type Font, type Glyph } from "opentype.js";
@@ -19,10 +26,10 @@ import {
 } from "./types";
 import {
   createCanvas,
+  detectSeam,
   drawCover,
   drawOverlay,
   fillPath,
-  fillRect,
   hexToRgb,
   regionLuminance,
   drawScrim,
@@ -32,16 +39,13 @@ import {
 
 const SIZE_PX: Record<LineSize, number> = { xs: 32, sm: 48, md: 76, lg: 116, xl: 158, xxl: 216 };
 
-const BLOCK_WIDTH: Record<string, number> = {
-  A_HERO_INFERIOR: 0.84,
-  B_HERO_LATERAL: 0.54,
-  C_NEGATIVE_SPACE: 0.62,
-  D_EDITORIAL_CENTER: 0.76,
-  E_MAGAZINE_COVER: 0.82,
-  F_MINIMAL: 0.66,
-  G_TYPOGRAPHIC: 0.88,
-  H_SUBJECT_TEXT: 0.5,
-};
+/** Margen de seguridad: 9% del ancho/alto. Nunca entra texto ahí. */
+const SAFE_X = Math.round(POST_W * 0.09);
+const SAFE_Y = Math.round(POST_H * 0.09);
+/** El bloque de texto no puede pasar del 25% del área del lienzo. */
+const MAX_TEXT_AREA = 0.25;
+/** Separación mínima entre el texto y la costura de un collage. */
+const SEAM_GAP = 40;
 
 const FONT_URLS = {
   serif: "https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/files/playfair-display-latin-400-normal.woff",
@@ -53,7 +57,7 @@ const FONT_URLS = {
   sansMedium: "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/files/manrope-latin-500-normal.woff",
 } as const;
 
-type FontKey = keyof typeof FONT_URLS;
+export type FontKey = keyof typeof FONT_URLS;
 
 const fontCache = new Map<FontKey, Font>();
 
@@ -67,18 +71,14 @@ async function loadFont(key: FontKey): Promise<Font> {
   return font;
 }
 
-async function loadFonts(): Promise<Record<FontKey, Font>> {
+export async function loadFonts(): Promise<Record<FontKey, Font>> {
   const keys = Object.keys(FONT_URLS) as FontKey[];
   const loaded = await Promise.all(keys.map((k) => loadFont(k)));
   return Object.fromEntries(keys.map((k, i) => [k, loaded[i]!])) as Record<FontKey, Font>;
 }
 
-async function loadPhoto(imageUrl: string): Promise<SourceImage> {
-  const res = await fetch(imageUrl, { headers: { "user-agent": "GlamourEstiloBot/1.0" } });
-  if (!res.ok) throw new Error(`No se pudo descargar la fotografía (HTTP ${res.status}).`);
-  const bytes = new Uint8Array(await res.arrayBuffer());
+export function decodeImage(bytes: Uint8Array): SourceImage {
   const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
-
   if (isPng) {
     const png = decodePng(bytes);
     const channels = png.channels;
@@ -97,7 +97,6 @@ async function loadPhoto(imageUrl: string): Promise<SourceImage> {
     }
     return { width: png.width, height: png.height, data: out };
   }
-
   const decoded = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true });
   return {
     width: decoded.width,
@@ -106,7 +105,13 @@ async function loadPhoto(imageUrl: string): Promise<SourceImage> {
   };
 }
 
-interface Typography {
+export async function loadPhoto(imageUrl: string): Promise<SourceImage> {
+  const res = await fetch(imageUrl, { headers: { "user-agent": "GlamourEstiloBot/1.0" } });
+  if (!res.ok) throw new Error(`No se pudo descargar la fotografía (HTTP ${res.status}).`);
+  return decodeImage(new Uint8Array(await res.arrayBuffer()));
+}
+
+export interface Typography {
   font: Font;
   size: number;
   letterSpacing: number; // em
@@ -136,7 +141,7 @@ function lineTypography(
     font,
     size: isSans ? base * 0.72 : base,
     letterSpacing: isSans ? (caps ? 0.22 : 0.08) : caps ? 0.05 : line.size === "xxl" ? -0.005 : 0.005,
-    lineHeight: line.size === "xxl" || line.size === "xl" ? 0.94 : 1.06,
+    lineHeight: line.size === "xxl" || line.size === "xl" ? 0.98 : 1.08,
     color: resolveColor(line.color, COLOR_HEX[fallback]),
     caps,
   };
@@ -162,13 +167,12 @@ function glyphRun(text: string, t: Typography): { glyphs: Glyph[]; advances: num
   return { glyphs, advances, width: Math.max(0, width - spacing) };
 }
 
-function measure(text: string, t: Typography): number {
+export function measure(text: string, t: Typography): number {
   return glyphRun(text, t).width;
 }
 
-
 /** Divide el texto en líneas que caben en el ancho disponible. */
-function wrap(text: string, t: Typography, maxWidth: number): string[] {
+export function wrap(text: string, t: Typography, maxWidth: number, maxLines = 99): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let current = "";
@@ -181,45 +185,39 @@ function wrap(text: string, t: Typography, maxWidth: number): string[] {
     }
   }
   if (current) lines.push(current);
-  return lines.length ? lines : [""];
+  return (lines.length ? lines : [""]).slice(0, maxLines);
 }
 
-interface Block {
-  kind: "text" | "rule";
-  lines?: string[];
-  typo?: Typography;
-  marginTop?: number;
-  height: number;
+/** Recorta el texto a una sola línea que quepa en `maxWidth`. */
+export function fitOneLine(text: string, t: Typography, maxWidth: number): string {
+  if (measure(text, t) <= maxWidth) return text;
+  const words = text.split(/\s+/).filter(Boolean);
+  let out = "";
+  for (const word of words) {
+    const next = out ? `${out} ${word}` : word;
+    if (measure(next, t) > maxWidth) break;
+    out = next;
+  }
+  if (out) return out;
+  let chars = [...text];
+  while (chars.length > 1 && measure(`${chars.join("")}…`, t) > maxWidth) chars = chars.slice(0, -1);
+  return `${chars.join("")}…`;
 }
 
-function textBlock(
-  raw: string,
+/** Dibuja un párrafo ya dividido en líneas. Devuelve la altura consumida. */
+export function drawLines(
+  canvas: Canvas,
+  lines: string[],
   typo: Typography,
-  maxWidth: number,
-  marginTop = 0,
-): Block {
-  const text = typo.caps ? raw.toLocaleUpperCase("es-MX") : raw;
-  let scaled = typo;
-  // Reduce el cuerpo si una sola palabra no cabe, para no romper la caja editorial.
-  const longest = text.split(/\s+/).reduce((a, b) => (measure(b, typo) > measure(a, typo) ? b : a), "");
-  const overflow = measure(longest, typo) / maxWidth;
-  if (overflow > 1) scaled = { ...typo, size: typo.size / overflow };
-  const lines = wrap(text, scaled, maxWidth);
-  return {
-    kind: "text",
-    lines,
-    typo: scaled,
-    marginTop,
-    height: lines.length * scaled.size * scaled.lineHeight,
-  };
-}
-
-function drawTextBlock(canvas: Canvas, block: Block, x: number, y: number, boxWidth: number, align: string) {
-  const typo = block.typo!;
+  x: number,
+  y: number,
+  boxWidth: number,
+  align: "left" | "center" | "right",
+): number {
   const rgb = hexToRgb(typo.color);
   const ascender = (typo.font.ascender / typo.font.unitsPerEm) * typo.size;
   let cursor = y;
-  for (const line of block.lines!) {
+  for (const line of lines) {
     const run = glyphRun(line, typo);
     const lx =
       align === "center"
@@ -235,8 +233,81 @@ function drawTextBlock(canvas: Canvas, block: Block, x: number, y: number, boxWi
     });
     cursor += typo.size * typo.lineHeight;
   }
+  return cursor - y;
 }
 
+interface Para {
+  lines: string[];
+  typo: Typography;
+  marginTop: number;
+  height: number;
+}
+
+function paragraph(
+  raw: string,
+  typo: Typography,
+  maxWidth: number,
+  maxLines: number,
+  marginTop = 0,
+): Para {
+  const text = typo.caps ? raw.toLocaleUpperCase("es-MX") : raw;
+  let scaled = typo;
+  // Si una sola palabra no cabe, se reduce el cuerpo antes que desbordar.
+  const longest = text.split(/\s+/).reduce((a, b) => (measure(b, typo) > measure(a, typo) ? b : a), "");
+  const overflow = measure(longest, typo) / maxWidth;
+  if (overflow > 1) scaled = { ...typo, size: typo.size / overflow };
+  let lines = wrap(text, scaled, maxWidth);
+  if (lines.length > maxLines) {
+    lines = lines.slice(0, maxLines);
+    const last = lines[maxLines - 1]!;
+    lines[maxLines - 1] = fitOneLine(`${last}…`, scaled, maxWidth);
+  }
+  return {
+    lines,
+    typo: scaled,
+    marginTop,
+    height: lines.length * scaled.size * scaled.lineHeight,
+  };
+}
+
+/** Zona continua de texto, ya recortada por márgenes de seguridad y collage. */
+function textArea(design: DesignSpec, seam: ReturnType<typeof detectSeam>) {
+  let left = SAFE_X;
+  let right = POST_W - SAFE_X;
+  let top = SAFE_Y;
+  let bottom = POST_H - SAFE_Y;
+
+  const [vRaw, hRaw] = (design.textZone ?? "bottom-left").split("-");
+  let v = (vRaw ?? "bottom") as "top" | "center" | "bottom";
+  let h = (hRaw ?? "left") as "left" | "center" | "right";
+
+  if (seam?.axis === "vertical") {
+    // El texto vive completo en el lado más amplio; nunca cruza la costura.
+    const leftRoom = seam.position - SEAM_GAP - SAFE_X;
+    const rightRoom = POST_W - SAFE_X - (seam.position + SEAM_GAP);
+    if (leftRoom >= rightRoom) {
+      right = seam.position - SEAM_GAP;
+      h = "left";
+    } else {
+      left = seam.position + SEAM_GAP;
+      h = "right";
+    }
+  } else if (seam?.axis === "horizontal") {
+    const topRoom = seam.position - SEAM_GAP - SAFE_Y;
+    const bottomRoom = POST_H - SAFE_Y - (seam.position + SEAM_GAP);
+    if (bottomRoom >= topRoom) {
+      top = seam.position + SEAM_GAP;
+      v = "bottom";
+    } else {
+      bottom = seam.position - SEAM_GAP;
+      v = "top";
+    }
+  }
+
+  const width = Math.max(240, right - left);
+  const height = Math.max(160, bottom - top);
+  return { left, right, top, bottom, width, height, v, h };
+}
 
 /** Genera el JPEG 1080×1350 del post y lo devuelve en base64. */
 export async function renderPostJpegBase64(
@@ -249,105 +320,102 @@ export async function renderPostJpegBase64(
   drawCover(canvas, photo, design.crop?.focusX ?? 50, design.crop?.focusY ?? 40, design.crop?.zoom ?? 1);
   drawOverlay(canvas, design.overlay ?? "none");
 
+  const seam = detectSeam(canvas);
+  const area = textArea(design, seam);
+  const align = (design.align ?? "left") as "left" | "center" | "right";
   const fallbackInk: InkColor = design.accent === "ink" ? "ink" : "cream";
-  const isCenterLayout =
-    design.layout === "D_EDITORIAL_CENTER" || design.layout === "E_MAGAZINE_COVER";
-  const padX = design.layout === "F_MINIMAL" ? 88 : 76;
-  const padY = design.layout === "F_MINIMAL" ? 96 : 150;
-  const boxWidth = Math.min(
-    (BLOCK_WIDTH[design.layout] ?? 0.8) * POST_W,
-    0.88 * POST_W,
-  );
-  const align = design.align ?? "left";
 
-  const blocks: Block[] = [];
-  if (design.kicker?.trim()) {
-    blocks.push(
-      textBlock(
-        design.kicker.trim(),
-        {
-          font: fonts.serifItalic,
-          size: 42,
-          letterSpacing: 0,
-          lineHeight: 1.15,
-          color: resolveColor(design.kickerColor, COLOR_HEX[fallbackInk]),
-          caps: false,
-        },
-        boxWidth,
-      ),
-    );
-  }
-  if (isCenterLayout) blocks.push({ kind: "rule", height: 1, marginTop: 10 });
-  for (const line of design.lines ?? []) {
-    if (!line.text?.trim()) continue;
-    blocks.push(textBlock(line.text.trim(), lineTypography(line, fonts, fallbackInk), boxWidth));
-  }
-  if (design.subhead?.trim()) {
-    blocks.push(
-      textBlock(
-        design.subhead.trim(),
-        {
-          font: fonts.sans,
-          size: 26,
-          letterSpacing: 0.16,
-          lineHeight: 1.3,
-          color: resolveColor(design.subheadColor ?? design.accent, COLOR_HEX.gold),
-          caps: true,
-        },
-        boxWidth,
-        34,
-      ),
-    );
-  }
+  // Ancho del bloque: nunca más allá de la zona segura ni de la costura.
+  const boxWidth = Math.min(area.width, POST_W * (area.h === "center" ? 0.8 : 0.78));
+  // Altura disponible: zona continua limitada al 25% del área del lienzo.
+  const maxHeight = Math.min(area.height, POST_H * MAX_TEXT_AREA);
+
+  // ── Dos niveles como máximo: titular + un subtítulo de una línea. ──────────
+  const titleLines = (design.lines ?? []).filter((l) => l.text?.trim());
+  const supportRaw = (design.subhead?.trim() || design.kicker?.trim() || "").replace(/\s+/g, " ");
+
+  const buildParas = (scale: number): Para[] => {
+    const paras: Para[] = [];
+    for (const line of titleLines.slice(0, 3)) {
+      const typo = lineTypography(line, fonts, fallbackInk);
+      paras.push(paragraph(line.text.trim(), { ...typo, size: typo.size * scale }, boxWidth, 2));
+    }
+    if (supportRaw) {
+      const typo: Typography = {
+        font: fonts.sans,
+        size: 26 * scale,
+        letterSpacing: 0.16,
+        lineHeight: 1.3,
+        color: resolveColor(design.subheadColor ?? design.accent, COLOR_HEX.gold),
+        caps: true,
+      };
+      const text = fitOneLine(supportRaw.toLocaleUpperCase("es-MX"), typo, boxWidth);
+      paras.push({
+        lines: [text],
+        typo,
+        marginTop: 30 * scale,
+        height: typo.size * typo.lineHeight,
+      });
+    }
+    return paras;
+  };
 
   const gap = 10;
-  const totalHeight = blocks.reduce(
-    (sum, b, i) => sum + b.height + (b.marginTop ?? 0) + (i ? gap : 0),
-    0,
-  );
+  const totalOf = (paras: Para[]) =>
+    paras.reduce((sum, p, i) => sum + p.height + p.marginTop + (i ? gap : 0), 0);
 
-  const [vZone, hZone] = (design.textZone ?? "bottom-left").split("-");
-  const boxX =
-    hZone === "left"
-      ? padX
-      : hZone === "right"
-        ? POST_W - padX - boxWidth
-        : (POST_W - boxWidth) / 2;
-  const boxY =
-    vZone === "top"
-      ? padY
-      : vZone === "bottom"
-        ? POST_H - padY - totalHeight
-        : (POST_H - totalHeight) / 2;
+  let paras = buildParas(1);
+  let scale = 1;
+  // 1) Reducir escala tipográfica hasta caber en la zona segura.
+  while (totalOf(paras) > maxHeight && scale > 0.62) {
+    scale -= 0.05;
+    paras = buildParas(scale);
+  }
+  // 2) Si aún no cabe, se acorta el titular quitando la línea menos jerárquica.
+  while (totalOf(paras) > maxHeight && titleLines.length > 1) {
+    let smallest = 0;
+    titleLines.forEach((l, i) => {
+      if (SIZE_PX[l.size] < SIZE_PX[titleLines[smallest]!.size]) smallest = i;
+    });
+    titleLines.splice(smallest, 1);
+    paras = buildParas(scale);
+  }
 
-  // Legibilidad: si el texto y la fotografía tienen luminancias parecidas,
-  // se añade un velo suave (sin tocar la foto fuera del área tipográfica).
-  const primary = blocks.find((b) => b.kind === "text")?.typo?.color ?? COLOR_HEX.cream;
+  const totalHeight = Math.min(totalOf(paras), maxHeight);
+
+  // ── Posición del bloque dentro de la zona segura elegida ───────────────────
+  let boxX =
+    area.h === "left"
+      ? area.left
+      : area.h === "right"
+        ? area.right - boxWidth
+        : area.left + (area.width - boxWidth) / 2;
+  let boxY =
+    area.v === "top"
+      ? area.top
+      : area.v === "bottom"
+        ? area.bottom - totalHeight
+        : area.top + (area.height - totalHeight) / 2;
+
+  // Validación estricta: ningún carácter fuera del área segura.
+  boxX = Math.min(Math.max(boxX, area.left), Math.max(area.left, area.right - boxWidth));
+  boxY = Math.min(Math.max(boxY, area.top), Math.max(area.top, area.bottom - totalHeight));
+
+  // Legibilidad: degradado sutil solo detrás del texto, nunca un bloque opaco.
+  const primary = paras[0]?.typo.color ?? COLOR_HEX.cream;
   const [pr, pg, pb] = hexToRgb(primary);
   const textLum = (0.2126 * pr + 0.7152 * pg + 0.0722 * pb) / 255;
   const bgLum = regionLuminance(canvas, boxX, boxY, boxWidth, totalHeight);
   if (Math.abs(textLum - bgLum) < 0.42) {
     const scrim: [number, number, number] = textLum > 0.5 ? [10, 9, 8] : [246, 239, 227];
-    drawScrim(canvas, boxX, boxY, boxWidth, totalHeight, scrim, 0.52);
+    drawScrim(canvas, boxX, boxY, boxWidth, totalHeight, scrim, 0.5, 150);
   }
 
   let cursorY = boxY;
-
-  blocks.forEach((block, i) => {
-    cursorY += (i ? gap : 0) + (block.marginTop ?? 0);
-    if (block.kind === "rule") {
-      const ruleW = 96;
-      const rx =
-        align === "center"
-          ? boxX + (boxWidth - ruleW) / 2
-          : align === "right"
-            ? boxX + boxWidth - ruleW
-            : boxX;
-      fillRect(canvas, rx, cursorY, ruleW, 1, hexToRgb(resolveColor(design.accent, COLOR_HEX.gold)), 0.8);
-    } else {
-      drawTextBlock(canvas, block, boxX, cursorY, boxWidth, align);
-    }
-    cursorY += block.height;
+  paras.forEach((para, i) => {
+    cursorY += (i ? gap : 0) + para.marginTop;
+    drawLines(canvas, para.lines, para.typo, boxX, cursorY, boxWidth, align);
+    cursorY += para.height;
   });
 
   const encoded = jpeg.encode(
@@ -357,7 +425,7 @@ export async function renderPostJpegBase64(
   return toBase64(new Uint8Array(encoded.data));
 }
 
-function toBase64(bytes: Uint8Array): string {
+export function toBase64(bytes: Uint8Array): string {
   let binary = "";
   const chunk = 0x8000;
   for (let i = 0; i < bytes.length; i += chunk) {
