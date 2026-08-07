@@ -270,44 +270,82 @@ function paragraph(
   };
 }
 
-/** Zona continua de texto, ya recortada por márgenes de seguridad y collage. */
-function textArea(design: DesignSpec, seam: ReturnType<typeof detectSeam>) {
+interface Area {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  v: "top" | "center" | "bottom";
+  h: "left" | "center" | "right";
+}
+
+/**
+ * Elige UNA zona continua para todo el texto: dentro de los márgenes de
+ * seguridad, sin cruzar la costura de un collage y sobre el área con menos
+ * densidad visual (evita rostros, manos y detalles finos).
+ */
+function chooseArea(
+  canvas: Canvas,
+  design: DesignSpec,
+  seam: ReturnType<typeof detectSeam>,
+): Area {
   let left = SAFE_X;
   let right = POST_W - SAFE_X;
   let top = SAFE_Y;
   let bottom = POST_H - SAFE_Y;
 
-  const [vRaw, hRaw] = (design.textZone ?? "bottom-left").split("-");
-  let v = (vRaw ?? "bottom") as "top" | "center" | "bottom";
-  let h = (hRaw ?? "left") as "left" | "center" | "right";
-
   if (seam?.axis === "vertical") {
     // El texto vive completo en el lado más amplio; nunca cruza la costura.
     const leftRoom = seam.position - SEAM_GAP - SAFE_X;
     const rightRoom = POST_W - SAFE_X - (seam.position + SEAM_GAP);
-    if (leftRoom >= rightRoom) {
-      right = seam.position - SEAM_GAP;
-      h = "left";
-    } else {
-      left = seam.position + SEAM_GAP;
-      h = "right";
-    }
+    if (leftRoom >= rightRoom) right = seam.position - SEAM_GAP;
+    else left = seam.position + SEAM_GAP;
   } else if (seam?.axis === "horizontal") {
     const topRoom = seam.position - SEAM_GAP - SAFE_Y;
     const bottomRoom = POST_H - SAFE_Y - (seam.position + SEAM_GAP);
-    if (bottomRoom >= topRoom) {
-      top = seam.position + SEAM_GAP;
-      v = "bottom";
-    } else {
-      bottom = seam.position - SEAM_GAP;
-      v = "top";
-    }
+    if (bottomRoom >= topRoom) top = seam.position + SEAM_GAP;
+    else bottom = seam.position - SEAM_GAP;
   }
 
-  const width = Math.max(240, right - left);
-  const height = Math.max(160, bottom - top);
-  return { left, right, top, bottom, width, height, v, h };
+  const maxH = Math.min(bottom - top, POST_H * MAX_TEXT_AREA);
+  const fullW = right - left;
+  const sideW = Math.min(fullW * 0.52, POST_W * 0.44);
+  const midY = (top + bottom) / 2;
+
+  const [vRaw, hRaw] = (design.textZone ?? "bottom-left").split("-");
+  const wanted = `${vRaw ?? "bottom"}-${hRaw ?? "left"}`;
+
+  const candidates: Area[] = [
+    { left, right, top, bottom: top + maxH, v: "top", h: (hRaw as Area["h"]) ?? "left" },
+    { left, right, top: bottom - maxH, bottom, v: "bottom", h: (hRaw as Area["h"]) ?? "left" },
+    {
+      left,
+      right: left + sideW,
+      top: midY - maxH / 2,
+      bottom: midY + maxH / 2,
+      v: "center",
+      h: "left",
+    },
+    {
+      left: right - sideW,
+      right,
+      top: midY - maxH / 2,
+      bottom: midY + maxH / 2,
+      v: "center",
+      h: "right",
+    },
+  ].filter((c) => c.right - c.left > 260 && c.bottom - c.top > 120);
+
+  const scored = candidates.map((c) => ({
+    area: c,
+    detail: regionDetail(canvas, c.left, c.top, c.right - c.left, c.bottom - c.top),
+  }));
+  const best = scored.reduce((a, b) => (b.detail < a.detail ? b : a));
+  // Se respeta la zona del director de arte salvo que esté claramente ocupada.
+  const preferred = scored.find((s) => `${s.area.v}-${s.area.h}` === wanted);
+  return preferred && preferred.detail <= best.detail * 1.18 ? preferred.area : best.area;
 }
+
 
 /** Genera el JPEG 1080×1350 del post y lo devuelve en base64. */
 export async function renderPostJpegBase64(
