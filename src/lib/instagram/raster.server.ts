@@ -580,3 +580,29 @@ export function detectSeam(canvas: Canvas): Seam | null {
   if (rowStrong) return bestRow;
   return null;
 }
+
+/**
+ * "Densidad visual" (0-1) de una región: gradiente medio. Los rostros, manos y
+ * detalles finos puntúan alto; el espacio negativo puntúa bajo.
+ */
+export function regionDetail(canvas: Canvas, x: number, y: number, w: number, h: number): number {
+  const x0 = Math.max(1, Math.floor(x));
+  const y0 = Math.max(1, Math.floor(y));
+  const x1 = Math.min(canvas.width - 2, Math.ceil(x + w));
+  const y1 = Math.min(canvas.height - 2, Math.ceil(y + h));
+  let sum = 0;
+  let n = 0;
+  for (let yy = y0; yy < y1; yy += 3) {
+    for (let xx = x0; xx < x1; xx += 3) {
+      const i = (yy * canvas.width + xx) * 4;
+      const right = (yy * canvas.width + xx + 2) * 4;
+      const down = ((yy + 2) * canvas.width + xx) * 4;
+      const lum = (p: number) =>
+        0.2126 * canvas.data[p]! + 0.7152 * canvas.data[p + 1]! + 0.0722 * canvas.data[p + 2]!;
+      const c = lum(i);
+      sum += (Math.abs(lum(right) - c) + Math.abs(lum(down) - c)) / 2;
+      n++;
+    }
+  }
+  return n ? Math.min(1, sum / n / 40) : 0.5;
+}
