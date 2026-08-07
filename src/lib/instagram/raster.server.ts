@@ -324,3 +324,259 @@ export function drawScrim(
     }
   }
 }
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Primitivas adicionales: degradados de marca, rectángulos redondeados,
+   polígonos, imágenes enmarcadas y detección de costuras de collage.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/** Degradado vertical de dos colores sobre todo el lienzo. */
+export function fillVerticalGradient(
+  canvas: Canvas,
+  from: [number, number, number],
+  to: [number, number, number],
+): void {
+  for (let y = 0; y < canvas.height; y++) {
+    const t = canvas.height > 1 ? y / (canvas.height - 1) : 0;
+    const rgb: [number, number, number] = [
+      from[0] + (to[0] - from[0]) * t,
+      from[1] + (to[1] - from[1]) * t,
+      from[2] + (to[2] - from[2]) * t,
+    ];
+    const row = y * canvas.width * 4;
+    for (let x = 0; x < canvas.width; x++) {
+      canvas.data[row + x * 4] = rgb[0];
+      canvas.data[row + x * 4 + 1] = rgb[1];
+      canvas.data[row + x * 4 + 2] = rgb[2];
+      canvas.data[row + x * 4 + 3] = 255;
+    }
+  }
+}
+
+/** Cobertura (0-1) de un píxel dentro de un rectángulo de esquinas redondeadas. */
+function roundedCoverage(
+  px: number,
+  py: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): number {
+  const cx = px + 0.5;
+  const cy = py + 0.5;
+  if (cx < x - 1 || cx > x + w + 1 || cy < y - 1 || cy > y + h + 1) return 0;
+  const rr = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+  const nx = Math.min(Math.max(cx, x + rr), x + w - rr);
+  const ny = Math.min(Math.max(cy, y + rr), y + h - rr);
+  const dx = cx - nx;
+  const dy = cy - ny;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  const inside =
+    cx >= x - 0.5 && cx <= x + w + 0.5 && cy >= y - 0.5 && cy <= y + h + 0.5 ? 1 : 0;
+  if (!inside) return 0;
+  if (dist <= rr - 0.5) return 1;
+  if (dist >= rr + 0.5) return dist > rr ? 0 : 1;
+  return Math.max(0, Math.min(1, rr + 0.5 - dist));
+}
+
+export function fillRoundedRect(
+  canvas: Canvas,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  rgb: [number, number, number],
+  alpha = 1,
+): void {
+  const x0 = Math.max(0, Math.floor(x - 1));
+  const y0 = Math.max(0, Math.floor(y - 1));
+  const x1 = Math.min(canvas.width, Math.ceil(x + w + 1));
+  const y1 = Math.min(canvas.height, Math.ceil(y + h + 1));
+  for (let yy = y0; yy < y1; yy++) {
+    for (let xx = x0; xx < x1; xx++) {
+      const c = roundedCoverage(xx, yy, x, y, w, h, radius);
+      if (c > 0.002) blend(canvas, (yy * canvas.width + xx) * 4, rgb, c * alpha);
+    }
+  }
+}
+
+/** Polígono convexo o simple (regla par-impar) con antialiasing sencillo. */
+export function fillPolygon(
+  canvas: Canvas,
+  points: [number, number][],
+  rgb: [number, number, number],
+  alpha = 1,
+): void {
+  if (points.length < 3) return;
+  const ys = points.map((p) => p[1]);
+  const yStart = Math.max(0, Math.floor(Math.min(...ys)));
+  const yEnd = Math.min(canvas.height - 1, Math.ceil(Math.max(...ys)));
+  const sub = 4;
+  const coverage = new Float32Array(canvas.width);
+  for (let py = yStart; py <= yEnd; py++) {
+    coverage.fill(0);
+    for (let s = 0; s < sub; s++) {
+      const sy = py + (s + 0.5) / sub;
+      const xs: number[] = [];
+      for (let i = 0; i < points.length; i++) {
+        const a = points[i]!;
+        const b = points[(i + 1) % points.length]!;
+        if (a[1] === b[1]) continue;
+        const top = Math.min(a[1], b[1]);
+        const bottom = Math.max(a[1], b[1]);
+        if (sy < top || sy >= bottom) continue;
+        xs.push(a[0] + ((sy - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
+      }
+      xs.sort((m, n) => m - n);
+      for (let i = 0; i + 1 < xs.length; i += 2) {
+        const left = Math.max(0, xs[i]!);
+        const right = Math.min(canvas.width, xs[i + 1]!);
+        for (let px = Math.floor(left); px < Math.ceil(right); px++) {
+          const covered = Math.min(px + 1, right) - Math.max(px, left);
+          if (covered > 0) coverage[px] = (coverage[px] ?? 0) + covered / sub;
+        }
+      }
+    }
+    const row = py * canvas.width * 4;
+    for (let px = 0; px < canvas.width; px++) {
+      const c = coverage[px]!;
+      if (c > 0.002) blend(canvas, row + px * 4, rgb, Math.min(1, c) * alpha);
+    }
+  }
+}
+
+/**
+ * Dibuja una imagen dentro de un rectángulo de esquinas redondeadas
+ * (object-fit: cover con punto focal), sin alterar el resto del lienzo.
+ */
+export function drawImageRounded(
+  canvas: Canvas,
+  img: SourceImage,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  focusX = 50,
+  focusY = 45,
+): void {
+  const scale = Math.max(w / img.width, h / img.height);
+  const drawW = img.width * scale;
+  const drawH = img.height * scale;
+  const offX = x + (w - drawW) * (focusX / 100);
+  const offY = y + (h - drawH) * (focusY / 100);
+
+  const x0 = Math.max(0, Math.floor(x - 1));
+  const y0 = Math.max(0, Math.floor(y - 1));
+  const x1 = Math.min(canvas.width, Math.ceil(x + w + 1));
+  const y1 = Math.min(canvas.height, Math.ceil(y + h + 1));
+
+  for (let yy = y0; yy < y1; yy++) {
+    const sy = Math.min(img.height - 1, Math.max(0, (yy - offY) / scale));
+    const sy0 = Math.floor(sy);
+    const sy1 = Math.min(img.height - 1, sy0 + 1);
+    const fy = sy - sy0;
+    for (let xx = x0; xx < x1; xx++) {
+      const cov = roundedCoverage(xx, yy, x, y, w, h, radius);
+      if (cov <= 0.002) continue;
+      const sx = Math.min(img.width - 1, Math.max(0, (xx - offX) / scale));
+      const sx0 = Math.floor(sx);
+      const sx1 = Math.min(img.width - 1, sx0 + 1);
+      const fx = sx - sx0;
+      const i00 = (sy0 * img.width + sx0) * 4;
+      const i10 = (sy0 * img.width + sx1) * 4;
+      const i01 = (sy1 * img.width + sx0) * 4;
+      const i11 = (sy1 * img.width + sx1) * 4;
+      const rgb: [number, number, number] = [0, 0, 0];
+      for (let c = 0; c < 3; c++) {
+        const top = Number(img.data[i00 + c]) * (1 - fx) + Number(img.data[i10 + c]) * fx;
+        const bottom = Number(img.data[i01 + c]) * (1 - fx) + Number(img.data[i11 + c]) * fx;
+        rgb[c] = top * (1 - fy) + bottom * fy;
+      }
+      blend(canvas, (yy * canvas.width + xx) * 4, rgb, cov);
+    }
+  }
+}
+
+export interface Seam {
+  axis: "vertical" | "horizontal";
+  position: number;
+}
+
+/**
+ * Detecta la línea divisoria de un collage/split: una columna o fila con un
+ * salto de color muy alto y sostenido. Devuelve null si la foto es única.
+ */
+export function detectSeam(canvas: Canvas): Seam | null {
+  const { width: w, height: h } = canvas;
+
+  const scoreColumn = (x: number): number => {
+    let sum = 0;
+    let n = 0;
+    for (let y = Math.floor(h * 0.1); y < h * 0.9; y += 4) {
+      const a = (y * w + Math.max(0, x - 4)) * 4;
+      const b = (y * w + Math.min(w - 1, x + 4)) * 4;
+      sum +=
+        (Math.abs(canvas.data[a]! - canvas.data[b]!) +
+          Math.abs(canvas.data[a + 1]! - canvas.data[b + 1]!) +
+          Math.abs(canvas.data[a + 2]! - canvas.data[b + 2]!)) /
+        3;
+      n++;
+    }
+    return n ? sum / n : 0;
+  };
+
+  const scoreRow = (y: number): number => {
+    let sum = 0;
+    let n = 0;
+    for (let x = Math.floor(w * 0.1); x < w * 0.9; x += 4) {
+      const a = (Math.max(0, y - 4) * w + x) * 4;
+      const b = (Math.min(h - 1, y + 4) * w + x) * 4;
+      sum +=
+        (Math.abs(canvas.data[a]! - canvas.data[b]!) +
+          Math.abs(canvas.data[a + 1]! - canvas.data[b + 1]!) +
+          Math.abs(canvas.data[a + 2]! - canvas.data[b + 2]!)) /
+        3;
+      n++;
+    }
+    return n ? sum / n : 0;
+  };
+
+  let best: Seam | null = null;
+  let bestScore = 0;
+  let colBaseline = 0;
+  let colSamples = 0;
+  for (let x = Math.floor(w * 0.25); x < w * 0.75; x += 2) {
+    const s = scoreColumn(x);
+    colBaseline += s;
+    colSamples++;
+    if (s > bestScore) {
+      bestScore = s;
+      best = { axis: "vertical", position: x };
+    }
+  }
+  let rowBaseline = 0;
+  let rowSamples = 0;
+  let bestRowScore = 0;
+  let bestRow: Seam | null = null;
+  for (let y = Math.floor(h * 0.25); y < h * 0.75; y += 2) {
+    const s = scoreRow(y);
+    rowBaseline += s;
+    rowSamples++;
+    if (s > bestRowScore) {
+      bestRowScore = s;
+      bestRow = { axis: "horizontal", position: y };
+    }
+  }
+
+  const colAvg = colSamples ? colBaseline / colSamples : 0;
+  const rowAvg = rowSamples ? rowBaseline / rowSamples : 0;
+  const colStrong = best && bestScore > 55 && bestScore > colAvg * 2.4;
+  const rowStrong = bestRow && bestRowScore > 55 && bestRowScore > rowAvg * 2.4;
+
+  if (colStrong && (!rowStrong || bestScore >= bestRowScore)) return best;
+  if (rowStrong) return bestRow;
+  return null;
+}
