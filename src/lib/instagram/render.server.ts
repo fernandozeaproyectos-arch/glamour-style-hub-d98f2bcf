@@ -361,13 +361,15 @@ export async function renderPostJpegBase64(
 
   const seam = detectSeam(canvas);
   const area = chooseArea(canvas, design, seam);
+  const areaW = area.right - area.left;
+  const areaH = area.bottom - area.top;
   const align = (design.align ?? "left") as "left" | "center" | "right";
   const fallbackInk: InkColor = design.accent === "ink" ? "ink" : "cream";
 
   // Ancho del bloque: nunca más allá de la zona segura ni de la costura.
-  const boxWidth = Math.min(area.width, POST_W * (area.h === "center" ? 0.8 : 0.78));
+  const boxWidth = Math.min(areaW, POST_W * (area.h === "center" ? 0.8 : 0.78));
   // Altura disponible: zona continua limitada al 25% del área del lienzo.
-  const maxHeight = Math.min(area.height, POST_H * MAX_TEXT_AREA);
+  const maxHeight = Math.min(areaH, POST_H * MAX_TEXT_AREA);
 
   // ── Dos niveles como máximo: titular + un subtítulo de una línea. ──────────
   const titleLines = (design.lines ?? []).filter((l) => l.text?.trim());
@@ -428,13 +430,13 @@ export async function renderPostJpegBase64(
       ? area.left
       : area.h === "right"
         ? area.right - boxWidth
-        : area.left + (area.width - boxWidth) / 2;
+        : area.left + (areaW - boxWidth) / 2;
   let boxY =
     area.v === "top"
       ? area.top
       : area.v === "bottom"
         ? area.bottom - totalHeight
-        : area.top + (area.height - totalHeight) / 2;
+        : area.top + (areaH - totalHeight) / 2;
 
   // Validación estricta: ningún carácter fuera del área segura.
   boxX = Math.min(Math.max(boxX, area.left), Math.max(area.left, area.right - boxWidth));
