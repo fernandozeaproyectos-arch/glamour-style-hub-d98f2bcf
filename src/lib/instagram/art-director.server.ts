@@ -117,7 +117,8 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
   const d = (raw ?? {}) as Record<string, unknown>;
   const rawLines = Array.isArray(d.lines) ? d.lines : [];
   const lines = rawLines
-    .slice(0, 5)
+    // Solo dos niveles: el titular no puede pasar de 3 líneas.
+    .slice(0, 3)
     .map((l) => {
       const line = (l ?? {}) as Record<string, unknown>;
       return {
