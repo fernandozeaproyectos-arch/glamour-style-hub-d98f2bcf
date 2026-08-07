@@ -65,7 +65,6 @@ const SCHEMA = `Responde ÚNICAMENTE con un objeto JSON válido (sin markdown, s
 {
   "artDirection": {
     "subject": string, "composition": string, "negativeSpace": string, "focalPoint": string,
-    "subject": string, "composition": string, "negativeSpace": string, "focalPoint": string,
     "lighting": string, "colors": string, "orientation": string,
     "textZoneRationale": string, "cropNotes": string,
     "category": one of [${CATEGORY_LABELS.join(", ")}],
