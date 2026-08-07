@@ -439,6 +439,7 @@ export const publishInstagramPostNow = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { admin } = await import("@/lib/instagram/store.server");
     const { publishImageToInstagram } = await import("@/lib/instagram/publish.server");
+    const { ensureRendered } = await import("@/lib/instagram/pipeline.server");
     const db = await admin();
     const { data: post, error } = await db
       .from("instagram_posts")
@@ -446,10 +447,10 @@ export const publishInstagramPostNow = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
     if (error || !post) throw new Error("Post no encontrado.");
-    if (!post.rendered_image_url) throw new Error("Genera primero el render 1080×1350.");
     const caption = [post.caption, (post.hashtags ?? []).join(" ")].filter(Boolean).join("\n\n");
     try {
-      const mediaId = await publishImageToInstagram(post.rendered_image_url, caption);
+      const imageUrl = await ensureRendered(db, post);
+      const mediaId = await publishImageToInstagram(imageUrl, caption);
       await db
         .from("instagram_posts")
         .update({ status: "publicado", instagram_media_id: mediaId, error_message: null })
