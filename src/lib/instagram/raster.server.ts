@@ -271,3 +271,56 @@ export function hexToRgb(hex: string): [number, number, number] {
     parseInt(full.slice(4, 6), 16) || 0,
   ];
 }
+
+/** Luminancia media (0-1) de una región del lienzo. */
+export function regionLuminance(
+  canvas: Canvas,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): number {
+  const x0 = Math.max(0, Math.floor(x));
+  const y0 = Math.max(0, Math.floor(y));
+  const x1 = Math.min(canvas.width, Math.ceil(x + w));
+  const y1 = Math.min(canvas.height, Math.ceil(y + h));
+  let sum = 0;
+  let n = 0;
+  for (let yy = y0; yy < y1; yy += 3) {
+    for (let xx = x0; xx < x1; xx += 3) {
+      const i = (yy * canvas.width + xx) * 4;
+      sum += (0.2126 * canvas.data[i]! + 0.7152 * canvas.data[i + 1]! + 0.0722 * canvas.data[i + 2]!) / 255;
+      n++;
+    }
+  }
+  return n ? sum / n : 0.5;
+}
+
+/**
+ * Velo suave (bordes difuminados) para garantizar legibilidad del texto
+ * sin alterar la lectura de la fotografía.
+ */
+export function drawScrim(
+  canvas: Canvas,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  rgb: [number, number, number],
+  alpha: number,
+  feather = 140,
+): void {
+  const x0 = Math.max(0, Math.floor(x - feather));
+  const y0 = Math.max(0, Math.floor(y - feather));
+  const x1 = Math.min(canvas.width, Math.ceil(x + w + feather));
+  const y1 = Math.min(canvas.height, Math.ceil(y + h + feather));
+  for (let yy = y0; yy < y1; yy++) {
+    const dy = yy < y ? (y - yy) / feather : yy > y + h ? (yy - (y + h)) / feather : 0;
+    for (let xx = x0; xx < x1; xx++) {
+      const dx = xx < x ? (x - xx) / feather : xx > x + w ? (xx - (x + w)) / feather : 0;
+      const d = Math.min(1, Math.sqrt(dx * dx + dy * dy));
+      const a = alpha * (1 - d) * (1 - d);
+      if (a > 0.004) blend(canvas, (yy * canvas.width + xx) * 4, rgb, a);
+    }
+  }
+}
