@@ -140,9 +140,30 @@ function lineTypography(
   };
 }
 
-function measure(text: string, t: Typography): number {
-  return t.font.getAdvanceWidth(text, t.size, { letterSpacing: t.letterSpacing });
+/**
+ * Recorre el texto glifo a glifo. Se evita `font.getPath`/`getAdvanceWidth`
+ * porque el motor de shaping de opentype.js falla con algunas tablas GSUB.
+ */
+function glyphRun(text: string, t: Typography): { glyphs: opentype.Glyph[]; advances: number[]; width: number } {
+  const scale = t.size / t.font.unitsPerEm;
+  const spacing = t.letterSpacing * t.size;
+  const glyphs = [...text].map((ch) => t.font.charToGlyph(ch));
+  const advances: number[] = [];
+  let width = 0;
+  glyphs.forEach((glyph, i) => {
+    let advance = (glyph.advanceWidth ?? 0) * scale + spacing;
+    const next = glyphs[i + 1];
+    if (next) advance += t.font.getKerningValue(glyph, next) * scale;
+    advances.push(advance);
+    width += advance;
+  });
+  return { glyphs, advances, width: Math.max(0, width - spacing) };
 }
+
+function measure(text: string, t: Typography): number {
+  return glyphRun(text, t).width;
+}
+
 
 /** Divide el texto en líneas que caben en el ancho disponible. */
 function wrap(text: string, t: Typography, maxWidth: number): string[] {
