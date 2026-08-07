@@ -42,6 +42,7 @@ import { Route as ApiPublicIgIdDotjpgRouteImport } from './routes/api/public/ig/
 import { Route as ApiPublicHooksInstagramSchedulerRouteImport } from './routes/api/public/hooks/instagram-scheduler'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
+import { Route as ApiPublicIgStoryIdDotjpgRouteImport } from './routes/api/public/ig/story/$id[.]jpg'
 
 const TalentoRoute = TalentoRouteImport.update({
   id: '/talento',
@@ -217,6 +218,12 @@ const ApiPublicHooksBackfillCoversRoute =
     path: '/api/public/hooks/backfill-covers',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicIgStoryIdDotjpgRoute =
+  ApiPublicIgStoryIdDotjpgRouteImport.update({
+    id: '/api/public/ig/story/$id.jpg',
+    path: '/api/public/ig/story/$id.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -251,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
+  '/api/public/ig/story/$id.jpg': typeof ApiPublicIgStoryIdDotjpgRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -285,6 +293,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
+  '/api/public/ig/story/$id.jpg': typeof ApiPublicIgStoryIdDotjpgRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -321,6 +330,7 @@ export interface FileRoutesById {
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
+  '/api/public/ig/story/$id.jpg': typeof ApiPublicIgStoryIdDotjpgRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -357,6 +367,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/instagram-scheduler'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
+    | '/api/public/ig/story/$id.jpg'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -391,6 +402,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/instagram-scheduler'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
+    | '/api/public/ig/story/$id.jpg'
   id:
     | '__root__'
     | '/'
@@ -426,6 +438,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/instagram-scheduler'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
+    | '/api/public/ig/story/$id.jpg'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -457,6 +470,7 @@ export interface RootRouteChildren {
   ApiPublicHooksInstagramSchedulerRoute: typeof ApiPublicHooksInstagramSchedulerRoute
   ApiPublicIgIdDotjpgRoute: typeof ApiPublicIgIdDotjpgRoute
   ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
+  ApiPublicIgStoryIdDotjpgRoute: typeof ApiPublicIgStoryIdDotjpgRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -692,6 +706,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksBackfillCoversRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ig/story/$id.jpg': {
+      id: '/api/public/ig/story/$id.jpg'
+      path: '/api/public/ig/story/$id.jpg'
+      fullPath: '/api/public/ig/story/$id.jpg'
+      preLoaderRoute: typeof ApiPublicIgStoryIdDotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -753,6 +774,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksInstagramSchedulerRoute: ApiPublicHooksInstagramSchedulerRoute,
   ApiPublicIgIdDotjpgRoute: ApiPublicIgIdDotjpgRoute,
   ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
+  ApiPublicIgStoryIdDotjpgRoute: ApiPublicIgStoryIdDotjpgRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
