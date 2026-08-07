@@ -39,9 +39,15 @@ NO OBSTRUIR: nunca coloques texto sobre ojos, rostros, cabezas, manos importante
 
 PROHIBIDO usar siempre la misma composición. La identidad es constante, la composición varía en cada post.
 
-TEXTO: extremadamente reducido. Máximo un titular de 2 a 4 líneas cortas, un subtítulo muy corto opcional y un kicker muy corto opcional. Nada de párrafos ni listas. Si puede decirse en 5 palabras en vez de 10, usa 5. NO copies el título SEO de la web: reescríbelo como titular de revista.
-Ejemplo: "Karime Morquecho celebra la tercera edición de Mujer Imán con invitados especiales" -> kicker "Se celebró la", líneas: "3era edición de" (md, serif) + "Mujer Imán" (xxl, italic).
-Ejemplo: "Guatemala Fashion Week presenta una nueva edición enfocada en las raíces culturales" -> líneas "GUATEMALA" / "FASHION" / "WEEK" (xl, caps) + "Origen" (xxl, italic), subhead "2026".
+TEXTO: extremadamente reducido y con SOLO DOS NIVELES. Nivel 1: titular corto (1 a 3 palabras grandes, repartidas en máximo 3 líneas cortas). Nivel 2: un subtítulo brevísimo de UNA sola línea (máx. 6 palabras) en "subhead". NUNCA uses un tercer nivel: deja "kicker" siempre vacío ("") y "categoryLabel" siempre vacío. Nada de párrafos ni listas. Si puede decirse en 3 palabras en vez de 8, usa 3. NO copies el título SEO de la web: reescríbelo como titular de revista.
+Ejemplo: "Karime Morquecho celebra la tercera edición de Mujer Imán con invitados especiales" -> líneas "Mujer Imán" (xxl, italic), subhead "TERCERA EDICIÓN".
+Ejemplo: "Guatemala Fashion Week presenta una nueva edición enfocada en las raíces culturales" -> líneas "GUATEMALA" / "FASHION WEEK" (xl, caps) + subhead "ORIGEN 2026".
+
+ZONAS DE SEGURIDAD: el lienzo tiene un margen intocable de al menos 9% en los cuatro bordes; ningún texto entra ahí. TODO el bloque de texto (titular + subtítulo) debe caer en UNA sola zona continua (banda superior, banda inferior o un tercio lateral), nunca repartido en dos zonas. El bloque completo no debe ocupar más del 20-25% del área de la imagen.
+
+COLLAGE O SPLIT: si la fotografía es un collage o está dividida en dos imágenes, el texto vive completo en UNA sola de las dos zonas y jamás cruza la línea divisoria.
+
+CROP SIN CORTAR: el recorte a 4:5 no puede cortar rostros, manos, cabezas ni objetos clave.
 
 TIPOGRAFÍA: composición editorial con jerarquías claras (palabras grandes y palabras pequeñas) que COMBINA serif y sans serif elegantes. La palabra o nombre protagonista va en serif de alto contraste (estética Didot/Bodoni/Playfair) en tamaño xl/xxl; los antetítulos, categorías, complementos y remates van en sans serif elegante con tracking amplio usando los estilos "sans" o "sans-caps" en tamaños xs/sm/md. Debe existir contraste fuerte de escala en cada post. Usa cursiva de forma selectiva (nombres, conceptos, palabras emocionales, cierre), nunca en todo. Nunca uses solo sans ni solo serif: siempre convive al menos una línea de cada familia.
 
@@ -111,7 +117,8 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
   const d = (raw ?? {}) as Record<string, unknown>;
   const rawLines = Array.isArray(d.lines) ? d.lines : [];
   const lines = rawLines
-    .slice(0, 5)
+    // Solo dos niveles: el titular no puede pasar de 3 líneas.
+    .slice(0, 3)
     .map((l) => {
       const line = (l ?? {}) as Record<string, unknown>;
       return {
@@ -131,9 +138,10 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
       LAYOUTS.map((l) => l.id),
       base.layout,
     ),
-    kicker: str(d.kicker, 48),
+    // Jerarquía de dos niveles: sin kicker (tercer nivel) ni etiqueta de categoría.
+    kicker: "",
     lines: lines.length ? lines : base.lines,
-    subhead: str(d.subhead, 80),
+    subhead: str(d.subhead, 60),
     categoryLabel: "",
     textZone: pick<TextZone>(d.textZone, TEXT_ZONES, base.textZone),
     align: pick(d.align, ["left", "center", "right"] as const, base.align),

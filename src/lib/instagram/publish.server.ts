@@ -84,3 +84,32 @@ export async function publishImageToInstagram(imageUrl: string, caption: string)
 export function renderedPublicUrl(postId: string): string {
   return `${SITE_ORIGIN}/api/public/ig/${postId}.jpg`;
 }
+
+/** Publica una Historia (9:16) ya renderizada. Devuelve el id del medio. */
+export async function publishStoryToInstagram(imageUrl: string): Promise<string> {
+  const token = igToken();
+  const accountId = await igAccountId(token);
+  const container = await igPost(
+    `${accountId}/media`,
+    { image_url: imageUrl, media_type: "STORIES" },
+    token,
+  );
+  if (!container.id) throw new Error("Instagram no devolvió un contenedor de historia.");
+
+  for (let i = 0; i < 20; i++) {
+    const status = await igContainerStatus(container.id, token);
+    if (status === "FINISHED") break;
+    if (status === "ERROR" || status === "EXPIRED") {
+      throw new Error(`Instagram no pudo procesar la historia (${status}).`);
+    }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+
+  const published = await igPost(`${accountId}/media_publish`, { creation_id: container.id }, token);
+  if (!published.id) throw new Error("Instagram no devolvió el id de la historia publicada.");
+  return published.id;
+}
+
+export function storyPublicUrl(postId: string): string {
+  return `${SITE_ORIGIN}/api/public/ig/story/${postId}.jpg`;
+}

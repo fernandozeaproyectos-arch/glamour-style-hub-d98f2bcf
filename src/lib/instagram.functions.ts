@@ -439,7 +439,7 @@ export const publishInstagramPostNow = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { admin } = await import("@/lib/instagram/store.server");
     const { publishImageToInstagram } = await import("@/lib/instagram/publish.server");
-    const { ensureRendered } = await import("@/lib/instagram/pipeline.server");
+    const { ensureRendered, publishStoryForPost } = await import("@/lib/instagram/pipeline.server");
     const db = await admin();
     const { data: post, error } = await db
       .from("instagram_posts")
@@ -455,7 +455,9 @@ export const publishInstagramPostNow = createServerFn({ method: "POST" })
         .from("instagram_posts")
         .update({ status: "publicado", instagram_media_id: mediaId, error_message: null })
         .eq("id", post.id);
-      return { ok: true as const, mediaId };
+      // Historia inmediatamente después; si falla no revierte el post del feed.
+      const storyId = await publishStoryForPost(db, post);
+      return { ok: true as const, mediaId, story: Boolean(storyId) };
     } catch (e) {
       const message = e instanceof Error ? e.message : "Error desconocido";
       await db

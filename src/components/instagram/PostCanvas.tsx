@@ -158,14 +158,17 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
             position: "absolute",
             inset: 0,
             display: "flex",
-            padding: design.layout === "F_MINIMAL" ? "96px 88px" : "150px 76px",
+            /* Zona de seguridad: 9% del ancho/alto, nunca entra texto ahí. */
+            padding: `${Math.round(POST_H * 0.09)}px ${Math.round(POST_W * 0.09)}px`,
             ...zoneStyle(design.textZone),
           }}
         >
           <div
             style={{
-              width: TEXT_BLOCK_WIDTH[design.layout] ?? "80%",
-              maxWidth: "88%",
+              width: TEXT_BLOCK_WIDTH[design.layout] ?? "78%",
+              maxWidth: "100%",
+              maxHeight: `${Math.round(POST_H * 0.25)}px`,
+              overflow: "hidden",
               display: "flex",
               flexDirection: "column",
               alignItems:
@@ -177,23 +180,6 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
               gap: 10,
             }}
           >
-            
-
-            {design.kicker && (
-              <div
-                style={{
-                  fontFamily: "'Playfair Display', Georgia, serif",
-                  fontSize: 42,
-                  fontStyle: "italic",
-                  color: resolveColor(design.kickerColor, COLOR_HEX[fallbackInk]),
-                  textAlign: design.align,
-                  width: "100%",
-                }}
-              >
-                {design.kicker}
-              </div>
-            )}
-
             {isCenterLayout && (
               <div
                 style={{
@@ -206,11 +192,12 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
               />
             )}
 
-            {design.lines.map((line, i) => (
+            {design.lines.slice(0, 3).map((line, i) => (
               <Line key={i} line={line} align={design.align} fallback={fallbackInk} />
             ))}
 
-            {design.subhead && (
+            {/* Segundo y último nivel: una sola línea de apoyo. */}
+            {(design.subhead?.trim() || design.kicker?.trim()) && (
               <div
                 style={{
                   marginTop: 18,
@@ -218,6 +205,10 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
                   fontSize: 26,
                   letterSpacing: "0.16em",
                   textTransform: "uppercase",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  maxWidth: "100%",
                   color: resolveColor(
                     design.subheadColor ?? design.accent,
                     COLOR_HEX.gold,
@@ -226,7 +217,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, Props>(function PostCanvas(
                   width: "100%",
                 }}
               >
-                {design.subhead}
+                {design.subhead?.trim() || design.kicker?.trim()}
               </div>
             )}
           </div>

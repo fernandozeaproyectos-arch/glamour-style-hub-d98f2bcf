@@ -55,3 +55,16 @@ export async function storeRendered(db: Admin, postId: string, base64: string): 
   if (error) throw new Error(error.message);
   return path;
 }
+
+/** Sube la historia 1080×1920 renderizada al bucket privado. */
+export async function storeStory(db: Admin, postId: string, base64: string): Promise<string> {
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const path = `stories/${postId}.jpg`;
+  const { error } = await db.storage
+    .from("instagram-posts")
+    .upload(path, bytes, { contentType: "image/jpeg", upsert: true });
+  if (error) throw new Error(error.message);
+  return path;
+}

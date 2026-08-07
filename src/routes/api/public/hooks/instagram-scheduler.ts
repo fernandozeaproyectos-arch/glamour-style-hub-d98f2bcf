@@ -80,7 +80,7 @@ async function fillCalendar(db: Awaited<ReturnType<typeof import("@/lib/instagra
 
 async function run() {
   const { admin } = await import("@/lib/instagram/store.server");
-  const { ensureRendered } = await import("@/lib/instagram/pipeline.server");
+  const { ensureRendered, publishStoryForPost } = await import("@/lib/instagram/pipeline.server");
   const { publishImageToInstagram } = await import("@/lib/instagram/publish.server");
   const { SLOTS, addDays, mxToday, slotInstant } = await import("@/lib/instagram/types");
   const supabaseAdmin = await admin();
@@ -97,7 +97,7 @@ async function run() {
   const nowIso = new Date().toISOString();
   const { data: due } = await supabaseAdmin
     .from("instagram_posts")
-    .select("id, caption, hashtags, rendered_image_url, image_url, design")
+    .select("id, caption, hashtags, rendered_image_url, image_url, design, art_direction, source_title")
     .eq("status", "programado")
     .not("scheduled_at", "is", null)
     .lte("scheduled_at", nowIso)
@@ -105,6 +105,7 @@ async function run() {
     .limit(4);
 
   const published: string[] = [];
+  const stories: string[] = [];
   const failed: { id: string; error: string }[] = [];
 
   for (const post of due ?? []) {
@@ -117,6 +118,9 @@ async function run() {
         .update({ status: "publicado", instagram_media_id: mediaId, error_message: null })
         .eq("id", post.id);
       published.push(post.id);
+      // Historia inmediatamente después: paso independiente, nunca bloquea el feed.
+      const storyId = await publishStoryForPost(supabaseAdmin, post);
+      if (storyId) stories.push(post.id);
     } catch (e) {
       const message = e instanceof Error ? e.message : "Error desconocido";
       failed.push({ id: post.id, error: message });
@@ -153,6 +157,7 @@ async function run() {
     autoPublish,
     created,
     published,
+    stories,
     failed,
     missingSlots: gaps.length,
     gaps: gaps.slice(0, 28),
