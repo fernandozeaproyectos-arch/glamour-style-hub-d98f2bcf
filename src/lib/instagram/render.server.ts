@@ -318,7 +318,19 @@ export async function renderPostJpegBase64(
         ? POST_H - padY - totalHeight
         : (POST_H - totalHeight) / 2;
 
+  // Legibilidad: si el texto y la fotografía tienen luminancias parecidas,
+  // se añade un velo suave (sin tocar la foto fuera del área tipográfica).
+  const primary = blocks.find((b) => b.kind === "text")?.typo?.color ?? COLOR_HEX.cream;
+  const [pr, pg, pb] = hexToRgb(primary);
+  const textLum = (0.2126 * pr + 0.7152 * pg + 0.0722 * pb) / 255;
+  const bgLum = regionLuminance(canvas, boxX, boxY, boxWidth, totalHeight);
+  if (Math.abs(textLum - bgLum) < 0.42) {
+    const scrim: [number, number, number] = textLum > 0.5 ? [10, 9, 8] : [246, 239, 227];
+    drawScrim(canvas, boxX, boxY, boxWidth, totalHeight, scrim, 0.52);
+  }
+
   let cursorY = boxY;
+
   blocks.forEach((block, i) => {
     cursorY += (i ? gap : 0) + (block.marginTop ?? 0);
     if (block.kind === "rule") {
