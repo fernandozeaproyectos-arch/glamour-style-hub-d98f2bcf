@@ -24,6 +24,8 @@ import {
   fillPath,
   fillRect,
   hexToRgb,
+  regionLuminance,
+  drawScrim,
   type Canvas,
   type SourceImage,
 } from "./raster.server";
