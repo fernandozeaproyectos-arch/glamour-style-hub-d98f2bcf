@@ -37,6 +37,7 @@ import {
   type Canvas,
   type SourceImage,
 } from "./raster.server";
+import { computeSubjectCrop, facesAreSafe } from "./subject-crop";
 
 const SIZE_PX: Record<LineSize, number> = { xs: 32, sm: 48, md: 76, lg: 116, xl: 158, xxl: 216 };
 
