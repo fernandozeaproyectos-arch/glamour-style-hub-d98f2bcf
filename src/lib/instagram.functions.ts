@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/news-utils";
 import type { Database, Json } from "@/integrations/supabase/types";
+import type { DesignSpec } from "@/lib/instagram/types";
 import { LAYOUTS, SLOTS, STATUSES, TEXT_ZONES, INK_COLORS, LINE_SIZES, LINE_STYLES } from "@/lib/instagram/types";
 
 type PostUpdate = Database["public"]["Tables"]["instagram_posts"]["Update"];
@@ -218,8 +219,15 @@ export const regenerateInstagramPost = createServerFn({ method: "POST" })
       userNotes: data.notes,
     });
 
+    // El encuadre por sujeto se conserva siempre: la regeneración solo cambia
+    // tipografía/composición, nunca el recorte validado de la persona.
+    const prevCrop = (post.design as { crop?: DesignSpec["crop"] } | null)?.crop;
+    const design: DesignSpec = prevCrop?.subject
+      ? { ...(result.design as DesignSpec), crop: prevCrop }
+      : (result.design as DesignSpec);
+
     const patch: PostUpdate = {
-      design: result.design as unknown as Json,
+      design: design as unknown as Json,
       art_direction: result.artDirection as unknown as Json,
       rendered_image_url: null,
     };
