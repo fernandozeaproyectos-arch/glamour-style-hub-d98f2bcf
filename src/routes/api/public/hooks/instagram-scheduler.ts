@@ -10,7 +10,7 @@ import { createFileRoute } from "@tanstack/react-router";
 async function fillCalendar(db: Awaited<ReturnType<typeof import("@/lib/instagram/store.server").admin>>) {
   const { nextFreeSlot, stripTags } = await import("@/lib/instagram/store.server");
   const { slotInstant } = await import("@/lib/instagram/types");
-  const { directArt } = await import("@/lib/instagram/art-director.server");
+  const { composePostForArticle } = await import("@/lib/instagram/compose.server");
 
   const created: string[] = [];
 
@@ -27,7 +27,7 @@ async function fillCalendar(db: Awaited<ReturnType<typeof import("@/lib/instagra
 
   const { data: articles } = await db
     .from("articles")
-    .select("id, slug, title, excerpt, content, category_slug, cover_image_url")
+    .select("id, slug, title, excerpt, content, category_slug, cover_image_url, source_url")
     .eq("is_published", true)
     .not("cover_image_url", "is", null)
     .order("published_at", { ascending: false })
@@ -41,13 +41,14 @@ async function fillCalendar(db: Awaited<ReturnType<typeof import("@/lib/instagra
     if (!free) break;
 
     try {
-      const result = await directArt({
-        imageUrl: article.cover_image_url,
+      const result = await composePostForArticle({
         title: article.title,
         excerpt: article.excerpt ?? "",
         bodyPlain: stripTags(article.content ?? ""),
         categorySlug: article.category_slug ?? "",
-        mode: "full",
+        coverImageUrl: article.cover_image_url,
+        contentHtml: article.content,
+        sourceUrl: article.source_url,
       });
       const { data: inserted, error } = await db
         .from("instagram_posts")
@@ -55,7 +56,7 @@ async function fillCalendar(db: Awaited<ReturnType<typeof import("@/lib/instagra
           article_id: article.id,
           article_slug: article.slug,
           source_title: article.title,
-          image_url: article.cover_image_url,
+          image_url: result.imageUrl,
           art_direction: result.artDirection as never,
           design: result.design as never,
           caption: result.caption,
