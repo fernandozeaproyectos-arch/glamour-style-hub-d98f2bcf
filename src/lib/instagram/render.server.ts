@@ -37,6 +37,7 @@ import {
   type Canvas,
   type SourceImage,
 } from "./raster.server";
+import { computeSubjectCrop, facesAreSafe } from "./subject-crop";
 
 const SIZE_PX: Record<LineSize, number> = { xs: 32, sm: 48, md: 76, lg: 116, xl: 158, xxl: 216 };
 
@@ -356,7 +357,45 @@ export async function renderPostJpegBase64(
   const [photo, fonts] = await Promise.all([loadPhoto(imageUrl), loadFonts()]);
 
   const canvas = createCanvas(POST_W, POST_H, hexToRgb(COLOR_HEX.ink));
-  drawCover(canvas, photo, design.crop?.focusX ?? 50, design.crop?.focusY ?? 40, design.crop?.zoom ?? 1);
+  // Recorte con detección de sujeto: si el post trae el sujeto detectado, el
+  // encuadre se recalcula para centrar rostro y torso, dejar aire alrededor y
+  // garantizar que ningún rostro quede cortado por el borde del lienzo.
+  let crop = {
+    focusX: design.crop?.focusX ?? 50,
+    focusY: design.crop?.focusY ?? 40,
+    zoom: design.crop?.zoom ?? 1,
+  };
+  const subject = design.crop?.subject;
+  if (subject?.box) {
+    const faces = subject.faces ?? [];
+    crop = computeSubjectCrop({
+      imgW: photo.width,
+      imgH: photo.height,
+      canvasW: POST_W,
+      canvasH: POST_H,
+      subject: { box: subject.box, faces },
+    });
+    if (
+      !facesAreSafe({
+        imgW: photo.width,
+        imgH: photo.height,
+        canvasW: POST_W,
+        canvasH: POST_H,
+        crop,
+        faces,
+      })
+    ) {
+      crop = computeSubjectCrop({
+        imgW: photo.width,
+        imgH: photo.height,
+        canvasW: POST_W,
+        canvasH: POST_H,
+        subject: { box: subject.box, faces },
+        maxZoom: 1,
+      });
+    }
+  }
+  drawCover(canvas, photo, crop.focusX, crop.focusY, crop.zoom);
   drawOverlay(canvas, design.overlay ?? "none");
 
   const seam = detectSeam(canvas);

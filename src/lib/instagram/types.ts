@@ -142,7 +142,20 @@ export interface DesignSpec {
       | "bottom-right";
     showTagline: boolean;
   };
-  crop: { focusX: number; focusY: number; zoom: number };
+  crop: {
+    focusX: number;
+    focusY: number;
+    zoom: number;
+    /**
+     * Sujeto detectado en la fotografía (cajas normalizadas 0-1). Cuando
+     * existe, el render recalcula el encuadre centrado en rostro y torso,
+     * con aire, y valida que ningún rostro quede cortado.
+     */
+    subject?: {
+      box: { x: number; y: number; w: number; h: number };
+      faces?: { x: number; y: number; w: number; h: number }[];
+    };
+  };
   image: { brightness: number; contrast: number; saturation: number };
 }
 
