@@ -33,9 +33,10 @@ const TEXT_BLOCK_WIDTH: Record<string, string> = {
 };
 
 function zoneStyle(zone: string): React.CSSProperties {
-  const [v, h] = zone.split("-");
+  // Regla fija de marca: el titular siempre se ancla abajo, nunca sobre rostros.
+  const h = zone.split("-")[1];
   return {
-    justifyContent: v === "top" ? "flex-start" : v === "bottom" ? "flex-end" : "center",
+    justifyContent: "flex-end",
     alignItems: h === "left" ? "flex-start" : h === "right" ? "flex-end" : "center",
   };
 }
