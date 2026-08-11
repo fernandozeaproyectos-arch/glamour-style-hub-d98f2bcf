@@ -310,32 +310,15 @@ function chooseArea(
   }
 
   const maxH = Math.min(bottom - top, POST_H * MAX_TEXT_AREA);
-  const fullW = right - left;
-  const sideW = Math.min(fullW * 0.52, POST_W * 0.44);
-  const midY = (top + bottom) / 2;
 
-  const [vRaw, hRaw] = (design.textZone ?? "bottom-left").split("-");
-  const wanted = `${vRaw ?? "bottom"}-${hRaw ?? "left"}`;
+  const [, hRaw] = (design.textZone ?? "bottom-left").split("-");
+  // Regla fija: el bloque de texto vive siempre en la franja inferior.
+  const wanted = `bottom-${hRaw ?? "left"}`;
 
   const candidates: Area[] = ([
-    { left, right, top, bottom: top + maxH, v: "top", h: (hRaw as Area["h"]) ?? "left" },
-    { left, right, top: bottom - maxH, bottom, v: "bottom", h: (hRaw as Area["h"]) ?? "left" },
-    {
-      left,
-      right: left + sideW,
-      top: midY - maxH / 2,
-      bottom: midY + maxH / 2,
-      v: "center",
-      h: "left",
-    },
-    {
-      left: right - sideW,
-      right,
-      top: midY - maxH / 2,
-      bottom: midY + maxH / 2,
-      v: "center",
-      h: "right",
-    },
+    { left, right, top: bottom - maxH, bottom, v: "bottom", h: "left" },
+    { left, right, top: bottom - maxH, bottom, v: "bottom", h: "center" },
+    { left, right, top: bottom - maxH, bottom, v: "bottom", h: "right" },
   ] as Area[]).filter((c) => c.right - c.left > 260 && c.bottom - c.top > 120);
 
   const scored = candidates.map((c) => ({

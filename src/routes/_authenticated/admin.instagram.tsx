@@ -523,7 +523,7 @@ function PostEditor({ post, onChanged }: { post: InstagramPostRow; onChanged: ()
             <Select value={design.textZone} onValueChange={(v) => setDesign((d) => ({ ...d, textZone: v as DesignSpec["textZone"] }))}>
               <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {TEXT_ZONES.map((z) => <SelectItem key={z} value={z}>{z}</SelectItem>)}
+                {TEXT_ZONES.filter((z) => z.startsWith("bottom")).map((z) => <SelectItem key={z} value={z}>{z}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

@@ -76,7 +76,7 @@ const SCHEMA = `Responde ÚNICAMENTE con un objeto JSON válido (sin markdown, s
     "lines": [{ "text": string, "size": one of [${LINE_SIZES.join(", ")}], "style": one of [${LINE_STYLES.join(", ")}], "color": one of [${INK_COLORS.join(", ")}] }],
     "subhead": string (opcional, muy corto o ""),
     "categoryLabel": string (opcional),
-    "textZone": one of [${TEXT_ZONES.join(", ")}],
+    "textZone": SIEMPRE una zona inferior: "bottom-left" | "bottom-center" | "bottom-right" (obligatorio, el texto nunca va arriba ni al centro para no tapar rostros),
     "align": "left" | "center" | "right",
     "accent": one of [${INK_COLORS.join(", ")}],
     "overlay": "none" | "subtle-bottom" | "subtle-top" | "subtle-left" | "subtle-right" | "subtle-vignette",
@@ -143,7 +143,13 @@ function sanitizeDesign(raw: unknown, base: DesignSpec): DesignSpec {
     lines: lines.length ? lines : base.lines,
     subhead: str(d.subhead, 60),
     categoryLabel: "",
-    textZone: pick<TextZone>(d.textZone, TEXT_ZONES, base.textZone),
+    // Regla fija de marca: el texto SIEMPRE va en la franja inferior para no
+    // tapar rostros. Solo se respeta la alineación horizontal sugerida.
+    textZone: (() => {
+      const z = pick<TextZone>(d.textZone, TEXT_ZONES, base.textZone);
+      const h = z.split("-")[1] ?? (z === "center" ? "center" : "left");
+      return `bottom-${h}` as TextZone;
+    })(),
     align: pick(d.align, ["left", "center", "right"] as const, base.align),
     accent: pick<InkColor>(d.accent, INK_COLORS, "gold"),
     overlay: pick(
