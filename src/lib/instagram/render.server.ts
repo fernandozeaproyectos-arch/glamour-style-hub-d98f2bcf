@@ -311,8 +311,6 @@ function chooseArea(
 
   const maxH = Math.min(bottom - top, POST_H * MAX_TEXT_AREA);
   const fullW = right - left;
-  const sideW = Math.min(fullW * 0.52, POST_W * 0.44);
-  const midY = (top + bottom) / 2;
 
   const [, hRaw] = (design.textZone ?? "bottom-left").split("-");
   // Regla fija: el bloque de texto vive siempre en la franja inferior.
