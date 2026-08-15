@@ -4,8 +4,7 @@ import {
   currentEditionPublishDate,
   defaultEditionTitle,
   editionSlug,
-  formatPublishDate,
-  getEditionDateRange,
+    getEditionDateRange,
 } from "@/lib/magazine";
 
 type LogInput = {
@@ -75,9 +74,9 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
 
           // Notas disponibles en el periodo.
           const { count, error: countError } = await supabaseAdmin
-            .from("news_articles")
+            .from("articles")
             .select("id", { count: "exact", head: true })
-            .eq("status", "published")
+            .eq("is_published", true)
             .gte("published_at", `${range.start}T00:00:00.000Z`)
             .lte("published_at", `${range.end}T23:59:59.999Z`);
           if (countError) throw new Error(countError.message);
