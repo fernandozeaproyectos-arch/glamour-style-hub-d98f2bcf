@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getEditionBySlug } from "@/lib/magazine.functions";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import { listPublishedEditions } from "@/lib/magazine.functions";
 import { formatPublishDate, formatRangeLabel, type MagazineEdition } from "@/lib/magazine";
 import { BookOpen, ArrowUpRight, Download, Loader2 } from "lucide-react";
@@ -80,9 +80,9 @@ export const Route = createFileRoute("/revista/")({
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-paper">
-      <Header />
+      <SiteHeader />
       <main className="flex-1 container-page py-14">{children}</main>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

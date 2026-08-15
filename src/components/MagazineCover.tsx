@@ -1,4 +1,4 @@
-import logoWhite from "@/assets/logo-white.webp.asset.json";
+import logoBrand from "@/assets/brand/logo-rect.png.asset.json";
 import { categories } from "@/data/news";
 import { formatRangeLabel, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
@@ -39,7 +39,7 @@ export function MagazineCover({
       {/* Cabecera: logotipo superior centrado */}
       <header className="absolute inset-x-0 top-0 z-10 flex flex-col items-center pt-[5%]">
         <img
-          src={logoWhite.url}
+          src={logoBrand.url}
           alt="Sinergia Empresarial"
           className="h-[8%] max-h-14 w-auto object-contain"
           style={{ filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.45))" }}

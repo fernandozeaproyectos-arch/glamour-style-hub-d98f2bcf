@@ -3,7 +3,7 @@ import HTMLFlipBookRaw from "react-pageflip";
 
 const HTMLFlipBook = HTMLFlipBookRaw as unknown as React.ComponentType<any>;
 import { Link } from "@tanstack/react-router";
-import logoWhite from "@/assets/logo-white.webp.asset.json";
+import logoBrand from "@/assets/brand/logo-rect.png.asset.json";
 import { categories } from "@/data/news";
 import { formatRangeLabel, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import { type MagazineAd } from "@/lib/magazine-ads";
@@ -284,7 +284,7 @@ function ArticleBlock({ block, solo = false }: { block: Extract<FlowBlock, { kin
         </div>
         {block.last && (
           <Link
-            to="/noticia/$slug"
+            to="/articulo/$slug"
             params={{ slug: article.slug }}
             className="mt-2 inline-flex items-center gap-1 text-[0.62rem] font-semibold text-brand-deep hover:underline"
           >
@@ -301,7 +301,7 @@ function BackPage() {
     <div className="h-full w-full bg-[#0a1020] text-white p-10 flex flex-col justify-between">
       <div className="absolute inset-0 opacity-[0.06] [background-image:repeating-linear-gradient(90deg,transparent_0_7px,#fff_7px_8px)]" />
       <div className="relative flex flex-col items-center pt-6">
-        <img src={logoWhite.url} alt="Sinergia Empresarial" className="h-12 w-auto object-contain" />
+        <img src={logoBrand.url} alt="Sinergia Empresarial" className="h-12 w-auto object-contain" />
         <p className="mt-4 font-mono text-[0.5rem] uppercase tracking-[0.34em] text-brand">
           Sinergia Empresarial en Acción
         </p>

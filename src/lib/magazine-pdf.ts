@@ -4,7 +4,7 @@ import { formatRangeLabel, formatPublishDate, type MagazineArticle, type Magazin
 import { type MagazineAd } from "@/lib/magazine-ads";
 import { buildFlow, type FlowBlock, type Metrics } from "@/lib/magazine-layout";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
-import logoWhiteAsset from "@/assets/logo-white.webp.asset.json";
+import logoBrandAsset from "@/assets/brand/logo-rect.png.asset.json";
 
 const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
 
@@ -288,7 +288,7 @@ export async function downloadEditionPdf(
   }
 
   // Cabecera: logotipo real de la marca, centrado y proporcional
-  const logo = await loadPng(logoWhiteAsset.url);
+  const logo = await loadPng(logoBrandAsset.url);
   if (logo) {
     const ratio = logo.w / logo.h;
     let lh = MASTHEAD_H;

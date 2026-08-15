@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import { getEditionBySlug } from "@/lib/magazine.functions";
 import { formatRangeLabel, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import type { MagazineAd } from "@/lib/magazine-ads";
@@ -81,9 +81,9 @@ export const Route = createFileRoute("/revista/$slug")({
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-paper">
-      <Header />
+      <SiteHeader />
       <main className="flex-1">{children}</main>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }
