@@ -138,6 +138,8 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
                 range_start: range.start,
                 range_end: range.end,
                 cover_image_url: coverImage,
+                cover_headline: coverHeadlineText,
+
                 status: "published",
               })
               .select("id")
