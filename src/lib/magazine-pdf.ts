@@ -449,11 +449,13 @@ export async function downloadEditionPdf(
   const COL_W = (CW - COL_GAP) / 2;
   const IMG_MM = 84;
 
-  const wrap = (t: string, w: number, size: number, style: "normal" | "bold" = "normal") => {
-    doc.setFont("helvetica", style);
+  const wrap = (t: string, w: number, size: number, style: "normal" | "bold" = "normal", family: "helvetica" | "times" = "helvetica") => {
+    doc.setFont(family, style);
     doc.setFontSize(size);
     return doc.splitTextToSize(t, w) as string[];
   };
+  /** Medida del cuerpo editorial: siempre en serif (times), coherente con el dibujado. */
+  const wrapBody = (t: string, w: number, size: number) => wrap(t, w, size, "normal", "times");
 
   const titleOf = (a: MagazineArticle, lead: boolean) => {
     const len = a.title.length;
@@ -475,7 +477,7 @@ export async function downloadEditionPdf(
     contHeadH: 13 / U,
     lineH: (c) => (c === 2 ? LEAD / 2 : LEAD) / U,
     paraH: (text, c) => {
-      const lines = wrap(text, c === 2 ? COL_W : CW, BODY_SIZE).length;
+      const lines = wrapBody(text, c === 2 ? COL_W : CW, BODY_SIZE).length;
       // +3 % de holgura: preferimos sobreestimar antes que desbordar la caja.
       const mm = (lines * LEAD + PARA_GAP) * 1.03;
       return (c === 2 ? mm / 2 : mm) / U;
@@ -641,7 +643,7 @@ export async function downloadEditionPdf(
     const colW = b.columns === 2 ? COL_W : CW;
     const lines: L[] = [];
     b.paragraphs.forEach((p, pi) => {
-      wrap(p, colW, BODY_SIZE).forEach((text, li) =>
+      wrapBody(p, colW, BODY_SIZE).forEach((text, li) =>
         lines.push({ text, gap: li === 0 && pi > 0 ? PARA_GAP : 0 }),
       );
     });
@@ -680,7 +682,7 @@ export async function downloadEditionPdf(
     const lead = LEAD * factor;
 
 
-    doc.setFont("helvetica", "normal");
+    doc.setFont("times", "normal");
     doc.setFontSize(BODY_SIZE * (factor < 1 ? 0.98 : 1));
     doc.setTextColor(...BODY);
     let maxY = y;
