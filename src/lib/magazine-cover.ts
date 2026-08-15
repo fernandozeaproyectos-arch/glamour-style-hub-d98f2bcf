@@ -107,17 +107,26 @@ function coverScore(a: MagazineArticle): number {
   const tierBonus =
     a.tier === "principal" ? 26 : a.tier === "destacada" ? 16 : a.tier === "secundaria" ? 6 : 0;
   const depth = Math.min(a.body.join(" ").length / 400, 14);
-  return imageQuality(a.image) + headlineStrength(a.title) + tierBonus + depth;
+  return (
+    imageQuality(a.image) +
+    headlineStrength(a.title) +
+    tierBonus +
+    depth +
+    personProminence(a.title)
+  );
 }
 
 /** Recorta el titular de portada sin partir palabras ni dejar signos sueltos. */
 export function coverHeadline(title: string, max = 62): string {
   const clean = title.replace(/\s*[|–-]\s*[^|–-]{0,24}$/, "").trim();
   if (clean.length <= max) return clean;
-  // En portada preferimos la frase corta antes de los dos puntos:
-  // "Un dúo icónico: la reina Letizia…" → "Un dúo icónico".
+  // Preferimos la frase corta antes de los dos puntos, salvo que ahí se pierda
+  // el nombre de la figura pública protagonista.
   const colon = clean.indexOf(":");
-  if (colon >= 12 && colon <= max) return clean.slice(0, colon).trim();
+  if (colon >= 12 && colon <= max) {
+    const pre = clean.slice(0, colon).trim();
+    if (personProminence(pre) >= personProminence(clean) - 8) return pre;
+  }
   const cut = clean.slice(0, max);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
@@ -138,8 +147,12 @@ export function proposeCover(
     .sort((x, y) => y.score - x.score);
 
   const withImage = ranked.filter((r) => r.a.image);
-  const pool = withImage.length ? withImage : ranked;
+  // Regla de portada: siempre una figura pública reconocible como protagonista.
+  // Solo si no existe ninguna nota así se recurre al resto del material.
+  const withPerson = withImage.filter((r) => isPersonStory(r.a.title));
+  const pool = withPerson.length ? withPerson : withImage.length ? withImage : ranked;
   const pick = pool[variant % pool.length];
+
 
   const seen = new Set([pick.a.slug]);
   const coverlines: MagazineArticle[] = [];
