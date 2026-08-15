@@ -264,16 +264,16 @@ export async function downloadEditionPdf(
 ) {
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
   doc.setProperties?.({
-    title: `${edition.title} — Sinergia Empresarial`,
+    title: `${edition.title} — Glamour & Estilo`,
     subject: edition.cover_theme ?? edition.title,
-    author: "Sinergia Empresarial en Acción",
-    creator: "sinergiaempresarial.mx",
+    author: "Glamour & Estilo",
+    creator: "glamouryestilo.com",
   });
 
   const rangeLabel = formatRangeLabel(edition.range_start, edition.range_end);
 
   /* ============ 1. PORTADA (estilo revista internacional) ============ */
-  verticalGradient(doc, 0, 0, W, H, [18, 28, 62], [6, 10, 22]);
+  verticalGradient(doc, 0, 0, W, H, [22, 20, 17], [6, 5, 4]);
   const proposal = proposeCover(articles);
   const coverSrc = edition.cover_image_url || proposal?.hero.image || null;
   const cover = coverSrc ? await loadImage(coverSrc) : null;
@@ -308,10 +308,16 @@ export async function downloadEditionPdf(
     }
     doc.addImage(logo.data, "PNG", (W - lw) / 2, MASTHEAD_TOP, lw, lh, undefined, "FAST");
   } else {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(40);
+    doc.setFont("times", "bold");
+    doc.setFontSize(34);
     doc.setTextColor(255, 255, 255);
-    doc.text("SINERGIA EMPRESARIAL", W / 2, MASTHEAD_TOP + 22, { align: "center" });
+    // Versalitas espaciadas a mano (sin fuente condensada disponible en jsPDF).
+    const masthead = "GLAMOUR  &  ESTILO";
+    let mcx = W / 2 - masthead.split("").reduce((a, ch) => a + doc.getTextWidth(ch) + 1.4, 0) / 2;
+    for (const ch of masthead) {
+      doc.text(ch, mcx, MASTHEAD_TOP + 22);
+      mcx += doc.getTextWidth(ch) + 1.4;
+    }
   }
 
   // Línea de cabecera bajo el logotipo (sobria: solo edición y fechas)
@@ -399,7 +405,7 @@ export async function downloadEditionPdf(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.6);
   doc.setTextColor(255, 255, 255);
-  doc.text("SINERGIAEMPRESARIAL.MX", M, FOOT_RULE_Y + 8);
+  doc.text("GLAMOURYESTILO.COM", M, FOOT_RULE_Y + 8);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(190, 199, 216);
   doc.text(formatPublishDate(edition.publish_date), W - M, FOOT_RULE_Y + 8, {
@@ -504,7 +510,7 @@ export async function downloadEditionPdf(
     doc.addPage();
     doc.setFillColor(...IVORY);
     doc.rect(0, 0, W, H, "F");
-    verticalGradient(doc, 0, 0, W, 44, [16, 26, 58], [26, 45, 110]);
+    verticalGradient(doc, 0, 0, W, 44, [20, 18, 15], [9, 9, 9]);
     doc.setFillColor(...GOLD);
     doc.rect(0, 44, W, 0.9, "F");
 
@@ -552,18 +558,17 @@ export async function downloadEditionPdf(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
     doc.setTextColor(...GREY);
-    doc.text("sinergiaempresarial.mx", M, H - 12);
+    doc.text("glamouryestilo.com", M, H - 12);
     doc.text(String(2 + pi), W - M, H - 12, { align: "right" });
   });
 
   /* ============ 3. INTERIORES (misma composición que el flipbook) ============ */
 
   const AD_PALETTE: Record<string, { from: RGB; to: RGB; accent: RGB }> = {
-    ink: { from: [16, 26, 58], to: [7, 11, 24], accent: GOLD },
-    gold: { from: [30, 26, 16], to: [12, 10, 7], accent: GOLD },
-    sport: { from: [10, 32, 24], to: [5, 15, 11], accent: [95, 214, 164] },
-    glam: { from: [36, 18, 28], to: [16, 8, 13], accent: [232, 169, 196] },
-    paper: { from: [244, 241, 234], to: [232, 228, 218], accent: DEEP },
+    ink: { from: [20, 18, 15], to: [7, 6, 5], accent: GOLD },
+    gold: { from: [46, 36, 18], to: [16, 12, 6], accent: GOLD },
+    glam: { from: [38, 20, 26], to: [16, 8, 11], accent: [214, 178, 190] },
+    paper: { from: [244, 240, 231], to: [233, 226, 210], accent: DEEP },
   };
 
   const drawTail = (a: MagazineArticle, y: number) => {
@@ -571,10 +576,10 @@ export async function downloadEditionPdf(
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.6);
     doc.setTextColor(...DEEP);
-    const label = "Leer la nota completa en sinergiaempresarial.mx";
+    const label = "Leer la nota completa en glamouryestilo.com";
     doc.text(label, M, y + 6.4);
     doc.link(M, y + 2.4, doc.getTextWidth(label), 6, {
-      url: `https://sinergiaempresarial.mx/noticia/${a.slug}`,
+      url: `https://glamouryestilo.com/noticia/${a.slug}`,
     });
   };
 
@@ -806,7 +811,7 @@ export async function downloadEditionPdf(
       doc.text(b.source.toUpperCase(), M + 10, ty + th + 5);
       return;
     }
-    verticalGradient(doc, M, top, CW, band, [16, 26, 58], [7, 11, 24]);
+    verticalGradient(doc, M, top, CW, band, [26, 22, 17], [9, 9, 9]);
     eyebrow(doc, `El dato · ${catName(b.source)}`, M + 10, top + 11, GOLD, 6.6);
     const size = band > 40 ? 13 : 10.5;
     const lines = wrap(b.text, CW - 22, size, "normal");
@@ -824,7 +829,7 @@ export async function downloadEditionPdf(
     doc.setFont("helvetica", "bold");
     doc.setFontSize(6.6);
     doc.setTextColor(...DEEP);
-    doc.text("SINERGIA EMPRESARIAL", M, H - 10);
+    doc.text("GLAMOUR & ESTILO", M, H - 10);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...GREY);
     doc.text(`Edición ${edition.edition_number} · ${section}`, W / 2, H - 10, { align: "center" });
@@ -873,45 +878,55 @@ export async function downloadEditionPdf(
 
 
 
-  /* ============ 4. CONTRAPORTADA ============ */
+  /* ============ 4. CONTRAPORTADA: página de casa de la revista ============ */
   doc.addPage();
-  verticalGradient(doc, 0, 0, W, H, [26, 45, 110], [7, 11, 24]);
+  verticalGradient(doc, 0, 0, W, H, [18, 16, 13], [6, 5, 4]);
   doc.setFillColor(...GOLD);
-  doc.rect(0, 0, W, 2, "F");
+  doc.rect(0, 0, W, 1.4, "F");
+  doc.rect(0, H - 1.4, W, 1.4, "F");
 
   const cy = H / 2 - 26;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(19);
-  doc.setTextColor(255, 255, 255);
-  doc.text("Sinergia Empresarial", W / 2, cy, { align: "center" });
-  doc.setFontSize(19);
-  doc.setTextColor(...GOLD);
-  doc.text("en Acción", W / 2, cy + 10, { align: "center" });
 
-  rule(doc, W / 2 - 12, cy + 20, 24, [255, 255, 255], 0.8);
+  // Cabecera tipográfica en versalitas espaciadas, coherente con la portada.
+  doc.setFont("times", "bold");
+  doc.setFontSize(24);
+  doc.setTextColor(255, 255, 255);
+  const backTitle = "GLAMOUR  &  ESTILO";
+  let bcx = W / 2 - backTitle.split("").reduce((a, ch) => a + doc.getTextWidth(ch) + 1.6, 0) / 2;
+  for (const ch of backTitle) {
+    doc.text(ch, bcx, cy);
+    bcx += doc.getTextWidth(ch) + 1.6;
+  }
+
+  rule(doc, W / 2 - 12, cy + 12, 24, GOLD, 0.7);
+
+  doc.setFont("times", "italic");
+  doc.setFontSize(12.5);
+  doc.setTextColor(...GOLD);
+  doc.text("Moda, belleza y estilo de vida, contados con criterio.", W / 2, cy + 24, { align: "center" });
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
-  doc.setTextColor(212, 220, 235);
+  doc.setFontSize(10);
+  doc.setTextColor(214, 208, 196);
   doc.text(
     doc.splitTextToSize(
-      "Noticias, análisis y entrevistas del ecosistema empresarial de México y el mundo. Una edición quincenal para quienes toman decisiones.",
-      CW - 20,
+      "Pasarelas, certámenes y las protagonistas del glamour latinoamericano, en una edición quincenal pensada para leerse despacio.",
+      CW - 30,
     ) as string[],
     W / 2,
-    cy + 34,
-    { align: "center", lineHeightFactor: 1.5 },
+    cy + 36,
+    { align: "center", lineHeightFactor: 1.55 },
   );
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.4);
+  doc.setFontSize(8.6);
   doc.setTextColor(255, 255, 255);
-  doc.text("SINERGIAEMPRESARIAL.MX", W / 2, H - 42, { align: "center" });
+  doc.text("GLAMOURYESTILO.COM", W / 2, H - 42, { align: "center" });
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.4);
-  doc.setTextColor(160, 172, 194);
+  doc.setFontSize(7.2);
+  doc.setTextColor(...GREY);
   doc.text(
-    `Edición ${edition.edition_number} · ${rangeLabel}  ·  © ${new Date().getFullYear()} Sinergia Empresarial`,
+    `Edición ${edition.edition_number} · ${rangeLabel}  ·  © ${new Date().getFullYear()} Glamour & Estilo`,
     W / 2,
     H - 34,
     { align: "center" },
