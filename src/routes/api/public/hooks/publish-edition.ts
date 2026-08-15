@@ -128,13 +128,13 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
             if (insertError) throw new Error(insertError.message);
             editionId = created.id;
           } else {
-
             const { error: updateError } = await supabaseAdmin
               .from("magazine_editions")
-              .update({ status: "published" })
+              .update({ status: "published", cover_image_url: coverImage })
               .eq("id", editionId);
             if (updateError) throw new Error(updateError.message);
           }
+
 
           await log({
             status: "success",
