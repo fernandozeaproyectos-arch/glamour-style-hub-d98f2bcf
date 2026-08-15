@@ -6,6 +6,8 @@ import {
   editionSlug,
     getEditionDateRange,
 } from "@/lib/magazine";
+import { coverHeadline, isPersonStory, personProminence } from "@/lib/magazine-cover";
+
 
 type LogInput = {
   status: "success" | "error" | "skipped";
