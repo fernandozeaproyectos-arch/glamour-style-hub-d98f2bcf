@@ -1,12 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { getEditionBySlug } from "@/lib/magazine.functions";
+import { getEditionBySlug, listPublishedEditions } from "@/lib/magazine.functions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { listPublishedEditions } from "@/lib/magazine.functions";
 import { formatPublishDate, formatRangeLabel, type MagazineEdition } from "@/lib/magazine";
 import { BookOpen, ArrowUpRight, Download, Loader2 } from "lucide-react";
+
+const SITE = "https://glamouryestilo.com";
+const OG_IMAGE =
+  "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp";
 
 /** Descarga el PDF de una edición sin salir del kiosco. */
 function DownloadPdfButton({ slug, className = "" }: { slug: string; className?: string }) {
@@ -30,7 +33,7 @@ function DownloadPdfButton({ slug, className = "" }: { slug: string; className?:
           setBusy(false);
         }
       }}
-      className={`inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold text-ink hover:border-brand-deep/50 hover:bg-paper transition disabled:opacity-60 ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-gold/60 px-4 py-2 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-gold-deep transition hover:border-gold hover:bg-cream disabled:opacity-60 ${className}`}
     >
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
       Descargar PDF
@@ -41,48 +44,72 @@ function DownloadPdfButton({ slug, className = "" }: { slug: string; className?:
 export const Route = createFileRoute("/revista/")({
   head: () => ({
     meta: [
-      { title: "Revista Digital Quincenal · Sinergia Empresarial" },
+      { title: "Revista Digital · Glamour & Estilo" },
       {
         name: "description",
         content:
-          "Cada 1 y 16 de mes publicamos una revista digital en formato flipbook con lo más relevante de los negocios en México.",
+          "Cada quincena publicamos una revista digital en formato flipbook con lo mejor de moda, belleza, certámenes y estilo de vida de Latinoamérica.",
       },
-      { property: "og:title", content: "Revista Digital Quincenal · Sinergia Empresarial" },
+      { property: "og:title", content: "Revista Digital · Glamour & Estilo" },
       {
         property: "og:description",
-        content: "Hojea nuestra revista digital quincenal de negocios y emprendimiento.",
+        content: "Hojea la revista digital de moda, belleza y certámenes de Glamour & Estilo.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SITE}/revista` },
+      { property: "og:image", content: OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://sinergiaempresarial.mx/revista" },
+      { name: "twitter:image", content: OG_IMAGE },
     ],
-    links: [{ rel: "canonical", href: "https://sinergiaempresarial.mx/revista" }],
+    links: [{ rel: "canonical", href: `${SITE}/revista` }],
     scripts: [
       {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Periodical",
-          name: "Revista Digital Quincenal · Sinergia Empresarial",
-          url: "https://sinergiaempresarial.mx/revista",
-          issn: undefined,
-          publisher: { "@type": "Organization", name: "Sinergia Empresarial en Acción" },
+          name: "Revista Digital Glamour & Estilo",
+          url: `${SITE}/revista`,
+          inLanguage: "es",
+          publisher: {
+            "@type": "Organization",
+            name: "Glamour & Estilo",
+            alternateName: "Glamour y Estilo",
+            url: SITE,
+          },
         }),
       },
     ],
   }),
   loader: () => listPublishedEditions(),
-  errorComponent: () => <Shell><p className="text-muted-foreground">No se pudo cargar el kiosco.</p></Shell>,
-  notFoundComponent: () => <Shell><p className="text-muted-foreground">Sin ediciones.</p></Shell>,
+  errorComponent: () => (
+    <Shell>
+      <Empty text="No se pudo cargar el kiosco editorial." />
+    </Shell>
+  ),
+  notFoundComponent: () => (
+    <Shell>
+      <Empty text="Todavía no hay ediciones publicadas." />
+    </Shell>
+  ),
   component: RevistaIndex,
 });
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-paper">
+    <div className="min-h-screen flex flex-col bg-ivory">
       <SiteHeader />
-      <main className="flex-1 container-page py-14">{children}</main>
+      <main className="flex-1">{children}</main>
       <SiteFooter />
+    </div>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  return (
+    <div className="mx-auto max-w-[1400px] px-5 sm:px-8 py-24 text-center">
+      <BookOpen className="mx-auto h-8 w-8 text-gold" />
+      <p className="mt-4 font-display text-xl italic text-muted-foreground">{text}</p>
     </div>
   );
 }
@@ -93,113 +120,128 @@ function RevistaIndex() {
 
   return (
     <Shell>
-      <div className="max-w-3xl">
-        <span className="eyebrow">Revista digital</span>
-        <h1 className="mt-3 headline text-4xl md:text-5xl text-ink">
-          Nuestra edición quincenal, para hojear
-        </h1>
-        <p className="mt-4 text-muted-foreground leading-relaxed">
-          Cada día 1 y 16 reunimos lo más relevante publicado en los últimos quince días en una
-          revista digital con efecto de pasar páginas, lista para leer o descargar en PDF.
-        </p>
-      </div>
-
-      {editions.length === 0 && (
-        <div className="mt-12 rounded-2xl border border-dashed border-border bg-white p-12 text-center">
-          <BookOpen className="mx-auto h-8 w-8 text-brand-deep" />
-          <p className="mt-3 font-semibold text-ink">Aún no hay ediciones publicadas</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            La primera edición se publicará en el próximo corte quincenal.
+      {/* Cabecera editorial */}
+      <section className="bg-ink text-ivory">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 py-16 md:py-20">
+          <span className="eyebrow text-gold">Revista digital</span>
+          <h1 className="mt-5 font-display text-4xl md:text-6xl leading-[1.05] text-ivory max-w-[22ch]">
+            La edición que se hojea, <em className="italic text-gold-bright">página a página</em>
+          </h1>
+          <p className="mt-6 max-w-[62ch] text-[15px] leading-relaxed text-ivory/70">
+            Cada quincena reunimos lo mejor de moda, belleza, certámenes y estilo de vida en una
+            publicación con efecto de pasar páginas, lista para leer en pantalla o descargar en PDF.
           </p>
         </div>
-      )}
+      </section>
 
-      {latest && (
-        <Link
-          to="/revista/$slug"
-          params={{ slug: latest.slug }}
-          className="group mt-12 grid md:grid-cols-2 gap-8 items-center rounded-3xl border border-border bg-white p-6 md:p-8 hover:border-brand-deep/40 hover:shadow-[0_30px_70px_-45px_rgba(13,29,69,0.5)] transition"
-        >
-          <div className="relative overflow-hidden rounded-2xl bg-ink aspect-[3/4]">
-            {latest.cover_image_url && (
-              <img
-                src={latest.cover_image_url}
-                alt={latest.title}
-                className="h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
-            <div className="absolute inset-0 p-6 flex flex-col justify-end">
-              <p className="font-mono text-[0.6rem] uppercase tracking-[0.24em] text-brand">
-                Edición {latest.edition_number}
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-semibold text-white leading-tight">
-                {latest.cover_theme || latest.title}
-              </h2>
-            </div>
-          </div>
-          <div>
-            <span className="eyebrow">Última edición</span>
-            <h3 className="mt-3 headline text-3xl text-ink group-hover:text-brand-deep">
-              {latest.title}
-            </h3>
-            <p className="mt-3 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted-foreground">
-              {formatRangeLabel(latest.range_start, latest.range_end)}
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 py-14 md:py-20">
+        {editions.length === 0 && (
+          <div className="rounded-none border border-gold/40 bg-cream p-14 text-center">
+            <BookOpen className="mx-auto h-8 w-8 text-gold" />
+            <p className="mt-4 font-display text-2xl text-ink">Aún no hay ediciones publicadas</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              La primera edición aparecerá en el próximo corte quincenal.
             </p>
-            <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted-foreground">
-              Publicada el {formatPublishDate(latest.publish_date)}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white">
-                Hojear revista <ArrowUpRight className="h-4 w-4" />
-              </span>
-              <DownloadPdfButton slug={latest.slug} className="px-5 py-3 text-sm" />
-            </div>
           </div>
-        </Link>
-      )}
+        )}
 
-      {rest.length > 0 && (
-        <>
-          <h2 className="mt-16 headline text-2xl text-ink">Ediciones anteriores</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {rest.map((e) => (
-              <Link
-                key={e.id}
-                to="/revista/$slug"
-                params={{ slug: e.slug }}
-                className="group rounded-2xl border border-border bg-white overflow-hidden hover:border-brand-deep/40 transition"
-              >
-                <div className="relative aspect-[3/4] bg-ink overflow-hidden">
-                  {e.cover_image_url && (
-                    <img
-                      src={e.cover_image_url}
-                      alt={e.title}
-                      className="h-full w-full object-cover opacity-75 transition duration-700 group-hover:scale-105"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/90 to-transparent" />
-                  <p className="absolute bottom-4 left-4 right-4 font-display text-sm font-semibold text-white leading-snug">
-                    {e.cover_theme || e.title}
-                  </p>
+        {latest && (
+          <>
+            <div className="vogue-rule" />
+            <div className="mb-8 flex items-end justify-between gap-6">
+              <h2 className="vogue-section-title">Última edición</h2>
+              <span className="vogue-meta">Edición {latest.edition_number}</span>
+            </div>
+
+            <Link
+              to="/revista/$slug"
+              params={{ slug: latest.slug }}
+              className="group grid gap-10 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] md:items-center"
+            >
+              <div className="relative aspect-[3/4] overflow-hidden bg-ink shadow-[0_40px_80px_-30px_rgba(9,9,9,0.35)]">
+                {latest.cover_image_url && (
+                  <img
+                    src={latest.cover_image_url}
+                    alt={latest.title}
+                    className="h-full w-full object-cover opacity-85 transition duration-[1.4s] group-hover:scale-[1.05]"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-transparent" />
+                <div className="absolute inset-0 flex flex-col justify-between p-7">
+                  <div className="flex items-center justify-between">
+                    <span className="font-sans text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-gold">
+                      Glamour &amp; Estilo
+                    </span>
+                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.2em] text-ivory/70">
+                      N.º {latest.edition_number}
+                    </span>
+                  </div>
+                  <div>
+                    <div className="h-px w-16 bg-gold" />
+                    <h3 className="mt-4 font-display text-2xl leading-tight text-ivory md:text-3xl">
+                      {latest.cover_headline || latest.cover_theme || latest.title}
+                    </h3>
+                  </div>
                 </div>
-                <div className="p-4">
-                  <p className="font-mono text-[0.6rem] uppercase tracking-[0.16em] text-brand-deep">
-                    Edición {e.edition_number}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {formatRangeLabel(e.range_start, e.range_end)}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Publicada el {formatPublishDate(e.publish_date)}
-                  </p>
-                  <DownloadPdfButton slug={e.slug} className="mt-3" />
+              </div>
+
+              <div>
+                <p className="vogue-meta">{formatRangeLabel(latest.range_start, latest.range_end)}</p>
+                <h3 className="mt-4 font-display text-3xl leading-tight text-ink transition group-hover:text-gold-deep md:text-[42px]">
+                  {latest.title}
+                </h3>
+                <p className="mt-4 font-display text-[17px] italic leading-snug text-muted-foreground">
+                  Publicada el {formatPublishDate(latest.publish_date)}.
+                </p>
+                <div className="mt-9 flex flex-wrap items-center gap-4">
+                  <span className="btn-solid">
+                    Hojear la revista <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                  <DownloadPdfButton slug={latest.slug} />
                 </div>
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
+              </div>
+            </Link>
+          </>
+        )}
+
+        {rest.length > 0 && (
+          <section className="mt-20">
+            <div className="vogue-rule" />
+            <div className="mb-8 flex items-end justify-between gap-6">
+              <h2 className="vogue-section-title">Hemeroteca</h2>
+              <span className="vogue-meta">{rest.length} ediciones</span>
+            </div>
+            <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              {rest.map((e) => (
+                <div key={e.id} className="group">
+                  <Link to="/revista/$slug" params={{ slug: e.slug }} className="block">
+                    <div className="relative aspect-[3/4] overflow-hidden bg-ink">
+                      {e.cover_image_url && (
+                        <img
+                          src={e.cover_image_url}
+                          alt={e.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover opacity-85 transition duration-[1.2s] group-hover:scale-[1.05]"
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
+                      <div className="absolute inset-x-5 bottom-5">
+                        <div className="h-px w-10 bg-gold" />
+                        <p className="mt-3 font-display text-base leading-snug text-ivory">
+                          {e.cover_headline || e.cover_theme || e.title}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="vogue-eyebrow mt-4 block">Edición {e.edition_number}</p>
+                    <p className="vogue-meta mt-2">{formatRangeLabel(e.range_start, e.range_end)}</p>
+                  </Link>
+                  <DownloadPdfButton slug={e.slug} className="mt-4" />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
     </Shell>
   );
 }
