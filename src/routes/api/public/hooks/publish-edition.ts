@@ -43,34 +43,14 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
           });
         };
 
+        /** Deja constancia visible en la bitácora del panel de administración. */
         const alertAdmins = async (message: string, details = "") => {
           try {
-            const { data: roles } = await supabaseAdmin
-              .from("user_roles")
-              .select("user_id")
-              .eq("role", "admin");
-            const ids = new Set((roles ?? []).map((r) => r.user_id));
-            if (ids.size === 0) return;
-            const { data: list } = await supabaseAdmin.auth.admin.listUsers({
-              page: 1,
-              perPage: 200,
+            await log({
+              status: "error",
+              message: `ALERTA: ${message}`,
+              details: { detalle: details },
             });
-            const emails = (list?.users ?? [])
-              .filter((u) => ids.has(u.id) && !!u.email)
-              .map((u) => u.email as string);
-            const { enqueueTransactionalEmail } = await import("@/lib/email/enqueue.server");
-            for (const email of emails) {
-              await enqueueTransactionalEmail({
-                templateName: "magazine-job-alert",
-                recipient: email,
-                data: {
-                  status: "error",
-                  message,
-                  details,
-                  publishDate: formatPublishDate(publishDate),
-                },
-              });
-            }
           } catch (e) {
             console.error("magazine job alert failed", e);
           }
