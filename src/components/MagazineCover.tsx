@@ -1,4 +1,4 @@
-import logoBrand from "@/assets/brand/logo-rect.png.asset.json";
+import logoBrand from "@/assets/brand/logo-transparent.png.asset.json";
 import { categories } from "@/data/news";
 import { formatRangeLabel, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
