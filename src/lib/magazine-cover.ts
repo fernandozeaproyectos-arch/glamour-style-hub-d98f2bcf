@@ -1,0 +1,111 @@
+// Selección automática de portada: analiza las notas de la edición y propone
+// la mejor imagen de portada, el titular principal y las llamadas secundarias.
+
+import type { MagazineArticle } from "@/lib/magazine";
+
+export type CoverProposal = {
+  hero: MagazineArticle;
+  /** Entre 3 y 5 llamadas secundarias, nunca repetidas ni iguales a la principal. */
+  coverlines: MagazineArticle[];
+  /** Titular de portada, recortado a una longitud de director de arte. */
+  headline: string;
+  score: number;
+};
+
+const STRONG_WORDS = [
+  "inversión", "inversion", "millones", "récord", "record", "crecimiento",
+  "alianza", "expansión", "expansion", "empleo", "acuerdo", "mercado",
+  "líder", "lider", "futuro", "reto", "apuesta", "estrategia",
+];
+
+/** Heurística de calidad de imagen a partir de la URL (resolución declarada). */
+function imageQuality(url: string | null): number {
+  if (!url) return 0;
+  let q = 22;
+  const wide = url.match(/[?&](w|width)=(\d{3,4})/i);
+  if (wide) q += Math.min(Number(wide[2]) / 100, 18);
+  if (/q=(8[0-9]|9[0-9]|100)/.test(url)) q += 6;
+  if (/unsplash|pexels|cloudfront|supabase|imgix/i.test(url)) q += 6;
+  if (/(thumb|small|150x|300x|-150|icon|logo)/i.test(url)) q -= 20;
+  if (url.startsWith("https://")) q += 4;
+  return Math.max(0, q);
+}
+
+/** Fuerza comercial y editorial del titular. */
+function headlineStrength(title: string): number {
+  const words = title.trim().split(/\s+/);
+  let s = 0;
+  if (words.length >= 5 && words.length <= 13) s += 16;
+  else if (words.length <= 17) s += 9;
+  const lower = title.toLowerCase();
+  s += Math.min(STRONG_WORDS.filter((w) => lower.includes(w)).length * 4, 12);
+  if (/\d/.test(title)) s += 4; // cifras venden en portada
+  if (title.length > 95) s -= 8;
+  if (/[A-ZÁÉÍÓÚÑ]{6,}/.test(title)) s -= 6;
+  return Math.max(0, s);
+}
+
+function coverScore(a: MagazineArticle): number {
+  const tierBonus =
+    a.tier === "principal" ? 26 : a.tier === "destacada" ? 16 : a.tier === "secundaria" ? 6 : 0;
+  const depth = Math.min(a.body.join(" ").length / 400, 14);
+  return imageQuality(a.image) + headlineStrength(a.title) + tierBonus + depth;
+}
+
+/** Recorta el titular de portada sin partir palabras ni dejar signos sueltos. */
+export function coverHeadline(title: string, max = 62): string {
+  const clean = title.replace(/\s*[|–-]\s*[^|–-]{0,24}$/, "").trim();
+  if (clean.length <= max) return clean;
+  // En portada preferimos la frase corta antes de los dos puntos:
+  // "Un dúo icónico: la reina Letizia…" → "Un dúo icónico".
+  const colon = clean.indexOf(":");
+  if (colon >= 12 && colon <= max) return clean.slice(0, colon).trim();
+  const cut = clean.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
+}
+
+
+/**
+ * Propone la portada. `variant` permite regenerar otra propuesta
+ * (0 = mejor candidata, 1 = siguiente, etc.).
+ */
+export function proposeCover(
+  articles: MagazineArticle[],
+  variant = 0,
+): CoverProposal | null {
+  if (!articles.length) return null;
+
+  const ranked = [...articles]
+    .map((a) => ({ a, score: coverScore(a) }))
+    .sort((x, y) => y.score - x.score);
+
+  const withImage = ranked.filter((r) => r.a.image);
+  const pool = withImage.length ? withImage : ranked;
+  const pick = pool[variant % pool.length];
+
+  const seen = new Set([pick.a.slug]);
+  const coverlines: MagazineArticle[] = [];
+  for (const r of ranked) {
+    if (coverlines.length >= 4) break;
+    if (seen.has(r.a.slug)) continue;
+    if (coverlines.some((c) => c.category === r.a.category && coverlines.length >= 2)) continue;
+    seen.add(r.a.slug);
+    coverlines.push(r.a);
+  }
+  // Garantiza el mínimo de 3 llamadas cuando hay material suficiente.
+  if (coverlines.length < 3) {
+    for (const r of ranked) {
+      if (coverlines.length >= 3) break;
+      if (seen.has(r.a.slug)) continue;
+      seen.add(r.a.slug);
+      coverlines.push(r.a);
+    }
+  }
+
+  return {
+    hero: pick.a,
+    coverlines,
+    headline: coverHeadline(pick.a.title),
+    score: Math.round(pick.score),
+  };
+}

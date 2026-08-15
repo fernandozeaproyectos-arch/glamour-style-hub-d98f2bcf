@@ -259,6 +259,104 @@ export type Database = {
         }
         Relationships: []
       }
+      magazine_editions: {
+        Row: {
+          cover_article_slug: string | null
+          cover_headline: string | null
+          cover_image_url: string | null
+          cover_theme: string | null
+          created_at: string
+          created_by: string | null
+          edition_number: number
+          excluded_slugs: string[]
+          id: string
+          publish_date: string
+          range_end: string
+          range_start: string
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          cover_article_slug?: string | null
+          cover_headline?: string | null
+          cover_image_url?: string | null
+          cover_theme?: string | null
+          created_at?: string
+          created_by?: string | null
+          edition_number: number
+          excluded_slugs?: string[]
+          id?: string
+          publish_date: string
+          range_end: string
+          range_start: string
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cover_article_slug?: string | null
+          cover_headline?: string | null
+          cover_image_url?: string | null
+          cover_theme?: string | null
+          created_at?: string
+          created_by?: string | null
+          edition_number?: number
+          excluded_slugs?: string[]
+          id?: string
+          publish_date?: string
+          range_end?: string
+          range_start?: string
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      magazine_job_runs: {
+        Row: {
+          created_at: string
+          details: Json
+          edition_id: string | null
+          edition_slug: string | null
+          id: string
+          job_name: string
+          message: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          details?: Json
+          edition_id?: string | null
+          edition_slug?: string | null
+          id?: string
+          job_name?: string
+          message?: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          details?: Json
+          edition_id?: string | null
+          edition_slug?: string | null
+          id?: string
+          job_name?: string
+          message?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "magazine_job_runs_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "magazine_editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       personalities: {
         Row: {
           age: number | null
