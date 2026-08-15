@@ -5,7 +5,7 @@ import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
 interface NavItem {
   label: string;
-  to?: "/talento" | "/personalidades";
+  to?: "/talento" | "/personalidades" | "/revista";
   category?: string;
 }
 
@@ -17,8 +17,10 @@ const NAV: NavItem[] = [
   { label: "Turismo", category: "turismo" },
   { label: "Gastronomía", category: "gastronomia" },
   { label: "Personalidades", to: "/personalidades" },
+  { label: "Revista", to: "/revista" },
   { label: "Talento", to: "/talento" },
 ];
+
 
 interface Props { transparentOnTop?: boolean; }
 
