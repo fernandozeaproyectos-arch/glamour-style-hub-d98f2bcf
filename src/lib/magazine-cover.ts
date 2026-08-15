@@ -56,9 +56,14 @@ function coverScore(a: MagazineArticle): number {
 export function coverHeadline(title: string, max = 62): string {
   const clean = title.replace(/\s*[|–-]\s*[^|–-]{0,24}$/, "").trim();
   if (clean.length <= max) return clean;
+  // En portada preferimos la frase corta antes de los dos puntos:
+  // "Un dúo icónico: la reina Letizia…" → "Un dúo icónico".
+  const colon = clean.indexOf(":");
+  if (colon >= 12 && colon <= max) return clean.slice(0, colon).trim();
   const cut = clean.slice(0, max);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
+
 
 /**
  * Propone la portada. `variant` permite regenerar otra propuesta
