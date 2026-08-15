@@ -8,16 +8,24 @@ import logoBrandAsset from "@/assets/brand/logo-rect.png.asset.json";
 
 const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
 
-/* ---------------- Paleta editorial ---------------- */
+/* ---------------- Paleta editorial: Glamour & Estilo ---------------- */
 type RGB = [number, number, number];
-const INK: RGB = [11, 17, 33];
-const DEEP: RGB = [26, 45, 110];
-const BRAND: RGB = [0, 160, 214];
-const GOLD: RGB = [214, 173, 96];
-const GREY: RGB = [116, 124, 145];
-const SOFT: RGB = [243, 245, 249];
-const LINE: RGB = [223, 228, 238];
-const BODY: RGB = [44, 52, 74];
+/** Tinta casi negra: titulares y texto de máxima jerarquía. */
+const INK: RGB = [9, 9, 9];
+/** Dorado profundo: acentos secundarios, firmas y numeración. */
+const DEEP: RGB = [154, 126, 68];
+/** Dorado de marca: filetes, etiquetas y detalles de lujo. */
+const GOLD: RGB = [199, 167, 107];
+/** Gris cálido de apoyo para metadatos discretos. */
+const GREY: RGB = [122, 114, 101];
+/** Crema: fondos suaves de bloques editoriales. */
+const SOFT: RGB = [243, 239, 233];
+/** Marfil: base de página, más luminosa que el blanco puro. */
+const IVORY: RGB = [250, 248, 246];
+/** Filete sutil sobre fondos claros. */
+const LINE: RGB = [225, 216, 198];
+/** Cuerpo de texto: gris-tinta cálido, legible en bloques largos. */
+const BODY: RGB = [42, 38, 34];
 
 const W = 210;
 const H = 297;
