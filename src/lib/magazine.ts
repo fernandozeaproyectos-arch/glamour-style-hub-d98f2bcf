@@ -112,6 +112,8 @@ export type MagazineEdition = {
   title: string;
   cover_theme: string | null;
   cover_image_url: string | null;
+  cover_headline?: string | null;
+  cover_article_slug?: string | null;
   range_start: string;
   range_end: string;
   publish_date: string;
