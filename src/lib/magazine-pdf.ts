@@ -273,19 +273,32 @@ export async function downloadEditionPdf(
   const rangeLabel = formatRangeLabel(edition.range_start, edition.range_end);
 
   /* ============ 1. PORTADA (estilo revista internacional) ============ */
-  verticalGradient(doc, 0, 0, W, H, [22, 20, 17], [6, 5, 4]);
+  // Fondo negro con gradiente dorado
+  verticalGradient(doc, 0, 0, W, H * 0.5, [6, 6, 6], [74, 57, 29]);
+  verticalGradient(doc, 0, H * 0.5, W, H * 0.5, [74, 57, 29], [5, 5, 5]);
   const proposal = proposeCover(articles);
   const coverSrc = edition.cover_image_url || proposal?.hero.image || null;
   const cover = coverSrc ? await loadImage(coverSrc) : null;
 
-  const MASTHEAD_TOP = 22;
-  const MASTHEAD_H = 40;
+  const MASTHEAD_TOP = 16;
+  const MASTHEAD_H = 58;
 
   if (cover) {
-    // Fotografía a sangre, recortada al ratio exacto de la página.
-    await drawCover(doc, cover, 0, 0, W, H);
-    topScrim(doc, H * 0.42, 0.72);
-    scrim(doc, H * 0.42, H * 0.58, 0.95);
+    // Persona destacada: fotografía centrada en el lienzo (no a sangre)
+    const phX = M;
+    const phW = W - M * 2;
+    const phY = H * 0.17;
+    const phH = H * 0.55;
+    await drawCover(doc, cover, phX, phY, phW, phH);
+    // Fundidos suaves arriba y abajo de la foto hacia el fondo negro/dorado
+    scrim(doc, phY + phH - 26, 26, 0.92);
+    doc.setFillColor(5, 5, 5);
+    for (let i = 0; i < 60; i++) {
+      alpha(doc, ((60 - i) / 60) ** 2 * 0.85);
+      doc.rect(phX, phY + (i * 18) / 60, phW, 18 / 60 + 0.4, "F");
+    }
+    alpha(doc, 1);
+    scrim(doc, H * 0.72, H * 0.28, 0.95);
   } else {
     alpha(doc, 0.16);
     doc.setFillColor(...GOLD);
@@ -295,30 +308,33 @@ export async function downloadEditionPdf(
     alpha(doc, 1);
   }
 
-  // Cabecera: logotipo real de la marca, centrado y proporcional
+  // Cabecera: logotipo real de la marca, grande y translúcido
   const logo = await loadPng(logoBrandAsset.url);
   if (logo) {
     const ratio = logo.w / logo.h;
     let lh = MASTHEAD_H;
     let lw = lh * ratio;
-    const maxW = W - M * 2;
+    const maxW = W - M * 1.2;
     if (lw > maxW) {
       lw = maxW;
       lh = lw / ratio;
     }
+    alpha(doc, 0.45);
     doc.addImage(logo.data, "PNG", (W - lw) / 2, MASTHEAD_TOP, lw, lh, undefined, "FAST");
+    alpha(doc, 1);
   } else {
     doc.setFont("times", "bold");
-    doc.setFontSize(34);
+    doc.setFontSize(40);
     doc.setTextColor(255, 255, 255);
     // Versalitas espaciadas a mano (sin fuente condensada disponible en jsPDF).
     const masthead = "GLAMOUR  &  ESTILO";
     let mcx = W / 2 - masthead.split("").reduce((a, ch) => a + doc.getTextWidth(ch) + 1.4, 0) / 2;
     for (const ch of masthead) {
-      doc.text(ch, mcx, MASTHEAD_TOP + 22);
+      doc.text(ch, mcx, MASTHEAD_TOP + 26);
       mcx += doc.getTextWidth(ch) + 1.4;
     }
   }
+
 
   // Línea de cabecera bajo el logotipo (sobria: solo edición y fechas)
   const subY = MASTHEAD_TOP + MASTHEAD_H + 8;

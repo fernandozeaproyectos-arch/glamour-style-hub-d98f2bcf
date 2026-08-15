@@ -33,30 +33,42 @@ export function MagazineCover({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink text-ivory">
-      {/* Fotografía a sangre: ocupa todo el lienzo de portada */}
-      {image && (
-        <img
-          src={image}
-          alt={headline}
-          className="absolute inset-0 h-full w-full object-cover object-[center_22%]"
-        />
-      )}
-      {/* Degradado para asegurar contraste del texto sobre la fotografía */}
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/10 to-ink/95" />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
+      {/* Fondo negro con gradiente dorado */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(120% 85% at 50% 32%, rgba(199,167,107,0.42) 0%, rgba(199,167,107,0.14) 38%, rgba(9,9,9,0.96) 72%, #050505 100%), linear-gradient(180deg, #0b0a08 0%, #14100a 45%, #050505 100%)",
+        }}
+      />
 
-      {/* Cabecera: logotipo superior centrado */}
-      <header className="absolute inset-x-0 top-0 z-10 flex flex-col items-center pt-[6%]">
-        <img
-          src={logoBrand.url}
-          alt="Glamour & Estilo"
-          className="h-[7%] max-h-12 w-auto object-contain"
-          style={{ filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.55))" }}
-        />
-        <p className="mt-2 font-sans text-[0.5rem] font-semibold uppercase tracking-[0.42em] text-gold-bright">
-          Glamour &amp; Estilo
-        </p>
-      </header>
+      {/* Logotipo grande y transparente como marca de agua superior */}
+      <img
+        src={logoBrand.url}
+        alt="Glamour & Estilo"
+        className="pointer-events-none absolute left-1/2 top-[4%] z-10 h-[16%] w-auto max-w-[86%] -translate-x-1/2 object-contain opacity-40 mix-blend-screen"
+      />
+
+      {/* Persona destacada al centro del lienzo */}
+      {image && (
+        <div className="absolute inset-x-[10%] top-[16%] bottom-[26%] z-20">
+          <img
+            src={image}
+            alt={headline}
+            className="h-full w-full object-cover object-[center_18%]"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(180deg, transparent 0%, #000 12%, #000 74%, transparent 100%)",
+              maskImage:
+                "linear-gradient(180deg, transparent 0%, #000 12%, #000 74%, transparent 100%)",
+            }}
+          />
+        </div>
+      )}
+
+      {/* Velo inferior para legibilidad del bloque tipográfico */}
+      <div className="absolute inset-x-0 bottom-0 z-20 h-[42%] bg-gradient-to-t from-ink via-ink/85 to-transparent" />
+
 
       {/* Bloque tipográfico principal */}
       <div className="absolute inset-x-0 bottom-0 z-30 px-[8%] pb-[7%]">
