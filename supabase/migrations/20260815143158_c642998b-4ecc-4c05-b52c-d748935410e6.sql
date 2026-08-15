@@ -1,0 +1,1 @@
+UPDATE public.magazine_editions SET cover_image_url = NULL, cover_headline = NULL WHERE slug = 'edicion-2026-08-01';
