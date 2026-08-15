@@ -2,8 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import { ImageUploader } from "@/components/ImageUploader";
+import { uploadCoverImage } from "@/lib/news.functions";
 import { getArticlesInRange, auditRangeDuplicates, listMagazineAds } from "@/lib/magazine.functions";
 import { runPreflight, type PreflightResult } from "@/lib/magazine-preflight";
 import { proposeCover } from "@/lib/magazine-cover";
@@ -40,7 +39,6 @@ export const Route = createFileRoute("/_authenticated/admin/revista")({
 });
 
 function AdminRevista() {
-  const { user } = useAuth();
   const [editions, setEditions] = useState<MagazineEdition[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<MagazineEdition | null>(null);
@@ -337,10 +335,9 @@ function AdminRevista() {
               <div className="mt-4">
                 <span className="text-xs font-semibold text-ink">Imagen de portada</span>
                 <div className="mt-1.5">
-                  <ImageUploader
+                  <CoverUploader
                     value={selected.cover_image_url ?? ""}
-                    onChange={(url) => patch({ cover_image_url: url })}
-                    userId={user?.id ?? "admin"}
+                    onChange={(url: string) => patch({ cover_image_url: url })}
                   />
                 </div>
               </div>
@@ -575,5 +572,74 @@ function AdminRevista() {
       </div>
     </div>
 
+  );
+}
+
+
+/** Carga de portada al bucket de la revista, con vista previa editorial. */
+function CoverUploader({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const upload = useServerFn(uploadCoverImage);
+  const [busy, setBusy] = useState(false);
+
+  const pick = async (file: File | null) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+        reader.onerror = () => reject(new Error("No se pudo leer el archivo."));
+        reader.readAsDataURL(file);
+      });
+      const res = await upload({
+        data: { filename: file.name, contentType: file.type, base64 },
+      });
+      const url = (res as { url?: string })?.url ?? "";
+      if (!url) throw new Error("La carga no devolvió una URL.");
+      onChange(url);
+      toast.success("Portada cargada.");
+    } catch (e: any) {
+      toast.error(e?.message ?? "No se pudo cargar la portada.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      {value ? (
+        <img
+          src={value}
+          alt="Portada de la edición"
+          className="h-28 w-20 rounded-md object-cover ring-1 ring-border"
+        />
+      ) : (
+        <div className="flex h-28 w-20 items-center justify-center rounded-md bg-cream text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+          Sin foto
+        </div>
+      )}
+      <div className="flex flex-col gap-2">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-gold px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-deep">
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+          {busy ? "Cargando" : "Subir portada"}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            disabled={busy}
+            onChange={(e) => pick(e.target.files?.[0] ?? null)}
+          />
+        </label>
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className="text-left text-[11px] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
+          >
+            Quitar imagen
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
