@@ -49,9 +49,10 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
     if (item.to === "/talento") {
       return <Link to="/talento" className={cls} onClick={onClick}>{item.label}</Link>;
     }
-    if (item.to === "/personalidades") {
-      return <Link to="/personalidades" className={cls} onClick={onClick}>{item.label}</Link>;
+    if (item.to === "/revista") {
+      return <Link to="/revista" className={cls} onClick={onClick}>{item.label}</Link>;
     }
+
     return <Link to="/$category" params={{ category: item.category! }} className={cls} onClick={onClick}>{item.label}</Link>;
   }
 
