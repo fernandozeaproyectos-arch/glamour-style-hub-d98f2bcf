@@ -33,6 +33,7 @@ import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
 import { Route as AuthenticatedAdminRevistaRouteImport } from './routes/_authenticated/admin.revista'
 import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
@@ -169,6 +170,11 @@ const Char91DotmcpChar93ListToolsRoute =
     path: '/.mcp/list-tools',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicImgRoute = ApiPublicImgRouteImport.update({
+  id: '/api/public/img',
+  path: '/api/public/img',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminTalentoRoute =
   AuthenticatedAdminTalentoRouteImport.update({
     id: '/admin/talento',
@@ -282,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
@@ -321,6 +328,7 @@ export interface FileRoutesByTo {
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
@@ -362,6 +370,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/_authenticated/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
@@ -403,6 +412,7 @@ export interface FileRouteTypes {
     | '/admin/personalidades'
     | '/admin/revista'
     | '/admin/talento'
+    | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/instagram-scheduler'
@@ -442,6 +452,7 @@ export interface FileRouteTypes {
     | '/admin/personalidades'
     | '/admin/revista'
     | '/admin/talento'
+    | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/instagram-scheduler'
@@ -482,6 +493,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/personalidades'
     | '/_authenticated/admin/revista'
     | '/_authenticated/admin/talento'
+    | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/instagram-scheduler'
@@ -517,6 +529,7 @@ export interface RootRouteChildren {
   RevistaIndexRoute: typeof RevistaIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicImgRoute: typeof ApiPublicImgRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
   ApiPublicHooksInstagramSchedulerRoute: typeof ApiPublicHooksInstagramSchedulerRoute
@@ -696,6 +709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/img': {
+      id: '/api/public/img'
+      path: '/api/public/img'
+      fullPath: '/api/public/img'
+      preLoaderRoute: typeof ApiPublicImgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/talento': {
       id: '/_authenticated/admin/talento'
       path: '/admin/talento'
@@ -854,6 +874,7 @@ const rootRouteChildren: RootRouteChildren = {
   RevistaIndexRoute: RevistaIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicImgRoute: ApiPublicImgRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
   ApiPublicHooksInstagramSchedulerRoute: ApiPublicHooksInstagramSchedulerRoute,
