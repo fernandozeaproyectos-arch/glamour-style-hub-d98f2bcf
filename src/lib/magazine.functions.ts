@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { MagazineArticle, MagazineEdition } from "@/lib/magazine";
-import { type MagazineAd } from "@/lib/magazine-ads";
+import { HOUSE_ADS, type MagazineAd } from "@/lib/magazine-ads";
 import { rankArticles, type DuplicateReport } from "@/lib/magazine-editorial";
 
 function getPublicSupabase() {
@@ -27,6 +27,8 @@ const BOILERPLATE = [
   /continuar[áa]\s+el\s+seguimiento\s+de\s+esta\s+informaci[óo]n/i,
   /ampliar[áa]\s+la\s+cobertura\s+conforme\s+se\s+confirmen/i,
   /apareci[óo]\s+primero\s+en\s+/i,
+  /lee\s+tambi[ée]n:/i,
+  /s[íi]guenos\s+en\s+(instagram|facebook)/i,
 ];
 
 /** Cuerpo completo de la nota, en párrafos de texto plano y sin repeticiones. */
@@ -58,26 +60,28 @@ function toParagraphs(body: string | null, summary: string | null): string[] {
 type Row = {
   slug: string;
   title: string;
-  summary: string | null;
-  body: string | null;
-  image_url: string | null;
-  category: string | null;
+  excerpt: string | null;
+  content: string | null;
+  cover_image_url: string | null;
+  category_slug: string | null;
   author: string | null;
   published_at: string;
 };
 
+const ROW_FIELDS = "slug,title,excerpt,content,cover_image_url,category_slug,author,published_at";
+
 function toMagazineArticle(r: Row): MagazineArticle {
-  const paragraphs = toParagraphs(r.body, r.summary);
+  const paragraphs = toParagraphs(r.content, r.excerpt);
   const plain = paragraphs.join(" ");
-  const excerpt = (r.summary?.trim() || plain).slice(0, 900);
+  const excerpt = (r.excerpt?.trim() || plain).slice(0, 900);
   return {
     slug: r.slug,
     title: r.title,
     excerpt,
     body: paragraphs.length ? paragraphs : excerpt ? [excerpt] : [],
-    category: r.category ?? "noticias",
-    image: r.image_url,
-    author: r.author ?? "Redacción Sinergia Empresarial",
+    category: r.category_slug ?? "moda",
+    image: r.cover_image_url,
+    author: r.author ?? "Redacción Glamour & Estilo",
     date: r.published_at.slice(0, 10),
   };
 }
@@ -85,15 +89,15 @@ function toMagazineArticle(r: Row): MagazineArticle {
 async function fetchRange(start: string, end: string): Promise<MagazineArticle[]> {
   const supabase = getPublicSupabase();
   const { data, error } = await supabase
-    .from("news_articles")
-    .select("slug,title,summary,body,image_url,category,author,published_at,author_id")
-    .eq("status", "published")
+    .from("articles")
+    .select(ROW_FIELDS)
+    .eq("is_published", true)
     .gte("published_at", `${start}T00:00:00.000Z`)
     .lte("published_at", `${end}T23:59:59.999Z`)
-    // Primero las notas propias/de colaboradores, luego las de agenda informativa.
-    .order("author_id", { ascending: false, nullsFirst: false })
+    // Primero las notas destacadas por la redacción, luego el resto del periodo.
+    .order("is_featured", { ascending: false })
     .order("published_at", { ascending: false })
-    .limit(40);
+    .limit(48);
 
   if (error || !data) return [];
   const raw = (data as Row[]).map(toMagazineArticle);
@@ -107,9 +111,9 @@ export const auditRangeDuplicates = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<DuplicateReport[]> => {
     const supabase = getPublicSupabase();
     const { data: rows } = await supabase
-      .from("news_articles")
-      .select("slug,title,summary,body,image_url,category,author,published_at")
-      .eq("status", "published")
+      .from("articles")
+      .select(ROW_FIELDS)
+      .eq("is_published", true)
       .gte("published_at", `${data.start}T00:00:00.000Z`)
       .lte("published_at", `${data.end}T23:59:59.999Z`)
       .limit(60);
@@ -122,57 +126,27 @@ export const getArticlesInRange = createServerFn({ method: "GET" })
   .inputValidator((d: { start: string; end: string }) => d)
   .handler(async ({ data }): Promise<MagazineArticle[]> => fetchRange(data.start, data.end));
 
+const EDITION_FIELDS =
+  "id,edition_number,slug,title,cover_theme,cover_image_url,cover_headline,cover_article_slug,range_start,range_end,publish_date,status,excluded_slugs";
+
 /** Ediciones publicadas, más reciente primero (kiosco). */
 export const listPublishedEditions = createServerFn({ method: "GET" }).handler(
   async (): Promise<MagazineEdition[]> => {
     const supabase = getPublicSupabase();
     const { data, error } = await supabase
       .from("magazine_editions")
-      .select(
-        "id,edition_number,slug,title,cover_theme,cover_image_url,range_start,range_end,publish_date,status,excluded_slugs",
-      )
+      .select(EDITION_FIELDS)
       .eq("status", "published")
       .order("publish_date", { ascending: false })
       .limit(100);
     if (error || !data) return [];
-    return data as MagazineEdition[];
+    return data as unknown as MagazineEdition[];
   },
 );
 
-/** Anuncios contratados vigentes + anuncios de casa como relleno editorial. */
-async function fetchAds(): Promise<MagazineAd[]> {
-  const supabase = getPublicSupabase();
-  const today = new Date().toISOString().slice(0, 10);
-  const { data } = await supabase
-    .from("magazine_advertisers")
-    .select("id,name,image_url,logo_url,target_url,size,priority")
-    .eq("active", true)
-    .lte("starts_on", today)
-    .gte("ends_on", today)
-    .order("priority", { ascending: false })
-    .limit(20);
-
-  const contracted: MagazineAd[] = (data ?? []).map((a: any) => ({
-    id: a.id,
-    name: a.name,
-    kicker: "Espacio comercial",
-    headline: a.name,
-    body: "",
-    cta: "Conocer más",
-    url: a.target_url,
-    image_url: a.image_url,
-    logo_url: a.logo_url,
-    size: (["full", "half", "third", "quarter"].includes(a.size) ? a.size : "full") as MagazineAd["size"],
-    house: false,
-  }));
-
-  // Solo anuncios comerciales contratados: sin autopromoción de sitios propios.
-  return contracted;
-}
-
-/** Catálogo de anuncios vigentes (panel de administración y vista previa). */
+/** Páginas de casa disponibles para cerrar composiciones de la edición. */
 export const listMagazineAds = createServerFn({ method: "GET" }).handler(
-  async (): Promise<MagazineAd[]> => fetchAds(),
+  async (): Promise<MagazineAd[]> => HOUSE_ADS,
 );
 
 /** Edición publicada + sus notas, listo para el visor flipbook. */
@@ -191,19 +165,14 @@ export const getEditionBySlug = createServerFn({ method: "GET" })
       const supabase = getPublicSupabase();
       const { data: row, error } = await supabase
         .from("magazine_editions")
-        .select(
-          "id,edition_number,slug,title,cover_theme,cover_image_url,range_start,range_end,publish_date,status,excluded_slugs",
-        )
+        .select(EDITION_FIELDS)
         .eq("slug", data.slug)
         .eq("status", "published")
         .maybeSingle();
 
       if (error || !row) return null;
-      const edition = row as MagazineEdition;
-      const [all, ads] = await Promise.all([
-        fetchRange(edition.range_start, edition.range_end),
-        fetchAds(),
-      ]);
+      const edition = row as unknown as MagazineEdition;
+      const all = await fetchRange(edition.range_start, edition.range_end);
       const [prevRes, nextRes] = await Promise.all([
         supabase
           .from("magazine_editions")
@@ -227,7 +196,7 @@ export const getEditionBySlug = createServerFn({ method: "GET" })
       return {
         edition,
         articles: all.filter((a) => !excluded.has(a.slug)),
-        ads,
+        ads: HOUSE_ADS,
         prev: (prevRes.data as { slug: string; title: string } | null) ?? null,
         next: (nextRes.data as { slug: string; title: string } | null) ?? null,
       };
