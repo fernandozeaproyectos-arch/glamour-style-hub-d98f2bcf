@@ -18,6 +18,64 @@ const STRONG_WORDS = [
   "líder", "lider", "futuro", "reto", "apuesta", "estrategia",
 ];
 
+/** Palabras que delatan una nota de producto/servicio, sin protagonista humano. */
+const PRODUCT_WORDS = [
+  "peine", "cepillo", "gloss", "glosses", "labial", "labiales", "rímel", "rimel",
+  "sérum", "serum", "crema", "perfume", "fragancia", "esmalte", "manicura",
+  "tendencia", "tendencias", "truco", "trucos", "tips", "rutina", "producto",
+  "productos", "colección", "coleccion", "guía", "guia", "cómo", "como elegir",
+  "los mejores", "las mejores", "outfits", "prendas", "zapatos", "bolsos",
+];
+
+/** Roles/títulos que casi siempre acompañan a una figura pública. */
+const PERSON_ROLES = [
+  "reina", "miss", "actriz", "actor", "cantante", "modelo", "conductora",
+  "presentadora", "influencer", "empresaria", "princesa", "duquesa",
+  "diseñadora", "diseñador", "protagonista", "estrella", "famosa", "famoso",
+];
+
+const STOPWORDS = new Set([
+  "el", "la", "los", "las", "un", "una", "de", "del", "y", "e", "o", "u", "en",
+  "con", "por", "para", "que", "su", "sus", "al", "a", "no", "más", "mas",
+  "así", "asi", "esta", "este", "esto", "sin", "sobre", "tras", "ya", "muy",
+]);
+
+/**
+ * Mide cuán protagonista es una persona reconocible en el titular.
+ * Detecta secuencias de nombres propios (dos o más palabras capitalizadas
+ * consecutivas) y roles públicos; penaliza notas de producto.
+ */
+export function personProminence(title: string): number {
+  const words = title.replace(/[«»"“”]/g, " ").split(/\s+/).filter(Boolean);
+  let best = 0;
+  let run = 0;
+  words.forEach((w, i) => {
+    const bare = w.replace(/[^\p{L}]/gu, "");
+    const isName =
+      bare.length > 2 &&
+      /^\p{Lu}/u.test(bare) &&
+      !/^\p{Lu}+$/u.test(bare) &&
+      !STOPWORDS.has(bare.toLowerCase()) &&
+      i > 0; // la primera palabra siempre va capitalizada
+    run = isName ? run + 1 : 0;
+    best = Math.max(best, run);
+  });
+
+  const lower = title.toLowerCase();
+  let score = 0;
+  if (best >= 2) score += 26; // "Salma Hayek", "Reina Letizia"
+  else if (best === 1) score += 8;
+  if (PERSON_ROLES.some((r) => lower.includes(r))) score += 10;
+  if (PRODUCT_WORDS.some((p) => lower.includes(p))) score -= 24;
+  return score;
+}
+
+/** ¿El titular tiene una figura pública como protagonista? */
+export function isPersonStory(title: string): boolean {
+  return personProminence(title) >= 20;
+}
+
+
 /** Heurística de calidad de imagen a partir de la URL (resolución declarada). */
 function imageQuality(url: string | null): number {
   if (!url) return 0;
