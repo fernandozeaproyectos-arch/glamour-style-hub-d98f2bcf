@@ -89,6 +89,20 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
             return Response.json({ ok: false, reason: "insufficient_articles", articles }, { status: 200 });
           }
 
+          // Imagen de portada: la nota más reciente del periodo con foto real,
+          // para que el kiosco nunca muestre una portada vacía.
+          const { data: heroRow } = await supabaseAdmin
+            .from("articles")
+            .select("cover_image_url")
+            .eq("is_published", true)
+            .not("cover_image_url", "is", null)
+            .gte("published_at", `${range.start}T00:00:00.000Z`)
+            .lte("published_at", `${range.end}T23:59:59.999Z`)
+            .order("published_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          const coverImage = heroRow?.cover_image_url ?? null;
+
           let editionId = existing?.id ?? null;
           if (!editionId) {
             const { data: last } = await supabaseAdmin
@@ -106,6 +120,7 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
                 publish_date: publishDate,
                 range_start: range.start,
                 range_end: range.end,
+                cover_image_url: coverImage,
                 status: "published",
               })
               .select("id")
@@ -113,6 +128,7 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
             if (insertError) throw new Error(insertError.message);
             editionId = created.id;
           } else {
+
             const { error: updateError } = await supabaseAdmin
               .from("magazine_editions")
               .update({ status: "published" })
