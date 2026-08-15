@@ -275,7 +275,7 @@ export async function downloadEditionPdf(
   /* ============ 1. PORTADA (estilo revista internacional) ============ */
   // Fondo negro con gradiente dorado
   verticalGradient(doc, 0, 0, W, H * 0.5, [6, 6, 6], [74, 57, 29]);
-  verticalGradient(doc, H ? 0 : 0, H * 0.5, W, H * 0.5, [74, 57, 29], [5, 5, 5]);
+  verticalGradient(doc, 0, H * 0.5, W, H * 0.5, [74, 57, 29], [5, 5, 5]);
   const proposal = proposeCover(articles);
   const coverSrc = edition.cover_image_url || proposal?.hero.image || null;
   const cover = coverSrc ? await loadImage(coverSrc) : null;
