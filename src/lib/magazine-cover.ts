@@ -18,6 +18,64 @@ const STRONG_WORDS = [
   "líder", "lider", "futuro", "reto", "apuesta", "estrategia",
 ];
 
+/** Palabras que delatan una nota de producto/servicio, sin protagonista humano. */
+const PRODUCT_WORDS = [
+  "peine", "cepillo", "gloss", "glosses", "labial", "labiales", "rímel", "rimel",
+  "sérum", "serum", "crema", "perfume", "fragancia", "esmalte", "manicura",
+  "tendencia", "tendencias", "truco", "trucos", "tips", "rutina", "producto",
+  "productos", "colección", "coleccion", "guía", "guia", "cómo", "como elegir",
+  "los mejores", "las mejores", "outfits", "prendas", "zapatos", "bolsos",
+];
+
+/** Roles/títulos que casi siempre acompañan a una figura pública. */
+const PERSON_ROLES = [
+  "reina", "miss", "actriz", "actor", "cantante", "modelo", "conductora",
+  "presentadora", "influencer", "empresaria", "princesa", "duquesa",
+  "diseñadora", "diseñador", "protagonista", "estrella", "famosa", "famoso",
+];
+
+const STOPWORDS = new Set([
+  "el", "la", "los", "las", "un", "una", "de", "del", "y", "e", "o", "u", "en",
+  "con", "por", "para", "que", "su", "sus", "al", "a", "no", "más", "mas",
+  "así", "asi", "esta", "este", "esto", "sin", "sobre", "tras", "ya", "muy",
+]);
+
+/**
+ * Mide cuán protagonista es una persona reconocible en el titular.
+ * Detecta secuencias de nombres propios (dos o más palabras capitalizadas
+ * consecutivas) y roles públicos; penaliza notas de producto.
+ */
+export function personProminence(title: string): number {
+  const words = title.replace(/[«»"“”]/g, " ").split(/\s+/).filter(Boolean);
+  let best = 0;
+  let run = 0;
+  words.forEach((w, i) => {
+    const bare = w.replace(/[^\p{L}]/gu, "");
+    const isName =
+      bare.length > 2 &&
+      /^\p{Lu}/u.test(bare) &&
+      !/^\p{Lu}+$/u.test(bare) &&
+      !STOPWORDS.has(bare.toLowerCase()) &&
+      i > 0; // la primera palabra siempre va capitalizada
+    run = isName ? run + 1 : 0;
+    best = Math.max(best, run);
+  });
+
+  const lower = title.toLowerCase();
+  let score = 0;
+  if (best >= 2) score += 26; // "Salma Hayek", "Reina Letizia"
+  else if (best === 1) score += 8;
+  if (PERSON_ROLES.some((r) => lower.includes(r))) score += 10;
+  if (PRODUCT_WORDS.some((p) => lower.includes(p))) score -= 24;
+  return score;
+}
+
+/** ¿El titular tiene una figura pública como protagonista? */
+export function isPersonStory(title: string): boolean {
+  return personProminence(title) >= 20;
+}
+
+
 /** Heurística de calidad de imagen a partir de la URL (resolución declarada). */
 function imageQuality(url: string | null): number {
   if (!url) return 0;
@@ -49,17 +107,26 @@ function coverScore(a: MagazineArticle): number {
   const tierBonus =
     a.tier === "principal" ? 26 : a.tier === "destacada" ? 16 : a.tier === "secundaria" ? 6 : 0;
   const depth = Math.min(a.body.join(" ").length / 400, 14);
-  return imageQuality(a.image) + headlineStrength(a.title) + tierBonus + depth;
+  return (
+    imageQuality(a.image) +
+    headlineStrength(a.title) +
+    tierBonus +
+    depth +
+    personProminence(a.title)
+  );
 }
 
 /** Recorta el titular de portada sin partir palabras ni dejar signos sueltos. */
 export function coverHeadline(title: string, max = 62): string {
   const clean = title.replace(/\s*[|–-]\s*[^|–-]{0,24}$/, "").trim();
   if (clean.length <= max) return clean;
-  // En portada preferimos la frase corta antes de los dos puntos:
-  // "Un dúo icónico: la reina Letizia…" → "Un dúo icónico".
+  // Preferimos la frase corta antes de los dos puntos, salvo que ahí se pierda
+  // el nombre de la figura pública protagonista.
   const colon = clean.indexOf(":");
-  if (colon >= 12 && colon <= max) return clean.slice(0, colon).trim();
+  if (colon >= 12 && colon <= max) {
+    const pre = clean.slice(0, colon).trim();
+    if (personProminence(pre) >= personProminence(clean) - 8) return pre;
+  }
   const cut = clean.slice(0, max);
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
@@ -80,8 +147,12 @@ export function proposeCover(
     .sort((x, y) => y.score - x.score);
 
   const withImage = ranked.filter((r) => r.a.image);
-  const pool = withImage.length ? withImage : ranked;
+  // Regla de portada: siempre una figura pública reconocible como protagonista.
+  // Solo si no existe ninguna nota así se recurre al resto del material.
+  const withPerson = withImage.filter((r) => isPersonStory(r.a.title));
+  const pool = withPerson.length ? withPerson : withImage.length ? withImage : ranked;
   const pick = pool[variant % pool.length];
+
 
   const seen = new Set([pick.a.slug]);
   const coverlines: MagazineArticle[] = [];

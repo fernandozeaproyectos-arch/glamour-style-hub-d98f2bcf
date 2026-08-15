@@ -1,4 +1,4 @@
-import logoBrand from "@/assets/brand/logo-rect.png.asset.json";
+import logoBrand from "@/assets/brand/logo-transparent.png.asset.json";
 import { categories } from "@/data/news";
 import { formatRangeLabel, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
@@ -42,12 +42,14 @@ export function MagazineCover({
         }}
       />
 
-      {/* Logotipo grande y transparente como marca de agua superior */}
+      {/* Logotipo grande y translúcido, sin recuadro: PNG con canal alpha */}
       <img
         src={logoBrand.url}
         alt="Glamour & Estilo"
-        className="pointer-events-none absolute left-1/2 top-[4%] z-10 h-[16%] w-auto max-w-[86%] -translate-x-1/2 object-contain opacity-40 mix-blend-screen"
+        className="pointer-events-none absolute left-1/2 top-[4%] z-30 h-[16%] w-auto max-w-[86%] -translate-x-1/2 object-contain opacity-90"
+        style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.55))" }}
       />
+
 
       {/* Persona destacada al centro del lienzo */}
       {image && (

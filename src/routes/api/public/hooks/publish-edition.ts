@@ -6,6 +6,8 @@ import {
   editionSlug,
     getEditionDateRange,
 } from "@/lib/magazine";
+import { coverHeadline, isPersonStory, personProminence } from "@/lib/magazine-cover";
+
 
 type LogInput = {
   status: "success" | "error" | "skipped";
@@ -89,19 +91,34 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
             return Response.json({ ok: false, reason: "insufficient_articles", articles }, { status: 200 });
           }
 
-          // Imagen de portada: la nota más reciente del periodo con foto real,
-          // para que el kiosco nunca muestre una portada vacía.
-          const { data: heroRow } = await supabaseAdmin
+          // Imagen de portada: la nota más relevante del periodo protagonizada
+          // por una figura pública reconocible (nunca un producto genérico).
+          const { data: heroRows } = await supabaseAdmin
             .from("articles")
-            .select("cover_image_url")
+            .select("title,cover_image_url,is_featured,published_at")
             .eq("is_published", true)
             .not("cover_image_url", "is", null)
             .gte("published_at", `${range.start}T00:00:00.000Z`)
             .lte("published_at", `${range.end}T23:59:59.999Z`)
             .order("published_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
+            .limit(60);
+
+          const candidates = (heroRows ?? []) as {
+            title: string;
+            cover_image_url: string;
+            is_featured: boolean | null;
+          }[];
+          const withPerson = candidates.filter((r) => isPersonStory(r.title));
+          const pool = withPerson.length ? withPerson : candidates;
+          const heroRow = [...pool].sort(
+            (a, b) =>
+              personProminence(b.title) +
+              (b.is_featured ? 12 : 0) -
+              (personProminence(a.title) + (a.is_featured ? 12 : 0)),
+          )[0];
           const coverImage = heroRow?.cover_image_url ?? null;
+          const coverHeadlineText = heroRow ? coverHeadline(heroRow.title) : null;
+
 
           let editionId = existing?.id ?? null;
           if (!editionId) {
@@ -121,6 +138,8 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
                 range_start: range.start,
                 range_end: range.end,
                 cover_image_url: coverImage,
+                cover_headline: coverHeadlineText,
+
                 status: "published",
               })
               .select("id")

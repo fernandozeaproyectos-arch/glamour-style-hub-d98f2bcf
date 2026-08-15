@@ -4,7 +4,7 @@ import { formatRangeLabel, formatPublishDate, type MagazineArticle, type Magazin
 import { type MagazineAd } from "@/lib/magazine-ads";
 import { buildFlow, type FlowBlock, type Metrics } from "@/lib/magazine-layout";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
-import logoBrandAsset from "@/assets/brand/logo-rect.png.asset.json";
+import logoBrandAsset from "@/assets/brand/logo-transparent.png.asset.json";
 
 const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
 
@@ -319,7 +319,7 @@ export async function downloadEditionPdf(
       lw = maxW;
       lh = lw / ratio;
     }
-    alpha(doc, 0.45);
+    alpha(doc, 0.78);
     doc.addImage(logo.data, "PNG", (W - lw) / 2, MASTHEAD_TOP, lw, lh, undefined, "FAST");
     alpha(doc, 1);
   } else {
