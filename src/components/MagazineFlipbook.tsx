@@ -18,7 +18,7 @@ const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name 
 const Page = forwardRef<HTMLDivElement, { children: React.ReactNode; className?: string }>(
   function Page({ children, className = "" }, ref) {
     return (
-      <div ref={ref} className={`bg-white overflow-hidden [container-type:inline-size] ${className}`}>
+      <div ref={ref} className={`bg-ivory overflow-hidden [container-type:inline-size] ${className}`}>
         <div className="h-full w-full">{children}</div>
       </div>
     );
@@ -37,23 +37,23 @@ function IndexPage({
   const lead = articles[0];
   const rest = articles.slice(1, 7);
   return (
-    <div className="h-full w-full px-8 py-9 flex flex-col bg-[#fbfaf7]">
+    <div className="h-full w-full px-9 py-10 flex flex-col bg-ivory">
       <div className="flex items-baseline justify-between">
-        <p className="font-mono text-[0.55rem] uppercase tracking-[0.32em] text-brand-deep">
+        <p className="font-sans text-[0.55rem] font-semibold uppercase tracking-[0.32em] text-gold-deep">
           Sumario
         </p>
-        <p className="font-mono text-[0.5rem] uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="font-mono text-[0.5rem] uppercase tracking-[0.2em] text-ink/45">
           Núm. {String(edition.edition_number).padStart(2, "0")}
         </p>
       </div>
-      <div className="mt-2 h-[2px] w-full bg-ink/85" />
+      <div className="mt-2 h-px w-full bg-gold" />
 
       {lead && (
-        <div className="mt-5 border-b border-ink/10 pb-4">
-          <p className="font-mono text-[0.5rem] uppercase tracking-[0.24em] text-brand-deep">
+        <div className="mt-6 border-b border-ink/10 pb-4">
+          <p className="font-sans text-[0.5rem] font-semibold uppercase tracking-[0.24em] text-gold-deep">
             Portada · pág. {String(startPageOf[lead.slug] ?? 3).padStart(2, "0")}
           </p>
-          <p className="mt-1.5 font-display text-[1.05rem] font-semibold leading-snug text-ink">
+          <p className="mt-1.5 font-display text-[1.1rem] font-semibold leading-snug text-ink">
             {lead.title}
           </p>
         </div>
@@ -62,11 +62,11 @@ function IndexPage({
       <ol className="mt-4 flex-1 min-h-0 space-y-2.5 overflow-hidden">
         {rest.map((a) => (
           <li key={a.slug} className="flex gap-3 items-baseline">
-            <span className="font-mono text-[0.6rem] text-brand-deep w-6 shrink-0 tabular-nums">
+            <span className="font-mono text-[0.6rem] text-gold-deep w-6 shrink-0 tabular-nums">
               {String(startPageOf[a.slug] ?? 0).padStart(2, "0")}
             </span>
             <span className="min-w-0">
-              <span className="block font-mono text-[0.45rem] uppercase tracking-[0.22em] text-muted-foreground">
+              <span className="block font-sans text-[0.45rem] font-semibold uppercase tracking-[0.22em] text-ink/45">
                 {catName(a.category)}
               </span>
               <span className="block text-[0.8rem] leading-snug text-ink line-clamp-2">
@@ -77,19 +77,18 @@ function IndexPage({
         ))}
       </ol>
 
-      <p className="mt-auto pt-4 font-mono text-[0.48rem] uppercase tracking-[0.22em] text-muted-foreground">
-        {formatRangeLabel(edition.range_start, edition.range_end)} · sinergiaempresarial.mx
+      <p className="mt-auto pt-4 font-mono text-[0.48rem] uppercase tracking-[0.22em] text-ink/40">
+        {formatRangeLabel(edition.range_start, edition.range_end)} · glamouryestilo.com
       </p>
     </div>
   );
 }
 
 const AD_THEME: Record<string, { bg: string; accent: string; text: string; sub: string }> = {
-  ink: { bg: "bg-[#0a1020]", accent: "text-brand", text: "text-white", sub: "text-white/65" },
-  gold: { bg: "bg-[#12100b]", accent: "text-[#d8b567]", text: "text-white", sub: "text-white/60" },
-  sport: { bg: "bg-[#0c1a14]", accent: "text-[#5fd6a4]", text: "text-white", sub: "text-white/60" },
-  glam: { bg: "bg-[#1a0f16]", accent: "text-[#e8a9c4]", text: "text-white", sub: "text-white/60" },
-  paper: { bg: "bg-[#f4f1ea]", accent: "text-brand-deep", text: "text-ink", sub: "text-muted-foreground" },
+  ink: { bg: "bg-ink", accent: "text-gold-bright", text: "text-ivory", sub: "text-ivory/65" },
+  gold: { bg: "bg-gold-deep", accent: "text-ivory", text: "text-ivory", sub: "text-ivory/75" },
+  glam: { bg: "bg-ink", accent: "text-gold", text: "text-ivory", sub: "text-ivory/65" },
+  paper: { bg: "bg-cream", accent: "text-gold-deep", text: "text-ink", sub: "text-ink/55" },
 };
 
 function AdBlock({ ad, height }: { ad: MagazineAd; height: number }) {
@@ -114,22 +113,22 @@ function AdBlock({ ad, height }: { ad: MagazineAd; height: number }) {
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/45 to-ink/10" />
         </>
       ) : (
         <>
-          <div className="absolute inset-0 opacity-[0.09] [background-image:repeating-linear-gradient(135deg,transparent_0_9px,currentColor_9px_10px)]" />
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-current opacity-[0.06]" />
+          <div className="absolute inset-0 opacity-[0.08] [background-image:repeating-linear-gradient(135deg,transparent_0_9px,currentColor_9px_10px)]" />
+          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-current opacity-[0.07]" />
         </>
       )}
 
       <div className={`relative h-full flex flex-col ${big ? "justify-between" : "justify-end"} p-6`}>
         {big && (
           <div className="flex items-center justify-between">
-            <p className={`font-mono text-[0.48rem] uppercase tracking-[0.32em] ${t.accent}`}>
+            <p className={`font-sans text-[0.48rem] font-semibold uppercase tracking-[0.32em] ${t.accent}`}>
               {ad.kicker}
             </p>
-            <p className="font-mono text-[0.42rem] uppercase tracking-[0.24em] opacity-45">
+            <p className="font-mono text-[0.42rem] uppercase tracking-[0.24em] opacity-50">
               {ad.house ? "Espacio institucional" : "Publicidad"}
             </p>
           </div>
@@ -137,7 +136,7 @@ function AdBlock({ ad, height }: { ad: MagazineAd; height: number }) {
 
         <div>
           {!big && (
-            <p className={`font-mono text-[0.44rem] uppercase tracking-[0.28em] ${t.accent}`}>
+            <p className={`font-sans text-[0.44rem] font-semibold uppercase tracking-[0.28em] ${t.accent}`}>
               {ad.house ? ad.kicker : "Publicidad"}
             </p>
           )}
@@ -152,7 +151,7 @@ function AdBlock({ ad, height }: { ad: MagazineAd; height: number }) {
           )}
 
           {big && ad.facts?.length ? (
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-current/15 pt-3">
+            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-current/20 pt-3">
               {ad.facts.map((f) => (
                 <li key={f} className={`font-mono text-[0.46rem] uppercase tracking-[0.2em] ${t.sub}`}>
                   {f}
@@ -163,7 +162,7 @@ function AdBlock({ ad, height }: { ad: MagazineAd; height: number }) {
 
           <div className="mt-4 flex items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border border-current/25 px-3 py-1 font-mono text-[0.5rem] uppercase tracking-[0.18em] ${t.accent}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border border-current/30 px-3 py-1 font-sans text-[0.5rem] font-semibold uppercase tracking-[0.18em] ${t.accent}`}
             >
               {ad.cta} <ArrowUpRight className="h-2.5 w-2.5" />
             </span>
@@ -179,13 +178,13 @@ function FillerBlockView({ block }: { block: Extract<FlowBlock, { kind: "filler"
     return (
       <div
         style={{ height: `${block.height * 100}%`, flexShrink: 0 }}
-        className="w-full overflow-hidden bg-[#f4f1ea] px-9 py-4 flex flex-col justify-center border-t border-ink/10"
+        className="w-full overflow-hidden bg-cream px-9 py-4 flex flex-col justify-center border-t border-gold/25"
       >
-        <Quote className="h-4 w-4 shrink-0 text-brand-deep" />
+        <Quote className="h-4 w-4 shrink-0 text-gold-deep" />
         <p className="mt-2 line-clamp-2 font-display text-[0.95rem] leading-snug text-ink italic">
           {block.text}
         </p>
-        <p className="mt-2 truncate font-mono text-[0.5rem] uppercase tracking-[0.24em] text-muted-foreground">
+        <p className="mt-2 truncate font-mono text-[0.5rem] uppercase tracking-[0.24em] text-ink/45">
           {block.source}
         </p>
       </div>
@@ -194,12 +193,12 @@ function FillerBlockView({ block }: { block: Extract<FlowBlock, { kind: "filler"
   return (
     <div
       style={{ height: `${block.height * 100}%`, flexShrink: 0 }}
-      className="w-full overflow-hidden bg-ink text-white px-9 py-5 flex flex-col justify-center"
+      className="w-full overflow-hidden bg-ink text-ivory px-9 py-5 flex flex-col justify-center"
     >
-      <p className="font-mono text-[0.48rem] uppercase tracking-[0.3em] text-brand">
+      <p className="font-sans text-[0.48rem] font-semibold uppercase tracking-[0.3em] text-gold-bright">
         El dato · {block.source}
       </p>
-      <p className="mt-2.5 text-[0.85rem] leading-relaxed text-white/80 line-clamp-4">
+      <p className="mt-2.5 text-[0.85rem] leading-relaxed text-ivory/80 line-clamp-4">
         {block.text}
       </p>
     </div>
@@ -211,7 +210,7 @@ function ArticleBlock({ block, solo = false }: { block: Extract<FlowBlock, { kin
   const lead = block.dropCap;
   return (
     <div
-      className="flex min-h-0 flex-col overflow-hidden bg-white"
+      className="flex min-h-0 flex-col overflow-hidden bg-ivory"
       style={
         solo
           ? { height: "100%" }
@@ -219,7 +218,7 @@ function ArticleBlock({ block, solo = false }: { block: Extract<FlowBlock, { kin
       }
     >
       {block.withImage && article.image && (
-        <figure className="relative h-[38%] w-full overflow-hidden bg-muted shrink-0">
+        <figure className="relative h-[38%] w-full overflow-hidden bg-cream shrink-0">
           <img
             src={article.image}
             alt={article.title}
@@ -227,25 +226,25 @@ function ArticleBlock({ block, solo = false }: { block: Extract<FlowBlock, { kin
             decoding="async"
             className="h-full w-full object-cover object-[center_32%]"
           />
-          <figcaption className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 to-transparent px-7 pb-2 pt-8">
-            <span className="font-mono text-[0.44rem] uppercase tracking-[0.24em] text-white/80">
+          <figcaption className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-ink/75 to-transparent px-7 pb-2 pt-8">
+            <span className="font-sans text-[0.44rem] font-semibold uppercase tracking-[0.24em] text-ivory/85">
               {catName(article.category)}
             </span>
           </figcaption>
         </figure>
       )}
-      <div className="flex-1 min-h-0 px-7 py-5 flex flex-col">
+      <div className="flex-1 min-h-0 px-7 py-6 flex flex-col">
         {block.continued ? (
-          <p className="truncate font-mono text-[0.5rem] uppercase tracking-[0.22em] text-muted-foreground border-b border-ink/10 pb-2">
+          <p className="truncate font-mono text-[0.5rem] uppercase tracking-[0.22em] text-ink/45 border-b border-ink/10 pb-2">
             {article.title.slice(0, 34)} · viene de la pág. {block.continuesFrom}
           </p>
         ) : (
           <>
-            <span className="font-mono text-[0.52rem] uppercase tracking-[0.28em] text-brand-deep">
+            <span className="font-sans text-[0.5rem] font-semibold uppercase tracking-[0.28em] text-gold-deep">
               {catName(article.category)}
             </span>
             <h2
-              className="mt-2 font-display font-semibold leading-[1.02] tracking-[-0.012em] text-ink"
+              className="mt-2 font-display font-semibold leading-[1.02] tracking-[-0.01em] text-ink"
               style={
                 {
                   fontSize: lead ? "clamp(1.2rem,4.6cqw,1.9rem)" : "clamp(1rem,3.6cqw,1.35rem)",
@@ -256,8 +255,8 @@ function ArticleBlock({ block, solo = false }: { block: Extract<FlowBlock, { kin
               {article.title}
             </h2>
             <div className="mt-2.5 flex items-center gap-2">
-              <span className="h-[2px] w-6 bg-brand" />
-              <p className="font-mono text-[0.5rem] uppercase tracking-[0.18em] text-muted-foreground">
+              <span className="h-px w-6 bg-gold" />
+              <p className="font-mono text-[0.5rem] uppercase tracking-[0.18em] text-ink/45">
                 {article.author}
               </p>
             </div>
@@ -274,7 +273,7 @@ function ArticleBlock({ block, solo = false }: { block: Extract<FlowBlock, { kin
               key={i}
               className={`mb-2.5 ${
                 lead && i === 0
-                  ? "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-display first-letter:text-[2.6rem] first-letter:leading-[0.78] first-letter:font-semibold first-letter:text-brand-deep"
+                  ? "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-display first-letter:text-[2.6rem] first-letter:leading-[0.78] first-letter:font-semibold first-letter:text-gold-deep"
                   : ""
               }`}
             >
@@ -286,7 +285,7 @@ function ArticleBlock({ block, solo = false }: { block: Extract<FlowBlock, { kin
           <Link
             to="/articulo/$slug"
             params={{ slug: article.slug }}
-            className="mt-2 inline-flex items-center gap-1 text-[0.62rem] font-semibold text-brand-deep hover:underline"
+            className="mt-2 inline-flex items-center gap-1 text-[0.62rem] font-semibold text-gold-deep hover:underline"
           >
             Ver en la web <ArrowUpRight className="h-3 w-3" />
           </Link>
@@ -298,22 +297,22 @@ function ArticleBlock({ block, solo = false }: { block: Extract<FlowBlock, { kin
 
 function BackPage() {
   return (
-    <div className="h-full w-full bg-[#0a1020] text-white p-10 flex flex-col justify-between">
-      <div className="absolute inset-0 opacity-[0.06] [background-image:repeating-linear-gradient(90deg,transparent_0_7px,#fff_7px_8px)]" />
+    <div className="relative h-full w-full bg-ink text-ivory p-10 flex flex-col justify-between">
+      <div className="absolute inset-0 opacity-[0.05] [background-image:repeating-linear-gradient(90deg,transparent_0_7px,#fff_7px_8px)]" />
       <div className="relative flex flex-col items-center pt-6">
-        <img src={logoBrand.url} alt="Sinergia Empresarial" className="h-12 w-auto object-contain" />
-        <p className="mt-4 font-mono text-[0.5rem] uppercase tracking-[0.34em] text-brand">
-          Sinergia Empresarial en Acción
+        <img src={logoBrand.url} alt="Glamour & Estilo" className="h-11 w-auto object-contain" />
+        <p className="mt-4 font-sans text-[0.5rem] font-semibold uppercase tracking-[0.34em] text-gold-bright">
+          Glamour &amp; Estilo
         </p>
       </div>
       <div className="relative text-center">
-        <p className="font-display text-xl leading-snug text-white/90 max-w-[24ch] mx-auto">
-          Las decisiones empresariales empiezan por estar bien informado.
+        <p className="font-display text-xl leading-snug text-ivory/90 max-w-[24ch] mx-auto italic">
+          El estilo no se persigue: se edita.
         </p>
-        <div className="mx-auto mt-5 h-[2px] w-12 bg-brand" />
+        <div className="mx-auto mt-5 h-px w-12 bg-gold" />
       </div>
-      <p className="relative text-center font-mono text-[0.5rem] uppercase tracking-[0.24em] text-white/45">
-        sinergiaempresarial.mx
+      <p className="relative text-center font-mono text-[0.5rem] uppercase tracking-[0.24em] text-ivory/45">
+        glamouryestilo.com
       </p>
     </div>
   );
@@ -430,7 +429,7 @@ export default function MagazineFlipbook({
   return (
     <div
       ref={wrapRef}
-      className="w-full flex flex-col items-center bg-paper data-[fs=true]:justify-center data-[fs=true]:py-6"
+      className="w-full flex flex-col items-center bg-cream data-[fs=true]:justify-center data-[fs=true]:py-6"
       data-fs={fullscreen}
     >
       <div
@@ -470,7 +469,7 @@ export default function MagazineFlipbook({
             useMouseEvents={zoom === 1}
             usePortrait={portrait}
             flippingTime={900}
-            className="magazine-flipbook shadow-[0_40px_90px_-40px_rgba(13,29,69,0.55)]"
+            className="magazine-flipbook shadow-[0_40px_90px_-40px_rgba(9,9,9,0.5)]"
             style={{}}
             startPage={0}
             onFlip={(e: any) => setPage(e.data)}
@@ -484,18 +483,18 @@ export default function MagazineFlipbook({
         <button
           type="button"
           onClick={() => bookRef.current?.pageFlip()?.flipPrev()}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-ink hover:border-brand-deep hover:text-brand-deep transition"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-ivory text-ink hover:border-gold-deep hover:text-gold-deep transition"
           aria-label="Página anterior"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground tabular-nums">
+        <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ink/50 tabular-nums">
           {Math.min(page + 1, total)} / {total}
         </span>
         <button
           type="button"
           onClick={() => bookRef.current?.pageFlip()?.flipNext()}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-ink hover:border-brand-deep hover:text-brand-deep transition"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-ivory text-ink hover:border-gold-deep hover:text-gold-deep transition"
           aria-label="Página siguiente"
         >
           <ChevronRight className="h-4 w-4" />
@@ -505,19 +504,19 @@ export default function MagazineFlipbook({
           type="button"
           onClick={() => setZoom((z) => clampZoom(z - 0.25))}
           disabled={zoom <= 1}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-ink hover:border-brand-deep hover:text-brand-deep transition disabled:opacity-40"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-ivory text-ink hover:border-gold-deep hover:text-gold-deep transition disabled:opacity-40"
           aria-label="Alejar"
         >
           <ZoomOut className="h-4 w-4" />
         </button>
-        <span className="w-10 text-center font-mono text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
+        <span className="w-10 text-center font-mono text-[0.6rem] uppercase tracking-[0.16em] text-ink/50 tabular-nums">
           {Math.round(zoom * 100)}%
         </span>
         <button
           type="button"
           onClick={() => setZoom((z) => clampZoom(z + 0.25))}
           disabled={zoom >= 2.5}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-ink hover:border-brand-deep hover:text-brand-deep transition disabled:opacity-40"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-ivory text-ink hover:border-gold-deep hover:text-gold-deep transition disabled:opacity-40"
           aria-label="Acercar"
         >
           <ZoomIn className="h-4 w-4" />
@@ -525,13 +524,13 @@ export default function MagazineFlipbook({
         <button
           type="button"
           onClick={toggleFullscreen}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-ink hover:border-brand-deep hover:text-brand-deep transition"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-ivory text-ink hover:border-gold-deep hover:text-gold-deep transition"
           aria-label="Pantalla completa"
         >
           {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
         </button>
       </div>
-      <p className="mt-3 text-center font-mono text-[0.55rem] uppercase tracking-[0.16em] text-muted-foreground">
+      <p className="mt-3 text-center font-mono text-[0.55rem] uppercase tracking-[0.16em] text-ink/45">
         Desliza o usa ← → · doble clic o pellizca para acercar
       </p>
     </div>
