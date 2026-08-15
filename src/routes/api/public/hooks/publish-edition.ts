@@ -59,7 +59,7 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
           // ¿Ya existe la edición de este periodo?
           const { data: existing } = await supabaseAdmin
             .from("magazine_editions")
-            .select("id,slug,status")
+            .select("id,slug,status,cover_image_url")
             .eq("slug", slug)
             .maybeSingle();
 
@@ -130,7 +130,7 @@ export const Route = createFileRoute("/api/public/hooks/publish-edition")({
           } else {
             const { error: updateError } = await supabaseAdmin
               .from("magazine_editions")
-              .update({ status: "published", cover_image_url: coverImage })
+              .update({ status: "published", cover_image_url: existing?.cover_image_url ?? coverImage })
               .eq("id", editionId);
             if (updateError) throw new Error(updateError.message);
           }
