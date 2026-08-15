@@ -337,7 +337,7 @@ export async function downloadEditionPdf(
   const clBottom = FOOT_RULE_Y - 12;
   const clFirstBaseline = clBottom - clH + 6;
 
-  doc.setFont("helvetica", "bold");
+  doc.setFont("times", "bold");
   const themeText = (
     edition.cover_theme ? coverHeadline(edition.cover_theme, 74) : (proposal?.headline ?? edition.title)
   ).toUpperCase();
@@ -369,7 +369,7 @@ export async function downloadEditionPdf(
   doc.text(tagText, M + 3.5, tagY + 3.9);
 
   // Titular principal
-  doc.setFont("helvetica", "bold");
+  doc.setFont("times", "bold");
   doc.setFontSize(titleSize);
   doc.setTextColor(255, 255, 255);
   doc.text(coverLines, M, titleTop, { lineHeightFactor: 1.0, baseline: "top" });
@@ -384,9 +384,9 @@ export async function downloadEditionPdf(
       doc.setFontSize(6.2);
       doc.setTextColor(...GOLD);
       doc.text(catName(c.category).toUpperCase(), M + 4.2, ly);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.4);
-      doc.setTextColor(228, 234, 246);
+      doc.setFont("times", "italic");
+      doc.setFontSize(8.6);
+      doc.setTextColor(238, 234, 226);
       doc.text(coverHeadline(c.title, 58), M + 4.2, ly + 4.8);
       ly += CL_STEP;
     });
@@ -458,7 +458,12 @@ export async function downloadEditionPdf(
   const titleOf = (a: MagazineArticle, lead: boolean) => {
     const len = a.title.length;
     const size = lead ? (len > 90 ? 17 : len > 55 ? 20 : 23) : len > 90 ? 13.5 : len > 55 ? 15 : 17;
-    return { size, lines: wrap(a.title, CW, size, "bold"), leadH: size * 0.42 };
+    const lines = ((): string[] => {
+      doc.setFont("times", "bold");
+      doc.setFontSize(size);
+      return doc.splitTextToSize(a.title, CW) as string[];
+    })();
+    return { size, lines, leadH: size * 0.42 };
   };
 
   const metrics: Metrics = {
@@ -495,7 +500,7 @@ export async function downloadEditionPdf(
   let counter = 0;
   indexPages.forEach((page, pi) => {
     doc.addPage();
-    doc.setFillColor(255, 255, 255);
+    doc.setFillColor(...IVORY);
     doc.rect(0, 0, W, H, "F");
     verticalGradient(doc, 0, 0, W, 44, [16, 26, 58], [26, 45, 110]);
     doc.setFillColor(...GOLD);
@@ -518,10 +523,10 @@ export async function downloadEditionPdf(
 
       doc.setFont("helvetica", "bold");
       doc.setFontSize(9);
-      doc.setTextColor(...BRAND);
+      doc.setTextColor(...GOLD);
       doc.text(String(idx + 1).padStart(2, "0"), M, y);
 
-      doc.setFont("helvetica", "bold");
+      doc.setFont("times", "bold");
       doc.setFontSize(isFirst ? 13 : 11.5);
       doc.setTextColor(...INK);
       doc.text(e.lines, M + 12, y, { lineHeightFactor: 1.18 });
@@ -552,7 +557,7 @@ export async function downloadEditionPdf(
   /* ============ 3. INTERIORES (misma composición que el flipbook) ============ */
 
   const AD_PALETTE: Record<string, { from: RGB; to: RGB; accent: RGB }> = {
-    ink: { from: [16, 26, 58], to: [7, 11, 24], accent: BRAND },
+    ink: { from: [16, 26, 58], to: [7, 11, 24], accent: GOLD },
     gold: { from: [30, 26, 16], to: [12, 10, 7], accent: GOLD },
     sport: { from: [10, 32, 24], to: [5, 15, 11], accent: [95, 214, 164] },
     glam: { from: [36, 18, 28], to: [16, 8, 13], accent: [232, 169, 196] },
@@ -560,7 +565,7 @@ export async function downloadEditionPdf(
   };
 
   const drawTail = (a: MagazineArticle, y: number) => {
-    rule(doc, M, y, 16, BRAND, 1);
+    rule(doc, M, y, 16, GOLD, 1);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.6);
     doc.setTextColor(...DEEP);
@@ -614,12 +619,12 @@ export async function downloadEditionPdf(
         y += 6;
       }
       const t = titleOf(a, b.dropCap);
-      doc.setFont("helvetica", "bold");
+      doc.setFont("times", "bold");
       doc.setFontSize(t.size);
       doc.setTextColor(...INK);
       doc.text(t.lines, M, y, { lineHeightFactor: 1.1, baseline: "top" });
       y += t.lines.length * t.leadH + 4;
-      rule(doc, M, y, 16, BRAND, 1);
+      rule(doc, M, y, 16, GOLD, 1);
       y += 5;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(7.6);
@@ -784,7 +789,7 @@ export async function downloadEditionPdf(
     if (b.variant === "quote") {
       doc.setFillColor(...SOFT);
       doc.rect(M, top, CW, band, "F");
-      doc.setFillColor(...BRAND);
+      doc.setFillColor(...GOLD);
       doc.rect(M, top, 1.4, band, "F");
       const size = band > 40 ? 15 : band > 26 ? 12.5 : 10.5;
       const lines = wrap(`“${b.text}”`, CW - 22, size, "bold");
@@ -829,7 +834,7 @@ export async function downloadEditionPdf(
 
   for (const [pi, page] of flow.pages.entries()) {
     doc.addPage();
-    doc.setFillColor(255, 255, 255);
+    doc.setFillColor(...IVORY);
     doc.rect(0, 0, W, H, "F");
 
     // Reparto proporcional del espacio real: nunca sobra ni falta caja.
