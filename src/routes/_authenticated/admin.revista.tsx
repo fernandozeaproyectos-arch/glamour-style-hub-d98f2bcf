@@ -112,7 +112,7 @@ function AdminRevista() {
           range_start: range.start,
           range_end: range.end,
           status: "draft",
-          created_by: user?.id ?? null,
+          created_by: (await supabase.auth.getUser()).data.user?.id ?? null,
         })
         .select("*")
         .single();
