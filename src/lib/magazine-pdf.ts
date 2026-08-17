@@ -284,21 +284,16 @@ export async function downloadEditionPdf(
   const MASTHEAD_H = 58;
 
   if (cover) {
-    // Persona destacada: fotografía centrada en el lienzo (no a sangre)
-    const phX = M;
-    const phW = W - M * 2;
-    const phY = H * 0.17;
-    const phH = H * 0.55;
-    await drawCover(doc, cover, phX, phY, phW, phH);
-    // Fundidos suaves arriba y abajo de la foto hacia el fondo negro/dorado
-    scrim(doc, phY + phH - 26, 26, 0.92);
+    // Fotografía a sangre: cubre por completo la portada
+    await drawCover(doc, cover, 0, 0, W, H);
+    // Velos para legibilidad del logotipo y del bloque tipográfico inferior
     doc.setFillColor(5, 5, 5);
     for (let i = 0; i < 60; i++) {
-      alpha(doc, ((60 - i) / 60) ** 2 * 0.85);
-      doc.rect(phX, phY + (i * 18) / 60, phW, 18 / 60 + 0.4, "F");
+      alpha(doc, ((60 - i) / 60) ** 2 * 0.7);
+      doc.rect(0, (i * (H * 0.3)) / 60, W, (H * 0.3) / 60 + 0.4, "F");
     }
     alpha(doc, 1);
-    scrim(doc, H * 0.72, H * 0.28, 0.95);
+    scrim(doc, H * 0.5, H * 0.5, 0.97);
   } else {
     alpha(doc, 0.16);
     doc.setFillColor(...GOLD);
@@ -507,7 +502,9 @@ export async function downloadEditionPdf(
     tailH: 11 / U,
   };
 
-  const pool = ads;
+  // La revista no lleva espacios publicitarios.
+  const pool: MagazineAd[] = [];
+  void ads;
 
   // Las fotos se resuelven ANTES de componer: si una imagen no carga, la nota se
   // maqueta con una plantilla sin foto y nunca se reserva un hueco vacío.
