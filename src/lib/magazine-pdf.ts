@@ -502,7 +502,9 @@ export async function downloadEditionPdf(
     tailH: 11 / U,
   };
 
-  const pool = ads;
+  // La revista no lleva espacios publicitarios.
+  const pool: MagazineAd[] = [];
+  void ads;
 
   // Las fotos se resuelven ANTES de componer: si una imagen no carga, la nota se
   // maqueta con una plantilla sin foto y nunca se reserva un hueco vacío.
