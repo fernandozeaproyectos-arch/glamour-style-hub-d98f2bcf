@@ -51,20 +51,16 @@ export function MagazineCover({
       />
 
 
-      {/* Persona destacada al centro del lienzo */}
+      {/* Fotografía a sangre: cubre por completo la portada */}
       {image && (
-        <div className="absolute inset-x-[10%] top-[16%] bottom-[26%] z-20">
+        <div className="absolute inset-0 z-10">
           <img
             src={image}
             alt={headline}
-            className="h-full w-full object-cover object-[center_18%]"
-            style={{
-              WebkitMaskImage:
-                "linear-gradient(180deg, transparent 0%, #000 12%, #000 74%, transparent 100%)",
-              maskImage:
-                "linear-gradient(180deg, transparent 0%, #000 12%, #000 74%, transparent 100%)",
-            }}
+            className="h-full w-full object-cover object-[center_28%]"
           />
+          {/* Velo superior para el logotipo */}
+          <div className="absolute inset-x-0 top-0 h-[26%] bg-gradient-to-b from-ink/85 via-ink/35 to-transparent" />
         </div>
       )}
 
