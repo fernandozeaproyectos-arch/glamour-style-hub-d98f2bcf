@@ -352,7 +352,9 @@ export default function MagazineFlipbook({
     setZoom(clampZoom(pinchRef.current.zoom * (dist / pinchRef.current.dist)));
   };
 
-  const flow = useMemo(() => buildFlow(articles, ads, 3), [articles, ads]);
+  // Sin espacios publicitarios: la revista se pagina solo con contenido editorial.
+  void ads;
+  const flow = useMemo(() => buildFlow(articles, [], 3), [articles]);
 
   useEffect(() => {
     const compute = () => {
