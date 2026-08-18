@@ -133,8 +133,3 @@ function TopicPage() {
     </div>
   );
 }
-
-      <SiteFooter />
-    </div>
-  );
-}
