@@ -61,9 +61,15 @@ export const Route = createFileRoute("/$category")({
   },
   loader: async ({ context, params }) => {
     const data = await context.queryClient.ensureQueryData(categoryQuery(params.category));
-    if (!data.category) throw notFound();
+    if (!data.category) {
+      // Puede tratarse de una URL del sitio anterior: intentamos un 301 real.
+      const { target } = await resolveLegacyPath({ data: { path: params.category } });
+      if (target) throw redirect({ href: target, statusCode: 301 });
+      throw notFound();
+    }
     return data;
   },
+
   component: CategoryPage,
 });
 
