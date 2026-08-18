@@ -292,13 +292,16 @@ export async function downloadEditionPdf(
   const proposal = proposeCover(articles);
   const coverSrc = edition.cover_image_url || proposal?.hero.image || null;
   const cover = coverSrc ? await loadImage(coverSrc) : null;
+  const coverFocus = cover ? await focusFromSrc(cover.data) : DEFAULT_FOCUS;
 
   const MASTHEAD_TOP = 16;
   const MASTHEAD_H = 58;
 
   if (cover) {
-    // Fotografía a sangre: cubre por completo la portada
-    await drawCover(doc, cover, 0, 0, W, H);
+    // Fotografía a sangre: cubre por completo la portada, con el personaje
+    // destacado centrado en el lienzo.
+    await drawCover(doc, cover, 0, 0, W, H, coverFocus);
+
     // Velos para legibilidad del logotipo y del bloque tipográfico inferior
     doc.setFillColor(5, 5, 5);
     for (let i = 0; i < 60; i++) {
