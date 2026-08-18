@@ -1,9 +1,28 @@
 import { Mail } from "lucide-react";
 import { useState } from "react";
+import { subscribeToNewsletter } from "@/lib/newsletter.functions";
 
-export function NewsletterPremium() {
+export function NewsletterPremium({ source = "home" }: { source?: string }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!email.includes("@") || pending) return;
+    setPending(true);
+    try {
+      const result = await subscribeToNewsletter({ data: { email, source } });
+      setMessage(result.message);
+      setSent(result.ok);
+    } catch {
+      setMessage("No pudimos registrar tu correo. Inténtalo de nuevo.");
+    } finally {
+      setPending(false);
+    }
+  }
+
 
   return (
     <section className="relative overflow-hidden bg-ink text-white py-16 sm:py-20">
