@@ -34,6 +34,21 @@ export function MagazineCover({
   const kicker = hero ? catName(hero.category) : "Edición especial";
   const lines = (proposal?.coverlines ?? []).slice(0, 4);
 
+  // El personaje destacado siempre centrado: detectamos su punto focal real
+  // y lo llevamos al centro del lienzo de portada.
+  const [focus, setFocus] = useState(DEFAULT_FOCUS);
+  useEffect(() => {
+    if (!image) return;
+    let active = true;
+    focusFromSrc(image).then((f) => {
+      if (active) setFocus(f);
+    });
+    return () => {
+      active = false;
+    };
+  }, [image]);
+
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink text-ivory">
       {/* Fondo negro con gradiente dorado */}
