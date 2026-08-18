@@ -25,6 +25,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CategoryRouteImport } from './routes/$category'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TemasIndexRouteImport } from './routes/temas.index'
 import { Route as RevistaIndexRouteImport } from './routes/revista.index'
 import { Route as PersonalidadesIndexRouteImport } from './routes/personalidades.index'
 import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
@@ -126,6 +127,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TemasIndexRoute = TemasIndexRouteImport.update({
+  id: '/temas/',
+  path: '/temas/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RevistaIndexRoute = RevistaIndexRouteImport.update({
@@ -281,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
+  '/temas/': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
@@ -321,6 +328,7 @@ export interface FileRoutesByTo {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/revista': typeof RevistaIndexRoute
+  '/temas': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
@@ -363,6 +371,7 @@ export interface FileRoutesById {
   '/talento/gracias': typeof TalentoGraciasRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
+  '/temas/': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/instagram': typeof AuthenticatedAdminInstagramRoute
@@ -405,6 +414,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades/'
     | '/revista/'
+    | '/temas/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/instagram'
@@ -445,6 +455,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades'
     | '/revista'
+    | '/temas'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/instagram'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/talento/gracias'
     | '/personalidades/'
     | '/revista/'
+    | '/temas/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/instagram'
@@ -527,6 +539,7 @@ export interface RootRouteChildren {
   RevistaSlugRoute: typeof RevistaSlugRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
   RevistaIndexRoute: typeof RevistaIndexRoute
+  TemasIndexRoute: typeof TemasIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicImgRoute: typeof ApiPublicImgRoute
@@ -651,6 +664,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/temas/': {
+      id: '/temas/'
+      path: '/temas'
+      fullPath: '/temas/'
+      preLoaderRoute: typeof TemasIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/revista/': {
@@ -872,6 +892,7 @@ const rootRouteChildren: RootRouteChildren = {
   RevistaSlugRoute: RevistaSlugRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
   RevistaIndexRoute: RevistaIndexRoute,
+  TemasIndexRoute: TemasIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicImgRoute: ApiPublicImgRoute,
