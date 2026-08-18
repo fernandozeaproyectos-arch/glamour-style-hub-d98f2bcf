@@ -5,7 +5,7 @@ import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
 interface NavItem {
   label: string;
-  to?: "/talento" | "/personalidades" | "/revista";
+  to?: "/talento" | "/personalidades" | "/revista" | "/temas";
   category?: string;
 }
 
