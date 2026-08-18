@@ -60,15 +60,19 @@ export const Route = createFileRoute("/$category")({
     };
   },
   loader: async ({ context, params }) => {
-    const data = await context.queryClient.ensureQueryData(categoryQuery(params.category));
-    if (!data.category) {
+    const legacy = async (): Promise<never> => {
       // Puede tratarse de una URL del sitio anterior: intentamos un 301 real.
       const { target } = await resolveLegacyPath({ data: { path: params.category } });
       if (target) throw redirect({ href: target, statusCode: 301 });
       throw notFound();
-    }
+    };
+    // Las secciones usan slugs cortos; algo más largo es una URL heredada.
+    if (params.category.length > 40) return legacy();
+    const data = await context.queryClient.ensureQueryData(categoryQuery(params.category));
+    if (!data.category) return legacy();
     return data;
   },
+
 
   component: CategoryPage,
 });
