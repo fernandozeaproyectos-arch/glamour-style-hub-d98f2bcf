@@ -1,125 +1,39 @@
-# Reinicio Controlado del Sistema Editorial — GlamouryEstilo
+# Nuevas vías de crecimiento para Glamour & Estilo
 
-Reconstrucción desde cero del pipeline de noticias. Se conservan únicamente la base de datos (`articles`, `categories`, `sources`, `personalities`, `ingestion_logs`) y el contenido ya publicado. Todo el motor de ingestión se reemplaza por una arquitectura híbrida.
+Tres oportunidades nuevas, en orden de prioridad, basadas en lo que ya mide el sitio: Instagram es el único canal externo real (57 visitas), la ficha `/personalidades/ximena-alvarez-ut62` fue la segunda página más vista (107), Google trae casi solo búsquedas de marca (6 clics, 123 impresiones) y cada visita ve apenas 1,32 páginas.
 
----
+## 1. Fichas de nombres de realities y TV (máxima demanda por nombre)
 
-## FASE 1 — Auditoría (mapa actual)
+Semrush (base México) muestra que "la casa de los famosos mexico" tiene ~22.200 búsquedas/mes frente a ~390 de "miss universo 2026" y ~590 de "mexicana universal". El sitio ya tiene el módulo de personalidades y una nota de ese reality con 20 visitas: es la vía más rápida a búsquedas por nombre con volumen real.
 
-Módulos a desmantelar:
+Qué hacer:
+- Ampliar el catálogo de personalidades a los participantes de la temporada en curso de La Casa de los Famosos México (y otros realities de la región), con datos verificables: origen, trayectoria, participación actual, redes oficiales.
+- Cada ficha se enlaza desde las notas donde aparece la persona y desde un hub `/temas/la-casa-de-los-famosos` con la cobertura publicada.
+- Nada de biografías inventadas: solo datos con fuente. Si no hay dato verificable, la sección se omite.
 
-- `src/lib/news-ingest.server.ts` — motor monolítico actual (RSS + scraper + quality gate + imágenes + dedup, todo entrelazado).
-- `src/routes/api/public/hooks/ingest-news.ts` — endpoint cron único.
-- Cron job `ingest-news-hourly` en `pg_cron` apuntando al endpoint anterior.
-- Tabla `sources` — fuentes RSS heredadas, varias rotas (Google News redirects, paywalls).
-- Lógica acumulada de fallbacks/quality gates dentro de `news-ingest.server.ts` (stopwords inglés, MIN_CONTENT_CHARS, dedup por imagen, decode base64 Google News, etc.).
+## 2. Canal de retorno propio (newsletter) para convertir Instagram en visitas recurrentes
 
----
+Instagram manda tráfico pero no vuelve: 1,32 páginas por visita y casi nada de recirculación. Un canal propio convierte una visita puntual en visitas repetidas sin depender del alcance del algoritmo.
 
-## FASE 2 — Desactivación
+Qué hacer:
+- Formulario de suscripción en portada, fin de artículo y fichas de personalidad, guardado en la base del sitio con doble confirmación y baja fácil.
+- Boletín semanal automático con la cobertura de la semana (contenido ya publicado; sin redacción por IA).
+- Panel de admin para ver suscriptores y disparar el envío.
+- Envío de correo: Lovable Emails (o Brevo si prefieres tu propia cuenta) — lo confirmamos antes de implementar.
 
-1. Pausar el cron actual: `cron.unschedule('ingest-news-hourly')`.
-2. Renombrar `news-ingest.server.ts` → `_legacy/news-ingest.legacy.ts.bak` (fuera del grafo de imports, conservado solo como referencia histórica; no se importa en ningún lado).
-3. Borrar el endpoint antiguo `api/public/hooks/ingest-news.ts`.
-4. No se borran artículos ya publicados.
+## 3. Recirculación interna: de una página a tres
 
----
+Con 520 páginas vistas y 1,32 por visita, el archivo ya publicado no se está aprovechando. Es trabajo de producto, no de contenido nuevo.
 
-## FASE 3 — Nueva arquitectura híbrida
-
-### Estructura de carpetas
-
-```text
-src/lib/editorial/
-├── types.ts              # DraftArticle, PublishResult, ImageCandidate
-├── publish.server.ts     # quality gate único + INSERT en articles
-├── images.server.ts      # resolución de imagen (oficial → OG → galería personalidad)
-├── sources/
-│   ├── external.server.ts   # TIPO A: RSS de fuentes verificadas
-│   └── rss.server.ts        # helpers RSS puros (parser, extracción)
-├── generators/
-│   ├── profiles.server.ts   # perfiles de personalidades existentes
-│   ├── rankings.server.ts   # rankings (proyección, fashion weeks)
-│   ├── guides.server.ts     # guías evergreen (certámenes, pasarelas)
-│   └── specials.server.ts   # historia / evolución / análisis
-└── orchestrator.server.ts   # decide: ¿hay externo válido? si no → generar propio
-```
-
-### TIPO A — Contenido externo verificado
-
-- Solo fuentes oficiales whitelisted (Missosology, Sash Factor, Vogue ES/MX, Hola, sitios de federaciones nacionales).
-- **Cero Google News, cero agregadores.** URLs directas al medio.
-- Scraping simple: RSS → og:image + article body. Si falla → se descarta silenciosamente, **no se intenta recuperar con cascadas complejas**.
-
-### TIPO B — Contenido editorial propio (generadores deterministas, sin IA)
-
-Plantillas redactadas desde datos verificables en BD (`personalities`, datos estáticos curados):
-
-- **Perfiles**: a partir de filas en `personalities` no publicadas como artículo todavía.
-- **Rankings**: top-N por categoría calculados sobre `personalities.sort_order` + tags.
-- **Guías**: contenido evergreen plantillado (calendarios de certámenes, glosario de pasarelas, etc.) desde un JSON curado `src/lib/editorial/data/evergreen.ts`.
-- **Especiales**: combinaciones de personalities + datos históricos del JSON curado.
-
-Cada generador produce un `DraftArticle` con `content_html` >= 600 caracteres, imagen oficial garantizada (de `personalities.cover_image_url` o assets locales), tags coherentes.
-
-### Orquestador
-
-`runEditorialCycle()` reemplaza a `runIngestion()`:
-
-1. Intenta TIPO A. Cuenta inserciones.
-2. Si en la última hora se publicaron < N artículos en una categoría → activa generador TIPO B para esa categoría hasta cubrir el mínimo.
-3. Garantiza que el sitio nunca se quede sin contenido nuevo.
-
-### Quality gate único
-
-Una sola función `validateDraft(draft)` que rechaza solo:
-- contenido vacío / < 400 caracteres,
-- fingerprint duplicado (URL externa o `propio:{slug}`),
-- fuente no whitelisted (solo TIPO A).
-
-No re-implementa stopwords de inglés (los generadores TIPO B son español por construcción; TIPO A whitelist ya es español/oficial).
-
-### Sistema de imágenes
-
-`resolveCoverImage(draft)`:
-
-1. TIPO A: `og:image` de la página oficial; si no → primera `<img>` dentro de `<article>` que no sea logo/sprite.
-2. TIPO B: imagen oficial de la `personality` referenciada, o asset local curado por categoría (`src/assets/editorial/<category>/<slug>.jpg`).
-3. **Nunca** stock genérico, nunca Unsplash, nunca placeholder. Si no hay imagen oficial → el draft no se publica (los generadores TIPO B siempre tienen una garantizada por diseño).
-
-### Endpoint + cron nuevos
-
-- `src/routes/api/public/hooks/editorial-cycle.ts` → POST/GET → `runEditorialCycle()`.
-- Cron `editorial-cycle-hourly` cada hora apuntando al nuevo endpoint.
-
----
-
-## Cambios de UI
-
-Ninguno. El home, `$category`, `articulo.$slug` siguen leyendo de `articles` sin cambios.
-
----
-
-## Migración de datos
-
-- No se borra nada de `articles`.
-- Se añade columna opcional `article_type text default 'external'` con CHECK `in ('external','profile','ranking','guide','special')` para distinguir TIPO A de TIPO B.
-- Se añaden grants estándar.
-
----
+Qué hacer:
+- Bloque "Sigue leyendo" con notas del mismo tema/personalidad al final de cada artículo y ficha.
+- Enlaces automáticos desde las notas al hub temático y a la ficha de la persona mencionada.
+- Enlace de vuelta desde las fichas a las notas más recientes (ya existe la base) y desde los hubs a las fichas.
+- Medir páginas por visita antes/después para saber si funcionó.
 
 ## Detalles técnicos
 
-- Todo el código nuevo en `.server.ts` o `.functions.ts` siguiendo las reglas del template.
-- El endpoint hook usa `supabaseAdmin` cargado dentro del handler.
-- Cron usa la URL estable `project--99f71a17-734c-4383-ba6a-647bb7d9c401.lovable.app`.
-- Datos evergreen curados manualmente en un único TS (calendarios oficiales de Miss Universo, Miss México, Mexicana Universal, Fashion Weeks 2025, etc.) — fuente de verdad versionada con el código.
-
----
-
-## Resultado esperado
-
-- Pipeline limpio, 5 archivos pequeños en vez de uno de 400 líneas.
-- Flujo de publicación garantizado: si fallan fuentes externas, los generadores propios mantienen el sitio vivo.
-- Imágenes siempre oficiales o curadas.
-- Base para que GlamouryEstilo crezca como medio propio.
+- Fichas: reutilizar `src/routes/personalidades.$slug.tsx`, el CRUD de `admin.personalidades.tsx` y `src/lib/personalities.functions.ts`; nuevo tema en `src/data/topics.ts` con sus keywords; slugs con nombre real (sin sufijos aleatorios) y redirección 301 desde el slug antiguo cuando se corrija.
+- Newsletter: tabla `newsletter_subscribers` (email, estado, token de confirmación, fecha) con RLS y GRANTs; server functions para alta/confirmación/baja; ruta pública `/api/public/hooks/newsletter-weekly` para el envío programado; sección en el panel admin.
+- Recirculación: componente compartido de "Sigue leyendo" alimentado por keywords/categoría y por coincidencia de nombre de personalidad, usado en `articulo.$slug.tsx`, `personalidades.$slug.tsx` y `temas.$topic.tsx`.
+- Sitemap: incluir las nuevas fichas y el hub nuevo en `src/routes/sitemap[.]xml.ts`.
