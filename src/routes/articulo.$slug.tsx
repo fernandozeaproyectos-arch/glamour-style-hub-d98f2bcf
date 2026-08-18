@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ArticleCard, type ArticleCardData } from "@/components/ArticleCard";
 import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 import { absoluteRouteUrl, articleShareImageUrl } from "@/lib/seo";
+import { NewsletterPremium } from "@/components/NewsletterPremium";
+
 
 const articleQuery = (slug: string) => queryOptions({
   queryKey: ["article", slug],
@@ -99,7 +101,10 @@ function ArticlePage() {
   const { data } = useSuspenseQuery(articleQuery(slug));
   const a = data.article!;
   const related = data.related as ArticleCardData[];
+  const relatedTopics = data.relatedTopics ?? [];
+  const personalities = data.personalities ?? [];
   const coverImage = getRenderableArticleImage(a);
+
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -157,7 +162,58 @@ function ArticlePage() {
               ))}
             </div>
           )}
+
+          {/* Recirculación: hubs temáticos y fichas de las protagonistas */}
+          {(relatedTopics.length > 0 || personalities.length > 0) && (
+            <div className="mx-auto max-w-2xl px-4 pb-16 space-y-6">
+              {relatedTopics.length > 0 && (
+                <div>
+                  <span className="eyebrow">Sigue el tema</span>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {relatedTopics.map((t) => (
+                      <Link
+                        key={t.slug}
+                        to="/temas/$topic"
+                        params={{ topic: t.slug }}
+                        className="text-xs uppercase tracking-widest border border-foreground px-4 py-2 hover:bg-foreground hover:text-background transition-colors"
+                      >
+                        {t.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {personalities.length > 0 && (
+                <div>
+                  <span className="eyebrow">Quién es quién</span>
+                  <div className="mt-3 flex flex-wrap gap-4">
+                    {personalities.map((p) => (
+                      <Link
+                        key={p.slug}
+                        to="/personalidades/$slug"
+                        params={{ slug: p.slug }}
+                        className="flex items-center gap-3 group"
+                      >
+                        {p.cover_image_url && (
+                          <img
+                            src={p.cover_image_url}
+                            alt={p.name}
+                            loading="lazy"
+                            className="h-12 w-12 object-cover rounded-full"
+                          />
+                        )}
+                        <span className="text-sm group-hover:underline">{p.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </article>
+
+        <NewsletterPremium source="articulo" />
+
 
         {related.length > 0 && (
           <section className="bg-secondary py-20">
