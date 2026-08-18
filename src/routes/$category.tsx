@@ -1,6 +1,7 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { getArticlesByCategory } from "@/lib/articles.functions";
+import { getArticlesByCategory, resolveLegacyPath } from "@/lib/articles.functions";
+
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { type ArticleCardData } from "@/components/ArticleCard";
