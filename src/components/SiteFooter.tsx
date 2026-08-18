@@ -75,9 +75,10 @@ export function SiteFooter() {
                       {c.label}
                     </Link>
                   ) : (
-                    <Link to="/buscar" search={{ q: c.q }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                    <Link to="/temas/$topic" params={{ topic: c.topic }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
                       {c.label}
                     </Link>
+
                   )}
                 </li>
               ))}
