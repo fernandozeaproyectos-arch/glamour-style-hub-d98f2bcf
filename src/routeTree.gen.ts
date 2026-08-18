@@ -28,6 +28,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as TemasIndexRouteImport } from './routes/temas.index'
 import { Route as RevistaIndexRouteImport } from './routes/revista.index'
 import { Route as PersonalidadesIndexRouteImport } from './routes/personalidades.index'
+import { Route as TemasTopicRouteImport } from './routes/temas.$topic'
 import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
 import { Route as RevistaSlugRouteImport } from './routes/revista.$slug'
 import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
@@ -142,6 +143,11 @@ const RevistaIndexRoute = RevistaIndexRouteImport.update({
 const PersonalidadesIndexRoute = PersonalidadesIndexRouteImport.update({
   id: '/personalidades/',
   path: '/personalidades/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TemasTopicRoute = TemasTopicRouteImport.update({
+  id: '/temas/$topic',
+  path: '/temas/$topic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TalentoGraciasRoute = TalentoGraciasRouteImport.update({
@@ -285,6 +291,7 @@ export interface FileRoutesByFullPath {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
+  '/temas/$topic': typeof TemasTopicRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
   '/temas/': typeof TemasIndexRoute
@@ -326,6 +333,7 @@ export interface FileRoutesByTo {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
+  '/temas/$topic': typeof TemasTopicRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/revista': typeof RevistaIndexRoute
   '/temas': typeof TemasIndexRoute
@@ -369,6 +377,7 @@ export interface FileRoutesById {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
+  '/temas/$topic': typeof TemasTopicRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
   '/temas/': typeof TemasIndexRoute
@@ -412,6 +421,7 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
+    | '/temas/$topic'
     | '/personalidades/'
     | '/revista/'
     | '/temas/'
@@ -453,6 +463,7 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
+    | '/temas/$topic'
     | '/personalidades'
     | '/revista'
     | '/temas'
@@ -495,6 +506,7 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
+    | '/temas/$topic'
     | '/personalidades/'
     | '/revista/'
     | '/temas/'
@@ -537,6 +549,7 @@ export interface RootRouteChildren {
   ArticuloSlugRoute: typeof ArticuloSlugRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   RevistaSlugRoute: typeof RevistaSlugRoute
+  TemasTopicRoute: typeof TemasTopicRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
   RevistaIndexRoute: typeof RevistaIndexRoute
   TemasIndexRoute: typeof TemasIndexRoute
@@ -685,6 +698,13 @@ declare module '@tanstack/react-router' {
       path: '/personalidades'
       fullPath: '/personalidades/'
       preLoaderRoute: typeof PersonalidadesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/temas/$topic': {
+      id: '/temas/$topic'
+      path: '/temas/$topic'
+      fullPath: '/temas/$topic'
+      preLoaderRoute: typeof TemasTopicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/talento/gracias': {
@@ -890,6 +910,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArticuloSlugRoute: ArticuloSlugRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   RevistaSlugRoute: RevistaSlugRoute,
+  TemasTopicRoute: TemasTopicRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
   RevistaIndexRoute: RevistaIndexRoute,
   TemasIndexRoute: TemasIndexRoute,
