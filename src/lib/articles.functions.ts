@@ -163,12 +163,19 @@ export const resolveLegacyPath = createServerFn({ method: "GET" })
       if (match?.[0]) return { target: `/articulo/${match[0].slug}` };
     }
 
-    // 3) Última red: si el slug antiguo menciona una sección, mandamos a la sección.
+    // 3) Hubs temáticos: certámenes y temas recurrentes tienen página estable.
+    const topicHit = topics.find((t) =>
+      t.keywords.some((k) => slug.includes(k.replace(/\s+/g, "-"))),
+    );
+    if (topicHit) return { target: `/temas/${topicHit.slug}` };
+
+    // 4) Última red: si el slug antiguo menciona una sección, mandamos a la sección.
     const { data: cats } = await supabaseAdmin.from("categories").select("slug, name");
     const hit = (cats ?? []).find(
       (c) => slug.includes(c.slug) || tokens.includes(c.name.toLowerCase()),
     );
     if (hit) return { target: `/${hit.slug}` };
+
 
     return { target: null as string | null };
   });
