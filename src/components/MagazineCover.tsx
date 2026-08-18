@@ -1,9 +1,12 @@
+import { useEffect, useState } from "react";
 import logoBrand from "@/assets/brand/logo-transparent.png.asset.json";
 import { categories } from "@/data/news";
 import { formatRangeLabel, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
+import { DEFAULT_FOCUS, focusFromSrc, focusToObjectPosition } from "@/lib/subject-focus";
 
 const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
+
 
 /**
  * Portada editorial de Glamour & Estilo: negro profundo, fotografía a sangre
