@@ -272,7 +272,9 @@ function PersonalityPage() {
           </section>
         )}
       </main>
+      <NewsletterPremium source="personalidad" />
       <SiteFooter />
+
     </div>
   );
 }
