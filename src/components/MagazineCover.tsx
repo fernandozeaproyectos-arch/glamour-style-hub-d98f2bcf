@@ -75,8 +75,10 @@ export function MagazineCover({
           <img
             src={image}
             alt={headline}
-            className="h-full w-full object-cover object-[center_28%]"
+            className="h-full w-full object-cover"
+            style={{ objectPosition: focusToObjectPosition(focus) }}
           />
+
           {/* Velo superior para el logotipo */}
           <div className="absolute inset-x-0 top-0 h-[26%] bg-gradient-to-b from-ink/85 via-ink/35 to-transparent" />
         </div>
