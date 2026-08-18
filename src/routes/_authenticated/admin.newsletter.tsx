@@ -56,7 +56,7 @@ function AdminNewsletter() {
           </p>
         </div>
         <div className="flex gap-3">
-          <Link to="/_authenticated/admin/noticias" className="eyebrow underline">Noticias</Link>
+          <Link to="/admin/noticias" className="eyebrow underline">Noticias</Link>
           <button
             onClick={() => send.mutate()}
             disabled={send.isPending}
