@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
+import { topics } from "@/data/topics";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -8,9 +9,11 @@ export const Route = createFileRoute("/sitemap.xml")({
         const SITE = "https://glamouryestilo.com";
         const staticUrls = [
           "", "/moda", "/belleza", "/certamenes", "/glamour", "/turismo", "/gastronomia",
-          "/personalidades", "/revista", "/talento", "/buscar",
+          "/personalidades", "/revista", "/talento", "/buscar", "/temas",
+          ...topics.map((t) => `/temas/${t.slug}`),
           "/nosotros", "/contacto", "/estandares-editoriales", "/mediakit", "/privacidad",
         ];
+
 
         try {
           const supabase = createClient(
