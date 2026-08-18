@@ -5,6 +5,8 @@ import { type MagazineAd } from "@/lib/magazine-ads";
 import { buildFlow, type FlowBlock, type Metrics } from "@/lib/magazine-layout";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
 import logoBrandAsset from "@/assets/brand/logo-transparent.png.asset.json";
+import { DEFAULT_FOCUS, focusFromSrc, type Focus } from "@/lib/subject-focus";
+
 
 const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
 
