@@ -203,6 +203,32 @@ function PersonalityPage() {
           </section>
         )}
 
+        {/* NOTAS RELACIONADAS: refuerza búsquedas por nombre propio */}
+        {(data.news?.length ?? 0) > 0 && (
+          <section className="mx-auto max-w-7xl px-4 py-20">
+            <div className="mb-10 border-b border-border pb-5">
+              <span className="eyebrow">En la cobertura</span>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl">
+                Noticias sobre {p.name}
+              </h2>
+            </div>
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {data.news.map((n) => (
+                <li key={n.slug} className="border-t border-border pt-4">
+                  <Link
+                    to="/articulo/$slug"
+                    params={{ slug: n.slug }}
+                    className="font-display text-lg leading-snug transition-colors hover:text-gold"
+                  >
+                    {n.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+
         {/* OTHERS */}
         {others.length > 0 && (
           <section className="mx-auto max-w-7xl px-4 py-20">
