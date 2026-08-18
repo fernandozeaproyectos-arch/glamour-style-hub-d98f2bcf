@@ -78,6 +78,39 @@ export const topics: Topic[] = [
       "Las alfombras rojas concentran las decisiones de estilo más comentadas del año. Aquí reunimos nuestra cobertura de galas, premios y los looks que definieron cada evento.",
     keywords: ["alfombra-roja", "alfombra roja", "gala", "premios", "look"],
   },
+  {
+    slug: "la-casa-de-los-famosos",
+    name: "La Casa de los Famosos",
+    description:
+      "La Casa de los Famosos: participantes, nominaciones, eliminaciones y todo lo que pasa dentro de la casa.",
+    intro:
+      "La Casa de los Famosos es uno de los realities con más seguimiento en México y Estados Unidos. En esta página reunimos la cobertura publicada en Glamour & Estilo sobre sus participantes, las nominaciones y los momentos que marcan cada temporada.",
+    keywords: [
+      "la-casa-de-los-famosos",
+      "casa de los famosos",
+      "casa-de-los-famosos",
+      "lcdlf",
+    ],
+  },
+  {
+    slug: "realities",
+    name: "Realities y TV",
+    description:
+      "Realities y televisión: concursantes, galas de eliminación y las figuras que saltan de la pantalla a la fama.",
+    intro:
+      "Los realities son hoy la principal cantera de nuevas figuras del entretenimiento en Latinoamérica. Aquí concentramos la cobertura de Glamour & Estilo sobre sus participantes, galas y resultados.",
+    keywords: [
+      "reality",
+      "realities",
+      "eliminacion",
+      "eliminación",
+      "nominacion",
+      "nominación",
+      "concursante",
+      "participante",
+    ],
+  },
 ];
+
 
 export const findTopic = (slug: string) => topics.find((t) => t.slug === slug);

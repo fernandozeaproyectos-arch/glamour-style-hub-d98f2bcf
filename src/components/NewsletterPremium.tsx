@@ -1,9 +1,28 @@
 import { Mail } from "lucide-react";
 import { useState } from "react";
+import { subscribeToNewsletter } from "@/lib/newsletter.functions";
 
-export function NewsletterPremium() {
+export function NewsletterPremium({ source = "home" }: { source?: string }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!email.includes("@") || pending) return;
+    setPending(true);
+    try {
+      const result = await subscribeToNewsletter({ data: { email, source } });
+      setMessage(result.message);
+      setSent(result.ok);
+    } catch {
+      setMessage("No pudimos registrar tu correo. Inténtalo de nuevo.");
+    } finally {
+      setPending(false);
+    }
+  }
+
 
   return (
     <section className="relative overflow-hidden bg-ink text-white py-16 sm:py-20">
@@ -30,13 +49,10 @@ export function NewsletterPremium() {
           {sent ? (
             <div className="border border-gold/40 rounded-md p-6 bg-white/5">
               <p className="font-display text-2xl text-white">¡Bienvenida a bordo!</p>
-              <p className="mt-2 text-sm text-white/70">Pronto recibirás nuestra próxima edición.</p>
+              <p className="mt-2 text-sm text-white/70">{message || "Pronto recibirás nuestra próxima edición."}</p>
             </div>
           ) : (
-            <form
-              onSubmit={(e) => { e.preventDefault(); if (email.includes("@")) setSent(true); }}
-              className="flex flex-col sm:flex-row gap-0 w-full"
-            >
+            <form onSubmit={onSubmit} className="flex flex-col sm:flex-row gap-0 w-full">
               <div className="flex items-center gap-3 flex-1 bg-white/5 border border-white/15 px-5 py-4">
                 <Mail size={16} className="text-white/50 shrink-0" />
                 <input
@@ -45,18 +61,22 @@ export function NewsletterPremium() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Tu correo electrónico"
+                  aria-label="Tu correo electrónico"
                   className="flex-1 bg-transparent text-sm text-white placeholder:text-white/45 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-ink transition-colors hover:brightness-110"
+                disabled={pending}
+                className="px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-ink transition-colors hover:brightness-110 disabled:opacity-60"
                 style={{ background: 'var(--gold)' }}
               >
-                Suscribirme
+                {pending ? "Enviando…" : "Suscribirme"}
               </button>
             </form>
           )}
+          {!sent && message && <p className="mt-3 text-xs text-white/70">{message}</p>}
+
         </div>
       </div>
     </section>

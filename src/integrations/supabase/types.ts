@@ -357,6 +357,81 @@ export type Database = {
           },
         ]
       }
+      newsletter_campaigns: {
+        Row: {
+          article_slugs: string[]
+          created_at: string
+          error: string | null
+          html: string
+          id: string
+          recipients: number
+          sent_at: string | null
+          status: string
+          subject: string
+        }
+        Insert: {
+          article_slugs?: string[]
+          created_at?: string
+          error?: string | null
+          html: string
+          id?: string
+          recipients?: number
+          sent_at?: string | null
+          status?: string
+          subject: string
+        }
+        Update: {
+          article_slugs?: string[]
+          created_at?: string
+          error?: string | null
+          html?: string
+          id?: string
+          recipients?: number
+          sent_at?: string | null
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
+      newsletter_subscribers: {
+        Row: {
+          confirm_token: string
+          confirmed_at: string | null
+          created_at: string
+          email: string
+          id: string
+          source: string | null
+          status: string
+          unsubscribe_token: string
+          unsubscribed_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          confirm_token?: string
+          confirmed_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          source?: string | null
+          status?: string
+          unsubscribe_token?: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          confirm_token?: string
+          confirmed_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          source?: string | null
+          status?: string
+          unsubscribe_token?: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       personalities: {
         Row: {
           age: number | null

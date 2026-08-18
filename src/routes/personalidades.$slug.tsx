@@ -4,6 +4,8 @@ import { getPersonalityBySlug } from "@/lib/personalities.functions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { absoluteRouteUrl, articleShareImageUrl } from "@/lib/seo";
+import { NewsletterPremium } from "@/components/NewsletterPremium";
+
 
 const personalityQuery = (slug: string) =>
   queryOptions({
@@ -272,7 +274,9 @@ function PersonalityPage() {
           </section>
         )}
       </main>
+      <NewsletterPremium source="personalidad" />
       <SiteFooter />
+
     </div>
   );
 }

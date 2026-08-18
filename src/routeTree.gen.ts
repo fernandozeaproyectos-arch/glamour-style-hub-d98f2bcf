@@ -32,6 +32,8 @@ import { Route as TemasTopicRouteImport } from './routes/temas.$topic'
 import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
 import { Route as RevistaSlugRouteImport } from './routes/revista.$slug'
 import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
+import { Route as NewsletterConfirmarRouteImport } from './routes/newsletter.confirmar'
+import { Route as NewsletterBajaRouteImport } from './routes/newsletter.baja'
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
@@ -40,12 +42,14 @@ import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminRevistaRouteImport } from './routes/_authenticated/admin.revista'
 import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
 import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
+import { Route as AuthenticatedAdminNewsletterRouteImport } from './routes/_authenticated/admin.newsletter'
 import { Route as AuthenticatedAdminInstagramRouteImport } from './routes/_authenticated/admin.instagram'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
 import { Route as ApiPublicIgIdDotjpgRouteImport } from './routes/api/public/ig/$id[.]jpg'
 import { Route as ApiPublicHooksPublishEditionRouteImport } from './routes/api/public/hooks/publish-edition'
+import { Route as ApiPublicHooksNewsletterWeeklyRouteImport } from './routes/api/public/hooks/newsletter-weekly'
 import { Route as ApiPublicHooksInstagramSchedulerRouteImport } from './routes/api/public/hooks/instagram-scheduler'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
@@ -165,6 +169,16 @@ const PersonalidadesSlugRoute = PersonalidadesSlugRouteImport.update({
   path: '/personalidades/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewsletterConfirmarRoute = NewsletterConfirmarRouteImport.update({
+  id: '/newsletter/confirmar',
+  path: '/newsletter/confirmar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterBajaRoute = NewsletterBajaRouteImport.update({
+  id: '/newsletter/baja',
+  path: '/newsletter/baja',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticuloSlugRoute = ArticuloSlugRouteImport.update({
   id: '/articulo/$slug',
   path: '/articulo/$slug',
@@ -211,6 +225,12 @@ const AuthenticatedAdminNoticiasRoute =
     path: '/admin/noticias',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminNewsletterRoute =
+  AuthenticatedAdminNewsletterRouteImport.update({
+    id: '/admin/newsletter',
+    path: '/admin/newsletter',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminInstagramRoute =
   AuthenticatedAdminInstagramRouteImport.update({
     id: '/admin/instagram',
@@ -242,6 +262,12 @@ const ApiPublicHooksPublishEditionRoute =
   ApiPublicHooksPublishEditionRouteImport.update({
     id: '/api/public/hooks/publish-edition',
     path: '/api/public/hooks/publish-edition',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksNewsletterWeeklyRoute =
+  ApiPublicHooksNewsletterWeeklyRouteImport.update({
+    id: '/api/public/hooks/newsletter-weekly',
+    path: '/api/public/hooks/newsletter-weekly',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksInstagramSchedulerRoute =
@@ -288,6 +314,8 @@ export interface FileRoutesByFullPath {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
+  '/newsletter/baja': typeof NewsletterBajaRoute
+  '/newsletter/confirmar': typeof NewsletterConfirmarRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
@@ -298,6 +326,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
+  '/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/revista': typeof AuthenticatedAdminRevistaRoute
@@ -306,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
+  '/api/public/hooks/newsletter-weekly': typeof ApiPublicHooksNewsletterWeeklyRoute
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
@@ -330,6 +360,8 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
+  '/newsletter/baja': typeof NewsletterBajaRoute
+  '/newsletter/confirmar': typeof NewsletterConfirmarRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
@@ -340,6 +372,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
+  '/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/revista': typeof AuthenticatedAdminRevistaRoute
@@ -348,6 +381,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
+  '/api/public/hooks/newsletter-weekly': typeof ApiPublicHooksNewsletterWeeklyRoute
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
@@ -374,6 +408,8 @@ export interface FileRoutesById {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
+  '/newsletter/baja': typeof NewsletterBajaRoute
+  '/newsletter/confirmar': typeof NewsletterConfirmarRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
@@ -384,6 +420,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/instagram': typeof AuthenticatedAdminInstagramRoute
+  '/_authenticated/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/_authenticated/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/_authenticated/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/_authenticated/admin/revista': typeof AuthenticatedAdminRevistaRoute
@@ -392,6 +429,7 @@ export interface FileRoutesById {
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
+  '/api/public/hooks/newsletter-weekly': typeof ApiPublicHooksNewsletterWeeklyRoute
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
@@ -418,6 +456,8 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
+    | '/newsletter/baja'
+    | '/newsletter/confirmar'
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
@@ -428,6 +468,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/instagram'
+    | '/admin/newsletter'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/revista'
@@ -436,6 +477,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/instagram-scheduler'
+    | '/api/public/hooks/newsletter-weekly'
     | '/api/public/hooks/publish-edition'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
@@ -460,6 +502,8 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
+    | '/newsletter/baja'
+    | '/newsletter/confirmar'
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
@@ -470,6 +514,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/instagram'
+    | '/admin/newsletter'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/revista'
@@ -478,6 +523,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/instagram-scheduler'
+    | '/api/public/hooks/newsletter-weekly'
     | '/api/public/hooks/publish-edition'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
@@ -503,6 +549,8 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
+    | '/newsletter/baja'
+    | '/newsletter/confirmar'
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
@@ -513,6 +561,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/instagram'
+    | '/_authenticated/admin/newsletter'
     | '/_authenticated/admin/noticias'
     | '/_authenticated/admin/personalidades'
     | '/_authenticated/admin/revista'
@@ -521,6 +570,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/instagram-scheduler'
+    | '/api/public/hooks/newsletter-weekly'
     | '/api/public/hooks/publish-edition'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
@@ -547,6 +597,8 @@ export interface RootRouteChildren {
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ArticuloSlugRoute: typeof ArticuloSlugRoute
+  NewsletterBajaRoute: typeof NewsletterBajaRoute
+  NewsletterConfirmarRoute: typeof NewsletterConfirmarRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   RevistaSlugRoute: typeof RevistaSlugRoute
   TemasTopicRoute: typeof TemasTopicRoute
@@ -559,6 +611,7 @@ export interface RootRouteChildren {
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
   ApiPublicHooksInstagramSchedulerRoute: typeof ApiPublicHooksInstagramSchedulerRoute
+  ApiPublicHooksNewsletterWeeklyRoute: typeof ApiPublicHooksNewsletterWeeklyRoute
   ApiPublicHooksPublishEditionRoute: typeof ApiPublicHooksPublishEditionRoute
   ApiPublicIgIdDotjpgRoute: typeof ApiPublicIgIdDotjpgRoute
   ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
@@ -728,6 +781,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalidadesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/newsletter/confirmar': {
+      id: '/newsletter/confirmar'
+      path: '/newsletter/confirmar'
+      fullPath: '/newsletter/confirmar'
+      preLoaderRoute: typeof NewsletterConfirmarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter/baja': {
+      id: '/newsletter/baja'
+      path: '/newsletter/baja'
+      fullPath: '/newsletter/baja'
+      preLoaderRoute: typeof NewsletterBajaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/articulo/$slug': {
       id: '/articulo/$slug'
       path: '/articulo/$slug'
@@ -784,6 +851,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminNoticiasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/newsletter': {
+      id: '/_authenticated/admin/newsletter'
+      path: '/admin/newsletter'
+      fullPath: '/admin/newsletter'
+      preLoaderRoute: typeof AuthenticatedAdminNewsletterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/instagram': {
       id: '/_authenticated/admin/instagram'
       path: '/admin/instagram'
@@ -826,6 +900,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPublishEditionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/newsletter-weekly': {
+      id: '/api/public/hooks/newsletter-weekly'
+      path: '/api/public/hooks/newsletter-weekly'
+      fullPath: '/api/public/hooks/newsletter-weekly'
+      preLoaderRoute: typeof ApiPublicHooksNewsletterWeeklyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/instagram-scheduler': {
       id: '/api/public/hooks/instagram-scheduler'
       path: '/api/public/hooks/instagram-scheduler'
@@ -859,6 +940,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminInstagramRoute: typeof AuthenticatedAdminInstagramRoute
+  AuthenticatedAdminNewsletterRoute: typeof AuthenticatedAdminNewsletterRoute
   AuthenticatedAdminNoticiasRoute: typeof AuthenticatedAdminNoticiasRoute
   AuthenticatedAdminPersonalidadesRoute: typeof AuthenticatedAdminPersonalidadesRoute
   AuthenticatedAdminRevistaRoute: typeof AuthenticatedAdminRevistaRoute
@@ -867,6 +949,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminInstagramRoute: AuthenticatedAdminInstagramRoute,
+  AuthenticatedAdminNewsletterRoute: AuthenticatedAdminNewsletterRoute,
   AuthenticatedAdminNoticiasRoute: AuthenticatedAdminNoticiasRoute,
   AuthenticatedAdminPersonalidadesRoute: AuthenticatedAdminPersonalidadesRoute,
   AuthenticatedAdminRevistaRoute: AuthenticatedAdminRevistaRoute,
@@ -908,6 +991,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ArticuloSlugRoute: ArticuloSlugRoute,
+  NewsletterBajaRoute: NewsletterBajaRoute,
+  NewsletterConfirmarRoute: NewsletterConfirmarRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   RevistaSlugRoute: RevistaSlugRoute,
   TemasTopicRoute: TemasTopicRoute,
@@ -920,6 +1005,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
   ApiPublicHooksInstagramSchedulerRoute: ApiPublicHooksInstagramSchedulerRoute,
+  ApiPublicHooksNewsletterWeeklyRoute: ApiPublicHooksNewsletterWeeklyRoute,
   ApiPublicHooksPublishEditionRoute: ApiPublicHooksPublishEditionRoute,
   ApiPublicIgIdDotjpgRoute: ApiPublicIgIdDotjpgRoute,
   ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
