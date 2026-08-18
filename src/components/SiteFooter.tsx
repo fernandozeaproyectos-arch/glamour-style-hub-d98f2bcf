@@ -12,16 +12,18 @@ const COL1 = [
 ];
 
 type Col2Item =
-  | { label: string; q: string }
-  | { label: string; to: "/personalidades" | "/talento" };
+  | { label: string; topic: string }
+  | { label: string; to: "/personalidades" | "/talento" | "/temas" };
 
 const COL2: Col2Item[] = [
-  { label: "Miss Universe", q: "miss universe" },
-  { label: "Miss Grand", q: "miss grand" },
-  { label: "Miss International", q: "miss international" },
+  { label: "Miss Universo", topic: "miss-universo" },
+  { label: "Reina Hispanoamericana", topic: "reina-hispanoamericana" },
+  { label: "Mexicana Universal", topic: "mexicana-universal" },
+  { label: "Todos los temas", to: "/temas" },
   { label: "Personalidades", to: "/personalidades" },
   { label: "Talento", to: "/talento" },
 ];
+
 
 const COL3 = [
   { label: "Quiénes Somos", to: "/nosotros" as const },
