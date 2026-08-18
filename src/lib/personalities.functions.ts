@@ -25,7 +25,7 @@ export const getPersonalityBySlug = createServerFn({ method: "GET" })
       .eq("slug", data.slug)
       .eq("is_published", true)
       .maybeSingle();
-    if (!personality) return { personality: null, others: [] };
+    if (!personality) return { personality: null, others: [], news: [] };
     const { data: others } = await supabaseAdmin
       .from("personalities")
       .select(CARD_FIELDS)
@@ -33,5 +33,16 @@ export const getPersonalityBySlug = createServerFn({ method: "GET" })
       .neq("id", personality.id)
       .order("sort_order", { ascending: true })
       .limit(3);
-    return { personality, others: others ?? [] };
+    // Notas publicadas donde aparece esta personalidad: enlaza la ficha con la
+    // cobertura y refuerza las búsquedas por nombre propio.
+    const nameSlug = personality.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+    const { data: news } = await supabaseAdmin
+      .from("articles")
+      .select("slug, title, excerpt, cover_image_url, cover_image_alt, category_slug, published_at, reading_minutes, author")
+      .eq("is_published", true)
+      .or(`title.ilike.%${personality.name}%,slug.ilike.%${nameSlug}%`)
+      .order("published_at", { ascending: false })
+      .limit(6);
+    return { personality, others: others ?? [], news: news ?? [] };
+
   });
