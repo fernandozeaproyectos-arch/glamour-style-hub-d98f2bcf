@@ -111,7 +111,70 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
     return { article: normalizedArticle, related: (related ?? []).map(normalizeArticleCover) };
   });
 
+/**
+ * Resuelve URLs heredadas del sitio anterior (WordPress) hacia el artículo
+ * o sección equivalente para poder responder con un 301 en vez de un 404.
+ * Google todavía conserva impresiones en esas direcciones antiguas.
+ */
+const LEGACY_STOPWORDS = new Set([
+  "para", "como", "sobre", "desde", "entre", "esta", "este", "esto", "estos",
+  "unas", "unos", "sus", "los", "las", "del", "por", "con", "que", "una",
+  "más", "mas", "tras", "sin", "hacia", "sera", "será", "fue", "son", "muy",
+  "html", "index", "page", "post", "amp",
+]);
+
+export const resolveLegacyPath = createServerFn({ method: "GET" })
+  .inputValidator((d: { path: string }) =>
+    z.object({ path: z.string().min(1).max(300) }).parse(d)
+  )
+  .handler(async ({ data }) => {
+    const slug = data.path
+      .toLowerCase()
+      .replace(/\.(html?|php)$/, "")
+      .replace(/^\/+|\/+$/g, "")
+      .trim();
+    if (!slug || slug.includes("/")) return { target: null as string | null };
+
+    // 1) Coincidencia directa: nuestros slugs son el slug original + sufijo corto.
+    const { data: direct } = await supabaseAdmin
+      .from("articles")
+      .select("slug")
+      .eq("is_published", true)
+      .ilike("slug", `${slug}%`)
+      .limit(1);
+    if (direct?.[0]) return { target: `/articulo/${direct[0].slug}` };
+
+    const tokens = slug
+      .split(/[^a-z0-9áéíóúüñ]+/i)
+      .filter((t) => t.length > 3 && !LEGACY_STOPWORDS.has(t) && !/^\d+$/.test(t));
+
+    // 2) Coincidencia por palabras clave del slug antiguo (de más a menos estricta).
+    for (const take of [4, 3, 2]) {
+      const picked = tokens.slice(0, take);
+      if (picked.length < Math.min(take, 2)) continue;
+      let query = supabaseAdmin
+        .from("articles")
+        .select("slug, published_at")
+        .eq("is_published", true);
+      for (const token of picked) query = query.ilike("slug", `%${token}%`);
+      const { data: match } = await query
+        .order("published_at", { ascending: false })
+        .limit(1);
+      if (match?.[0]) return { target: `/articulo/${match[0].slug}` };
+    }
+
+    // 3) Última red: si el slug antiguo menciona una sección, mandamos a la sección.
+    const { data: cats } = await supabaseAdmin.from("categories").select("slug, name");
+    const hit = (cats ?? []).find(
+      (c) => slug.includes(c.slug) || tokens.includes(c.name.toLowerCase()),
+    );
+    if (hit) return { target: `/${hit.slug}` };
+
+    return { target: null as string | null };
+  });
+
 export const searchArticles = createServerFn({ method: "GET" })
+
   .inputValidator((d: { q: string }) =>
     z.object({ q: z.string().min(1).max(100) }).parse(d)
   )
