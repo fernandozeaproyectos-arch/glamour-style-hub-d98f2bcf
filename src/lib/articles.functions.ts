@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getRenderableArticleImage } from "@/lib/article-images";
+import { topics } from "@/data/topics";
+
 
 const ARTICLE_CARD_FIELDS = "slug, title, excerpt, cover_image_url, cover_image_alt, category_slug, published_at, reading_minutes, author";
 
