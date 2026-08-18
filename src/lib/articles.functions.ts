@@ -110,8 +110,32 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
       .order("published_at", { ascending: false })
       .limit(4);
 
-    return { article: normalizedArticle, related: (related ?? []).map(normalizeArticleCover) };
+    // Recirculación: hubs temáticos que cubren esta nota y fichas de las
+    // personalidades mencionadas, para que la visita continúe en el sitio.
+    const haystack = [article.title, article.slug, ...(article.tags ?? [])]
+      .join(" ")
+      .toLowerCase();
+    const relatedTopics = topics
+      .filter((t) => t.keywords.some((k) => haystack.includes(k.toLowerCase())))
+      .slice(0, 3)
+      .map((t) => ({ slug: t.slug, name: t.name }));
+
+    const { data: allPersonalities } = await supabaseAdmin
+      .from("personalities")
+      .select("slug, name, title, cover_image_url")
+      .eq("is_published", true);
+    const mentioned = (allPersonalities ?? [])
+      .filter((p) => haystack.includes(p.name.toLowerCase()))
+      .slice(0, 3);
+
+    return {
+      article: normalizedArticle,
+      related: (related ?? []).map(normalizeArticleCover),
+      relatedTopics,
+      personalities: mentioned,
+    };
   });
+
 
 /**
  * Resuelve URLs heredadas del sitio anterior (WordPress) hacia el artículo
