@@ -30,12 +30,20 @@ export const Route = createFileRoute("/sitemap.xml")({
             .select("slug, updated_at")
             .limit(1000);
           if (personalitiesError) console.error("[sitemap.xml] personalities error", personalitiesError);
+          const { data: editions, error: editionsError } = await supabase
+            .from("magazine_editions")
+            .select("slug, updated_at")
+            .eq("status", "published")
+            .limit(500);
+          if (editionsError) console.error("[sitemap.xml] editions error", editionsError);
 
           const entries = [
             ...staticUrls.map((p) => `<url><loc>${SITE}${p}</loc><changefreq>daily</changefreq></url>`),
             ...(articles ?? []).map((a) => `<url><loc>${SITE}/articulo/${a.slug}</loc><lastmod>${new Date(a.published_at).toISOString()}</lastmod></url>`),
             ...(personalities ?? []).map((p) => `<url><loc>${SITE}/personalidades/${p.slug}</loc>${p.updated_at ? `<lastmod>${new Date(p.updated_at).toISOString()}</lastmod>` : ""}</url>`),
+            ...(editions ?? []).map((e) => `<url><loc>${SITE}/revista/${e.slug}</loc>${e.updated_at ? `<lastmod>${new Date(e.updated_at).toISOString()}</lastmod>` : ""}</url>`),
           ].join("\n  ");
+
 
 
           const xml = `<?xml version="1.0" encoding="UTF-8"?>
