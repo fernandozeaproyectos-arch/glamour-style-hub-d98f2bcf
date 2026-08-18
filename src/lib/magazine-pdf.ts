@@ -5,6 +5,8 @@ import { type MagazineAd } from "@/lib/magazine-ads";
 import { buildFlow, type FlowBlock, type Metrics } from "@/lib/magazine-layout";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
 import logoBrandAsset from "@/assets/brand/logo-transparent.png.asset.json";
+import { DEFAULT_FOCUS, focusFromSrc, type Focus } from "@/lib/subject-focus";
+
 
 const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
 
@@ -155,15 +157,20 @@ async function drawCover(
   y: number,
   boxW: number,
   boxH: number,
+  focus: Focus = DEFAULT_FOCUS,
 ) {
-  const cropped = await cropToRatio(img, boxW / boxH);
+  const cropped = await cropToRatio(img, boxW / boxH, focus);
   doc.addImage(cropped, "JPEG", x, y, boxW, boxH, undefined, "FAST");
 }
 
 const cropCache = new Map<string, string>();
 
-async function cropToRatio(img: { data: string; w: number; h: number }, ratio: number): Promise<string> {
-  const key = `${img.w}x${img.h}:${ratio.toFixed(4)}:${img.data.length}`;
+async function cropToRatio(
+  img: { data: string; w: number; h: number },
+  ratio: number,
+  focus: Focus = DEFAULT_FOCUS,
+): Promise<string> {
+  const key = `${img.w}x${img.h}:${ratio.toFixed(4)}:${focus.x.toFixed(3)}:${focus.y.toFixed(3)}:${img.data.length}`;
   const hit = cropCache.get(key);
   if (hit) return hit;
 
@@ -179,8 +186,13 @@ async function cropToRatio(img: { data: string; w: number; h: number }, ratio: n
   let sh = el.naturalHeight;
   if (srcRatio > ratio) sw = Math.round(el.naturalHeight * ratio);
   else sh = Math.round(el.naturalWidth / ratio);
-  const sx = Math.round((el.naturalWidth - sw) / 2);
-  const sy = Math.round((el.naturalHeight - sh) / 2);
+  // Recorte centrado en el sujeto (object-position equivalente).
+  const sx = Math.round(
+    Math.min(Math.max(focus.x * el.naturalWidth - sw / 2, 0), el.naturalWidth - sw),
+  );
+  const sy = Math.round(
+    Math.min(Math.max(focus.y * el.naturalHeight - sh / 2, 0), el.naturalHeight - sh),
+  );
 
   const canvas = document.createElement("canvas");
   canvas.width = Math.min(1600, sw);
@@ -193,6 +205,7 @@ async function cropToRatio(img: { data: string; w: number; h: number }, ratio: n
   cropCache.set(key, out);
   return out;
 }
+
 
 
 /** Degradado vertical simulado con bandas finas. */
@@ -279,13 +292,16 @@ export async function downloadEditionPdf(
   const proposal = proposeCover(articles);
   const coverSrc = edition.cover_image_url || proposal?.hero.image || null;
   const cover = coverSrc ? await loadImage(coverSrc) : null;
+  const coverFocus = cover ? await focusFromSrc(cover.data) : DEFAULT_FOCUS;
 
   const MASTHEAD_TOP = 16;
   const MASTHEAD_H = 58;
 
   if (cover) {
-    // Fotografía a sangre: cubre por completo la portada
-    await drawCover(doc, cover, 0, 0, W, H);
+    // Fotografía a sangre: cubre por completo la portada, con el personaje
+    // destacado centrado en el lienzo.
+    await drawCover(doc, cover, 0, 0, W, H, coverFocus);
+
     // Velos para legibilidad del logotipo y del bloque tipográfico inferior
     doc.setFillColor(5, 5, 5);
     for (let i = 0; i < 60; i++) {

@@ -1,9 +1,12 @@
+import { useEffect, useState } from "react";
 import logoBrand from "@/assets/brand/logo-transparent.png.asset.json";
 import { categories } from "@/data/news";
 import { formatRangeLabel, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
+import { DEFAULT_FOCUS, focusFromSrc, focusToObjectPosition } from "@/lib/subject-focus";
 
 const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
+
 
 /**
  * Portada editorial de Glamour & Estilo: negro profundo, fotografía a sangre
@@ -31,6 +34,21 @@ export function MagazineCover({
   const kicker = hero ? catName(hero.category) : "Edición especial";
   const lines = (proposal?.coverlines ?? []).slice(0, 4);
 
+  // El personaje destacado siempre centrado: detectamos su punto focal real
+  // y lo llevamos al centro del lienzo de portada.
+  const [focus, setFocus] = useState(DEFAULT_FOCUS);
+  useEffect(() => {
+    if (!image) return;
+    let active = true;
+    focusFromSrc(image).then((f) => {
+      if (active) setFocus(f);
+    });
+    return () => {
+      active = false;
+    };
+  }, [image]);
+
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink text-ivory">
       {/* Fondo negro con gradiente dorado */}
@@ -57,8 +75,10 @@ export function MagazineCover({
           <img
             src={image}
             alt={headline}
-            className="h-full w-full object-cover object-[center_28%]"
+            className="h-full w-full object-cover"
+            style={{ objectPosition: focusToObjectPosition(focus) }}
           />
+
           {/* Velo superior para el logotipo */}
           <div className="absolute inset-x-0 top-0 h-[26%] bg-gradient-to-b from-ink/85 via-ink/35 to-transparent" />
         </div>

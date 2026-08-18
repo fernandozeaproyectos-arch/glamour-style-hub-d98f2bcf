@@ -1,6 +1,7 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { getArticlesByCategory } from "@/lib/articles.functions";
+import { getArticlesByCategory, resolveLegacyPath } from "@/lib/articles.functions";
+
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { type ArticleCardData } from "@/components/ArticleCard";
@@ -59,10 +60,20 @@ export const Route = createFileRoute("/$category")({
     };
   },
   loader: async ({ context, params }) => {
+    const legacy = async (): Promise<never> => {
+      // Puede tratarse de una URL del sitio anterior: intentamos un 301 real.
+      const { target } = await resolveLegacyPath({ data: { path: params.category } });
+      if (target) throw redirect({ href: target, statusCode: 301 });
+      throw notFound();
+    };
+    // Las secciones usan slugs cortos; algo más largo es una URL heredada.
+    if (params.category.length > 40) return legacy();
     const data = await context.queryClient.ensureQueryData(categoryQuery(params.category));
-    if (!data.category) throw notFound();
+    if (!data.category) return legacy();
     return data;
   },
+
+
   component: CategoryPage,
 });
 

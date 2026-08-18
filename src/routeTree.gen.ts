@@ -25,8 +25,10 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CategoryRouteImport } from './routes/$category'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TemasIndexRouteImport } from './routes/temas.index'
 import { Route as RevistaIndexRouteImport } from './routes/revista.index'
 import { Route as PersonalidadesIndexRouteImport } from './routes/personalidades.index'
+import { Route as TemasTopicRouteImport } from './routes/temas.$topic'
 import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
 import { Route as RevistaSlugRouteImport } from './routes/revista.$slug'
 import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
@@ -128,6 +130,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TemasIndexRoute = TemasIndexRouteImport.update({
+  id: '/temas/',
+  path: '/temas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RevistaIndexRoute = RevistaIndexRouteImport.update({
   id: '/revista/',
   path: '/revista/',
@@ -136,6 +143,11 @@ const RevistaIndexRoute = RevistaIndexRouteImport.update({
 const PersonalidadesIndexRoute = PersonalidadesIndexRouteImport.update({
   id: '/personalidades/',
   path: '/personalidades/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TemasTopicRoute = TemasTopicRouteImport.update({
+  id: '/temas/$topic',
+  path: '/temas/$topic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TalentoGraciasRoute = TalentoGraciasRouteImport.update({
@@ -279,8 +291,10 @@ export interface FileRoutesByFullPath {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
+  '/temas/$topic': typeof TemasTopicRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
+  '/temas/': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
@@ -319,8 +333,10 @@ export interface FileRoutesByTo {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
+  '/temas/$topic': typeof TemasTopicRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/revista': typeof RevistaIndexRoute
+  '/temas': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
@@ -361,8 +377,10 @@ export interface FileRoutesById {
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
+  '/temas/$topic': typeof TemasTopicRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
+  '/temas/': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/instagram': typeof AuthenticatedAdminInstagramRoute
@@ -403,8 +421,10 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
+    | '/temas/$topic'
     | '/personalidades/'
     | '/revista/'
+    | '/temas/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/instagram'
@@ -443,8 +463,10 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
+    | '/temas/$topic'
     | '/personalidades'
     | '/revista'
+    | '/temas'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/instagram'
@@ -484,8 +506,10 @@ export interface FileRouteTypes {
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
+    | '/temas/$topic'
     | '/personalidades/'
     | '/revista/'
+    | '/temas/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/instagram'
@@ -525,8 +549,10 @@ export interface RootRouteChildren {
   ArticuloSlugRoute: typeof ArticuloSlugRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   RevistaSlugRoute: typeof RevistaSlugRoute
+  TemasTopicRoute: typeof TemasTopicRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
   RevistaIndexRoute: typeof RevistaIndexRoute
+  TemasIndexRoute: typeof TemasIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicImgRoute: typeof ApiPublicImgRoute
@@ -653,6 +679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/temas/': {
+      id: '/temas/'
+      path: '/temas'
+      fullPath: '/temas/'
+      preLoaderRoute: typeof TemasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/revista/': {
       id: '/revista/'
       path: '/revista'
@@ -665,6 +698,13 @@ declare module '@tanstack/react-router' {
       path: '/personalidades'
       fullPath: '/personalidades/'
       preLoaderRoute: typeof PersonalidadesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/temas/$topic': {
+      id: '/temas/$topic'
+      path: '/temas/$topic'
+      fullPath: '/temas/$topic'
+      preLoaderRoute: typeof TemasTopicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/talento/gracias': {
@@ -870,8 +910,10 @@ const rootRouteChildren: RootRouteChildren = {
   ArticuloSlugRoute: ArticuloSlugRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   RevistaSlugRoute: RevistaSlugRoute,
+  TemasTopicRoute: TemasTopicRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
   RevistaIndexRoute: RevistaIndexRoute,
+  TemasIndexRoute: TemasIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicImgRoute: ApiPublicImgRoute,

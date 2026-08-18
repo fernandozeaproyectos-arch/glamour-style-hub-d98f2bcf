@@ -5,7 +5,7 @@ import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
 interface NavItem {
   label: string;
-  to?: "/talento" | "/personalidades" | "/revista";
+  to?: "/talento" | "/personalidades" | "/revista" | "/temas";
   category?: string;
 }
 
@@ -18,7 +18,9 @@ const NAV: NavItem[] = [
   { label: "Gastronomía", category: "gastronomia" },
   { label: "Personalidades", to: "/personalidades" },
   { label: "Revista", to: "/revista" },
+  { label: "Temas", to: "/temas" },
   { label: "Talento", to: "/talento" },
+
 ];
 
 
@@ -52,6 +54,10 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
     if (item.to === "/revista") {
       return <Link to="/revista" className={cls} onClick={onClick}>{item.label}</Link>;
     }
+    if (item.to === "/temas") {
+      return <Link to="/temas" className={cls} onClick={onClick}>{item.label}</Link>;
+    }
+
     if (item.to === "/personalidades") {
       return <Link to="/personalidades" className={cls} onClick={onClick}>{item.label}</Link>;
     }
