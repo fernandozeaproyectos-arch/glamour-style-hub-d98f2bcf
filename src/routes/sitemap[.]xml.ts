@@ -8,9 +8,10 @@ export const Route = createFileRoute("/sitemap.xml")({
         const SITE = "https://glamouryestilo.com";
         const staticUrls = [
           "", "/moda", "/belleza", "/certamenes", "/glamour", "/turismo", "/gastronomia",
-          "/personalidades", "/talento", "/buscar",
+          "/personalidades", "/revista", "/talento", "/buscar",
           "/nosotros", "/contacto", "/estandares-editoriales", "/mediakit", "/privacidad",
         ];
+
         try {
           const supabase = createClient(
             process.env.SUPABASE_URL!,
