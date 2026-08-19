@@ -249,6 +249,32 @@ function topScrim(doc: jsPDF, h: number, maxOpacity = 0.55) {
 }
 
 
+/**
+ * Velo degradado suave dibujado como imagen PNG (sin bandas ni escalones),
+ * equivalente exacto a los gradientes CSS de la portada web.
+ */
+function softVeil(
+  doc: jsPDF,
+  y: number,
+  h: number,
+  from: "top" | "bottom",
+  maxOpacity: number,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 4;
+  canvas.height = 1600;
+  const ctx = canvas.getContext("2d")!;
+  const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  const stops: Array<[number, number]> =
+    from === "top"
+      ? [[0, maxOpacity], [0.45, maxOpacity * 0.34], [1, 0]]
+      : [[0, 0], [0.5, maxOpacity * 0.42], [1, maxOpacity]];
+  for (const [pos, op] of stops) g.addColorStop(pos, `rgba(5,5,5,${op})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  doc.addImage(canvas.toDataURL("image/png"), "PNG", 0, y, W, h, undefined, "SLOW");
+}
+
 function eyebrow(doc: jsPDF, text: string, x: number, y: number, color: RGB, size = 7.2) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(size);
@@ -295,17 +321,10 @@ export async function downloadEditionPdf(
 
   if (cover) {
     await drawCover(doc, cover, 0, 0, W, H, coverFocus);
-    // Velos: cabecera, columna izquierda y pie (legibilidad tipográfica)
-    doc.setFillColor(5, 5, 5);
-    for (let i = 0; i < 70; i++) {
-      alpha(doc, ((70 - i) / 70) ** 2 * 0.85);
-      doc.rect(0, (i * (H * 0.36)) / 70, W, (H * 0.36) / 70 + 0.4, "F");
-    }
-    for (let i = 0; i < 70; i++) {
-      alpha(doc, ((70 - i) / 70) ** 2 * 0.7);
-      doc.rect((i * (W * 0.55)) / 70, 0, (W * 0.55) / 70 + 0.4, H, "F");
-    }
-    scrim(doc, H * 0.7, H * 0.3, 0.8);
+    // Velos idénticos a la portada web: cabecera arriba y bloque tipográfico abajo.
+    // Nada de columna lateral (creaba bandas verticales en el PDF).
+    softVeil(doc, 0, H * 0.38, "top", 0.94);
+    softVeil(doc, H * 0.48, H * 0.52, "bottom", 0.95);
     alpha(doc, 1);
   } else {
     alpha(doc, 0.16);
@@ -328,50 +347,52 @@ export async function downloadEditionPdf(
   };
 
   doc.setFont("times", "bold");
-  doc.setFontSize(19);
+  doc.setFontSize(23);
   doc.setTextColor(...GOLD);
-  trackedCentered("GLAMOUR  &", 26, 2.6);
+  trackedCentered("GLAMOUR  &", 27, 2.2);
 
-  doc.setFontSize(74);
+  doc.setFontSize(78);
   doc.setTextColor(224, 190, 108);
-  trackedCentered("ESTILO", 62, 1.2);
+  trackedCentered("ESTILO", 64, 1.2);
 
-  // Filete con secciones
-  doc.setFontSize(7);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(...GOLD);
+  // Filete con secciones (mismo texto y jerarquía que la web)
+  doc.setFontSize(7.6);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(243, 224, 176);
   const secText = "CELEBRIDADES  ·  BELLEZA";
-  let secW = 0;
-  for (const ch of secText) secW += doc.getTextWidth(ch) + 1.1;
+  const secW = doc.getTextWidth(secText) + 1.1 * (secText.length - 1);
   let sx = (W - secW) / 2;
   for (const ch of secText) {
-    doc.text(ch, sx, 71);
+    doc.text(ch, sx, 73.6);
     sx += doc.getTextWidth(ch) + 1.1;
   }
-  alpha(doc, 0.65);
-  rule(doc, M, 69.7, (W - secW) / 2 - M - 5, GOLD, 0.4);
-  rule(doc, (W + secW) / 2 + 5, 69.7, (W - secW) / 2 - M - 5, GOLD, 0.4);
-  alpha(doc, 1);
+  const sideW = (W - secW) / 2 - M - 6;
+  if (sideW > 4) {
+    alpha(doc, 0.6);
+    rule(doc, M, 70.6, sideW, GOLD, 0.4);
+    rule(doc, (W + secW) / 2 + 6, 70.6, sideW, GOLD, 0.4);
+    alpha(doc, 1);
+  }
 
   /* --- Protagonista: nombre a dos tiempos + llamadas --- */
   const subject = proposal
     ? coverSubject(proposal.hero, edition.cover_theme)
     : { first: "GLAMOUR", last: "& ESTILO", sublines: [] as string[], quote: "" as string };
 
-  const NAME_TOP = H - 118;
+  const NAME_TOP = H - 108;
   doc.setFont("times", "bold");
-  doc.setFontSize(subject.first.length > 9 ? 30 : 38);
+  doc.setFontSize(subject.first.length > 9 ? 32 : 40);
   doc.setTextColor(...GOLD);
   doc.text(subject.first, M, NAME_TOP);
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(subject.last.length > 12 ? 17 : 21);
+  doc.setFontSize(subject.last.length > 12 ? 18 : 22);
   doc.setTextColor(250, 248, 246);
-  doc.text(subject.last, M, NAME_TOP + 11);
+  doc.text(subject.last, M, NAME_TOP + 11.5);
 
-  let ly = NAME_TOP + 26;
+  let ly = NAME_TOP + 28;
   if (subject.sublines.length) {
-    rule(doc, M, ly - 8, 26, GOLD, 0.5);
+    rule(doc, M, ly - 9, 26, GOLD, 0.5);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10.5);
     subject.sublines.forEach((line: string, i: number) => {
@@ -391,11 +412,11 @@ export async function downloadEditionPdf(
     doc.setFont("times", "italic");
     doc.setFontSize(13);
     const qLines = (doc.splitTextToSize(subject.quote, qW) as string[]).slice(0, 5);
-    const qTop = H - 44 - qLines.length * 6.2;
+    const qTop = H - 40 - qLines.length * 6.2;
     doc.setFont("times", "bold");
-    doc.setFontSize(24);
+    doc.setFontSize(20);
     doc.setTextColor(...GOLD);
-    doc.text("“", W - M - qW, qTop - 4, { align: "left" });
+    doc.text("“", W - M - qW, qTop - 5, { align: "left" });
     doc.setFont("times", "italic");
     doc.setFontSize(13);
     doc.setTextColor(250, 248, 246);
@@ -403,29 +424,26 @@ export async function downloadEditionPdf(
       doc.text(line, W - M, qTop + i * 6.2, { align: "right" });
     });
     doc.setFont("times", "bold");
-    doc.setFontSize(24);
+    doc.setFontSize(20);
     doc.setTextColor(...GOLD);
-    doc.text("”", W - M, qTop + qLines.length * 6.2 + 2, { align: "right" });
+    doc.text("”", W - M, qTop + qLines.length * 6.2 + 1, { align: "right" });
   }
 
-  /* --- Pie de portada con ornamento --- */
-  const FOOT_Y = H - 18;
+  /* --- Pie de portada con ornamento (igual que la web) --- */
+  const FOOT_Y = H - 16;
+  alpha(doc, 0.45);
+  rule(doc, M, FOOT_Y - 6, CW, GOLD, 0.3);
+  alpha(doc, 1);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
   doc.setTextColor(226, 222, 214);
   doc.text(rangeLabel.toUpperCase(), M, FOOT_Y);
-  doc.setTextColor(...GOLD);
-  doc.text("❖", W / 2, FOOT_Y, { align: "center" });
+  doc.setFillColor(...GOLD);
+  doc.circle(W / 2, FOOT_Y - 1.2, 0.7, "F");
   doc.text(`NÚM. ${String(edition.edition_number).padStart(2, "0")}`, W - M, FOOT_Y, {
     align: "right",
   });
-  alpha(doc, 0.45);
-  rule(doc, M, FOOT_Y + 4, CW, GOLD, 0.3);
-  alpha(doc, 1);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.6);
-  doc.setTextColor(214, 208, 198);
-  doc.text("GLAMOURYESTILO.COM", W / 2, FOOT_Y + 9, { align: "center" });
+
 
 
 
