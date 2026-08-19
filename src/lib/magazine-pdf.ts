@@ -1,10 +1,9 @@
 import { jsPDF } from "jspdf";
 import { categories } from "@/data/news";
-import { formatRangeLabel, formatPublishDate, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
+import { formatRangeLabel, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import { type MagazineAd } from "@/lib/magazine-ads";
 import { buildFlow, type FlowBlock, type Metrics } from "@/lib/magazine-layout";
-import { proposeCover, coverHeadline, coverSubject } from "@/lib/magazine-cover";
-import logoBrandAsset from "@/assets/brand/logo-transparent.png.asset.json";
+import { proposeCover, coverSubject } from "@/lib/magazine-cover";
 import { DEFAULT_FOCUS, focusFromSrc, type Focus } from "@/lib/subject-focus";
 
 
