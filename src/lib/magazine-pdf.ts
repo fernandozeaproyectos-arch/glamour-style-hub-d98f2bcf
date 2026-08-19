@@ -3,7 +3,7 @@ import { categories } from "@/data/news";
 import { formatRangeLabel, formatPublishDate, type MagazineArticle, type MagazineEdition } from "@/lib/magazine";
 import { type MagazineAd } from "@/lib/magazine-ads";
 import { buildFlow, type FlowBlock, type Metrics } from "@/lib/magazine-layout";
-import { proposeCover, coverHeadline } from "@/lib/magazine-cover";
+import { proposeCover, coverHeadline, coverSubject } from "@/lib/magazine-cover";
 import logoBrandAsset from "@/assets/brand/logo-transparent.png.asset.json";
 import { DEFAULT_FOCUS, focusFromSrc, type Focus } from "@/lib/subject-focus";
 
@@ -357,7 +357,7 @@ export async function downloadEditionPdf(
   /* --- Protagonista: nombre a dos tiempos + llamadas --- */
   const subject = proposal
     ? coverSubject(proposal.hero, edition.cover_theme)
-    : { first: "GLAMOUR", last: "& ESTILO", sublines: [] as string[], quote: "" };
+    : { first: "GLAMOUR", last: "& ESTILO", sublines: [] as string[], quote: "" as string };
 
   const NAME_TOP = H - 118;
   doc.setFont("times", "bold");
@@ -375,7 +375,7 @@ export async function downloadEditionPdf(
     rule(doc, M, ly - 8, 26, GOLD, 0.5);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10.5);
-    subject.sublines.forEach((line, i) => {
+    subject.sublines.forEach((line: string, i: number) => {
       doc.setTextColor(...(i === 2 ? GOLD : ([245, 243, 239] as RGB)));
       let cx = M;
       for (const ch of line) {
