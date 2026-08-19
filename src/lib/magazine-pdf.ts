@@ -294,22 +294,20 @@ export async function downloadEditionPdf(
   const cover = coverSrc ? await loadImage(coverSrc) : null;
   const coverFocus = cover ? await focusFromSrc(cover.data) : DEFAULT_FOCUS;
 
-  const MASTHEAD_TOP = 16;
-  const MASTHEAD_H = 58;
-
   if (cover) {
-    // Fotografía a sangre: cubre por completo la portada, con el personaje
-    // destacado centrado en el lienzo.
     await drawCover(doc, cover, 0, 0, W, H, coverFocus);
-
-    // Velos para legibilidad del logotipo y del bloque tipográfico inferior
+    // Velos: cabecera, columna izquierda y pie (legibilidad tipográfica)
     doc.setFillColor(5, 5, 5);
-    for (let i = 0; i < 60; i++) {
-      alpha(doc, ((60 - i) / 60) ** 2 * 0.7);
-      doc.rect(0, (i * (H * 0.3)) / 60, W, (H * 0.3) / 60 + 0.4, "F");
+    for (let i = 0; i < 70; i++) {
+      alpha(doc, ((70 - i) / 70) ** 2 * 0.85);
+      doc.rect(0, (i * (H * 0.36)) / 70, W, (H * 0.36) / 70 + 0.4, "F");
     }
+    for (let i = 0; i < 70; i++) {
+      alpha(doc, ((70 - i) / 70) ** 2 * 0.7);
+      doc.rect((i * (W * 0.55)) / 70, 0, (W * 0.55) / 70 + 0.4, H, "F");
+    }
+    scrim(doc, H * 0.7, H * 0.3, 0.8);
     alpha(doc, 1);
-    scrim(doc, H * 0.5, H * 0.5, 0.97);
   } else {
     alpha(doc, 0.16);
     doc.setFillColor(...GOLD);
@@ -319,125 +317,118 @@ export async function downloadEditionPdf(
     alpha(doc, 1);
   }
 
-  // Cabecera: logotipo real de la marca, grande y translúcido
-  const logo = await loadPng(logoBrandAsset.url);
-  if (logo) {
-    const ratio = logo.w / logo.h;
-    let lh = MASTHEAD_H;
-    let lw = lh * ratio;
-    const maxW = W - M * 1.2;
-    if (lw > maxW) {
-      lw = maxW;
-      lh = lw / ratio;
+  /* --- Cabecera impresa: GLAMOUR & / ESTILO --- */
+  const trackedCentered = (text: string, y: number, track: number) => {
+    let total = 0;
+    for (const ch of text) total += doc.getTextWidth(ch) + track;
+    let cx = (W - (total - track)) / 2;
+    for (const ch of text) {
+      doc.text(ch, cx, y);
+      cx += doc.getTextWidth(ch) + track;
     }
-    alpha(doc, 0.78);
-    doc.addImage(logo.data, "PNG", (W - lw) / 2, MASTHEAD_TOP, lw, lh, undefined, "FAST");
-    alpha(doc, 1);
-  } else {
-    doc.setFont("times", "bold");
-    doc.setFontSize(40);
-    doc.setTextColor(255, 255, 255);
-    // Versalitas espaciadas a mano (sin fuente condensada disponible en jsPDF).
-    const masthead = "GLAMOUR  &  ESTILO";
-    let mcx = W / 2 - masthead.split("").reduce((a, ch) => a + doc.getTextWidth(ch) + 1.4, 0) / 2;
-    for (const ch of masthead) {
-      doc.text(ch, mcx, MASTHEAD_TOP + 26);
-      mcx += doc.getTextWidth(ch) + 1.4;
-    }
-  }
-
-
-  // Línea de cabecera bajo el logotipo (sobria: solo edición y fechas)
-  const subY = MASTHEAD_TOP + MASTHEAD_H + 8;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.4);
-  doc.setTextColor(226, 232, 244);
-  const subText = `EDICIÓN ${String(edition.edition_number).padStart(2, "0")}  ·  ${rangeLabel.toUpperCase()}`;
-  let subW = 0;
-  for (const ch of subText) subW += doc.getTextWidth(ch) + 0.5;
-  let scx = (W - subW) / 2;
-  for (const ch of subText) {
-    doc.text(ch, scx, subY);
-    scx += doc.getTextWidth(ch) + 0.5;
-  }
-
-
-  /* --- Bloque tipográfico inferior --- */
-  const FOOT_RULE_Y = H - 30;
-  const coverlines = (proposal?.coverlines ?? []).slice(0, 3);
-  const CL_STEP = 11.5;
-  const clH = coverlines.length * CL_STEP;
-  const clBottom = FOOT_RULE_Y - 12;
-  const clFirstBaseline = clBottom - clH + 6;
+  };
 
   doc.setFont("times", "bold");
-  const themeText = (
-    edition.cover_theme ? coverHeadline(edition.cover_theme, 74) : (proposal?.headline ?? edition.title)
-  ).toUpperCase();
-  const HEAD_W = CW * 0.86;
-  let titleSize = themeText.length > 60 ? 30 : themeText.length > 36 ? 36 : 42;
-  doc.setFontSize(titleSize);
-  let coverLines = doc.splitTextToSize(themeText, HEAD_W) as string[];
-  while (coverLines.length > 3 && titleSize > 22) {
-    titleSize -= 2;
-    doc.setFontSize(titleSize);
-    coverLines = doc.splitTextToSize(themeText, HEAD_W) as string[];
+  doc.setFontSize(19);
+  doc.setTextColor(...GOLD);
+  trackedCentered("GLAMOUR  &", 26, 2.6);
+
+  doc.setFontSize(74);
+  doc.setTextColor(224, 190, 108);
+  trackedCentered("ESTILO", 62, 1.2);
+
+  // Filete con secciones
+  doc.setFontSize(7);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(...GOLD);
+  const secText = "CELEBRIDADES  ·  BELLEZA";
+  let secW = 0;
+  for (const ch of secText) secW += doc.getTextWidth(ch) + 1.1;
+  let sx = (W - secW) / 2;
+  for (const ch of secText) {
+    doc.text(ch, sx, 71);
+    sx += doc.getTextWidth(ch) + 1.1;
   }
-  coverLines = coverLines.slice(0, 3);
-  const lineH = titleSize * 0.36;
-  const blockH = coverLines.length * lineH;
+  alpha(doc, 0.65);
+  rule(doc, M, 69.7, (W - secW) / 2 - M - 5, GOLD, 0.4);
+  rule(doc, (W + secW) / 2 + 5, 69.7, (W - secW) / 2 - M - 5, GOLD, 0.4);
+  alpha(doc, 1);
 
-  const tagH = 5.6;
-  const titleTop = (coverlines.length ? clFirstBaseline - 14 : clBottom) - blockH;
-  const tagY = titleTop - tagH - 5;
+  /* --- Protagonista: nombre a dos tiempos + llamadas --- */
+  const subject = proposal
+    ? coverSubject(proposal.hero, edition.cover_theme)
+    : { first: "GLAMOUR", last: "& ESTILO", sublines: [] as string[], quote: "" };
 
-  // Etiqueta roja de sección (referencia editorial)
-  const tagText = (proposal ? catName(proposal.hero.category) : "EDICIÓN ESPECIAL").toUpperCase();
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.4);
-  const tagW = doc.getTextWidth(tagText) + 7;
-  doc.setFillColor(196, 30, 45);
-  doc.rect(M, tagY, tagW, tagH, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.text(tagText, M + 3.5, tagY + 3.9);
-
-  // Titular principal
+  const NAME_TOP = H - 118;
   doc.setFont("times", "bold");
-  doc.setFontSize(titleSize);
-  doc.setTextColor(255, 255, 255);
-  doc.text(coverLines, M, titleTop, { lineHeightFactor: 1.0, baseline: "top" });
+  doc.setFontSize(subject.first.length > 9 ? 30 : 38);
+  doc.setTextColor(...GOLD);
+  doc.text(subject.first, M, NAME_TOP);
 
-  // Llamadas secundarias
-  if (coverlines.length) {
-    let ly = clFirstBaseline;
-    coverlines.forEach((c) => {
-      doc.setFillColor(...GOLD);
-      doc.rect(M, ly - 2.8, 1.2, 8, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.2);
-      doc.setTextColor(...GOLD);
-      doc.text(catName(c.category).toUpperCase(), M + 4.2, ly);
-      doc.setFont("times", "italic");
-      doc.setFontSize(8.6);
-      doc.setTextColor(238, 234, 226);
-      doc.text(coverHeadline(c.title, 58), M + 4.2, ly + 4.8);
-      ly += CL_STEP;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(subject.last.length > 12 ? 17 : 21);
+  doc.setTextColor(250, 248, 246);
+  doc.text(subject.last, M, NAME_TOP + 11);
+
+  let ly = NAME_TOP + 26;
+  if (subject.sublines.length) {
+    rule(doc, M, ly - 8, 26, GOLD, 0.5);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10.5);
+    subject.sublines.forEach((line, i) => {
+      doc.setTextColor(...(i === 2 ? GOLD : ([245, 243, 239] as RGB)));
+      let cx = M;
+      for (const ch of line) {
+        doc.text(ch, cx, ly);
+        cx += doc.getTextWidth(ch) + 0.4;
+      }
+      ly += 6.4;
     });
   }
 
-  // Pie de portada
-  alpha(doc, 0.5);
-  rule(doc, M, FOOT_RULE_Y, CW, [255, 255, 255], 0.3);
-  alpha(doc, 1);
+  /* --- Cita en cursiva, esquina inferior derecha --- */
+  if (subject.quote) {
+    const qW = CW * 0.44;
+    doc.setFont("times", "italic");
+    doc.setFontSize(13);
+    const qLines = (doc.splitTextToSize(subject.quote, qW) as string[]).slice(0, 5);
+    const qTop = H - 44 - qLines.length * 6.2;
+    doc.setFont("times", "bold");
+    doc.setFontSize(24);
+    doc.setTextColor(...GOLD);
+    doc.text("“", W - M - qW, qTop - 4, { align: "left" });
+    doc.setFont("times", "italic");
+    doc.setFontSize(13);
+    doc.setTextColor(250, 248, 246);
+    qLines.forEach((line, i) => {
+      doc.text(line, W - M, qTop + i * 6.2, { align: "right" });
+    });
+    doc.setFont("times", "bold");
+    doc.setFontSize(24);
+    doc.setTextColor(...GOLD);
+    doc.text("”", W - M, qTop + qLines.length * 6.2 + 2, { align: "right" });
+  }
+
+  /* --- Pie de portada con ornamento --- */
+  const FOOT_Y = H - 18;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.6);
-  doc.setTextColor(255, 255, 255);
-  doc.text("GLAMOURYESTILO.COM", M, FOOT_RULE_Y + 8);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(190, 199, 216);
-  doc.text(formatPublishDate(edition.publish_date), W - M, FOOT_RULE_Y + 8, {
+  doc.setFontSize(7);
+  doc.setTextColor(226, 222, 214);
+  doc.text(rangeLabel.toUpperCase(), M, FOOT_Y);
+  doc.setTextColor(...GOLD);
+  doc.text("❖", W / 2, FOOT_Y, { align: "center" });
+  doc.text(`NÚM. ${String(edition.edition_number).padStart(2, "0")}`, W - M, FOOT_Y, {
     align: "right",
   });
+  alpha(doc, 0.45);
+  rule(doc, M, FOOT_Y + 4, CW, GOLD, 0.3);
+  alpha(doc, 1);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(6.6);
+  doc.setTextColor(214, 208, 198);
+  doc.text("GLAMOURYESTILO.COM", W / 2, FOOT_Y + 9, { align: "center" });
+
+
 
 
 
