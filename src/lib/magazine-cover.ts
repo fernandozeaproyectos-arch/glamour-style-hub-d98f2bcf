@@ -180,3 +180,78 @@ export function proposeCover(
     score: Math.round(pick.score),
   };
 }
+
+
+/* ---------------- Anatomía de portada (estilo Glamour & Estilo) ----------------
+ * La portada replica la estructura de la revista impresa:
+ * nombre propio a dos tiempos (dorado + marfil), llamadas en versalitas
+ * y una cita en cursiva. Todo se deriva del material real de la nota.
+ * ------------------------------------------------------------------------- */
+
+export type CoverSubject = {
+  /** Nombre (dorado). */
+  first: string;
+  /** Apellido o segunda línea del nombre (marfil). */
+  last: string;
+  /** Llamadas cortas en versalitas, bajo el nombre. */
+  sublines: string[];
+  /** Cita en cursiva para la esquina inferior derecha. */
+  quote: string;
+};
+
+/** Secuencia más larga de palabras capitalizadas: el nombre propio del titular. */
+function nameRun(title: string): string[] {
+  const words = title.replace(/[«»"“”:,;.]/g, " ").split(/\s+/).filter(Boolean);
+  let best: string[] = [];
+  let run: string[] = [];
+  words.forEach((w) => {
+    const bare = w.replace(/[^\p{L}]/gu, "");
+    const isName =
+      bare.length > 2 && /^\p{Lu}/u.test(bare) && !STOPWORDS.has(bare.toLowerCase());
+    if (isName) {
+      run.push(bare);
+      if (run.length > best.length) best = [...run];
+    } else run = [];
+  });
+  return best.slice(0, 3);
+}
+
+/** Divide un texto en líneas cortas de versalitas sin partir palabras. */
+function capLines(text: string, max = 16, limit = 4): string[] {
+  const words = text.replace(/\s+/g, " ").trim().split(" ");
+  const out: string[] = [];
+  let line = "";
+  for (const w of words) {
+    if (!line) line = w;
+    else if (`${line} ${w}`.length <= max) line = `${line} ${w}`;
+    else {
+      out.push(line);
+      line = w;
+      if (out.length >= limit) break;
+    }
+  }
+  if (line && out.length < limit) out.push(line);
+  return out.map((l) => l.toUpperCase());
+}
+
+export function coverSubject(a: MagazineArticle, theme?: string | null): CoverSubject {
+  const title = theme?.trim() || a.title;
+  const run = nameRun(title);
+  const first = run[0] ?? "GLAMOUR";
+  const last = run.slice(1).join(" ") || "& ESTILO";
+
+  const rest = title
+    .replace(new RegExp(run.join("\\s+"), "i"), " ")
+    .replace(/^[\s,:;–-]+|[\s,:;–-]+$/g, "");
+  const sublines = capLines(rest.length > 6 ? rest : coverHeadline(title, 46), 16, 4);
+
+  const body = a.body.join(" ").replace(/\s+/g, " ");
+  const sentence =
+    body
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .find((s) => s.length >= 30 && s.length <= 110) ?? coverHeadline(title, 88);
+  const quote = sentence.replace(/^[«"“]|[»"”]$/g, "").replace(/\.$/, "");
+
+  return { first: first.toUpperCase(), last: last.toUpperCase(), sublines, quote };
+}
