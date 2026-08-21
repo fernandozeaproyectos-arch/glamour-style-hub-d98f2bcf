@@ -16,9 +16,10 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const SITE = "https://glamouryestilo.com";
 
-// Fallback corporativo si absolutamente nada más funciona.
+// Fallback corporativo si absolutamente nada más funciona (nunca apuntar a
+// este mismo endpoint: provocaría una petición recursiva).
 const DEFAULT_IMAGE =
-  "https://glamouryestilo.com/api/public/og/home.jpg";
+  "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp";
 
 const MAX_RAW_BYTES = 600 * 1024;
 
