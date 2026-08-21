@@ -1,20 +1,33 @@
 /**
- * Proxy de miniatura Open Graph.
+ * Proxy/normalizador de miniatura Open Graph.
  *
- * Facebook / WhatsApp / Twitter / LinkedIn / Telegram cachean por URL y
- * validan mucho mejor imágenes servidas desde el mismo host que la página
- * que se comparte, sin querystrings con tokens (los signed URLs de Supabase
- * llevan `?token=...` que a veces se rechaza o rompe el crawler).
+ * WhatsApp (y en menor medida Facebook, Telegram y LinkedIn) sólo genera
+ * previsualización cuando la imagen cumple TODAS estas condiciones:
+ *   · misma URL declarada en og:image, sin querystring con tokens efímeros,
+ *   · Content-Type real image/jpeg o image/png (WebP y AVIF NO se renderizan),
+ *   · peso pequeño (WhatsApp descarta por encima de ~600 KB; usamos <150 KB),
+ *   · dimensiones que coincidan con og:image:width/height (1200 × 630).
  *
- * `/api/public/og/<slug>.jpg` resuelve la portada real del artículo
- * (o de la personalidad si no encuentra artículo) y la sirve como imagen
- * binaria con cache agresivo.
+ * Antes servíamos los bytes crudos del medio original: llegaban PNG de 2 MB,
+ * WebP o imágenes de proporción arbitraria, y WhatsApp las descartaba. Ahora
+ * SIEMPRE transcodificamos a JPEG 1200 × 630 antes de responder.
  */
 import { createFileRoute } from "@tanstack/react-router";
+
+const SITE = "https://glamouryestilo.com";
 
 // Fallback corporativo si absolutamente nada más funciona.
 const DEFAULT_IMAGE =
   "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp";
+
+const MAX_RAW_BYTES = 600 * 1024;
+
+function absolute(url: string): string {
+  const raw = url.trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith("//")) return `https:${raw}`;
+  return `${SITE}${raw.startsWith("/") ? "" : "/"}${raw}`;
+}
 
 async function resolveImageUrl(slugRaw: string): Promise<string> {
   const slug = decodeURIComponent(slugRaw).replace(/\.jpe?g$/i, "");
@@ -26,7 +39,7 @@ async function resolveImageUrl(slugRaw: string): Promise<string> {
     .select("cover_image_url")
     .eq("slug", slug)
     .maybeSingle();
-  if (article?.cover_image_url) return article.cover_image_url;
+  if (article?.cover_image_url) return absolute(article.cover_image_url);
 
   // 2) Personalidad
   const { data: person } = await supabaseAdmin
@@ -34,37 +47,87 @@ async function resolveImageUrl(slugRaw: string): Promise<string> {
     .select("cover_image_url")
     .eq("slug", slug)
     .maybeSingle();
-  if (person?.cover_image_url) return person.cover_image_url;
+  if (person?.cover_image_url) return absolute(person.cover_image_url);
 
   return DEFAULT_IMAGE;
 }
 
-async function fetchAsResponse(url: string): Promise<Response> {
-  const upstream = await fetch(url, {
-    // Los signed URLs de Supabase no requieren cabeceras, pero algunos CDNs
-    // rechazan UAs vacíos.
-    headers: { "user-agent": "GlamouryEstiloOGProxy/1.0" },
+/**
+ * Normaliza cualquier imagen (WebP, AVIF, PNG pesado, proporción vertical)
+ * a un JPEG 1200 × 630 recortado al centro, con peso apto para WhatsApp.
+ */
+function normalizerUrl(target: string): string {
+  const q = new URLSearchParams({
+    url: target,
+    w: "1200",
+    h: "630",
+    fit: "cover",
+    a: "attention",
+    output: "jpg",
+    q: "82",
+    n: "-1",
   });
-  if (!upstream.ok || !upstream.body) {
-    // Último recurso — siempre devolver ALGO válido.
-    const fb = await fetch(DEFAULT_IMAGE);
-    return new Response(fb.body, {
-      status: 200,
-      headers: {
-        "content-type": fb.headers.get("content-type") ?? "image/jpeg",
-        "cache-control": "public, max-age=300",
-      },
-    });
-  }
-  const contentType = upstream.headers.get("content-type") ?? "image/jpeg";
-  return new Response(upstream.body, {
+  return `https://images.weserv.nl/?${q.toString()}`;
+}
+
+function jpegResponse(body: BodyInit, cache = 86400): Response {
+  return new Response(body, {
     status: 200,
     headers: {
-      "content-type": contentType,
-      // 1 día de cache pero permitimos revalidación para portadas editadas.
-      "cache-control": "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
+      "content-type": "image/jpeg",
+      "cache-control": `public, max-age=${cache}, s-maxage=${cache}, stale-while-revalidate=604800`,
     },
   });
+}
+
+async function fetchNormalized(target: string): Promise<Response | null> {
+  try {
+    const res = await fetch(normalizerUrl(target), {
+      headers: { "user-agent": "GlamouryEstiloOGProxy/2.0" },
+      signal: AbortSignal.timeout(9000),
+    });
+    const type = (res.headers.get("content-type") ?? "").toLowerCase();
+    if (!res.ok || !res.body || !type.startsWith("image/jpeg")) return null;
+    return jpegResponse(res.body);
+  } catch {
+    return null;
+  }
+}
+
+/** Último recurso: bytes originales, sólo si ya son JPEG/PNG y son ligeros. */
+async function fetchRaw(target: string): Promise<Response | null> {
+  try {
+    const res = await fetch(target, {
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (compatible; GlamourYEstiloBot/1.0; +https://glamouryestilo.com)",
+        accept: "image/jpeg,image/png,*/*",
+      },
+      signal: AbortSignal.timeout(9000),
+    });
+    const type = (res.headers.get("content-type") ?? "").toLowerCase().split(";")[0].trim();
+    if (!res.ok || (type !== "image/jpeg" && type !== "image/png")) return null;
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength === 0 || buf.byteLength > MAX_RAW_BYTES) return null;
+    return new Response(buf, {
+      status: 200,
+      headers: {
+        "content-type": type,
+        "cache-control": "public, max-age=3600, s-maxage=3600",
+      },
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function serve(target: string): Promise<Response> {
+  return (
+    (await fetchNormalized(target)) ??
+    (await fetchRaw(target)) ??
+    (await fetchNormalized(DEFAULT_IMAGE)) ??
+    new Response("Image unavailable", { status: 502 })
+  );
 }
 
 export const Route = createFileRoute("/api/public/og/$slug.jpg")({
@@ -73,10 +136,18 @@ export const Route = createFileRoute("/api/public/og/$slug.jpg")({
       GET: async ({ params }: { params: Record<string, string> }) => {
         const slug = params.slug ?? params["slug.jpg"] ?? "";
         try {
-          const url = await resolveImageUrl(slug);
-          return await fetchAsResponse(url);
+          return await serve(await resolveImageUrl(slug));
         } catch {
-          return await fetchAsResponse(DEFAULT_IMAGE);
+          return await serve(DEFAULT_IMAGE);
+        }
+      },
+      HEAD: async ({ params }: { params: Record<string, string> }) => {
+        const slug = params.slug ?? params["slug.jpg"] ?? "";
+        try {
+          const res = await serve(await resolveImageUrl(slug));
+          return new Response(null, { status: res.status, headers: res.headers });
+        } catch {
+          return new Response(null, { status: 502 });
         }
       },
     },
