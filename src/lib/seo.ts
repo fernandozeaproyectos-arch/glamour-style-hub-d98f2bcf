@@ -9,7 +9,7 @@
 export const SITE_URL = "https://glamouryestilo.com";
 
 export const DEFAULT_SHARE_IMAGE =
-  "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp";
+  "https://glamouryestilo.com/api/public/og/home.jpg";
 
 export function toAbsoluteUrl(input: string | null | undefined, base: string = SITE_URL): string {
   const raw = (input ?? "").trim();
