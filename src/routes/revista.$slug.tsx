@@ -34,14 +34,15 @@ export const Route = createFileRoute("/revista/$slug")({
       { property: "og:url", content: url },
       { name: "twitter:card", content: "summary_large_image" },
     ];
-    const heroImage =
-      edition.cover_image_url ??
-      loaderData.articles.find((a) => a.image?.startsWith("https://"))?.image ??
-      null;
-    if (heroImage?.startsWith("https://")) {
-      meta.push({ property: "og:image", content: heroImage });
-      meta.push({ name: "twitter:image", content: heroImage });
-    }
+    // Siempre a través del normalizador same-origin: WhatsApp descarta WebP,
+    // PNG pesados y proporciones verticales.
+    const heroImage = `${SITE}/api/public/og/${encodeURIComponent(edition.slug)}.jpg`;
+    meta.push({ property: "og:image", content: heroImage });
+    meta.push({ property: "og:image:secure_url", content: heroImage });
+    meta.push({ property: "og:image:type", content: "image/jpeg" });
+    meta.push({ property: "og:image:width", content: "1200" });
+    meta.push({ property: "og:image:height", content: "630" });
+    meta.push({ name: "twitter:image", content: heroImage });
     return {
       meta,
       links: [{ rel: "canonical", href: url }],

@@ -20,7 +20,7 @@ export const Route = createFileRoute("/$category")({
     const title = `${label} · Glamour & Estilo`;
     const description = `Las últimas noticias y tendencias de ${label.toLowerCase()} en Glamour & Estilo.`;
     const canonicalUrl = `https://glamouryestilo.com/${params.category}`;
-    const image = "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp";
+    const image = "https://glamouryestilo.com/api/public/og/home.jpg";
     return {
       meta: [
         { title },
@@ -31,6 +31,7 @@ export const Route = createFileRoute("/$category")({
         { property: "og:type", content: "website" },
         { property: "og:image", content: image },
         { property: "og:image:secure_url", content: image },
+        { property: "og:image:type", content: "image/jpeg" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
         { name: "twitter:card", content: "summary_large_image" },

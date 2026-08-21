@@ -9,7 +9,7 @@ import { BookOpen, ArrowUpRight, Download, Loader2 } from "lucide-react";
 
 const SITE = "https://glamouryestilo.com";
 const OG_IMAGE =
-  "https://storage.googleapis.com/gpt-engineer-file-uploads/b3Z8moyjIvOo6jtHPVmhPjrJ5sm1/social-images/social-1779997664077-WhatsApp_Image_2026-05-27_at_12.48.08_AM.webp";
+  "https://glamouryestilo.com/api/public/og/home.jpg";
 
 /** Descarga el PDF de una edición sin salir del kiosco. */
 function DownloadPdfButton({ slug, className = "" }: { slug: string; className?: string }) {
