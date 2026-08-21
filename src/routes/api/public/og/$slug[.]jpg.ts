@@ -50,6 +50,14 @@ async function resolveImageUrl(slugRaw: string): Promise<string> {
     .maybeSingle();
   if (person?.cover_image_url) return absolute(person.cover_image_url);
 
+  // 3) Edición de la revista
+  const { data: edition } = await supabaseAdmin
+    .from("magazine_editions")
+    .select("cover_image_url")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (edition?.cover_image_url) return absolute(edition.cover_image_url);
+
   return DEFAULT_IMAGE;
 }
 
