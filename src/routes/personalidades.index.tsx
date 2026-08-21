@@ -24,6 +24,7 @@ export const Route = createFileRoute("/personalidades/")({
       { property: "og:url", content: "https://glamouryestilo.com/personalidades" },
       { property: "og:image", content: "https://glamouryestilo.com/api/public/og/personalidades.jpg" },
       { property: "og:image:secure_url", content: "https://glamouryestilo.com/api/public/og/personalidades.jpg" },
+        { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Personalidades · Glamour & Estilo" },

@@ -35,6 +35,7 @@ export const Route = createFileRoute("/articulo/$slug")({
         { property: "og:site_name", content: "Glamour & Estilo" },
         { property: "og:image", content: absoluteImage },
         { property: "og:image:secure_url", content: absoluteImage },
+        { property: "og:image:type", content: "image/jpeg" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
         { property: "og:image:alt", content: imageAlt },
