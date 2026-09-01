@@ -79,6 +79,22 @@ function normalizerUrl(target: string): string {
   return `https://images.weserv.nl/?${q.toString()}`;
 }
 
+/**
+ * Las portadas subidas desde el panel viven en un bucket privado y se guardan
+ * como URL firmada (`/storage/v1/object/sign/...?token=`). Los redimensionadores
+ * externos rechazan esas URLs (404), así que se usaba el logo por defecto: era
+ * la causa real de que WhatsApp mostrara solo la marca. Storage sabe
+ * transformar la imagen firmada por sí mismo con `/render/image/sign/`.
+ */
+function supabaseRenderUrl(target: string): string | null {
+  if (!/\/storage\/v1\/object\/(sign|public)\//.test(target)) return null;
+  const rendered = target
+    .replace("/storage/v1/object/sign/", "/storage/v1/render/image/sign/")
+    .replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
+  const sep = rendered.includes("?") ? "&" : "?";
+  return `${rendered}${sep}width=1200&height=630&resize=cover&quality=70&format=origin`;
+}
+
 function jpegResponse(body: BodyInit, cache = 86400): Response {
   return new Response(body, {
     status: 200,
@@ -89,11 +105,12 @@ function jpegResponse(body: BodyInit, cache = 86400): Response {
   });
 }
 
-async function fetchNormalized(target: string): Promise<Response | null> {
+async function fetchJpeg(url: string, ua: string): Promise<Response | null> {
   try {
-    const res = await fetch(normalizerUrl(target), {
-      headers: { "user-agent": "GlamouryEstiloOGProxy/2.0" },
+    const res = await fetch(url, {
+      headers: { "user-agent": ua, accept: "image/jpeg,image/*" },
       signal: AbortSignal.timeout(9000),
+      redirect: "follow",
     });
     const type = (res.headers.get("content-type") ?? "").toLowerCase();
     if (!res.ok || !res.body || !type.startsWith("image/jpeg")) return null;
@@ -101,6 +118,15 @@ async function fetchNormalized(target: string): Promise<Response | null> {
   } catch {
     return null;
   }
+}
+
+async function fetchNormalized(target: string): Promise<Response | null> {
+  const viaStorage = supabaseRenderUrl(target);
+  if (viaStorage) {
+    const res = await fetchJpeg(viaStorage, "GlamouryEstiloOGProxy/2.0");
+    if (res) return res;
+  }
+  return fetchJpeg(normalizerUrl(target), "GlamouryEstiloOGProxy/2.0");
 }
 
 /** Último recurso: bytes originales, sólo si ya son JPEG/PNG y son ligeros. */
