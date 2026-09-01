@@ -99,7 +99,12 @@ export function decodeImage(bytes: Uint8Array): SourceImage {
     }
     return { width: png.width, height: png.height, data: out };
   }
-  const decoded = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true });
+  const decoded = jpeg.decode(bytes, {
+    useTArray: true,
+    formatAsRGBA: true,
+    maxMemoryUsageInMB: 320,
+    maxResolutionInMP: 120,
+  });
   return {
     width: decoded.width,
     height: decoded.height,
@@ -107,10 +112,63 @@ export function decodeImage(bytes: Uint8Array): SourceImage {
   };
 }
 
-export async function loadPhoto(imageUrl: string): Promise<SourceImage> {
-  const res = await fetch(imageUrl, { headers: { "user-agent": "GlamourEstiloBot/1.0" } });
+async function fetchBytes(url: string): Promise<Uint8Array> {
+  const res = await fetch(url, {
+    headers: { "user-agent": "GlamourEstiloBot/1.0", accept: "image/*" },
+    signal: AbortSignal.timeout(20000),
+    redirect: "follow",
+  });
   if (!res.ok) throw new Error(`No se pudo descargar la fotografía (HTTP ${res.status}).`);
-  return decodeImage(new Uint8Array(await res.arrayBuffer()));
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/**
+ * Variantes reducidas de la misma fotografía. Las portadas subidas a mano
+ * llegan en JPEG de 100 MP (11430 × 8572): decodificarlas en RGBA supera la
+ * memoria del runtime y la generación del post fallaba con
+ * "maxMemoryUsageInMB limit exceeded" (que el panel mostraba como
+ * "Internal server error"). Se pide una versión de 1800 px.
+ */
+function downscaledUrls(target: string): string[] {
+  const out: string[] = [];
+  try {
+    const u = new URL(target);
+    // Transformación nativa del almacenamiento del backend.
+    if (u.pathname.includes("/storage/v1/object/")) {
+      const t = new URL(target);
+      t.pathname = t.pathname.replace("/storage/v1/object/", "/storage/v1/render/image/");
+      t.searchParams.set("width", "1800");
+      t.searchParams.set("resize", "contain");
+      t.searchParams.set("quality", "88");
+      out.push(t.toString());
+    }
+  } catch {
+    /* URL inválida: sin variantes */
+  }
+  const q = new URLSearchParams({ url: target, w: "1800", output: "jpg", q: "88", n: "-1" });
+  out.push(`https://images.weserv.nl/?${q.toString()}`);
+  return out;
+}
+
+export async function loadPhoto(imageUrl: string): Promise<SourceImage> {
+  let firstError: unknown = null;
+  const tryUrl = async (url: string) => decodeImage(await fetchBytes(url));
+
+  try {
+    return await tryUrl(imageUrl);
+  } catch (e) {
+    firstError = e;
+  }
+  for (const alt of downscaledUrls(imageUrl)) {
+    try {
+      return await tryUrl(alt);
+    } catch {
+      /* siguiente variante */
+    }
+  }
+  throw firstError instanceof Error
+    ? firstError
+    : new Error("No se pudo procesar la fotografía.");
 }
 
 export interface Typography {

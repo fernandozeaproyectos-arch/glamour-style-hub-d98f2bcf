@@ -197,15 +197,44 @@ function sanitizeArtDirection(raw: unknown): ArtDirection {
 }
 
 function extractJson(text: string): unknown {
-  const cleaned = text.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf("{");
-    const end = cleaned.lastIndexOf("}");
-    if (start >= 0 && end > start) return JSON.parse(cleaned.slice(start, end + 1));
-    throw new Error("El director de arte no devolvió un JSON válido.");
+  // El modelo a veces envuelve el JSON en ``` o lo acompaña de prosa (títulos
+  // con "#", hashtags sueltos). Se extrae el primer objeto balanceado.
+  const raw = text.replace(/```(?:json)?/gi, "").trim();
+  const attempt = (s: string): unknown | null => {
+    try {
+      return JSON.parse(s);
+    } catch {
+      return null;
+    }
+  };
+  const direct = attempt(raw);
+  if (direct) return direct;
+
+  for (let i = raw.indexOf("{"); i >= 0; i = raw.indexOf("{", i + 1)) {
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    for (let j = i; j < raw.length; j++) {
+      const ch = raw[j]!;
+      if (inStr) {
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') inStr = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) {
+          const parsed = attempt(raw.slice(i, j + 1));
+          if (parsed && typeof parsed === "object") return parsed;
+          break;
+        }
+      }
+    }
   }
+  throw new Error("El director de arte no devolvió un JSON válido.");
 }
 
 export async function directArt(input: {
@@ -242,6 +271,7 @@ export async function directArt(input: {
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: MODEL,
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: `${BRIEF}\n\n${SCHEMA}` },
         {
