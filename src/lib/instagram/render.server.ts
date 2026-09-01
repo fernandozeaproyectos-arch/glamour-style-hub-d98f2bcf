@@ -123,25 +123,52 @@ async function fetchBytes(url: string): Promise<Uint8Array> {
 }
 
 /**
- * Normalizador: reduce a 2160 px de ancho y transcodifica a JPEG. Es la red de
- * seguridad para formatos que el decodificador local no soporta (WebP, AVIF,
- * JPEG progresivo raro) o para imágenes gigantescas.
+ * Variantes reducidas de la misma fotografía. Las portadas subidas a mano
+ * llegan en JPEG de 100 MP (11430 × 8572): decodificarlas en RGBA supera la
+ * memoria del runtime y la generación del post fallaba con
+ * "maxMemoryUsageInMB limit exceeded" (que el panel mostraba como
+ * "Internal server error"). Se pide una versión de 1800 px.
  */
-function normalizedUrl(target: string): string {
-  const q = new URLSearchParams({ url: target, w: "2160", output: "jpg", q: "90", n: "-1" });
-  return `https://images.weserv.nl/?${q.toString()}`;
+function downscaledUrls(target: string): string[] {
+  const out: string[] = [];
+  try {
+    const u = new URL(target);
+    // Transformación nativa del almacenamiento del backend.
+    if (u.pathname.includes("/storage/v1/object/")) {
+      const t = new URL(target);
+      t.pathname = t.pathname.replace("/storage/v1/object/", "/storage/v1/render/image/");
+      t.searchParams.set("width", "1800");
+      t.searchParams.set("resize", "contain");
+      t.searchParams.set("quality", "88");
+      out.push(t.toString());
+    }
+  } catch {
+    /* URL inválida: sin variantes */
+  }
+  const q = new URLSearchParams({ url: target, w: "1800", output: "jpg", q: "88", n: "-1" });
+  out.push(`https://images.weserv.nl/?${q.toString()}`);
+  return out;
 }
 
 export async function loadPhoto(imageUrl: string): Promise<SourceImage> {
+  let firstError: unknown = null;
+  const tryUrl = async (url: string) => decodeImage(await fetchBytes(url));
+
   try {
-    return decodeImage(await fetchBytes(imageUrl));
-  } catch (first) {
+    return await tryUrl(imageUrl);
+  } catch (e) {
+    firstError = e;
+  }
+  for (const alt of downscaledUrls(imageUrl)) {
     try {
-      return decodeImage(await fetchBytes(normalizedUrl(imageUrl)));
+      return await tryUrl(alt);
     } catch {
-      throw first instanceof Error ? first : new Error("No se pudo procesar la fotografía.");
+      /* siguiente variante */
     }
   }
+  throw firstError instanceof Error
+    ? firstError
+    : new Error("No se pudo procesar la fotografía.");
 }
 
 export interface Typography {
