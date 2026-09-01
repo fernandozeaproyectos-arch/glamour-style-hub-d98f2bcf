@@ -271,6 +271,7 @@ export async function directArt(input: {
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: MODEL,
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: `${BRIEF}\n\n${SCHEMA}` },
         {
