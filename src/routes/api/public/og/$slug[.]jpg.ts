@@ -81,18 +81,26 @@ function normalizerUrl(target: string): string {
 
 /**
  * Las portadas subidas desde el panel viven en un bucket privado y se guardan
- * como URL firmada (`/storage/v1/object/sign/...?token=`). Los redimensionadores
- * externos rechazan esas URLs (404), así que se usaba el logo por defecto: era
- * la causa real de que WhatsApp mostrara solo la marca. Storage sabe
- * transformar la imagen firmada por sí mismo con `/render/image/sign/`.
+ * como URL firmada (`/storage/v1/object/sign/<bucket>/<path>?token=`). Los
+ * redimensionadores externos rechazan esas URLs (404) y por eso la miniatura
+ * caía al logo corporativo. Solución: volver a firmar la ruta pidiendo a
+ * Storage la transformación a 1200 × 630 JPEG, que sí sirve la imagen real
+ * con un peso apto para WhatsApp.
  */
-function supabaseRenderUrl(target: string): string | null {
-  if (!/\/storage\/v1\/object\/(sign|public)\//.test(target)) return null;
-  const rendered = target
-    .replace("/storage/v1/object/sign/", "/storage/v1/render/image/sign/")
-    .replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
-  const sep = rendered.includes("?") ? "&" : "?";
-  return `${rendered}${sep}width=1200&height=630&resize=cover&quality=70&format=origin`;
+async function supabaseTransformUrl(target: string): Promise<string | null> {
+  const m = target.match(/\/storage\/v1\/object\/(?:sign|public)\/([^/]+)\/([^?]+)/);
+  if (!m) return null;
+  const bucket = decodeURIComponent(m[1]!);
+  const path = decodeURIComponent(m[2]!);
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 3600, {
+      transform: { width: 1200, height: 630, resize: "cover", quality: 75 },
+    });
+    return data?.signedUrl ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function jpegResponse(body: BodyInit, cache = 86400): Response {
