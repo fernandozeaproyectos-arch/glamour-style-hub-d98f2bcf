@@ -79,6 +79,30 @@ function normalizerUrl(target: string): string {
   return `https://images.weserv.nl/?${q.toString()}`;
 }
 
+/**
+ * Las portadas subidas desde el panel viven en un bucket privado y se guardan
+ * como URL firmada (`/storage/v1/object/sign/<bucket>/<path>?token=`). Los
+ * redimensionadores externos rechazan esas URLs (404) y por eso la miniatura
+ * caía al logo corporativo. Solución: volver a firmar la ruta pidiendo a
+ * Storage la transformación a 1200 × 630 JPEG, que sí sirve la imagen real
+ * con un peso apto para WhatsApp.
+ */
+async function supabaseTransformUrl(target: string): Promise<string | null> {
+  const m = target.match(/\/storage\/v1\/object\/(?:sign|public)\/([^/]+)\/([^?]+)/);
+  if (!m) return null;
+  const bucket = decodeURIComponent(m[1]!);
+  const path = decodeURIComponent(m[2]!);
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 3600, {
+      transform: { width: 1200, height: 630, resize: "cover", quality: 75 },
+    });
+    return data?.signedUrl ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function jpegResponse(body: BodyInit, cache = 86400): Response {
   return new Response(body, {
     status: 200,
@@ -89,11 +113,12 @@ function jpegResponse(body: BodyInit, cache = 86400): Response {
   });
 }
 
-async function fetchNormalized(target: string): Promise<Response | null> {
+async function fetchJpeg(url: string, ua: string): Promise<Response | null> {
   try {
-    const res = await fetch(normalizerUrl(target), {
-      headers: { "user-agent": "GlamouryEstiloOGProxy/2.0" },
+    const res = await fetch(url, {
+      headers: { "user-agent": ua, accept: "image/jpeg,image/*" },
       signal: AbortSignal.timeout(9000),
+      redirect: "follow",
     });
     const type = (res.headers.get("content-type") ?? "").toLowerCase();
     if (!res.ok || !res.body || !type.startsWith("image/jpeg")) return null;
@@ -101,6 +126,15 @@ async function fetchNormalized(target: string): Promise<Response | null> {
   } catch {
     return null;
   }
+}
+
+async function fetchNormalized(target: string): Promise<Response | null> {
+  const viaStorage = await supabaseTransformUrl(target);
+  if (viaStorage) {
+    const res = await fetchJpeg(viaStorage, "GlamouryEstiloOGProxy/2.0");
+    if (res) return res;
+  }
+  return fetchJpeg(normalizerUrl(target), "GlamouryEstiloOGProxy/2.0");
 }
 
 /** Último recurso: bytes originales, sólo si ya son JPEG/PNG y son ligeros. */
