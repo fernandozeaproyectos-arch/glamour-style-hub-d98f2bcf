@@ -123,6 +123,7 @@ export async function selectBestPhoto(input: {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL,
+        response_format: { type: "json_object" },
         messages: [
           { role: "system", content: PROMPT },
           {
