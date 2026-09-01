@@ -168,13 +168,12 @@ export const uploadCoverImage = createServerFn({ method: "POST" })
       .upload(path, bytes, { contentType: data.contentType, upsert: false });
     if (upErr) throw new Error(upErr.message);
 
-    // URL firmada de muy larga duración (~10 años)
-    const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
-    const { data: signed, error: signErr } = await supabaseAdmin.storage
-      .from("article-covers")
-      .createSignedUrl(path, TEN_YEARS);
-    if (signErr || !signed?.signedUrl) throw new Error(signErr?.message || "No se pudo firmar la URL");
+    // URL pública y estable: las URLs firmadas llevan token en el querystring y
+    // los servicios de miniatura (WhatsApp, Facebook, redimensionadores) las
+    // rechazan, por lo que la previsualización caía al logo por defecto.
+    const { data: pub } = supabaseAdmin.storage.from("article-covers").getPublicUrl(path);
+    if (!pub?.publicUrl) throw new Error("No se pudo obtener la URL pública de la portada");
 
-    return { url: signed.signedUrl, path };
+    return { url: pub.publicUrl, path };
   });
 
