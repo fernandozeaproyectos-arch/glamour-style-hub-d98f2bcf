@@ -11,6 +11,17 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
       throw error;
     }
     console.error(error);
+    // Las llamadas a server functions vienen del panel admin: devolver la
+    // página HTML de error hacía que el cliente mostrara "Internal server
+    // error" y se perdiera el motivo real (foto no descargable, JSON inválido…).
+    const url = new URL(request.url);
+    if (url.searchParams.has("_serverFnId") || url.pathname.includes("/_serverFn")) {
+      const message = error instanceof Error ? error.message : "Error desconocido en el servidor.";
+      return new Response(JSON.stringify({ error: { message } }), {
+        status: 500,
+        headers: { "content-type": "application/json; charset=utf-8" },
+      });
+    }
     return new Response(renderErrorPage(), {
       status: 500,
       headers: { "content-type": "text/html; charset=utf-8" },
