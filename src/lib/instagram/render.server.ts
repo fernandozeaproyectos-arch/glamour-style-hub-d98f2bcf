@@ -99,7 +99,15 @@ export function decodeImage(bytes: Uint8Array): SourceImage {
     }
     return { width: png.width, height: png.height, data: out };
   }
-  const decoded = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true });
+  // Las portadas subidas a mano llegan en JPEG de 20–60 MP: con los límites por
+  // defecto de jpeg-js el decodificador lanza "maxMemoryUsageInMB limit
+  // exceeded" y el post nunca se generaba. Se amplían los topes.
+  const decoded = jpeg.decode(bytes, {
+    useTArray: true,
+    formatAsRGBA: true,
+    maxMemoryUsageInMB: 1024,
+    maxResolutionInMP: 200,
+  });
   return {
     width: decoded.width,
     height: decoded.height,
@@ -107,10 +115,36 @@ export function decodeImage(bytes: Uint8Array): SourceImage {
   };
 }
 
-export async function loadPhoto(imageUrl: string): Promise<SourceImage> {
-  const res = await fetch(imageUrl, { headers: { "user-agent": "GlamourEstiloBot/1.0" } });
+async function fetchBytes(url: string): Promise<Uint8Array> {
+  const res = await fetch(url, {
+    headers: { "user-agent": "GlamourEstiloBot/1.0", accept: "image/*" },
+    signal: AbortSignal.timeout(20000),
+    redirect: "follow",
+  });
   if (!res.ok) throw new Error(`No se pudo descargar la fotografía (HTTP ${res.status}).`);
-  return decodeImage(new Uint8Array(await res.arrayBuffer()));
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/**
+ * Normalizador: reduce a 2160 px de ancho y transcodifica a JPEG. Es la red de
+ * seguridad para formatos que el decodificador local no soporta (WebP, AVIF,
+ * JPEG progresivo raro) o para imágenes gigantescas.
+ */
+function normalizedUrl(target: string): string {
+  const q = new URLSearchParams({ url: target, w: "2160", output: "jpg", q: "90", n: "-1" });
+  return `https://images.weserv.nl/?${q.toString()}`;
+}
+
+export async function loadPhoto(imageUrl: string): Promise<SourceImage> {
+  try {
+    return decodeImage(await fetchBytes(imageUrl));
+  } catch (first) {
+    try {
+      return decodeImage(await fetchBytes(normalizedUrl(imageUrl)));
+    } catch {
+      throw first instanceof Error ? first : new Error("No se pudo procesar la fotografía.");
+    }
+  }
 }
 
 export interface Typography {
