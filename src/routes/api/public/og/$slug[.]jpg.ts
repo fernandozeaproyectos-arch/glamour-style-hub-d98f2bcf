@@ -129,7 +129,7 @@ async function fetchJpeg(url: string, ua: string): Promise<Response | null> {
 }
 
 async function fetchNormalized(target: string): Promise<Response | null> {
-  const viaStorage = supabaseRenderUrl(target);
+  const viaStorage = await supabaseTransformUrl(target);
   if (viaStorage) {
     const res = await fetchJpeg(viaStorage, "GlamouryEstiloOGProxy/2.0");
     if (res) return res;
