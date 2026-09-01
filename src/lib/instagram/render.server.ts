@@ -99,14 +99,11 @@ export function decodeImage(bytes: Uint8Array): SourceImage {
     }
     return { width: png.width, height: png.height, data: out };
   }
-  // Las portadas subidas a mano llegan en JPEG de 20–60 MP: con los límites por
-  // defecto de jpeg-js el decodificador lanza "maxMemoryUsageInMB limit
-  // exceeded" y el post nunca se generaba. Se amplían los topes.
   const decoded = jpeg.decode(bytes, {
     useTArray: true,
     formatAsRGBA: true,
-    maxMemoryUsageInMB: 1024,
-    maxResolutionInMP: 200,
+    maxMemoryUsageInMB: 320,
+    maxResolutionInMP: 120,
   });
   return {
     width: decoded.width,
