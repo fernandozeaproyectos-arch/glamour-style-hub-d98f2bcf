@@ -21,7 +21,14 @@ export interface DraftArticle {
   /** URL de la fuente externa; vacío si es contenido propio. */
   sourceUrl: string;
   publishedAt?: string;
+  sourceType?: SourceType;
+  publicationMode?: PublicationMode;
+  /** Si existe, la nota entra a revisión y NO se publica automáticamente. */
+  reviewReason?: string;
 }
+
+export type SourceType = "own" | "official" | "authorized" | "external" | "doubtful";
+export type PublicationMode = "original" | "official_brief" | "distributed" | "excerpt" | "review";
 
 export interface PublishResult {
   inserted: number;

@@ -119,7 +119,9 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
   for (const d of drafts) {
     try {
       const plain = stripHtml(d.contentHtml);
-      if (plain.length < 400) {
+      const isReview = !!d.reviewReason;
+      const minLen = d.publicationMode === "excerpt" || d.publicationMode === "official_brief" || isReview ? 60 : 400;
+      if (plain.length < minLen) {
         skipped++;
         reasons.push(`short:${plain.length}c:${d.title.slice(0, 40)}`);
         continue;
@@ -227,6 +229,12 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         fingerprint: fp,
         article_type: d.type,
         published_at: d.publishedAt ?? new Date().toISOString(),
+        source_type: d.sourceType ?? "own",
+        publication_mode: isReview ? "review" : (d.publicationMode ?? "original"),
+        review_status: isReview ? "pending" : "published",
+        review_reason: d.reviewReason ?? null,
+        is_published: !isReview,
+        ...(d.publicationMode === "official_brief" ? { author: "Redacción Glamour & Estilo" } : {}),
       });
       if (error) { skipped++; reasons.push(`insert:${error.message}`); continue; }
       inserted++;
