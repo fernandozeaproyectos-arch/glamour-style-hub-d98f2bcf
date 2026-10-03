@@ -248,56 +248,36 @@ export async function directArt(input: {
   recentHeadlines?: string[];
   userNotes?: string;
 }): Promise<ArtDirectorResult> {
-  const key = process.env["LOVABLE_API_KEY"];
-  if (!key) throw new Error("Falta LOVABLE_API_KEY.");
-
-  const modeInstruction =
-    input.mode === "headline"
-      ? `MODO: REGENERAR SOLO TITULAR. Conserva exactamente el layout, textZone, align, overlay, branding, crop e image del diseño actual. Cambia únicamente kicker, lines y subhead por una versión editorial distinta y mejor.\nDISEÑO ACTUAL: ${JSON.stringify(input.current ?? {})}`
-      : input.mode === "composition"
-        ? `MODO: REGENERAR SOLO COMPOSICIÓN. Conserva exactamente kicker, lines, subhead y categoryLabel del diseño actual. Cambia layout, textZone, align, accent, overlay, branding, crop e image para una composición distinta y mejor adaptada a esta fotografía.\nDISEÑO ACTUAL: ${JSON.stringify(input.current ?? {})}`
-        : "MODO: DISEÑO COMPLETO desde cero.";
-
-  const avoid = input.recentHeadlines?.length
-    ? `\nEvita repetir la composición y el ritmo tipográfico de estos posts recientes: ${input.recentHeadlines.slice(0, 8).join(" | ")}`
-    : "";
-
-  const notes = input.userNotes?.trim()
-    ? `\nINDICACIONES DEL EDITOR (respétalas): ${input.userNotes.trim().slice(0, 600)}`
-    : "";
-
-  const res = await fetch(GATEWAY, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: `${BRIEF}\n\n${SCHEMA}` },
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: `${modeInstruction}${avoid}${notes}\n\nNOTICIA\nTítulo web: ${input.title}\nBajada: ${input.excerpt}\nCategoría del sitio: ${input.categorySlug}\nCuerpo (extracto): ${input.bodyPlain.slice(0, 1800)}\n\nAnaliza la fotografía adjunta y diseña el post.`,
-            },
-            { type: "image_url", image_url: { url: input.imageUrl } },
-          ],
-        },
+  // Sin IA: composición determinista por hash del título (misma nota = mismo diseño).
+  void extractJson;
+  let h = 0;
+  for (const ch of input.title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const layout = LAYOUTS[h % LAYOUTS.length]!.id;
+  const align = (["left", "center", "right"] as const)[(h >>> 3) % 3]!;
+  const words = input.title.replace(/[:|–—-].*$/, "").trim().split(/\s+/).filter(Boolean);
+  const head = words.slice(0, 3).join(" ");
+  const rest = words.slice(3, 6).join(" ");
+  const parsed: Record<string, unknown> = {
+    design: {
+      layout,
+      lines: [
+        { text: head, size: "xl", style: (h >>> 5) % 2 ? "italic" : "serif", color: "white" },
+        ...(rest ? [{ text: rest, size: "md", style: "sans-caps", color: "cream" }] : []),
       ],
-    }),
-  });
-
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Director de arte falló [${res.status}]: ${body.slice(0, 400)}`);
-  }
-
-  const json = (await res.json()) as {
-    choices?: { message?: { content?: string } }[];
+      subhead: "",
+      textZone: `bottom-${align}`,
+      align,
+      accent: "gold",
+      overlay: "subtle-bottom",
+    },
+    caption: `${input.excerpt || input.title}\n\nLee la nota completa en glamouryestilo.com`,
+    hashtags: [
+      "#GlamourYEstilo",
+      `#${input.categorySlug.replace(/[^a-z0-9]/gi, "")}`,
+      ...words.filter((w) => /^[A-ZÁÉÍÓÚÑ]/.test(w) && w.length > 3).slice(0, 6).map((w) => `#${w.replace(/[^\p{L}\p{N}]/gu, "")}`),
+    ],
+    artDirection: { category: input.categorySlug, composition: `Layout ${layout} por hash (sin IA)` },
   };
-  const content = json.choices?.[0]?.message?.content ?? "";
-  const parsed = extractJson(content) as Record<string, unknown>;
 
   const base = input.current ?? DEFAULT_DESIGN;
   const design = sanitizeDesign(parsed.design, base);
