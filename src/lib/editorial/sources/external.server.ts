@@ -5,13 +5,15 @@
  * Cero Google News, cero agregadores. Si una fuente falla → se ignora,
  * sin cascadas de recuperación.
  */
-import type { DraftArticle } from "../types";
+import type { DraftArticle, SourceType } from "../types";
 import { fetchRss, descriptionToParagraphs } from "./rss.server";
 
 interface SourceDef {
   name: string;
   rss: string;
   category: string;
+  /** Clasificación editorial de la fuente. Por defecto: medio externo sin convenio. */
+  type?: SourceType;
 }
 
 /**
@@ -71,14 +73,16 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
       const img = item.image ?? "";
       if (!img || STOCK_RE.test(img) || LOGO_RE.test(img)) continue;
       const paragraphs = descriptionToParagraphs(item.description);
-      if (paragraphs.length < 2) continue;
       const text = paragraphs.join(" ");
-      if (text.length < 400) continue;
+      const built = buildByMode(source, item.title, item.link, paragraphs, text);
       drafts.push({
         type: "external",
         title: item.title,
-        excerpt: buildExcerpt(paragraphs[0]),
-        contentHtml: buildHtml(paragraphs),
+        excerpt: built.excerpt,
+        contentHtml: built.html,
+        sourceType: source.type ?? "external",
+        publicationMode: built.mode,
+        reviewReason: built.reviewReason,
         categorySlug: source.category,
         tags: deriveTags(item.title, source.category),
         coverImageUrl: img,
@@ -91,6 +95,60 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
     }
   }
   return drafts;
+}
+
+const RUMOR_RE = /\b(rumor|rumores|se rumora|supuestamente|presuntamente|al parecer|filtraci[oó]n|sin confirmar|habr[ií]a|estar[ií]a|ser[ií]a la nueva)\b/i;
+
+function esc(t: string): string {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function cut250(text: string): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= 250) return clean;
+  const c = clean.slice(0, 249);
+  const sp = c.lastIndexOf(" ");
+  return (sp > 150 ? c.slice(0, sp) : c).trim() + "…";
+}
+
+/** Reglas deterministas por tipo de fuente (sin IA). */
+export function buildByMode(
+  source: { name: string; type?: SourceType },
+  title: string,
+  link: string,
+  paragraphs: string[],
+  text: string,
+): { mode: DraftArticle["publicationMode"]; excerpt: string; html: string; reviewReason?: string } {
+  const type = source.type ?? "external";
+  const name = esc(source.name);
+  const url = esc(link);
+  const short = cut250(text || title);
+  const excerptHtml = `<p>${esc(short)}</p>\n<p><em>Información publicada originalmente por ${name}.</em> <a href="${url}" target="_blank" rel="noopener nofollow">Leer la nota completa en ${name}</a></p>`;
+
+  let reviewReason: string | undefined;
+  if (type === "doubtful") reviewReason = "fuente-dudosa";
+  else if (RUMOR_RE.test(`${title} ${text.slice(0, 600)}`)) reviewReason = "rumor-no-confirmado";
+  else if (!text || text.length < 120) reviewReason = "texto-insuficiente";
+  else if ((type === "official" || type === "authorized") && paragraphs.length < 2) reviewReason = "texto-incompleto";
+  if (reviewReason) {
+    // En revisión nunca se guarda el cuerpo completo de terceros.
+    return { mode: "review", excerpt: short, html: excerptHtml, reviewReason };
+  }
+
+  if (type === "official") {
+    const facts = text.split(/(?<=[.!?])\s+/).filter((s) => s.length > 30).slice(0, 3);
+    const html = [
+      `<p>De acuerdo con información difundida por ${name}, ${esc((facts[0] ?? title).replace(/^./, (c) => c.toLowerCase()))}</p>`,
+      ...facts.slice(1).map((f) => `<p>${esc(f)}</p>`),
+      `<p><strong>Redacción Glamour & Estilo, con información de ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consulta la fuente oficial</a></p>`,
+    ].join("\n");
+    return { mode: "official_brief", excerpt: cut250(facts[0] ?? title), html };
+  }
+  if (type === "authorized") {
+    const html = `${buildHtml(paragraphs)}\n<p><em>Publicado originalmente por ${name}. Contenido distribuido con autorización; Glamour & Estilo no reclama su autoría.</em> <a href="${url}" target="_blank" rel="noopener">Leer en ${name}</a></p>`;
+    return { mode: "distributed", excerpt: buildExcerpt(paragraphs[0] ?? title), html };
+  }
+  return { mode: "excerpt", excerpt: short, html: excerptHtml };
 }
 
 function safeDate(s: string): string | undefined {

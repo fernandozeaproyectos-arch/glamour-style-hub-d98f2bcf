@@ -25,6 +25,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             .from("articles")
             .select("slug, published_at")
             .eq("is_published", true)
+            .neq("publication_mode", "excerpt")
             .order("published_at", { ascending: false })
             .limit(5000);
           if (articlesError) console.error("[sitemap.xml] articles error", articlesError);
