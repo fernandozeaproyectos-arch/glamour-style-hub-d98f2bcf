@@ -30,11 +30,15 @@ export type Database = {
           id: string
           is_featured: boolean
           is_published: boolean
+          publication_mode: string
           published_at: string
           reading_minutes: number
+          review_reason: string | null
+          review_status: string
           slug: string
           source_id: string | null
           source_name: string | null
+          source_type: string
           source_url: string | null
           subtitle: string | null
           tags: string[]
@@ -56,11 +60,15 @@ export type Database = {
           id?: string
           is_featured?: boolean
           is_published?: boolean
+          publication_mode?: string
           published_at?: string
           reading_minutes?: number
+          review_reason?: string | null
+          review_status?: string
           slug: string
           source_id?: string | null
           source_name?: string | null
+          source_type?: string
           source_url?: string | null
           subtitle?: string | null
           tags?: string[]
@@ -82,11 +90,15 @@ export type Database = {
           id?: string
           is_featured?: boolean
           is_published?: boolean
+          publication_mode?: string
           published_at?: string
           reading_minutes?: number
+          review_reason?: string | null
+          review_status?: string
           slug?: string
           source_id?: string | null
           source_name?: string | null
+          source_type?: string
           source_url?: string | null
           subtitle?: string | null
           tags?: string[]
