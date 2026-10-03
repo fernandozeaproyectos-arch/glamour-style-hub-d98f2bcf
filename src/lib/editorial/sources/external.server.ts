@@ -138,7 +138,7 @@ export function buildByMode(
   if (type === "official") {
     const facts = text.split(/(?<=[.!?])\s+/).filter((s) => s.length > 30).slice(0, 3);
     const html = [
-      `<p>De acuerdo con información difundida por ${name}, ${esc(facts[0] ?? title)}</p>`,
+      `<p>De acuerdo con información difundida por ${name}, ${esc((facts[0] ?? title).replace(/^./, (c) => c.toLowerCase()))}</p>`,
       ...facts.slice(1).map((f) => `<p>${esc(f)}</p>`),
       `<p><strong>Redacción Glamour & Estilo, con información de ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consulta la fuente oficial</a></p>`,
     ].join("\n");
