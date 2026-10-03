@@ -2,6 +2,7 @@
  * Helpers RSS puros. Sin lógica de negocio, sin scraping de páginas.
  */
 import { XMLParser } from "fast-xml-parser";
+import { fixSpelling } from "../spelling";
 
 export interface RssItem {
   title: string;
@@ -56,9 +57,9 @@ export async function fetchRss(url: string): Promise<RssItem[]> {
       const link = typeof it.link === "string" ? it.link : (it.link as { "@_href"?: string })?.["@_href"] ?? "";
       const full = (it["content:encoded"] as string) ?? (it.description as string) ?? (it.summary as string) ?? "";
       return {
-        title: stripHtml(String(it.title ?? "")),
+        title: fixSpelling(stripHtml(String(it.title ?? ""))),
         link: String(link),
-        description: stripHtml(String(full)).slice(0, 8000),
+        description: fixSpelling(stripHtml(String(full)).slice(0, 8000)),
         pubDate: String(it.pubDate ?? it.published ?? ""),
         image: pickImage(it),
       };
