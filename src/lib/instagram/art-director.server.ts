@@ -278,7 +278,6 @@ export async function directArt(input: {
     ],
     artDirection: { category: input.categorySlug, composition: `Layout ${layout} por hash (sin IA)` },
   };
-  if (input.notes) void 0;
 
   const base = input.current ?? DEFAULT_DESIGN;
   const design = sanitizeDesign(parsed.design, base);
