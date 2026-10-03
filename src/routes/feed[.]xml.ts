@@ -28,6 +28,7 @@ export const Route = createFileRoute("/feed.xml")({
               "slug, title, excerpt, category_slug, published_at, author, cover_image_url",
             )
             .eq("is_published", true)
+            .neq("publication_mode", "excerpt")
             .order("published_at", { ascending: false })
             .limit(50);
 
