@@ -22,6 +22,7 @@ export const Route = createFileRoute("/articulo/$slug")({
     const canonicalUrl = absoluteRouteUrl(`/articulo/${a.slug}`);
     const imageAlt = a.cover_image_alt ?? a.title;
     const publishedAt = a.published_at;
+    const isExcerpt = a.publication_mode === "excerpt";
     const plainBody = String(a.content ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     return {
       meta: [
@@ -47,9 +48,10 @@ export const Route = createFileRoute("/articulo/$slug")({
         { name: "twitter:description", content: a.excerpt },
         { name: "twitter:image", content: absoluteImage },
         { name: "twitter:image:alt", content: imageAlt },
+        ...(isExcerpt ? [{ name: "robots", content: "noindex, follow" }] : []),
       ],
       links: [{ rel: "canonical", href: canonicalUrl }],
-      scripts: [
+      scripts: isExcerpt ? [] : [
         {
           type: "application/ld+json",
           children: JSON.stringify({

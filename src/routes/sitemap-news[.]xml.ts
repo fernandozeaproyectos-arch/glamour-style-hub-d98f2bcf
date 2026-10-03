@@ -22,6 +22,7 @@ export const Route = createFileRoute("/sitemap-news.xml")({
             .from("articles")
             .select("slug, title, published_at")
             .eq("is_published", true)
+            .neq("publication_mode", "excerpt")
             .gte("published_at", cutoff)
             .order("published_at", { ascending: false })
             .limit(1000);
