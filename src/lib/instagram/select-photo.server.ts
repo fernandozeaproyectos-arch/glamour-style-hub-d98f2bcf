@@ -112,6 +112,9 @@ export async function selectBestPhoto(input: {
     };
   };
 
+  // Sin IA: siempre la portada de la nota, encuadre centrado en la parte superior (rostro).
+  const first = fallback(candidates[0]!, "Portada de la nota (sin IA), encuadre centrado.");
+  if (first) return first;
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) return fallback(candidates[0]!, "Sin análisis visual disponible.");
 
