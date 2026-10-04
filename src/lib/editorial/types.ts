@@ -27,7 +27,7 @@ export interface DraftArticle {
   reviewReason?: string;
 }
 
-export type SourceType = "own" | "official" | "authorized" | "external" | "doubtful";
+export type SourceType = "own" | "official" | "authorized" | "recognized" | "external" | "doubtful";
 export type PublicationMode = "original" | "official_brief" | "distributed" | "excerpt" | "review";
 
 export interface PublishResult {

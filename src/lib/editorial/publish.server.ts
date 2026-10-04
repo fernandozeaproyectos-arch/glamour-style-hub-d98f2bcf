@@ -153,15 +153,18 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
 
       interface PickedCover { url: string; hash: string; etag: string | null }
 
+      const isOwnContent = (d.sourceType ?? "own") === "own";
       const tryCover = async (url: string | null | undefined): Promise<PickedCover | null> => {
         const trimmed = (url ?? "").trim();
         if (!trimmed) return null;
         if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return null;
         const check = await validateImageUrl(trimmed);
         if (!check.ok) return null;
-        const { data: urlClash } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_url", trimmed).maybeSingle();
-        if (urlClash) return null;
+        if (!isOwnContent) {
+          const { data: urlClash } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_url", trimmed).maybeSingle();
+          if (urlClash) return null;
+        }
 
         // Para assets locales (/__l5e/...) el hash perceptual se basa en la URL
         // (es estable, el contenido del asset no cambia). Para remotos,
@@ -176,9 +179,11 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
           hash = fp.hash;
           etag = fp.etag;
         }
-        const { data: hashClash } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_hash", hash).maybeSingle();
-        if (hashClash) return null;
+        if (!isOwnContent) {
+          const { data: hashClash } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_hash", hash).maybeSingle();
+          if (hashClash) return null;
+        }
 
         return { url: trimmed, hash, etag };
       };
@@ -222,7 +227,9 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         content: d.contentHtml,
         cover_image_url: picked.url || null,
         cover_image_alt: d.coverImageAlt || d.title,
-        cover_image_hash: picked.hash || null,
+        // Las portadas temáticas propias pueden reutilizarse. Los hashes se
+        // reservan para controlar duplicados visuales de fuentes externas.
+        cover_image_hash: isOwnContent ? null : (picked.hash || null),
         cover_image_etag: picked.etag,
         category_slug: d.categorySlug,
         source_name: d.sourceName,

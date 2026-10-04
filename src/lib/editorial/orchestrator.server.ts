@@ -1,10 +1,8 @@
 /**
  * Orquestador del ciclo editorial.
  *
- * FOCO EDITORIAL OBLIGATORIO (90/10):
- *   · 90% de las notas por ciclo: modelos latinoamericanas y certámenes
- *     (Miss Universo, Miss Mundo, Miss Grand, Mexicana Universal, etc).
- *   · 10% de las notas por ciclo: otras categorías (belleza, moda, celebridades).
+ * FOCO EDITORIAL (70/30): México primero, seguido por certámenes, modelos y
+ * realities; se conserva espacio para celebridades, belleza y moda.
  *
  * 1. Recolecta TIPO A (externo verificado) + TIPO B (generadores propios).
  * 2. Clasifica cada draft con `isFocusDraft` y aplica la cuota 90/10.
@@ -17,7 +15,7 @@ import { collectGuideDrafts } from "./generators/guides.server";
 import { collectSpecialDrafts } from "./generators/specials.server";
 import { collectRankingDrafts } from "./generators/rankings.server";
 import { publishDrafts } from "./publish.server";
-import { enforceFocusQuota, isFocusDraft } from "./focus";
+import { editorialPriority, enforceFocusQuota, isFocusDraft } from "./focus";
 import type { DraftArticle } from "./types";
 
 const MAX_PER_CYCLE = 10; // tope de publicaciones por ciclo
@@ -55,9 +53,9 @@ export async function runEditorialCycle() {
     ...externalOther,
     ...guides,
     ...specialsOther,
-  ];
+  ].sort((a, b) => editorialPriority(a) - editorialPriority(b));
 
-  // Aplica cuota 90/10 antes de publicar.
+  // Aplica cuota 70/30 antes de publicar.
   const balanced = enforceFocusQuota(ordered, MAX_PER_CYCLE);
 
   const result = await publishDrafts(balanced);

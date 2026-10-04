@@ -1,7 +1,7 @@
 /**
  * TIPO A: contenido externo verificado.
  *
- * Whitelist estricta de medios oficiales y especializados.
+ * Whitelist estricta de medios oficiales, reconocidos y especializados.
  * Cero Google News, cero agregadores. Si una fuente falla → se ignora,
  * sin cascadas de recuperación.
  */
@@ -13,7 +13,7 @@ interface SourceDef {
   name: string;
   rss: string;
   category: string;
-  /** Clasificación editorial de la fuente. Por defecto: medio externo sin convenio. */
+   /** Clasificación editorial de la fuente. Por defecto: fuente en revisión. */
   type?: SourceType;
 }
 
@@ -23,13 +23,13 @@ interface SourceDef {
  */
 const SOURCES: SourceDef[] = [
   // Certámenes — medios especializados
-  { name: "Missosology",      rss: "https://missosology.org/feed/",   category: "certamenes" },
-  { name: "Sash Factor",      rss: "https://sashfactor.com/feed/",    category: "certamenes" },
-  { name: "Global Beauties",  rss: "https://globalbeauties.com/feed/", category: "certamenes" },
+  { name: "Missosology",      rss: "https://missosology.org/feed/",   category: "certamenes", type: "recognized" },
+  { name: "Sash Factor",      rss: "https://sashfactor.com/feed/",    category: "certamenes", type: "recognized" },
+  { name: "Global Beauties",  rss: "https://globalbeauties.com/feed/", category: "certamenes", type: "recognized" },
   // Belleza
-  { name: "Vanidades",        rss: "https://www.vanidades.com/feed/", category: "belleza" },
+  { name: "Vanidades",        rss: "https://www.vanidades.com/feed/", category: "belleza", type: "recognized" },
   // Celebridades
-  { name: "Quién",            rss: "https://www.quien.com/rss",       category: "celebridades" },
+  { name: "Quién",            rss: "https://www.quien.com/rss",       category: "celebridades", type: "recognized" },
 ];
 
 const STOCK_RE = /(unsplash|pexels|pixabay|istockphoto|gettyimages|shutterstock|stock\.adobe|placehold)/i;
@@ -69,14 +69,13 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
   const drafts: DraftArticle[] = [];
   const all: SourceDef[] = [
     ...SOURCES,
-    ...REGISTERED_SOURCES.filter((r) => r.type === "official" || (r.type === "authorized" && !!r.agreement)),
+    ...REGISTERED_SOURCES.filter((r) => r.type === "official" || r.type === "recognized" || (r.type === "authorized" && !!r.agreement)),
   ];
   for (const source of all) {
     const items = await fetchRss(source.rss);
     for (const item of items.slice(0, 4)) {
       // imagen: solo la que venga del RSS, sin scraping adicional
       const img = item.image ?? "";
-      if ((source.type ?? "external") !== "external" && (!img || STOCK_RE.test(img) || LOGO_RE.test(img))) continue;
       const paragraphs = descriptionToParagraphs(item.description);
       const text = paragraphs.join(" ");
       const built = buildByMode(source, item.title, item.link, paragraphs, text);
@@ -155,6 +154,18 @@ export function buildByMode(
       `<p><strong>Redacción Glamour & Estilo, con información de ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consulta la fuente oficial</a></p>`,
     ].join("\n");
     return { mode: "official_brief", excerpt: cut250(facts[0] ?? title), html };
+  }
+  if (type === "recognized") {
+    const facts = text.split(/(?<=[.!?])\s+/).filter((s) => s.length > 30).slice(0, 4);
+    if (facts.length < 2) {
+      return { mode: "review", excerpt: short, html: excerptHtml, reviewReason: "información-insuficiente" };
+    }
+    const html = [
+      `<p>El medio ${name} informó que ${esc(facts[0].replace(/^./, (c) => c.toLowerCase()))}</p>`,
+      ...facts.slice(1).map((f) => `<p>${esc(f)}</p>`),
+      `<p><strong>Redacción Glamour & Estilo, con información de ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consultar la publicación original</a></p>`,
+    ].join("\n");
+    return { mode: "official_brief", excerpt: cut250(facts[0]), html };
   }
   if (type === "authorized") {
     const html = `${buildHtml(paragraphs)}\n<p><em>Publicado originalmente por ${name}. Contenido distribuido con autorización; Glamour & Estilo no reclama su autoría.</em> <a href="${url}" target="_blank" rel="noopener">Leer en ${name}</a></p>`;
