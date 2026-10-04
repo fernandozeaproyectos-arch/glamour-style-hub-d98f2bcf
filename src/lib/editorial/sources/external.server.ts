@@ -147,13 +147,14 @@ export function buildByMode(
   }
 
   if (type === "official") {
-    const facts = text.split(/(?<=[.!?])\s+/).filter((s) => s.length > 30).slice(0, 3);
+    // Una fuente oficial puede publicar el comunicado completo: no se resume
+    // ni se aplica el límite de 250 caracteres al cuerpo.
+    const completeParagraphs = paragraphs.filter((p) => p.trim().length > 0);
     const html = [
-      `<p>De acuerdo con información difundida por ${name}, ${esc((facts[0] ?? title).replace(/^./, (c) => c.toLowerCase()))}</p>`,
-      ...facts.slice(1).map((f) => `<p>${esc(f)}</p>`),
-      `<p><strong>Redacción Glamour & Estilo, con información de ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consulta la fuente oficial</a></p>`,
+      ...completeParagraphs.map((p) => `<p>${esc(p)}</p>`),
+      `<p><strong>Fuente oficial: ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consultar el comunicado original</a></p>`,
     ].join("\n");
-    return { mode: "official_brief", excerpt: cut250(facts[0] ?? title), html };
+    return { mode: "official_brief", excerpt: buildExcerpt(completeParagraphs[0] ?? title), html };
   }
   if (type === "recognized") {
     const facts = text.split(/(?<=[.!?])\s+/).filter((s) => s.length > 30).slice(0, 4);
@@ -163,7 +164,7 @@ export function buildByMode(
     const html = [
       `<p>El medio ${name} informó que ${esc(facts[0].replace(/^./, (c) => c.toLowerCase()))}</p>`,
       ...facts.slice(1).map((f) => `<p>${esc(f)}</p>`),
-      `<p><strong>Redacción Glamour & Estilo, con información de ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consultar la publicación original</a></p>`,
+      `<p><strong>Fuente: ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consultar la publicación original</a></p>`,
     ].join("\n");
     return { mode: "official_brief", excerpt: cut250(facts[0]), html };
   }

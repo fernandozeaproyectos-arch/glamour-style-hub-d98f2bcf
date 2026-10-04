@@ -247,7 +247,7 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         review_status: isReview ? "pending" : "published",
         review_reason: d.reviewReason ?? null,
         is_published: !isReview,
-        ...(d.publicationMode === "official_brief" ? { author: "Redacción Glamour & Estilo" } : {}),
+        ...(d.type === "external" && d.sourceName ? { author: d.sourceName } : {}),
       });
       if (error) { skipped++; reasons.push(`insert:${error.message}`); continue; }
       inserted++;
