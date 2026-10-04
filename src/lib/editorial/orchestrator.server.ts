@@ -5,7 +5,7 @@
  * realities; se conserva espacio para celebridades, belleza y moda.
  *
  * 1. Recolecta TIPO A (externo verificado) + TIPO B (generadores propios).
- * 2. Clasifica cada draft con `isFocusDraft` y aplica la cuota 90/10.
+ * 2. Clasifica cada draft con `isFocusDraft` y aplica la cuota 70/30.
  * 3. Publica el set ya balanceado por `publishDrafts`.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";

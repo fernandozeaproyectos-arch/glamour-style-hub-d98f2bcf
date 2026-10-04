@@ -155,16 +155,19 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
 
       const isOwnContent = (d.sourceType ?? "own") === "own";
       const tryCover = async (url: string | null | undefined): Promise<PickedCover | null> => {
-        const trimmed = (url ?? "").trim();
+        const raw = (url ?? "").trim();
+        // El índice histórico exige una URL distinta por artículo. Para las
+        // portadas temáticas propias conservamos el mismo archivo y añadimos
+        // una versión determinista; no se crea ni descarga otra imagen.
+        const separator = raw.includes("?") ? "&" : "?";
+        const trimmed = isOwnContent && raw ? `${raw}${separator}article=${fp.slice(0, 12)}` : raw;
         if (!trimmed) return null;
         if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return null;
         const check = await validateImageUrl(trimmed);
         if (!check.ok) return null;
-        if (!isOwnContent) {
-          const { data: urlClash } = await supabaseAdmin
-            .from("articles").select("id").eq("cover_image_url", trimmed).maybeSingle();
-          if (urlClash) return null;
-        }
+        const { data: urlClash } = await supabaseAdmin
+          .from("articles").select("id").eq("cover_image_url", trimmed).maybeSingle();
+        if (urlClash) return null;
 
         // Para assets locales (/__l5e/...) el hash perceptual se basa en la URL
         // (es estable, el contenido del asset no cambia). Para remotos,

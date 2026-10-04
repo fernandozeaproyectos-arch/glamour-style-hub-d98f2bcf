@@ -81,7 +81,7 @@ export function editorialPriority(d: DraftArticle): number {
 }
 
 /**
- * Aplica la cuota 90/10 sobre una lista de candidatos.
+ * Aplica la cuota 70/30 sobre una lista de candidatos.
  * Mantiene el orden original dentro de cada grupo.
  *
  * @param drafts candidatos en orden de prioridad
@@ -104,7 +104,7 @@ export function enforceFocusQuota(
     ...other.slice(0, otherSlots),
   ];
 
-  // Si no había suficiente "otro" para llenar el 10%, completar con foco.
+  // Si no había suficiente contenido general para llenar el 30%, completar con foco.
   if (chosen.length < total) {
     const taken = new Set(chosen);
     for (const d of focus) {
