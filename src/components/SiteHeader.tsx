@@ -85,7 +85,7 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
             >
               <button
                 type="button"
-                onClick={() => setMoreOpen((v) => !v)}
+                onClick={() => setMoreOpen(true)}
                 aria-expanded={moreOpen}
                 className="flex items-center gap-1 uppercase tracking-[0.22em] font-semibold opacity-90 hover:text-gold transition-colors"
               >
