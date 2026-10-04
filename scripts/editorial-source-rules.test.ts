@@ -20,3 +20,4 @@ for (const paragraph of paragraphs) assert.ok(result.html.includes(paragraph));
 assert.ok(result.html.includes("Fuente oficial: Organización Oficial"));
 assert.ok(result.html.includes("https://example.com/comunicado"));
 assert.ok(!result.html.includes("Redacción Glamour & Estilo"));
+assert.ok(result.html.length > 250);

@@ -47,6 +47,41 @@ function buildExcerpt(text: string, max = 220): string {
   return (dot > 80 ? cut.slice(0, dot + 1) : cut).trim() + "…";
 }
 
+function decodePageText(value: string): string {
+  return value
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;|&#34;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_match, code) => String.fromCodePoint(Number(code)))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function fetchOfficialParagraphs(url: string): Promise<string[]> {
+  try {
+    const parsed = new URL(url);
+    const slug = parsed.pathname.split("/").filter(Boolean).at(-1);
+    if (!slug) return [];
+    const endpoint = `${parsed.origin}/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}`;
+    const response = await fetch(endpoint, {
+      headers: { "User-Agent": "GlamourEstiloBot/2.0 (+https://glamouryestilo.com)" },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) return [];
+    const posts = await response.json() as Array<{ content?: { rendered?: string } }>;
+    const rendered = posts[0]?.content?.rendered ?? "";
+    return [...rendered.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+      .map((match) => decodePageText(match[1]))
+      .filter((paragraph) => paragraph.length >= 20);
+  } catch {
+    return [];
+  }
+}
+
 function deriveTags(title: string, category: string): string[] {
   const out = [category];
   const lower = title.toLowerCase();
@@ -76,7 +111,11 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
     for (const item of items.slice(0, 4)) {
       // imagen: solo la que venga del RSS, sin scraping adicional
       const img = item.image ?? "";
-      const paragraphs = descriptionToParagraphs(item.description);
+      let paragraphs = descriptionToParagraphs(item.description);
+      if (source.type === "official") {
+        const officialParagraphs = await fetchOfficialParagraphs(item.link);
+        if (officialParagraphs.length > paragraphs.length) paragraphs = officialParagraphs;
+      }
       const text = paragraphs.join(" ");
       const built = buildByMode(source, item.title, item.link, paragraphs, text);
       drafts.push({
