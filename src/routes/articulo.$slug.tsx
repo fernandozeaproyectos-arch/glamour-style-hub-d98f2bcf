@@ -176,7 +176,7 @@ function ArticlePage() {
                     {relatedTopics.map((t) => (
                       <Link
                         key={t.slug}
-                        to="/temas/$topic"
+                        to="/coberturas/$topic"
                         params={{ topic: t.slug }}
                         className="text-xs uppercase tracking-widest border border-foreground px-4 py-2 hover:bg-foreground hover:text-background transition-colors"
                       >

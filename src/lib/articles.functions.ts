@@ -193,7 +193,7 @@ export const resolveLegacyPath = createServerFn({ method: "GET" })
     const topicHit = topics.find((t) =>
       t.keywords.some((k) => slug.includes(k.replace(/\s+/g, "-"))),
     );
-    if (topicHit) return { target: `/temas/${topicHit.slug}` };
+    if (topicHit) return { target: `/coberturas/${topicHit.slug}` };
 
     // 4) Última red: si el slug antiguo menciona una sección, mandamos a la sección.
     const { data: cats } = await supabaseAdmin.from("categories").select("slug, name");

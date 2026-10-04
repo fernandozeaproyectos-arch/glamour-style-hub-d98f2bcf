@@ -13,13 +13,13 @@ const topicQuery = (topic: string) =>
     queryFn: () => getTopic({ data: { topic } }),
   });
 
-export const Route = createFileRoute("/temas/$topic")({
+export const Route = createFileRoute("/coberturas/$topic")({
   head: ({ params }) => {
     const topic = findTopic(params.topic);
-    const title = `${topic?.name ?? "Tema"} · Glamour & Estilo`;
+    const title = `${topic?.name ?? "Cobertura"} · Glamour & Estilo`;
     const description =
       topic?.description ?? "Cobertura editorial de Glamour & Estilo.";
-    const url = `https://glamouryestilo.com/temas/${params.topic}`;
+    const url = `https://glamouryestilo.com/coberturas/${params.topic}`;
     return {
       meta: [
         { title },
@@ -72,8 +72,8 @@ function TopicPage() {
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-12 md:py-16">
         <nav className="mb-6 text-xs uppercase tracking-[0.3em] text-muted-foreground">
-          <Link to="/temas" className="transition-colors hover:text-primary">
-            Temas
+          <Link to="/coberturas" className="transition-colors hover:text-primary">
+            Coberturas
           </Link>
         </nav>
         <header className="mb-12 border-b border-border pb-8">
