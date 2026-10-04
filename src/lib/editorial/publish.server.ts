@@ -120,7 +120,11 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
     try {
       const plain = stripHtml(d.contentHtml);
       const isReview = !!d.reviewReason;
-      const minLen = d.publicationMode === "excerpt" || d.publicationMode === "official_brief" || isReview ? 60 : 400;
+      const minLen = isReview
+        ? 60
+        : d.publicationMode === "excerpt"
+          ? 60
+          : 400;
       if (plain.length < minLen) {
         skipped++;
         reasons.push(`short:${plain.length}c:${d.title.slice(0, 40)}`);

@@ -47,6 +47,20 @@ function buildExcerpt(text: string, max = 220): string {
   return (dot > 80 ? cut.slice(0, dot + 1) : cut).trim() + "…";
 }
 
+const GENERIC_PRESS_TITLE_RE = /^public\s+st[ae]tement(?:\s*[-–—:]?\s*\d+)?$/i;
+
+/** Evita publicar como titular el rótulo genérico de un comunicado. */
+export function resolveOfficialTitle(feedTitle: string, paragraphs: string[]): string {
+  if (!GENERIC_PRESS_TITLE_RE.test(feedTitle.trim())) return feedTitle;
+  const first = (paragraphs[0] ?? "").replace(/\s+/g, " ").trim();
+  if (!first) return "Comunicado oficial";
+  const sentence = first.split(/(?<=[.!?])\s+/)[0] ?? first;
+  const compact = sentence.replace(/[.!?]+$/, "").trim();
+  if (compact.length <= 180) return compact;
+  const cut = compact.slice(0, 177);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120)).trim()}…`;
+}
+
 function decodePageText(value: string): string {
   return value
     .replace(/<[^>]+>/g, " ")
@@ -117,19 +131,22 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
         if (officialParagraphs.length > paragraphs.length) paragraphs = officialParagraphs;
       }
       const text = paragraphs.join(" ");
-      const built = buildByMode(source, item.title, item.link, paragraphs, text);
+      const resolvedTitle = source.type === "official"
+        ? resolveOfficialTitle(item.title, paragraphs)
+        : item.title;
+      const built = buildByMode(source, resolvedTitle, item.link, paragraphs, text);
       drafts.push({
         type: "external",
-        title: item.title,
+        title: resolvedTitle,
         excerpt: built.excerpt,
         contentHtml: built.html,
         sourceType: source.type ?? "external",
         publicationMode: built.mode,
         reviewReason: built.reviewReason,
         categorySlug: source.category,
-        tags: deriveTags(item.title, source.category),
+        tags: deriveTags(resolvedTitle, source.category),
         coverImageUrl: img,
-        coverImageAlt: item.title,
+        coverImageAlt: resolvedTitle,
         fingerprintInput: item.link,
         sourceName: source.name,
         sourceUrl: item.link,

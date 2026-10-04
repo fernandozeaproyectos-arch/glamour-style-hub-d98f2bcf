@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildByMode } from "../src/lib/editorial/sources/external.server";
+import { buildByMode, resolveOfficialTitle } from "../src/lib/editorial/sources/external.server";
 
 const paragraphs = [
   "Primer párrafo completo del comunicado oficial con información verificable para el público.",
@@ -21,3 +21,11 @@ assert.ok(result.html.includes("Fuente oficial: Organización Oficial"));
 assert.ok(result.html.includes("https://example.com/comunicado"));
 assert.ok(!result.html.includes("Redacción Glamour & Estilo"));
 assert.ok(result.html.length > 250);
+assert.equal(
+  resolveOfficialTitle("Public Statement", paragraphs),
+  "Primer párrafo completo del comunicado oficial con información verificable para el público",
+);
+assert.equal(
+  resolveOfficialTitle("Título informativo del comunicado", paragraphs),
+  "Título informativo del comunicado",
+);
