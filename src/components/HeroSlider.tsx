@@ -133,3 +133,19 @@ export function HeroSlider({ articles }: Props) {
   );
 }
 
+
+// Tamaño determinista según la longitud del titular: nunca corta palabras.
+function heroTitleSize(title: string) {
+  const n = title.length;
+  if (n <= 45) return "text-xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] max-w-[18ch]";
+  if (n <= 75) return "text-lg sm:text-3xl lg:text-4xl xl:text-[2.75rem] max-w-[24ch]";
+  return "text-base sm:text-2xl lg:text-3xl xl:text-[2.25rem] max-w-[30ch]";
+}
+
+// Solo títulos excepcionalmente largos se abrevian, en límite de palabra.
+function heroTitleText(title: string) {
+  const MAX = 110;
+  if (title.length <= MAX) return title;
+  const cut = title.slice(0, MAX);
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\-–—\s]+$/, "") + "…";
+}
