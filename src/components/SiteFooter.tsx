@@ -2,25 +2,21 @@ import { Link } from "@tanstack/react-router";
 import { Instagram } from "lucide-react";
 import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
-const COL1 = [
+const COL1: { label: string; category: string; to?: never }[] = [
+  { label: "Celebridades", category: "celebridades" },
+  { label: "Certámenes", category: "certamenes" },
   { label: "Moda", category: "moda" },
   { label: "Belleza", category: "belleza" },
-  { label: "Certámenes", category: "certamenes" },
-  { label: "Glamour", category: "glamour" },
-  { label: "Turismo", category: "turismo" },
-  { label: "Personalidades", to: "/personalidades" as const },
 ];
 
 type Col2Item =
   | { label: string; topic: string }
-  | { label: string; to: "/personalidades" | "/talento" | "/temas" };
+  | { label: string; to: "/personalidades" | "/talento" | "/temas" | "/revista" };
 
 const COL2: Col2Item[] = [
-  { label: "Miss Universo", topic: "miss-universo" },
-  { label: "Reina Hispanoamericana", topic: "reina-hispanoamericana" },
-  { label: "Mexicana Universal", topic: "mexicana-universal" },
-  { label: "Todos los temas", to: "/temas" },
+  { label: "Coberturas", to: "/temas" },
   { label: "Personalidades", to: "/personalidades" },
+  { label: "Revista", to: "/revista" },
   { label: "Talento", to: "/talento" },
 ];
 
