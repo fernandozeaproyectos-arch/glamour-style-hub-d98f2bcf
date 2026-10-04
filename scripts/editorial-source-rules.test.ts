@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildByMode, resolveOfficialTitle } from "../src/lib/editorial/sources/external.server";
+import { buildByMode, configuredSourceType, resolveOfficialTitle } from "../src/lib/editorial/sources/external.server";
 
 const paragraphs = [
   "Primer párrafo completo del comunicado oficial con información verificable para el público.",
@@ -29,6 +29,18 @@ assert.equal(
   resolveOfficialTitle("Título informativo del comunicado", paragraphs),
   "Título informativo del comunicado",
 );
+
+assert.equal(configuredSourceType("Quién"), "external");
+const quienDetector = buildByMode(
+  { name: "Quién", type: configuredSourceType("Quién") },
+  "Tema de espectáculos detectado",
+  "https://example.com/tema",
+  recognizedParagraphs,
+  recognizedParagraphs.join(" "),
+);
+assert.equal(quienDetector.mode, "review");
+assert.equal(quienDetector.reviewReason, "Pendiente de fuente oficial o autorización");
+assert.ok(!quienDetector.html.includes(recognizedParagraphs[0]));
 
 const recognizedParagraphs = [
   "La organización confirmó el programa completo y explicó los principales detalles del encuentro para el público mexicano.",
