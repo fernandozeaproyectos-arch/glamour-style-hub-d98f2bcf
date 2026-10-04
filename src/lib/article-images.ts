@@ -82,6 +82,7 @@ export function getOfficialCoverForArticle(article: Pick<ArticleImageLike, "titl
   if (text.includes("paris fashion week") || text.includes("semana de la moda de paris")) return EDITORIAL_COVER_IMAGES.parisFW;
 
   if (text.includes("mexicana universal")) return EDITORIAL_COVER_IMAGES.mexicanaUniversal;
+  if (text.includes("miss universo") || text.includes("miss universe")) return EDITORIAL_COVER_IMAGES.missUniverso;
   if (text.includes("miss mundo") || text.includes("miss world")) return EDITORIAL_COVER_IMAGES.missMundo;
   if (text.includes("miss international") || text.includes("miss internacional")) return EDITORIAL_COVER_IMAGES.missInternational;
   if (text.includes("miss grand")) return EDITORIAL_COVER_IMAGES.missGrand;

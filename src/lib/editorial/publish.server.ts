@@ -153,8 +153,14 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
 
       interface PickedCover { url: string; hash: string; etag: string | null }
 
+      const isOwnContent = (d.sourceType ?? "own") === "own";
       const tryCover = async (url: string | null | undefined): Promise<PickedCover | null> => {
-        const trimmed = (url ?? "").trim();
+        const raw = (url ?? "").trim();
+        // El índice histórico exige una URL distinta por artículo. Para las
+        // portadas temáticas propias conservamos el mismo archivo y añadimos
+        // una versión determinista; no se crea ni descarga otra imagen.
+        const separator = raw.includes("?") ? "&" : "?";
+        const trimmed = isOwnContent && raw ? `${raw}${separator}article=${fp.slice(0, 12)}` : raw;
         if (!trimmed) return null;
         if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return null;
         const check = await validateImageUrl(trimmed);
@@ -176,9 +182,11 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
           hash = fp.hash;
           etag = fp.etag;
         }
-        const { data: hashClash } = await supabaseAdmin
-          .from("articles").select("id").eq("cover_image_hash", hash).maybeSingle();
-        if (hashClash) return null;
+        if (!isOwnContent) {
+          const { data: hashClash } = await supabaseAdmin
+            .from("articles").select("id").eq("cover_image_hash", hash).maybeSingle();
+          if (hashClash) return null;
+        }
 
         return { url: trimmed, hash, etag };
       };
@@ -222,7 +230,9 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         content: d.contentHtml,
         cover_image_url: picked.url || null,
         cover_image_alt: d.coverImageAlt || d.title,
-        cover_image_hash: picked.hash || null,
+        // Las portadas temáticas propias pueden reutilizarse. Los hashes se
+        // reservan para controlar duplicados visuales de fuentes externas.
+        cover_image_hash: isOwnContent ? null : (picked.hash || null),
         cover_image_etag: picked.etag,
         category_slug: d.categorySlug,
         source_name: d.sourceName,

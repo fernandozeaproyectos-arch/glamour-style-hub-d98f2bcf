@@ -155,6 +155,10 @@ function ArticlePage() {
             dangerouslySetInnerHTML={{ __html: a.content }}
           />
 
+          <aside className="mx-auto mb-12 max-w-2xl border border-border bg-secondary px-5 py-4 text-sm leading-relaxed text-muted-foreground">
+            Glamour &amp; Estilo publica contenidos propios y cobertura elaborada a partir de fuentes oficiales, información verificable y medios reconocidos. Cuando utilizamos información de terceros, identificamos y enlazamos la fuente original. Los derechos de los materiales externos pertenecen a sus respectivos titulares.
+          </aside>
+
 
           {a.tags?.length > 0 && (
             <div className="mx-auto max-w-2xl px-4 pb-12 flex flex-wrap gap-2">
