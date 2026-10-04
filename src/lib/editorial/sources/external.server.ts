@@ -76,7 +76,7 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
     for (const item of items.slice(0, 4)) {
       // imagen: solo la que venga del RSS, sin scraping adicional
       const img = item.image ?? "";
-      if (!img || STOCK_RE.test(img) || LOGO_RE.test(img)) continue;
+      if ((source.type ?? "external") !== "external" && (!img || STOCK_RE.test(img) || LOGO_RE.test(img))) continue;
       const paragraphs = descriptionToParagraphs(item.description);
       const text = paragraphs.join(" ");
       const built = buildByMode(source, item.title, item.link, paragraphs, text);
