@@ -68,8 +68,8 @@ export function HeroSlider({ articles }: Props) {
                     <div className="mx-auto max-w-[1400px] px-6 pb-14 sm:px-10 sm:pb-32 text-white">
                       <div className={`max-w-3xl ${i === selected ? "reveal-up" : ""}`}>
                         <span className="eyebrow !text-gold-bright">{catLabel}</span>
-                        <h1 className="mt-2 sm:mt-0 font-display font-medium text-xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] leading-[1.1] sm:leading-[1.05] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase line-clamp-3 max-w-[16ch]">
-                          {article.title}
+                        <h1 className={`mt-2 sm:mt-0 font-display font-medium leading-[1.1] sm:leading-[1.05] tracking-[-0.02em] text-white group-hover:text-gold-bright transition-colors duration-700 uppercase break-normal [overflow-wrap:normal] [hyphens:none] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] ${heroTitleSize(article.title)}`}>
+                          {heroTitleText(article.title)}
                         </h1>
 
                         <p className="hidden sm:block mt-4 sm:mt-6 text-sm sm:text-lg max-w-xl text-white/85 line-clamp-2 leading-relaxed">

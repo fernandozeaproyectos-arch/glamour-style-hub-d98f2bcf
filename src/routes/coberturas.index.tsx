@@ -14,7 +14,7 @@ const DESCRIPTION =
   "Guías permanentes de Miss Universo, Reina Hispanoamericana, Mexicana Universal, modelos latinas y alfombra roja.";
 const URL = "https://glamouryestilo.com/temas";
 
-export const Route = createFileRoute("/temas/")({
+export const Route = createFileRoute("/coberturas/")({
   head: () => ({
     meta: [
       { title: TITLE },
