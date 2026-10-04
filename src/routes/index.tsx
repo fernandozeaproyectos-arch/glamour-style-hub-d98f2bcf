@@ -103,7 +103,7 @@ function HomePage() {
         {latest.length > 0 && (
           <section className="vogue-section bg-ivory">
             <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
-              <VogueSectionHeader title="Últimas Noticias" />
+              <VogueSectionHeader title="Más historias" />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-10">
                 {latest.map((a) => (
                   <VogueCard key={a.slug} article={a} />
@@ -131,8 +131,8 @@ function HomePage() {
           </section>
         )}
 
-        {/* BLOQUES POR CATEGORÍA: BELLEZA / MODA / ESTILO DE VIDA */}
-        <TripleCategoryRow beauty={beauty} fashion={fashion} lifestyle={lifestyle} />
+        {/* Bloques Belleza / Moda / Estilo de Vida ocultos temporalmente */}
+        {false && <TripleCategoryRow beauty={beauty} fashion={fashion} lifestyle={lifestyle} />}
 
         {/* POPULAR — lista numerada al estilo Vogue */}
         {popular.length > 0 && (

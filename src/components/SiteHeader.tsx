@@ -1,33 +1,35 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, Search } from "lucide-react";
+import { Menu, X, Search, ChevronDown } from "lucide-react";
 import logoAsset from "@/assets/logo-glamour-estilo.png.asset.json";
 
 interface NavItem {
   label: string;
-  to?: "/talento" | "/personalidades" | "/revista" | "/temas";
+  to?: "/" | "/talento" | "/personalidades" | "/revista" | "/temas";
   category?: string;
 }
 
+// Única fuente de datos para el menú de escritorio y móvil.
 const NAV: NavItem[] = [
-  { label: "Moda", category: "moda" },
-  { label: "Belleza", category: "belleza" },
+  { label: "Inicio", to: "/" },
+  { label: "Celebridades", category: "celebridades" },
   { label: "Certámenes", category: "certamenes" },
-  { label: "Glamour", category: "glamour" },
-  { label: "Turismo", category: "turismo" },
-  { label: "Gastronomía", category: "gastronomia" },
-  { label: "Personalidades", to: "/personalidades" },
+  { label: "Coberturas", to: "/temas" },
   { label: "Revista", to: "/revista" },
-  { label: "Temas", to: "/temas" },
-  { label: "Talento", to: "/talento" },
-
 ];
 
+const MORE: NavItem[] = [
+  { label: "Moda", category: "moda" },
+  { label: "Belleza", category: "belleza" },
+  { label: "Personalidades", to: "/personalidades" },
+  { label: "Talento", to: "/talento" },
+];
 
 interface Props { transparentOnTop?: boolean; }
 
 export function SiteHeader({ transparentOnTop = false }: Props) {
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -48,20 +50,9 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
 
   function renderLink(item: NavItem, onClick?: () => void) {
     const cls = "hover-underline opacity-90 hover:opacity-100 hover:text-gold transition-colors";
-    if (item.to === "/talento") {
-      return <Link to="/talento" className={cls} onClick={onClick}>{item.label}</Link>;
+    if (item.to) {
+      return <Link to={item.to} className={cls} onClick={onClick}>{item.label}</Link>;
     }
-    if (item.to === "/revista") {
-      return <Link to="/revista" className={cls} onClick={onClick}>{item.label}</Link>;
-    }
-    if (item.to === "/temas") {
-      return <Link to="/temas" className={cls} onClick={onClick}>{item.label}</Link>;
-    }
-
-    if (item.to === "/personalidades") {
-      return <Link to="/personalidades" className={cls} onClick={onClick}>{item.label}</Link>;
-    }
-
     return <Link to="/$category" params={{ category: item.category! }} className={cls} onClick={onClick}>{item.label}</Link>;
   }
 
@@ -74,7 +65,6 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
       }`}
     >
       <div className={`mx-auto max-w-[1400px] px-5 sm:px-8 flex items-center gap-8 transition-all duration-500 ${solid ? "py-2.5" : "py-3.5"}`}>
-        {/* Logo */}
         <Link to="/" aria-label="Glamour & Estilo · Inicio" className="shrink-0 block">
           <img
             src={logoAsset.url}
@@ -83,16 +73,37 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
           />
         </Link>
 
-        {/* Nav centro */}
         <nav className="hidden lg:flex flex-1 justify-center">
           <ul className="flex items-center gap-7 text-[11px] uppercase tracking-[0.22em] font-semibold">
             {NAV.map((item) => (
               <li key={item.label}>{renderLink(item)}</li>
             ))}
+            <li
+              className="relative"
+              onMouseEnter={() => setMoreOpen(true)}
+              onMouseLeave={() => setMoreOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                aria-expanded={moreOpen}
+                className="flex items-center gap-1 uppercase tracking-[0.22em] font-semibold opacity-90 hover:text-gold transition-colors"
+              >
+                Más <ChevronDown size={12} />
+              </button>
+              {moreOpen && (
+                <ul className="absolute right-0 top-full pt-3 min-w-[180px]">
+                  <div className="bg-ivory text-ink border border-border shadow-lg py-2">
+                    {MORE.map((item) => (
+                      <li key={item.label} className="px-5 py-2">{renderLink(item, () => setMoreOpen(false))}</li>
+                    ))}
+                  </div>
+                </ul>
+              )}
+            </li>
           </ul>
         </nav>
 
-        {/* Search a la derecha */}
         <div className="flex items-center gap-4 ml-auto lg:ml-0">
           <Link to="/buscar" search={{ q: "" }} className="opacity-90 hover:text-gold transition-colors" aria-label="Buscar">
             <Search size={18} />
@@ -125,6 +136,25 @@ export function SiteHeader({ transparentOnTop = false }: Props) {
                 </span>
               </li>
             ))}
+            <li>
+              <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                aria-expanded={moreOpen}
+                className="flex items-center gap-2 font-display text-2xl tracking-[0.1em] uppercase opacity-90"
+              >
+                Más <ChevronDown size={18} className={moreOpen ? "rotate-180" : ""} />
+              </button>
+              {moreOpen && (
+                <ul className="mt-4 pl-5 space-y-4 border-l border-white/15">
+                  {MORE.map((item) => (
+                    <li key={item.label} className="font-display text-xl tracking-[0.1em] uppercase">
+                      {renderLink(item, () => setOpen(false))}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
             <li className="pt-6 border-t border-white/10">
               <Link
                 to="/buscar"

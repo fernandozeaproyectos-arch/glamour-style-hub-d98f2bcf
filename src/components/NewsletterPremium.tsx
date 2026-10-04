@@ -41,7 +41,7 @@ export function NewsletterPremium({ source = "home" }: { source?: string }) {
               MUNDO DEL <span style={{ color: 'var(--gold)' }}>GLAMOUR</span>
             </h2>
             <p className="mt-5 text-sm text-white/65 max-w-md leading-relaxed">
-              Recibe las historias más exclusivas, tendencias<br className="hidden sm:block"/>
+              Recibe las historias más exclusivas, tendencias{" "}<br className="hidden sm:block"/>
               y noticias directamente en tu correo.
             </p>
           </div>
