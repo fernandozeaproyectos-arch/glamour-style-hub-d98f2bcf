@@ -9,57 +9,117 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as TalentoRouteImport } from './routes/talento'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as NosotrosRouteImport } from './routes/nosotros'
+import { Route as MediakitRouteImport } from './routes/mediakit'
+import { Route as MediaKitRouteImport } from './routes/media-kit'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
+import { Route as EstandaresEditorialesRouteImport } from './routes/estandares-editoriales'
+import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as BuscarRouteImport } from './routes/buscar'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CategoryRouteImport } from './routes/$category'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as BuscarRouteImport } from './routes/buscar'
-import { Route as ContactoRouteImport } from './routes/contacto'
-import { Route as EstandaresEditorialesRouteImport } from './routes/estandares-editoriales'
-import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
-import { Route as McpRouteImport } from './routes/mcp'
-import { Route as MediaKitRouteImport } from './routes/media-kit'
-import { Route as MediakitRouteImport } from './routes/mediakit'
-import { Route as NosotrosRouteImport } from './routes/nosotros'
-import { Route as PrivacidadRouteImport } from './routes/privacidad'
-import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as TalentoRouteImport } from './routes/talento'
-import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
-import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
-import { Route as CoberturasIndexRouteImport } from './routes/coberturas.index'
-import { Route as CoberturasTopicRouteImport } from './routes/coberturas.$topic'
-import { Route as NewsletterBajaRouteImport } from './routes/newsletter.baja'
-import { Route as NewsletterConfirmarRouteImport } from './routes/newsletter.confirmar'
-import { Route as PersonalidadesIndexRouteImport } from './routes/personalidades.index'
-import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
-import { Route as RevistaIndexRouteImport } from './routes/revista.index'
-import { Route as RevistaSlugRouteImport } from './routes/revista.$slug'
-import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as TemasIndexRouteImport } from './routes/temas.index'
+import { Route as RevistaIndexRouteImport } from './routes/revista.index'
+import { Route as PersonalidadesIndexRouteImport } from './routes/personalidades.index'
+import { Route as CoberturasIndexRouteImport } from './routes/coberturas.index'
 import { Route as TemasTopicRouteImport } from './routes/temas.$topic'
-import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
-import { Route as AuthenticatedAdminInstagramRouteImport } from './routes/_authenticated/admin.instagram'
-import { Route as AuthenticatedAdminNewsletterRouteImport } from './routes/_authenticated/admin.newsletter'
-import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
-import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
-import { Route as AuthenticatedAdminRevistaRouteImport } from './routes/_authenticated/admin.revista'
-import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
+import { Route as TalentoGraciasRouteImport } from './routes/talento.gracias'
+import { Route as RevistaSlugRouteImport } from './routes/revista.$slug'
+import { Route as PersonalidadesSlugRouteImport } from './routes/personalidades.$slug'
+import { Route as NewsletterConfirmarRouteImport } from './routes/newsletter.confirmar'
+import { Route as NewsletterBajaRouteImport } from './routes/newsletter.baja'
+import { Route as CoberturasTopicRouteImport } from './routes/coberturas.$topic'
+import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
-import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
-import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
-import { Route as ApiPublicHooksInstagramSchedulerRouteImport } from './routes/api/public/hooks/instagram-scheduler'
-import { Route as ApiPublicHooksNewsletterWeeklyRouteImport } from './routes/api/public/hooks/newsletter-weekly'
-import { Route as ApiPublicHooksPublishEditionRouteImport } from './routes/api/public/hooks/publish-edition'
-import { Route as ApiPublicIgIdDotjpgRouteImport } from './routes/api/public/ig/$id[.]jpg'
+import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
+import { Route as AuthenticatedAdminRevistaRouteImport } from './routes/_authenticated/admin.revista'
+import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
+import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
+import { Route as AuthenticatedAdminNewsletterRouteImport } from './routes/_authenticated/admin.newsletter'
+import { Route as AuthenticatedAdminInstagramRouteImport } from './routes/_authenticated/admin.instagram'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
+import { Route as ApiPublicIgIdDotjpgRouteImport } from './routes/api/public/ig/$id[.]jpg'
+import { Route as ApiPublicHooksPublishEditionRouteImport } from './routes/api/public/hooks/publish-edition'
+import { Route as ApiPublicHooksNewsletterWeeklyRouteImport } from './routes/api/public/hooks/newsletter-weekly'
+import { Route as ApiPublicHooksInstagramSchedulerRouteImport } from './routes/api/public/hooks/instagram-scheduler'
+import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
+import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 import { Route as ApiPublicIgStoryIdDotjpgRouteImport } from './routes/api/public/ig/story/$id[.]jpg'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const TalentoRoute = TalentoRouteImport.update({
+  id: '/talento',
+  path: '/talento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapNewsDotxmlRoute = SitemapNewsDotxmlRouteImport.update({
+  id: '/sitemap-news.xml',
+  path: '/sitemap-news.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NosotrosRoute = NosotrosRouteImport.update({
+  id: '/nosotros',
+  path: '/nosotros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediakitRoute = MediakitRouteImport.update({
+  id: '/mediakit',
+  path: '/mediakit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaKitRoute = MediaKitRouteImport.update({
+  id: '/media-kit',
+  path: '/media-kit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
+  id: '/feed.xml',
+  path: '/feed.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstandaresEditorialesRoute = EstandaresEditorialesRouteImport.update({
+  id: '/estandares-editoriales',
+  path: '/estandares-editoriales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuscarRoute = BuscarRouteImport.update({
+  id: '/buscar',
+  path: '/buscar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoryRoute = CategoryRouteImport.update({
@@ -71,116 +131,14 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BuscarRoute = BuscarRouteImport.update({
-  id: '/buscar',
-  path: '/buscar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactoRoute = ContactoRouteImport.update({
-  id: '/contacto',
-  path: '/contacto',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EstandaresEditorialesRoute = EstandaresEditorialesRouteImport.update({
-  id: '/estandares-editoriales',
-  path: '/estandares-editoriales',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
-  id: '/feed.xml',
-  path: '/feed.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MediaKitRoute = MediaKitRouteImport.update({
-  id: '/media-kit',
-  path: '/media-kit',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MediakitRoute = MediakitRouteImport.update({
-  id: '/mediakit',
-  path: '/mediakit',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NosotrosRoute = NosotrosRouteImport.update({
-  id: '/nosotros',
-  path: '/nosotros',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacidadRoute = PrivacidadRouteImport.update({
-  id: '/privacidad',
-  path: '/privacidad',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapNewsDotxmlRoute = SitemapNewsDotxmlRouteImport.update({
-  id: '/sitemap-news.xml',
-  path: '/sitemap-news.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TalentoRoute = TalentoRouteImport.update({
-  id: '/talento',
-  path: '/talento',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Char91DotmcpChar93ListToolsRoute =
-  Char91DotmcpChar93ListToolsRouteImport.update({
-    id: '/.mcp/list-tools',
-    path: '/.mcp/list-tools',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char91DotwellKnownChar93OauthProtectedResourceRoute =
-  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ArticuloSlugRoute = ArticuloSlugRouteImport.update({
-  id: '/articulo/$slug',
-  path: '/articulo/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoberturasIndexRoute = CoberturasIndexRouteImport.update({
-  id: '/coberturas/',
-  path: '/coberturas/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoberturasTopicRoute = CoberturasTopicRouteImport.update({
-  id: '/coberturas/$topic',
-  path: '/coberturas/$topic',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NewsletterBajaRoute = NewsletterBajaRouteImport.update({
-  id: '/newsletter/baja',
-  path: '/newsletter/baja',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NewsletterConfirmarRoute = NewsletterConfirmarRouteImport.update({
-  id: '/newsletter/confirmar',
-  path: '/newsletter/confirmar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PersonalidadesIndexRoute = PersonalidadesIndexRouteImport.update({
-  id: '/personalidades/',
-  path: '/personalidades/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PersonalidadesSlugRoute = PersonalidadesSlugRouteImport.update({
-  id: '/personalidades/$slug',
-  path: '/personalidades/$slug',
+const TemasIndexRoute = TemasIndexRouteImport.update({
+  id: '/temas/',
+  path: '/temas/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RevistaIndexRoute = RevistaIndexRouteImport.update({
@@ -188,19 +146,14 @@ const RevistaIndexRoute = RevistaIndexRouteImport.update({
   path: '/revista/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RevistaSlugRoute = RevistaSlugRouteImport.update({
-  id: '/revista/$slug',
-  path: '/revista/$slug',
+const PersonalidadesIndexRoute = PersonalidadesIndexRouteImport.update({
+  id: '/personalidades/',
+  path: '/personalidades/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TalentoGraciasRoute = TalentoGraciasRouteImport.update({
-  id: '/gracias',
-  path: '/gracias',
-  getParentRoute: () => TalentoRoute,
-} as any)
-const TemasIndexRoute = TemasIndexRouteImport.update({
-  id: '/temas/',
-  path: '/temas/',
+const CoberturasIndexRoute = CoberturasIndexRouteImport.update({
+  id: '/coberturas/',
+  path: '/coberturas/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TemasTopicRoute = TemasTopicRouteImport.update({
@@ -208,39 +161,62 @@ const TemasTopicRoute = TemasTopicRouteImport.update({
   path: '/temas/$topic',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
-  id: '/.lovable/oauth/consent',
-  path: '/.lovable/oauth/consent',
+const TalentoGraciasRoute = TalentoGraciasRouteImport.update({
+  id: '/gracias',
+  path: '/gracias',
+  getParentRoute: () => TalentoRoute,
+} as any)
+const RevistaSlugRoute = RevistaSlugRouteImport.update({
+  id: '/revista/$slug',
+  path: '/revista/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotmcpChar93InvokeToolToolRoute =
-  Char91DotmcpChar93InvokeToolToolRouteImport.update({
-    id: '/.mcp/invoke-tool/$tool',
-    path: '/.mcp/invoke-tool/$tool',
+const PersonalidadesSlugRoute = PersonalidadesSlugRouteImport.update({
+  id: '/personalidades/$slug',
+  path: '/personalidades/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterConfirmarRoute = NewsletterConfirmarRouteImport.update({
+  id: '/newsletter/confirmar',
+  path: '/newsletter/confirmar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterBajaRoute = NewsletterBajaRouteImport.update({
+  id: '/newsletter/baja',
+  path: '/newsletter/baja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoberturasTopicRoute = CoberturasTopicRouteImport.update({
+  id: '/coberturas/$topic',
+  path: '/coberturas/$topic',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticuloSlugRoute = ArticuloSlugRouteImport.update({
+  id: '/articulo/$slug',
+  path: '/articulo/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedAdminInstagramRoute =
-  AuthenticatedAdminInstagramRouteImport.update({
-    id: '/admin/instagram',
-    path: '/admin/instagram',
-    getParentRoute: () => AuthenticatedRouteRoute,
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedAdminNewsletterRoute =
-  AuthenticatedAdminNewsletterRouteImport.update({
-    id: '/admin/newsletter',
-    path: '/admin/newsletter',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminNoticiasRoute =
-  AuthenticatedAdminNoticiasRouteImport.update({
-    id: '/admin/noticias',
-    path: '/admin/noticias',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminPersonalidadesRoute =
-  AuthenticatedAdminPersonalidadesRouteImport.update({
-    id: '/admin/personalidades',
-    path: '/admin/personalidades',
+const ApiPublicImgRoute = ApiPublicImgRouteImport.update({
+  id: '/api/public/img',
+  path: '/api/public/img',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminTalentoRoute =
+  AuthenticatedAdminTalentoRouteImport.update({
+    id: '/admin/talento',
+    path: '/admin/talento',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminRevistaRoute =
@@ -249,33 +225,55 @@ const AuthenticatedAdminRevistaRoute =
     path: '/admin/revista',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAdminTalentoRoute =
-  AuthenticatedAdminTalentoRouteImport.update({
-    id: '/admin/talento',
-    path: '/admin/talento',
+const AuthenticatedAdminPersonalidadesRoute =
+  AuthenticatedAdminPersonalidadesRouteImport.update({
+    id: '/admin/personalidades',
+    path: '/admin/personalidades',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicImgRoute = ApiPublicImgRouteImport.update({
-  id: '/api/public/img',
-  path: '/api/public/img',
+const AuthenticatedAdminNoticiasRoute =
+  AuthenticatedAdminNoticiasRouteImport.update({
+    id: '/admin/noticias',
+    path: '/admin/noticias',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminNewsletterRoute =
+  AuthenticatedAdminNewsletterRouteImport.update({
+    id: '/admin/newsletter',
+    path: '/admin/newsletter',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminInstagramRoute =
+  AuthenticatedAdminInstagramRouteImport.update({
+    id: '/admin/instagram',
+    path: '/admin/instagram',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksBackfillCoversRoute =
-  ApiPublicHooksBackfillCoversRouteImport.update({
-    id: '/api/public/hooks/backfill-covers',
-    path: '/api/public/hooks/backfill-covers',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksEditorialCycleRoute =
-  ApiPublicHooksEditorialCycleRouteImport.update({
-    id: '/api/public/hooks/editorial-cycle',
-    path: '/api/public/hooks/editorial-cycle',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksInstagramSchedulerRoute =
-  ApiPublicHooksInstagramSchedulerRouteImport.update({
-    id: '/api/public/hooks/instagram-scheduler',
-    path: '/api/public/hooks/instagram-scheduler',
+const ApiPublicOgSlugDotjpgRoute = ApiPublicOgSlugDotjpgRouteImport.update({
+  id: '/api/public/og/$slug.jpg',
+  path: '/api/public/og/$slug.jpg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicIgIdDotjpgRoute = ApiPublicIgIdDotjpgRouteImport.update({
+  id: '/api/public/ig/$id.jpg',
+  path: '/api/public/ig/$id.jpg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksPublishEditionRoute =
+  ApiPublicHooksPublishEditionRouteImport.update({
+    id: '/api/public/hooks/publish-edition',
+    path: '/api/public/hooks/publish-edition',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksNewsletterWeeklyRoute =
@@ -284,22 +282,24 @@ const ApiPublicHooksNewsletterWeeklyRoute =
     path: '/api/public/hooks/newsletter-weekly',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksPublishEditionRoute =
-  ApiPublicHooksPublishEditionRouteImport.update({
-    id: '/api/public/hooks/publish-edition',
-    path: '/api/public/hooks/publish-edition',
+const ApiPublicHooksInstagramSchedulerRoute =
+  ApiPublicHooksInstagramSchedulerRouteImport.update({
+    id: '/api/public/hooks/instagram-scheduler',
+    path: '/api/public/hooks/instagram-scheduler',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicIgIdDotjpgRoute = ApiPublicIgIdDotjpgRouteImport.update({
-  id: '/api/public/ig/$id.jpg',
-  path: '/api/public/ig/$id.jpg',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicOgSlugDotjpgRoute = ApiPublicOgSlugDotjpgRouteImport.update({
-  id: '/api/public/og/$slug.jpg',
-  path: '/api/public/og/$slug.jpg',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const ApiPublicHooksEditorialCycleRoute =
+  ApiPublicHooksEditorialCycleRouteImport.update({
+    id: '/api/public/hooks/editorial-cycle',
+    path: '/api/public/hooks/editorial-cycle',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksBackfillCoversRoute =
+  ApiPublicHooksBackfillCoversRouteImport.update({
+    id: '/api/public/hooks/backfill-covers',
+    path: '/api/public/hooks/backfill-covers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicIgStoryIdDotjpgRoute =
   ApiPublicIgStoryIdDotjpgRouteImport.update({
     id: '/api/public/ig/story/$id.jpg',
@@ -646,11 +646,95 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/talento': {
+      id: '/talento'
+      path: '/talento'
+      fullPath: '/talento'
+      preLoaderRoute: typeof TalentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-news.xml': {
+      id: '/sitemap-news.xml'
+      path: '/sitemap-news.xml'
+      fullPath: '/sitemap-news.xml'
+      preLoaderRoute: typeof SitemapNewsDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nosotros': {
+      id: '/nosotros'
+      path: '/nosotros'
+      fullPath: '/nosotros'
+      preLoaderRoute: typeof NosotrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mediakit': {
+      id: '/mediakit'
+      path: '/mediakit'
+      fullPath: '/mediakit'
+      preLoaderRoute: typeof MediakitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media-kit': {
+      id: '/media-kit'
+      path: '/media-kit'
+      fullPath: '/media-kit'
+      preLoaderRoute: typeof MediaKitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed.xml': {
+      id: '/feed.xml'
+      path: '/feed.xml'
+      fullPath: '/feed.xml'
+      preLoaderRoute: typeof FeedDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estandares-editoriales': {
+      id: '/estandares-editoriales'
+      path: '/estandares-editoriales'
+      fullPath: '/estandares-editoriales'
+      preLoaderRoute: typeof EstandaresEditorialesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buscar': {
+      id: '/buscar'
+      path: '/buscar'
+      fullPath: '/buscar'
+      preLoaderRoute: typeof BuscarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$category': {
@@ -667,158 +751,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/buscar': {
-      id: '/buscar'
-      path: '/buscar'
-      fullPath: '/buscar'
-      preLoaderRoute: typeof BuscarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contacto': {
-      id: '/contacto'
-      path: '/contacto'
-      fullPath: '/contacto'
-      preLoaderRoute: typeof ContactoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/estandares-editoriales': {
-      id: '/estandares-editoriales'
-      path: '/estandares-editoriales'
-      fullPath: '/estandares-editoriales'
-      preLoaderRoute: typeof EstandaresEditorialesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/feed.xml': {
-      id: '/feed.xml'
-      path: '/feed.xml'
-      fullPath: '/feed.xml'
-      preLoaderRoute: typeof FeedDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/media-kit': {
-      id: '/media-kit'
-      path: '/media-kit'
-      fullPath: '/media-kit'
-      preLoaderRoute: typeof MediaKitRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mediakit': {
-      id: '/mediakit'
-      path: '/mediakit'
-      fullPath: '/mediakit'
-      preLoaderRoute: typeof MediakitRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nosotros': {
-      id: '/nosotros'
-      path: '/nosotros'
-      fullPath: '/nosotros'
-      preLoaderRoute: typeof NosotrosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacidad': {
-      id: '/privacidad'
-      path: '/privacidad'
-      fullPath: '/privacidad'
-      preLoaderRoute: typeof PrivacidadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap-news.xml': {
-      id: '/sitemap-news.xml'
-      path: '/sitemap-news.xml'
-      fullPath: '/sitemap-news.xml'
-      preLoaderRoute: typeof SitemapNewsDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/talento': {
-      id: '/talento'
-      path: '/talento'
-      fullPath: '/talento'
-      preLoaderRoute: typeof TalentoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.mcp/list-tools': {
-      id: '/.mcp/list-tools'
-      path: '/.mcp/list-tools'
-      fullPath: '/.mcp/list-tools'
-      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/articulo/$slug': {
-      id: '/articulo/$slug'
-      path: '/articulo/$slug'
-      fullPath: '/articulo/$slug'
-      preLoaderRoute: typeof ArticuloSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/coberturas/': {
-      id: '/coberturas/'
-      path: '/coberturas'
-      fullPath: '/coberturas/'
-      preLoaderRoute: typeof CoberturasIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/coberturas/$topic': {
-      id: '/coberturas/$topic'
-      path: '/coberturas/$topic'
-      fullPath: '/coberturas/$topic'
-      preLoaderRoute: typeof CoberturasTopicRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/newsletter/baja': {
-      id: '/newsletter/baja'
-      path: '/newsletter/baja'
-      fullPath: '/newsletter/baja'
-      preLoaderRoute: typeof NewsletterBajaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/newsletter/confirmar': {
-      id: '/newsletter/confirmar'
-      path: '/newsletter/confirmar'
-      fullPath: '/newsletter/confirmar'
-      preLoaderRoute: typeof NewsletterConfirmarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/personalidades/': {
-      id: '/personalidades/'
-      path: '/personalidades'
-      fullPath: '/personalidades/'
-      preLoaderRoute: typeof PersonalidadesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/personalidades/$slug': {
-      id: '/personalidades/$slug'
-      path: '/personalidades/$slug'
-      fullPath: '/personalidades/$slug'
-      preLoaderRoute: typeof PersonalidadesSlugRouteImport
+    '/temas/': {
+      id: '/temas/'
+      path: '/temas'
+      fullPath: '/temas/'
+      preLoaderRoute: typeof TemasIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/revista/': {
@@ -828,25 +772,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RevistaIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/revista/$slug': {
-      id: '/revista/$slug'
-      path: '/revista/$slug'
-      fullPath: '/revista/$slug'
-      preLoaderRoute: typeof RevistaSlugRouteImport
+    '/personalidades/': {
+      id: '/personalidades/'
+      path: '/personalidades'
+      fullPath: '/personalidades/'
+      preLoaderRoute: typeof PersonalidadesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/talento/gracias': {
-      id: '/talento/gracias'
-      path: '/gracias'
-      fullPath: '/talento/gracias'
-      preLoaderRoute: typeof TalentoGraciasRouteImport
-      parentRoute: typeof TalentoRoute
-    }
-    '/temas/': {
-      id: '/temas/'
-      path: '/temas'
-      fullPath: '/temas/'
-      preLoaderRoute: typeof TemasIndexRouteImport
+    '/coberturas/': {
+      id: '/coberturas/'
+      path: '/coberturas'
+      fullPath: '/coberturas/'
+      preLoaderRoute: typeof CoberturasIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/temas/$topic': {
@@ -856,46 +793,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemasTopicRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.lovable/oauth/consent': {
-      id: '/.lovable/oauth/consent'
-      path: '/.lovable/oauth/consent'
-      fullPath: '/.lovable/oauth/consent'
-      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+    '/talento/gracias': {
+      id: '/talento/gracias'
+      path: '/gracias'
+      fullPath: '/talento/gracias'
+      preLoaderRoute: typeof TalentoGraciasRouteImport
+      parentRoute: typeof TalentoRoute
+    }
+    '/revista/$slug': {
+      id: '/revista/$slug'
+      path: '/revista/$slug'
+      fullPath: '/revista/$slug'
+      preLoaderRoute: typeof RevistaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.mcp/invoke-tool/$tool': {
-      id: '/.mcp/invoke-tool/$tool'
-      path: '/.mcp/invoke-tool/$tool'
-      fullPath: '/.mcp/invoke-tool/$tool'
-      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+    '/personalidades/$slug': {
+      id: '/personalidades/$slug'
+      path: '/personalidades/$slug'
+      fullPath: '/personalidades/$slug'
+      preLoaderRoute: typeof PersonalidadesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/instagram': {
-      id: '/_authenticated/admin/instagram'
-      path: '/admin/instagram'
-      fullPath: '/admin/instagram'
-      preLoaderRoute: typeof AuthenticatedAdminInstagramRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/newsletter/confirmar': {
+      id: '/newsletter/confirmar'
+      path: '/newsletter/confirmar'
+      fullPath: '/newsletter/confirmar'
+      preLoaderRoute: typeof NewsletterConfirmarRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/newsletter': {
-      id: '/_authenticated/admin/newsletter'
-      path: '/admin/newsletter'
-      fullPath: '/admin/newsletter'
-      preLoaderRoute: typeof AuthenticatedAdminNewsletterRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/newsletter/baja': {
+      id: '/newsletter/baja'
+      path: '/newsletter/baja'
+      fullPath: '/newsletter/baja'
+      preLoaderRoute: typeof NewsletterBajaRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/noticias': {
-      id: '/_authenticated/admin/noticias'
-      path: '/admin/noticias'
-      fullPath: '/admin/noticias'
-      preLoaderRoute: typeof AuthenticatedAdminNoticiasRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/coberturas/$topic': {
+      id: '/coberturas/$topic'
+      path: '/coberturas/$topic'
+      fullPath: '/coberturas/$topic'
+      preLoaderRoute: typeof CoberturasTopicRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/personalidades': {
-      id: '/_authenticated/admin/personalidades'
-      path: '/admin/personalidades'
-      fullPath: '/admin/personalidades'
-      preLoaderRoute: typeof AuthenticatedAdminPersonalidadesRouteImport
+    '/articulo/$slug': {
+      id: '/articulo/$slug'
+      path: '/articulo/$slug'
+      fullPath: '/articulo/$slug'
+      preLoaderRoute: typeof ArticuloSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/img': {
+      id: '/api/public/img'
+      path: '/api/public/img'
+      fullPath: '/api/public/img'
+      preLoaderRoute: typeof ApiPublicImgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/talento': {
+      id: '/_authenticated/admin/talento'
+      path: '/admin/talento'
+      fullPath: '/admin/talento'
+      preLoaderRoute: typeof AuthenticatedAdminTalentoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/revista': {
@@ -905,53 +877,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRevistaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin/talento': {
-      id: '/_authenticated/admin/talento'
-      path: '/admin/talento'
-      fullPath: '/admin/talento'
-      preLoaderRoute: typeof AuthenticatedAdminTalentoRouteImport
+    '/_authenticated/admin/personalidades': {
+      id: '/_authenticated/admin/personalidades'
+      path: '/admin/personalidades'
+      fullPath: '/admin/personalidades'
+      preLoaderRoute: typeof AuthenticatedAdminPersonalidadesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/img': {
-      id: '/api/public/img'
-      path: '/api/public/img'
-      fullPath: '/api/public/img'
-      preLoaderRoute: typeof ApiPublicImgRouteImport
+    '/_authenticated/admin/noticias': {
+      id: '/_authenticated/admin/noticias'
+      path: '/admin/noticias'
+      fullPath: '/admin/noticias'
+      preLoaderRoute: typeof AuthenticatedAdminNoticiasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/newsletter': {
+      id: '/_authenticated/admin/newsletter'
+      path: '/admin/newsletter'
+      fullPath: '/admin/newsletter'
+      preLoaderRoute: typeof AuthenticatedAdminNewsletterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/instagram': {
+      id: '/_authenticated/admin/instagram'
+      path: '/admin/instagram'
+      fullPath: '/admin/instagram'
+      preLoaderRoute: typeof AuthenticatedAdminInstagramRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/backfill-covers': {
-      id: '/api/public/hooks/backfill-covers'
-      path: '/api/public/hooks/backfill-covers'
-      fullPath: '/api/public/hooks/backfill-covers'
-      preLoaderRoute: typeof ApiPublicHooksBackfillCoversRouteImport
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/editorial-cycle': {
-      id: '/api/public/hooks/editorial-cycle'
-      path: '/api/public/hooks/editorial-cycle'
-      fullPath: '/api/public/hooks/editorial-cycle'
-      preLoaderRoute: typeof ApiPublicHooksEditorialCycleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/instagram-scheduler': {
-      id: '/api/public/hooks/instagram-scheduler'
-      path: '/api/public/hooks/instagram-scheduler'
-      fullPath: '/api/public/hooks/instagram-scheduler'
-      preLoaderRoute: typeof ApiPublicHooksInstagramSchedulerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/newsletter-weekly': {
-      id: '/api/public/hooks/newsletter-weekly'
-      path: '/api/public/hooks/newsletter-weekly'
-      fullPath: '/api/public/hooks/newsletter-weekly'
-      preLoaderRoute: typeof ApiPublicHooksNewsletterWeeklyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/publish-edition': {
-      id: '/api/public/hooks/publish-edition'
-      path: '/api/public/hooks/publish-edition'
-      fullPath: '/api/public/hooks/publish-edition'
-      preLoaderRoute: typeof ApiPublicHooksPublishEditionRouteImport
+    '/api/public/og/$slug.jpg': {
+      id: '/api/public/og/$slug.jpg'
+      path: '/api/public/og/$slug.jpg'
+      fullPath: '/api/public/og/$slug.jpg'
+      preLoaderRoute: typeof ApiPublicOgSlugDotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/ig/$id.jpg': {
@@ -961,11 +933,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIgIdDotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/og/$slug.jpg': {
-      id: '/api/public/og/$slug.jpg'
-      path: '/api/public/og/$slug.jpg'
-      fullPath: '/api/public/og/$slug.jpg'
-      preLoaderRoute: typeof ApiPublicOgSlugDotjpgRouteImport
+    '/api/public/hooks/publish-edition': {
+      id: '/api/public/hooks/publish-edition'
+      path: '/api/public/hooks/publish-edition'
+      fullPath: '/api/public/hooks/publish-edition'
+      preLoaderRoute: typeof ApiPublicHooksPublishEditionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/newsletter-weekly': {
+      id: '/api/public/hooks/newsletter-weekly'
+      path: '/api/public/hooks/newsletter-weekly'
+      fullPath: '/api/public/hooks/newsletter-weekly'
+      preLoaderRoute: typeof ApiPublicHooksNewsletterWeeklyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/instagram-scheduler': {
+      id: '/api/public/hooks/instagram-scheduler'
+      path: '/api/public/hooks/instagram-scheduler'
+      fullPath: '/api/public/hooks/instagram-scheduler'
+      preLoaderRoute: typeof ApiPublicHooksInstagramSchedulerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/editorial-cycle': {
+      id: '/api/public/hooks/editorial-cycle'
+      path: '/api/public/hooks/editorial-cycle'
+      fullPath: '/api/public/hooks/editorial-cycle'
+      preLoaderRoute: typeof ApiPublicHooksEditorialCycleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/backfill-covers': {
+      id: '/api/public/hooks/backfill-covers'
+      path: '/api/public/hooks/backfill-covers'
+      fullPath: '/api/public/hooks/backfill-covers'
+      preLoaderRoute: typeof ApiPublicHooksBackfillCoversRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/ig/story/$id.jpg': {
