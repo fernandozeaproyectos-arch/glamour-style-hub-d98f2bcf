@@ -9,8 +9,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         const SITE = "https://glamouryestilo.com";
         const staticUrls = [
           "", "/moda", "/belleza", "/certamenes", "/glamour", "/turismo", "/gastronomia",
-          "/personalidades", "/revista", "/talento", "/buscar", "/temas",
-          ...topics.map((t) => `/temas/${t.slug}`),
+          "/personalidades", "/revista", "/talento", "/buscar", "/coberturas",
+          ...topics.map((t) => `/coberturas/${t.slug}`),
           "/nosotros", "/contacto", "/estandares-editoriales", "/mediakit", "/privacidad",
         ];
 

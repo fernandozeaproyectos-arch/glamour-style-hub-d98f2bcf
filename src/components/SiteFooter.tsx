@@ -11,10 +11,10 @@ const COL1: { label: string; category: string; to?: never }[] = [
 
 type Col2Item =
   | { label: string; topic: string }
-  | { label: string; to: "/personalidades" | "/talento" | "/temas" | "/revista" };
+  | { label: string; to: "/personalidades" | "/talento" | "/coberturas" | "/revista" };
 
 const COL2: Col2Item[] = [
-  { label: "Coberturas", to: "/temas" },
+  { label: "Coberturas", to: "/coberturas" },
   { label: "Personalidades", to: "/personalidades" },
   { label: "Revista", to: "/revista" },
   { label: "Talento", to: "/talento" },
@@ -71,7 +71,7 @@ export function SiteFooter() {
                       {c.label}
                     </Link>
                   ) : (
-                    <Link to="/temas/$topic" params={{ topic: c.topic }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
+                    <Link to="/coberturas/$topic" params={{ topic: c.topic }} className="hover:text-gold transition-colors uppercase tracking-[0.06em]">
                       {c.label}
                     </Link>
 

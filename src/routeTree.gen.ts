@@ -28,6 +28,8 @@ import { Route as TalentoRouteImport } from './routes/talento'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
+import { Route as CoberturasIndexRouteImport } from './routes/coberturas.index'
+import { Route as CoberturasTopicRouteImport } from './routes/coberturas.$topic'
 import { Route as NewsletterBajaRouteImport } from './routes/newsletter.baja'
 import { Route as NewsletterConfirmarRouteImport } from './routes/newsletter.confirmar'
 import { Route as PersonalidadesIndexRouteImport } from './routes/personalidades.index'
@@ -149,6 +151,16 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
 const ArticuloSlugRoute = ArticuloSlugRouteImport.update({
   id: '/articulo/$slug',
   path: '/articulo/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoberturasIndexRoute = CoberturasIndexRouteImport.update({
+  id: '/coberturas/',
+  path: '/coberturas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoberturasTopicRoute = CoberturasTopicRouteImport.update({
+  id: '/coberturas/$topic',
+  path: '/coberturas/$topic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsletterBajaRoute = NewsletterBajaRouteImport.update({
@@ -314,12 +326,14 @@ export interface FileRoutesByFullPath {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
+  '/coberturas/$topic': typeof CoberturasTopicRoute
   '/newsletter/baja': typeof NewsletterBajaRoute
   '/newsletter/confirmar': typeof NewsletterConfirmarRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/temas/$topic': typeof TemasTopicRoute
+  '/coberturas/': typeof CoberturasIndexRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
   '/temas/': typeof TemasIndexRoute
@@ -360,12 +374,14 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
+  '/coberturas/$topic': typeof CoberturasTopicRoute
   '/newsletter/baja': typeof NewsletterBajaRoute
   '/newsletter/confirmar': typeof NewsletterConfirmarRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/temas/$topic': typeof TemasTopicRoute
+  '/coberturas': typeof CoberturasIndexRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/revista': typeof RevistaIndexRoute
   '/temas': typeof TemasIndexRoute
@@ -408,12 +424,14 @@ export interface FileRoutesById {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/articulo/$slug': typeof ArticuloSlugRoute
+  '/coberturas/$topic': typeof CoberturasTopicRoute
   '/newsletter/baja': typeof NewsletterBajaRoute
   '/newsletter/confirmar': typeof NewsletterConfirmarRoute
   '/personalidades/$slug': typeof PersonalidadesSlugRoute
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/temas/$topic': typeof TemasTopicRoute
+  '/coberturas/': typeof CoberturasIndexRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
   '/temas/': typeof TemasIndexRoute
@@ -456,12 +474,14 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
+    | '/coberturas/$topic'
     | '/newsletter/baja'
     | '/newsletter/confirmar'
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
     | '/temas/$topic'
+    | '/coberturas/'
     | '/personalidades/'
     | '/revista/'
     | '/temas/'
@@ -502,12 +522,14 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
+    | '/coberturas/$topic'
     | '/newsletter/baja'
     | '/newsletter/confirmar'
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
     | '/temas/$topic'
+    | '/coberturas'
     | '/personalidades'
     | '/revista'
     | '/temas'
@@ -549,12 +571,14 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/articulo/$slug'
+    | '/coberturas/$topic'
     | '/newsletter/baja'
     | '/newsletter/confirmar'
     | '/personalidades/$slug'
     | '/revista/$slug'
     | '/talento/gracias'
     | '/temas/$topic'
+    | '/coberturas/'
     | '/personalidades/'
     | '/revista/'
     | '/temas/'
@@ -597,11 +621,13 @@ export interface RootRouteChildren {
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ArticuloSlugRoute: typeof ArticuloSlugRoute
+  CoberturasTopicRoute: typeof CoberturasTopicRoute
   NewsletterBajaRoute: typeof NewsletterBajaRoute
   NewsletterConfirmarRoute: typeof NewsletterConfirmarRoute
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   RevistaSlugRoute: typeof RevistaSlugRoute
   TemasTopicRoute: typeof TemasTopicRoute
+  CoberturasIndexRoute: typeof CoberturasIndexRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
   RevistaIndexRoute: typeof RevistaIndexRoute
   TemasIndexRoute: typeof TemasIndexRoute
@@ -751,6 +777,20 @@ declare module '@tanstack/react-router' {
       path: '/articulo/$slug'
       fullPath: '/articulo/$slug'
       preLoaderRoute: typeof ArticuloSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/coberturas/': {
+      id: '/coberturas/'
+      path: '/coberturas'
+      fullPath: '/coberturas/'
+      preLoaderRoute: typeof CoberturasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/coberturas/$topic': {
+      id: '/coberturas/$topic'
+      path: '/coberturas/$topic'
+      fullPath: '/coberturas/$topic'
+      preLoaderRoute: typeof CoberturasTopicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/newsletter/baja': {
@@ -991,11 +1031,13 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ArticuloSlugRoute: ArticuloSlugRoute,
+  CoberturasTopicRoute: CoberturasTopicRoute,
   NewsletterBajaRoute: NewsletterBajaRoute,
   NewsletterConfirmarRoute: NewsletterConfirmarRoute,
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   RevistaSlugRoute: RevistaSlugRoute,
   TemasTopicRoute: TemasTopicRoute,
+  CoberturasIndexRoute: CoberturasIndexRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
   RevistaIndexRoute: RevistaIndexRoute,
   TemasIndexRoute: TemasIndexRoute,
