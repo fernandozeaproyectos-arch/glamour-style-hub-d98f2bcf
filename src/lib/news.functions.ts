@@ -133,6 +133,37 @@ export const updateNewsArticle = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+const restoreEditorialArticleSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().trim().min(8).max(200),
+  excerpt: z.string().trim().min(20).max(300),
+  content: z.string().trim().min(400).max(60000),
+  author: z.string().trim().min(2).max(80),
+});
+
+/** Actualización editorial puntual que conserva URL, portada, categoría y fecha. */
+export const restoreEditorialArticle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => restoreEditorialArticleSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const plain = stripHtml(data.content);
+    const readingMinutes = Math.max(2, Math.round(plain.split(/\s+/).filter(Boolean).length / 220));
+    const { error } = await supabaseAdmin
+      .from("articles")
+      .update({
+        title: data.title,
+        excerpt: data.excerpt,
+        content: data.content,
+        author: data.author,
+        reading_minutes: readingMinutes,
+      })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
 export const uploadCoverImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
