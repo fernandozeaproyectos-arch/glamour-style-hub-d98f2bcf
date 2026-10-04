@@ -8,6 +8,13 @@
       "when": 1791071548051,
       "tag": "0000_editorial_source_modes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791093595321,
+      "tag": "0001_match_editorial_cycle_to_sinergia_cadence",
+      "breakpoints": true
     }
   ]
 }

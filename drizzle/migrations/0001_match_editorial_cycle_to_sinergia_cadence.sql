@@ -1,0 +1,1 @@
+SELECT cron.alter_job(3, schedule := '*/12 * * * *');
