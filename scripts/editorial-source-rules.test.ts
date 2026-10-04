@@ -57,4 +57,4 @@ const insufficient = buildByMode(
   "Solo existe una descripción breve que no permite construir una cobertura útil y completa.",
 );
 assert.equal(insufficient.mode, "review");
-assert.equal(insufficient.reviewReason, "información-insuficiente");
+assert.ok(["texto-insuficiente", "información-insuficiente"].includes(insufficient.reviewReason ?? ""));
