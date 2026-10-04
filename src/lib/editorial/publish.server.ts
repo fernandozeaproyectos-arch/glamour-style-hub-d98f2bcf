@@ -183,7 +183,10 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         return { url: trimmed, hash, etag };
       };
 
-      let picked: PickedCover | null = await tryCover(d.coverImageUrl);
+      // Temas en revisión: no se procesan imágenes (no son públicos).
+      let picked: PickedCover | null = isReview
+        ? { url: "", hash: "", etag: null }
+        : await tryCover(d.coverImageUrl);
 
       if (!picked && d.sourceUrl) {
         const { scrapeOgImage } = await import("./sources/og-image.server");
@@ -217,9 +220,9 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
         title: d.title.slice(0, 200),
         excerpt: d.excerpt.slice(0, 300) || d.title,
         content: d.contentHtml,
-        cover_image_url: picked.url,
+        cover_image_url: picked.url || null,
         cover_image_alt: d.coverImageAlt || d.title,
-        cover_image_hash: picked.hash,
+        cover_image_hash: picked.hash || null,
         cover_image_etag: picked.etag,
         category_slug: d.categorySlug,
         source_name: d.sourceName,

@@ -7,6 +7,7 @@
  */
 import type { DraftArticle, SourceType } from "../types";
 import { fetchRss, descriptionToParagraphs } from "./rss.server";
+import { REGISTERED_SOURCES } from "./official-sources";
 
 interface SourceDef {
   name: string;
@@ -66,12 +67,16 @@ function deriveTags(title: string, category: string): string[] {
 
 export async function collectExternalDrafts(): Promise<DraftArticle[]> {
   const drafts: DraftArticle[] = [];
-  for (const source of SOURCES) {
+  const all: SourceDef[] = [
+    ...SOURCES,
+    ...REGISTERED_SOURCES.filter((r) => r.type === "official" || (r.type === "authorized" && !!r.agreement)),
+  ];
+  for (const source of all) {
     const items = await fetchRss(source.rss);
     for (const item of items.slice(0, 4)) {
       // imagen: solo la que venga del RSS, sin scraping adicional
       const img = item.image ?? "";
-      if (!img || STOCK_RE.test(img) || LOGO_RE.test(img)) continue;
+      if ((source.type ?? "external") !== "external" && (!img || STOCK_RE.test(img) || LOGO_RE.test(img))) continue;
       const paragraphs = descriptionToParagraphs(item.description);
       const text = paragraphs.join(" ");
       const built = buildByMode(source, item.title, item.link, paragraphs, text);
@@ -124,6 +129,13 @@ export function buildByMode(
   const url = esc(link);
   const short = cut250(text || title);
   const excerptHtml = `<p>${esc(short)}</p>\n<p><em>Información publicada originalmente por ${name}.</em> <a href="${url}" target="_blank" rel="noopener nofollow">Leer la nota completa en ${name}</a></p>`;
+
+  // Medio externo sin convenio: solo detector de temas. Nunca se publica ni
+  // se guarda su texto; queda en revisión con título, medio y URL original.
+  if (type === "external") {
+    const topicHtml = `<p>Tema detectado en ${name}: ${esc(title)}</p>\n<p><a href="${url}" target="_blank" rel="noopener nofollow">${url}</a></p>`;
+    return { mode: "review", excerpt: title.slice(0, 250), html: topicHtml, reviewReason: "Pendiente de fuente oficial o autorización" };
+  }
 
   let reviewReason: string | undefined;
   if (type === "doubtful") reviewReason = "fuente-dudosa";
