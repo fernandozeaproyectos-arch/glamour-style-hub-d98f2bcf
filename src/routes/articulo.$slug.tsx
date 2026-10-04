@@ -14,6 +14,19 @@ const articleQuery = (slug: string) => queryOptions({
   queryFn: () => getArticleBySlug({ data: { slug } }),
 });
 
+const EDITORIAL_SIGNATURE = /Redacción Glamour\s*(?:&|y)\s*Estilo/gi;
+
+function visibleAuthor(author: string | null | undefined): string {
+  return String(author ?? "").replace(EDITORIAL_SIGNATURE, "").replace(/^[\s,·—-]+|[\s,·—-]+$/g, "").trim();
+}
+
+function visibleContent(content: string | null | undefined): string {
+  return String(content ?? "")
+    .replace(EDITORIAL_SIGNATURE, "")
+    .replace(/<strong>\s*,?\s*con información de/gi, "<strong>Fuente:")
+    .replace(/<p>\s*<\/p>/gi, "");
+}
+
 export const Route = createFileRoute("/articulo/$slug")({
   head: ({ loaderData }: { loaderData?: { article?: any } }) => {
     const a = loaderData?.article;
@@ -23,12 +36,13 @@ export const Route = createFileRoute("/articulo/$slug")({
     const imageAlt = a.cover_image_alt ?? a.title;
     const publishedAt = a.published_at;
     const isExcerpt = a.publication_mode === "excerpt";
-    const plainBody = String(a.content ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const author = visibleAuthor(a.author);
+    const plainBody = visibleContent(a.content).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     return {
       meta: [
         { title: `${a.title} · Glamour & Estilo` },
         { name: "description", content: a.excerpt },
-        { name: "author", content: a.author },
+        ...(author ? [{ name: "author", content: author }] : []),
         { property: "og:type", content: "article" },
         { property: "og:title", content: a.title },
         { property: "og:description", content: a.excerpt },
@@ -67,7 +81,7 @@ export const Route = createFileRoute("/articulo/$slug")({
             datePublished: publishedAt,
             dateModified: publishedAt,
             inLanguage: "es",
-            author: { "@type": "Person", name: a.author },
+            ...(author ? { author: { "@type": "Person", name: author } } : {}),
             publisher: {
               "@type": "Organization",
               name: "Glamour & Estilo",
@@ -95,7 +109,7 @@ export const Route = createFileRoute("/articulo/$slug")({
 
 function formatDate(d: string) {
   return new Date(d).toLocaleDateString("es-ES", {
-    day: "numeric", month: "long", year: "numeric",
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
   });
 }
 
@@ -107,6 +121,8 @@ function ArticlePage() {
   const relatedTopics = data.relatedTopics ?? [];
   const personalities = data.personalities ?? [];
   const coverImage = getRenderableArticleImage(a);
+  const author = visibleAuthor(a.author);
+  const content = visibleContent(a.content);
 
 
   return (
@@ -131,7 +147,7 @@ function ArticlePage() {
               </p>
             )}
             <div className="mt-8 text-xs uppercase tracking-widest text-muted-foreground">
-              {a.author} · {formatDate(a.published_at)} · {a.reading_minutes} min lectura
+              {author ? `${author} · ` : ""}{formatDate(a.published_at)} · {a.reading_minutes} min lectura
             </div>
           </header>
 
@@ -152,7 +168,7 @@ function ArticlePage() {
 
           <div
             className="mx-auto max-w-2xl px-4 py-16 article-prose"
-            dangerouslySetInnerHTML={{ __html: a.content }}
+            dangerouslySetInnerHTML={{ __html: content }}
           />
 
           <aside className="mx-auto mb-12 max-w-2xl border border-border bg-secondary px-5 py-4 text-sm leading-relaxed text-muted-foreground">
