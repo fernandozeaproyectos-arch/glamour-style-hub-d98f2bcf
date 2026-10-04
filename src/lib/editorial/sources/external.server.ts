@@ -171,6 +171,37 @@ function cut250(text: string): string {
   return (sp > 150 ? c.slice(0, sp) : c).trim() + "…";
 }
 
+const LEAD_PREFIXES = [
+  "Entre los datos publicados por",
+  "La cobertura de",
+  "De acuerdo con la información disponible en",
+  "Según lo documentado por",
+] as const;
+
+/**
+ * Cobertura factual sin IA para medios reconocidos. Conserva únicamente
+ * hechos breves del RSS y los reorganiza con aperturas editoriales propias.
+ */
+function buildRecognizedCoverage(name: string, title: string, link: string, paragraphs: string[], text: string) {
+  const sentences = (paragraphs.length ? paragraphs : [text])
+    .flatMap((paragraph) => paragraph.split(/(?<=[.!?])\s+/))
+    .map((sentence) => sentence.replace(/\s+/g, " ").trim())
+    .filter((sentence) => sentence.length > 30);
+  const facts = [...new Set(sentences)].slice(0, 9);
+  if (facts.length < 5 || facts.join(" ").length < 400) return null;
+  const seed = Array.from(title).reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  const prefix = LEAD_PREFIXES[seed % LEAD_PREFIXES.length];
+  const grouped: string[] = [];
+  for (let index = 0; index < facts.length; index += 2) {
+    grouped.push(facts.slice(index, index + 2).join(" "));
+  }
+  return [
+    `<p>${prefix} ${name}, ${esc(grouped[0].replace(/^./, (character) => character.toLowerCase()))}</p>`,
+    ...grouped.slice(1).map((paragraph) => `<p>${esc(paragraph)}</p>`),
+    `<p><strong>Fuente: ${name}.</strong> <a href="${link}" target="_blank" rel="noopener">Consultar la publicación original</a></p>`,
+  ].join("\n");
+}
+
 /** Reglas deterministas por tipo de fuente (sin IA). */
 export function buildByMode(
   source: { name: string; type?: SourceType },
@@ -213,16 +244,11 @@ export function buildByMode(
     return { mode: "official_brief", excerpt: buildExcerpt(completeParagraphs[0] ?? title), html };
   }
   if (type === "recognized") {
-    const facts = text.split(/(?<=[.!?])\s+/).filter((s) => s.length > 30).slice(0, 4);
-    if (facts.length < 2) {
+    const html = buildRecognizedCoverage(name, title, url, paragraphs, text);
+    if (!html) {
       return { mode: "review", excerpt: short, html: excerptHtml, reviewReason: "información-insuficiente" };
     }
-    const html = [
-      `<p>El medio ${name} informó que ${esc(facts[0].replace(/^./, (c) => c.toLowerCase()))}</p>`,
-      ...facts.slice(1).map((f) => `<p>${esc(f)}</p>`),
-      `<p><strong>Fuente: ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consultar la publicación original</a></p>`,
-    ].join("\n");
-    return { mode: "official_brief", excerpt: cut250(facts[0]), html };
+    return { mode: "official_brief", excerpt: buildExcerpt(text), html };
   }
   if (type === "authorized") {
     const html = `${buildHtml(paragraphs)}\n<p><em>Publicado originalmente por ${name}. Contenido distribuido con autorización; Glamour & Estilo no reclama su autoría.</em> <a href="${url}" target="_blank" rel="noopener">Leer en ${name}</a></p>`;

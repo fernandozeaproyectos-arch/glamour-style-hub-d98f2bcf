@@ -29,3 +29,32 @@ assert.equal(
   resolveOfficialTitle("Título informativo del comunicado", paragraphs),
   "Título informativo del comunicado",
 );
+
+const recognizedParagraphs = [
+  "La organización confirmó el programa completo y explicó los principales detalles del encuentro para el público mexicano.",
+  "La presentación contará con artistas invitados y actividades familiares desde las primeras horas de la tarde.",
+  "Los accesos estarán disponibles mediante los canales oficiales anunciados por el recinto y la promotora responsable.",
+  "El calendario contempla una apertura escalonada para facilitar el ingreso de los asistentes y evitar concentraciones.",
+  "La producción recomendó revisar los horarios publicados antes de trasladarse y conservar el comprobante de compra.",
+  "También se informó que cualquier cambio será comunicado exclusivamente mediante las cuentas oficiales del evento.",
+];
+const recognized = buildByMode(
+  { name: "Medio Reconocido", type: "recognized" },
+  "Presentación confirmada para el público mexicano",
+  "https://example.com/cobertura",
+  recognizedParagraphs,
+  recognizedParagraphs.join(" "),
+);
+assert.equal(recognized.mode, "official_brief");
+assert.ok(recognized.html.length > 400);
+assert.ok(recognized.html.includes("Fuente: Medio Reconocido"));
+
+const insufficient = buildByMode(
+  { name: "Medio Reconocido", type: "recognized" },
+  "Información breve",
+  "https://example.com/breve",
+  ["Solo existe una descripción breve que no permite construir una cobertura útil y completa."],
+  "Solo existe una descripción breve que no permite construir una cobertura útil y completa.",
+);
+assert.equal(insufficient.mode, "review");
+assert.equal(insufficient.reviewReason, "información-insuficiente");
