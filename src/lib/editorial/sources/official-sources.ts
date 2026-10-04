@@ -21,4 +21,11 @@ export interface RegisteredSource {
   agreement?: string;
 }
 
-export const REGISTERED_SOURCES: RegisteredSource[] = [];
+export const REGISTERED_SOURCES: RegisteredSource[] = [
+  {
+    name: "Miss Universe",
+    rss: "https://www.missuniverse.com/feed/",
+    category: "certamenes",
+    type: "official",
+  },
+];
