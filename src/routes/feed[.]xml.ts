@@ -41,6 +41,9 @@ export const Route = createFileRoute("/feed.xml")({
               const imageUrl = `${SITE}/api/public/og/${encodeURIComponent(a.slug)}.jpg`;
               const category = capitalize(a.category_slug ?? "");
               const description = (a.excerpt ?? "").substring(0, 500);
+              const visibleAuthor = String(a.author ?? "")
+                .replace(/Redacción Glamour\s*(?:&|y)\s*Estilo/gi, "")
+                .trim();
               return `
     <item>
       <title>${escapeXml(a.title)}</title>
@@ -48,7 +51,7 @@ export const Route = createFileRoute("/feed.xml")({
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${pubDate}</pubDate>
       <description>${escapeXml(description)}</description>
-      <author>noreply@glamouryestilo.com (${escapeXml(a.author || "Redacción Glamour & Estilo")})</author>
+      ${visibleAuthor ? `<author>noreply@glamouryestilo.com (${escapeXml(visibleAuthor)})</author>` : ""}
       <category>${escapeXml(category)}</category>
       <enclosure url="${escapeXml(imageUrl)}" type="image/jpeg" length="0" />
       <media:content url="${escapeXml(imageUrl)}" medium="image" />
