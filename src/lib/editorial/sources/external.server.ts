@@ -29,8 +29,13 @@ const SOURCES: SourceDef[] = [
   // Belleza
   { name: "Vanidades",        rss: "https://www.vanidades.com/feed/", category: "belleza", type: "recognized" },
   // Celebridades
-  { name: "Quién",            rss: "https://www.quien.com/rss",       category: "celebridades", type: "recognized" },
+  // Quién solo detecta temas: su texto nunca se convierte en contenido público.
+  { name: "Quién",            rss: "https://www.quien.com/rss",       category: "celebridades", type: "external" },
 ];
+
+export function configuredSourceType(name: string): SourceType | undefined {
+  return SOURCES.find((source) => source.name.toLocaleLowerCase("es-MX") === name.toLocaleLowerCase("es-MX"))?.type;
+}
 
 const STOCK_RE = /(unsplash|pexels|pixabay|istockphoto|gettyimages|shutterstock|stock\.adobe|placehold)/i;
 const LOGO_RE  = /(logo|sprite|icon|avatar|placeholder|default[-_]?(image|cover|thumb))/i;
@@ -61,6 +66,10 @@ export function resolveOfficialTitle(feedTitle: string, paragraphs: string[]): s
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120)).trim()}…`;
 }
 
+function isGenericPressTitle(title: string): boolean {
+  return GENERIC_PRESS_TITLE_RE.test(title.trim()) || /^comunicado oficial$/i.test(title.trim());
+}
+
 function decodePageText(value: string): string {
   return value
     .replace(/<[^>]+>/g, " ")
@@ -75,24 +84,34 @@ function decodePageText(value: string): string {
     .trim();
 }
 
-async function fetchOfficialParagraphs(url: string): Promise<string[]> {
+interface OfficialPost {
+  title?: string;
+  paragraphs: string[];
+}
+
+async function fetchOfficialPost(url: string): Promise<OfficialPost> {
   try {
     const parsed = new URL(url);
     const slug = parsed.pathname.split("/").filter(Boolean).at(-1);
-    if (!slug) return [];
+    if (!slug) return { paragraphs: [] };
     const endpoint = `${parsed.origin}/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}`;
     const response = await fetch(endpoint, {
       headers: { "User-Agent": "GlamourEstiloBot/2.0 (+https://glamouryestilo.com)" },
       signal: AbortSignal.timeout(15000),
     });
-    if (!response.ok) return [];
-    const posts = await response.json() as Array<{ content?: { rendered?: string } }>;
+    if (!response.ok) return { paragraphs: [] };
+    const posts = await response.json() as Array<{
+      title?: { rendered?: string };
+      content?: { rendered?: string };
+    }>;
     const rendered = posts[0]?.content?.rendered ?? "";
-    return [...rendered.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+    const paragraphs = [...rendered.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
       .map((match) => decodePageText(match[1]))
       .filter((paragraph) => paragraph.length >= 20);
+    const postTitle = decodePageText(posts[0]?.title?.rendered ?? "");
+    return { title: postTitle || undefined, paragraphs };
   } catch {
-    return [];
+    return { paragraphs: [] };
   }
 }
 
@@ -126,13 +145,18 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
       // imagen: solo la que venga del RSS, sin scraping adicional
       const img = item.image ?? "";
       let paragraphs = descriptionToParagraphs(item.description);
+      let officialPostTitle: string | undefined;
       if (source.type === "official") {
-        const officialParagraphs = await fetchOfficialParagraphs(item.link);
-        if (officialParagraphs.length > paragraphs.length) paragraphs = officialParagraphs;
+        const officialPost = await fetchOfficialPost(item.link);
+        officialPostTitle = officialPost.title;
+        if (officialPost.paragraphs.length > paragraphs.length) paragraphs = officialPost.paragraphs;
       }
       const text = paragraphs.join(" ");
       const resolvedTitle = source.type === "official"
-        ? resolveOfficialTitle(item.title, paragraphs)
+        ? resolveOfficialTitle(
+            officialPostTitle && !isGenericPressTitle(officialPostTitle) ? officialPostTitle : item.title,
+            paragraphs,
+          )
         : item.title;
       const built = buildByMode(source, resolvedTitle, item.link, paragraphs, text);
       drafts.push({
