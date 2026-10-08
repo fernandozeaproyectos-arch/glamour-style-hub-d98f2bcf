@@ -112,7 +112,6 @@ export function SiteFooter() {
 
         <div className="mt-12 pt-6 border-t border-white/10 text-center text-[11px] text-white/50">
           © {new Date().getFullYear()} Glamour & Estilo. Todos los derechos reservados.
-          <p className="mt-2">Prueba de sincronización</p>
         </div>
       </div>
     </footer>
