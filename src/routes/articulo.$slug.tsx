@@ -7,6 +7,7 @@ import { ArticleCard, type ArticleCardData } from "@/components/ArticleCard";
 import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 import { absoluteRouteUrl, articleShareImageUrl } from "@/lib/seo";
 import { NewsletterPremium } from "@/components/NewsletterPremium";
+import { serializeStructuredData } from "@/lib/structured-data";
 
 
 const articleQuery = (slug: string) => queryOptions({
@@ -14,17 +15,12 @@ const articleQuery = (slug: string) => queryOptions({
   queryFn: () => getArticleBySlug({ data: { slug } }),
 });
 
-const EDITORIAL_SIGNATURE = /Redacción Glamour\s*(?:&|y)\s*Estilo/gi;
-
 function visibleAuthor(author: string | null | undefined): string {
-  return String(author ?? "").replace(EDITORIAL_SIGNATURE, "").replace(/^[\s,·—-]+|[\s,·—-]+$/g, "").trim();
+  return String(author ?? "").trim();
 }
 
 function visibleContent(content: string | null | undefined): string {
-  return String(content ?? "")
-    .replace(EDITORIAL_SIGNATURE, "")
-    .replace(/<strong>\s*,?\s*con información de/gi, "<strong>Fuente:")
-    .replace(/<p>\s*<\/p>/gi, "");
+  return String(content ?? "");
 }
 
 export const Route = createFileRoute("/articulo/$slug")({
@@ -35,7 +31,7 @@ export const Route = createFileRoute("/articulo/$slug")({
     const canonicalUrl = absoluteRouteUrl(`/articulo/${a.slug}`);
     const imageAlt = a.cover_image_alt ?? a.title;
     const publishedAt = a.published_at;
-    const isExcerpt = a.publication_mode === "excerpt";
+    const isExcerpt = a.publication_mode === "excerpt" || a.publication_mode === "review";
     const author = visibleAuthor(a.author);
     const plainBody = visibleContent(a.content).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     return {
@@ -55,7 +51,6 @@ export const Route = createFileRoute("/articulo/$slug")({
         { property: "og:image:height", content: "630" },
         { property: "og:image:alt", content: imageAlt },
         { property: "article:published_time", content: publishedAt },
-        { property: "article:modified_time", content: publishedAt },
         { property: "article:section", content: a.category_slug },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: a.title },
@@ -68,9 +63,9 @@ export const Route = createFileRoute("/articulo/$slug")({
       scripts: isExcerpt ? [] : [
         {
           type: "application/ld+json",
-          children: JSON.stringify({
+          children: serializeStructuredData({
             "@context": "https://schema.org",
-            "@type": "NewsArticle",
+            "@type": ["guide", "profile", "ranking"].includes(a.article_type) ? "Article" : "NewsArticle",
             headline: a.title,
             description: a.excerpt,
             image: [absoluteImage],
@@ -79,9 +74,8 @@ export const Route = createFileRoute("/articulo/$slug")({
               "@id": canonicalUrl,
             },
             datePublished: publishedAt,
-            dateModified: publishedAt,
             inLanguage: "es",
-            ...(author ? { author: { "@type": "Person", name: author } } : {}),
+            ...(author ? { author: { "@type": /glamour/i.test(author) || author === a.source_name ? "Organization" : "Person", name: author } } : {}),
             publisher: {
               "@type": "Organization",
               name: "Glamour & Estilo",
@@ -93,7 +87,8 @@ export const Route = createFileRoute("/articulo/$slug")({
               },
             },
             articleSection: a.category_slug,
-            articleBody: plainBody.slice(0, 5000),
+            articleBody: plainBody,
+            ...(a.source_url && /^https:\/\//.test(a.source_url) ? { citation: a.source_url } : {}),
           }),
         },
       ],
@@ -172,7 +167,7 @@ function ArticlePage() {
           />
 
           <aside className="mx-auto mb-12 max-w-2xl border border-border bg-secondary px-5 py-4 text-sm leading-relaxed text-muted-foreground">
-            Glamour &amp; Estilo publica contenidos propios y cobertura elaborada a partir de fuentes oficiales, información verificable y medios reconocidos. Cuando utilizamos información de terceros, identificamos y enlazamos la fuente original. Los derechos de los materiales externos pertenecen a sus respectivos titulares.
+            Glamour &amp; Estilo publica contenidos propios y cobertura elaborada a partir de fuentes oficiales, información verificable y medios reconocidos. Las notas automáticas identifican su procedencia; no representan cobertura presencial. El contenido de terceros conserva su atribución. Puedes consultar nuestros estándares editoriales o solicitar una corrección.
           </aside>
 
 

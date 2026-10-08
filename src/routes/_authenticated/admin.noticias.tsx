@@ -78,6 +78,8 @@ function AdminNoticias() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loadingEdit, setLoadingEdit] = useState(false);
   const [formError, setFormError] = useState("");
+  const [reviewReason, setReviewReason] = useState<string | null>(null);
+  const [editorialVerified, setEditorialVerified] = useState(false);
 
   function resetForm() {
     setTitle(""); setExcerpt(""); setContent("");
@@ -86,6 +88,7 @@ function AdminNoticias() {
     setAuthor("Redacción Glamour & Estilo");
     setIsPublished(true);
     setEditingId(null);
+    setReviewReason(null); setEditorialVerified(false);
   }
 
   async function onEdit(id: string) {
@@ -102,6 +105,8 @@ function AdminNoticias() {
       setTagsStr((a.tags ?? []).join(", "));
       setAuthor(a.author ?? "Redacción Glamour & Estilo");
       setIsPublished(!!a.is_published);
+      setReviewReason(a.review_status === "pending" ? a.review_reason ?? "Revisión editorial pendiente" : null);
+      setEditorialVerified(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al cargar la noticia");
@@ -163,6 +168,7 @@ function AdminNoticias() {
     if (!coverUrl) return fail("Debes cargar una imagen de portada.");
     if (alt.length < 4) return fail("El texto alternativo debe tener al menos 4 caracteres.");
     if (plainLen < 80) return fail(`El contenido es muy corto (${plainLen}/80 caracteres).`);
+    if (reviewReason && isPublished && !editorialVerified) return fail("Confirma la verificación editorial antes de publicar.");
 
     setSaving(true);
     try {
@@ -176,7 +182,7 @@ function AdminNoticias() {
         is_published: isPublished,
       };
       if (editingId) {
-        await update({ data: { id: editingId, ...payload } });
+        await update({ data: { id: editingId, ...payload, editorial_verified: editorialVerified } });
         toast.success("Noticia actualizada");
         resetForm();
         listQ.refetch();
@@ -252,6 +258,16 @@ function AdminNoticias() {
 
       <main className="max-w-6xl mx-auto px-4 py-10 grid lg:grid-cols-[1fr_400px] gap-10">
         <form onSubmit={onSubmit} noValidate className="space-y-5 bg-card border border-border p-6">
+          {reviewReason && (
+            <div className="border border-border bg-secondary p-4 text-sm space-y-3">
+              <p><strong>Revisión pendiente:</strong> {reviewReason}</p>
+              <p>Completa la información y comprueba sus fuentes y los derechos de la imagen antes de publicar.</p>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" checked={editorialVerified} onChange={(e) => setEditorialVerified(e.target.checked)} />
+                He verificado los hechos, la atribución, el contenido completo y los permisos de texto e imagen.
+              </label>
+            </div>
+          )}
           <div>
             <Label htmlFor="title">Título *</Label>
             <Input id="title" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -365,7 +381,7 @@ function AdminNoticias() {
 
 
         <aside className="space-y-4">
-          <h2 className="font-display text-xl text-gold">Últimas publicadas</h2>
+          <h2 className="font-display text-xl text-gold">Mesa editorial</h2>
           {listQ.isLoading && <p className="text-sm text-muted-foreground">Cargando…</p>}
           <ul className="space-y-3">
             {(listQ.data?.items ?? []).map((it) => (
@@ -381,15 +397,19 @@ function AdminNoticias() {
                       {it.is_published ? (
                         <Badge className="text-[10px] bg-green-700">Publicada</Badge>
                       ) : (
-                        <Badge variant="secondary" className="text-[10px]">Borrador</Badge>
+                        <Badge variant="secondary" className="text-[10px]">{it.review_status === "pending" ? "En revisión" : "Borrador"}</Badge>
                       )}
                     </div>
+                    {!it.is_published && it.review_reason && <p className="mt-2 text-xs text-muted-foreground">{it.review_reason}</p>}
+                    {it.source_url && /^https:\/\//.test(it.source_url) && (
+                      <a href={it.source_url} target="_blank" rel="noopener noreferrer" className="text-xs underline">Fuente: {it.source_name}</a>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 mt-2">
-                  <a href={`/articulo/${it.slug}`} target="_blank" rel="noopener" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+                  {it.is_published && <a href={`/articulo/${it.slug}`} target="_blank" rel="noopener" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
                     <ExternalLink className="w-3 h-3" /> Ver
-                  </a>
+                  </a>}
                   <button
                     type="button"
                     className="text-xs text-gold hover:text-foreground inline-flex items-center gap-1 disabled:opacity-50"
@@ -401,9 +421,12 @@ function AdminNoticias() {
                   <button
                     type="button"
                     className="text-xs text-muted-foreground hover:text-foreground"
+                    disabled={!it.is_published && it.review_status === "pending"}
                     onClick={async () => {
-                      await toggle({ data: { id: it.id, is_published: !it.is_published } });
-                      listQ.refetch();
+                      try {
+                        await toggle({ data: { id: it.id, is_published: !it.is_published } });
+                        listQ.refetch();
+                      } catch (error) { toast.error(error instanceof Error ? error.message : "No se pudo cambiar la publicación"); }
                     }}
                   >
                     {it.is_published ? "Despublicar" : "Publicar"}

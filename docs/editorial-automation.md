@@ -1,0 +1,165 @@
+# Automatización editorial verificada
+
+## Estado y límites
+
+Este cambio prepara el motor y su mesa de revisión. No repara ni borra artículos
+históricos, no ejecuta migraciones y no cambia el cron real. No se ha validado
+contra Supabase de producción: falta su service-role en la máquina de Codex.
+La incorporación a Google News y el posicionamiento no están garantizados.
+
+El punto de restauración anterior al cambio es
+`79f5d8a3a9b1a3d29ea0ba54d31804c8cea323f3`.
+La publicación del código en GitHub no publica la web: Lovable sincroniza y el
+operador debe pulsar **Publicar**. Mantener esta propuesta fuera de `main` hasta
+que se completen los requisitos de activación evita alterar la operación actual.
+
+## Qué publica el motor
+
+- Otros medios, incluido Quién, solo producen un tema privado con fuente y URL.
+  No se almacena su cuerpo ni se reorganizan frases como si fueran autoría propia.
+- Un `MusicEvent`/`Event` JSON-LD de un dominio oficial aprobado permite una nota
+  automática desde nombre, fecha con zona horaria, recinto, ciudad y país.
+  No se copia `description`, no se inventan precios, declaraciones o asistencia,
+  y se mantiene la atribución. Cancelaciones, fechas inválidas y campos faltantes
+  no se convierten en anuncios nuevos. Cancelaciones y aplazamientos producen
+  alertas privadas para corregir las notas previas. No produce reseñas posteriores
+  al concierto.
+- Un cuerpo completo solo se distribuye con permiso documentado. La fuente debe
+  declarar `fullContent: true`, aportar contenido completo en RSS/Atom y tener
+  `fullTextPermission` (o `agreement` si es un distribuidor autorizado).
+  Ser una fuente oficial no implica permiso de reproducción.
+- Publicar automáticamente requiere `imagePermission`, una imagen utilizable y
+  los controles técnicos de portada. No se buscan otras imágenes para suplir una
+  portada que falla. Una URL visible no demuestra permiso de uso.
+- Perfiles, listados y evergreen generados quedan en revisión; no se publican
+  afirmaciones sobre popularidad o reportería inexistente. Los perfiles solo
+  utilizan los campos existentes. Guías y especiales tienen identidad estable,
+  sin republicación semanal artificial.
+- Los temas sensibles, resúmenes e información sin evidencia se retienen.
+  La mesa de noticias muestra pendientes antes de las publicaciones recientes.
+  Un pendiente requiere edición, contenido completo, imagen y confirmación
+  explícita de hechos, atribución y permisos; el botón rápido no lo publica.
+
+La redacción factual usa reglas y plantillas, sin llamadas de IA. No elimina la
+necesidad de material original para entrevistas, exclusivas o coberturas propias.
+La automatización se declara en la política editorial y en las notas de eventos.
+
+## Fuentes y configuración en Lovable
+
+El registro estático está en `src/lib/editorial/sources/official-sources.ts`.
+Actualmente solo contiene Miss Universe, sin permisos inventados. Su feed y su
+contenido deben verificarse antes de asumir que produce noticias publicables.
+
+Se pueden agregar fuentes sin editar código mediante la variable de servidor
+`EDITORIAL_OFFICIAL_SOURCES`, un JSON con hasta 20 objetos. Cada objeto admite:
+
+| Campo | Uso |
+| --- | --- |
+| `name` | Nombre verdadero de la fuente |
+| `rss` | URL HTTPS del feed; define el origen oficial aprobado |
+| `category` | Categoría existente; conciertos pueden usar `celebridades` |
+| `type` | `official`, `authorized` o `recognized` |
+| `eventPages` | Hasta 12 URLs con JSON-LD, del mismo origen que el feed |
+| `fullContent` | Solo `true` si se verificó que el feed entrega cuerpos completos |
+| `fullTextPermission` | Referencia comprobable de permiso para reproducir el texto |
+| `agreement` | Convenio obligatorio para `authorized` |
+| `imagePermission` | Referencia comprobable de permiso que cubra esas fotografías |
+
+No introducir valores ficticios de permiso. Esta variable no lleva credenciales.
+No se aceptan HTTP, IPs, usuarios en URLs, dominios locales ni redirecciones.
+Si un proveedor usa otro dominio o CDN, revisar su configuración y permisos antes
+de ampliar las reglas. Enlaces de entradas de otros orígenes no se publican
+ automáticamente; se conserva el enlace al anuncio oficial.
+
+Las variables de Supabase existentes permanecen necesarias. Configurar
+`SUPABASE_SERVICE_ROLE_KEY` como secreto solo de servidor, nunca `VITE_*`.
+`EDITORIAL_CRON_SECRET` es un secreto nuevo de servidor: almacenar también el
+mismo valor en Supabase Vault con nombre `editorial_cron_secret`.
+Nunca copiar secretos al repositorio, al chat, a URLs o a logs.
+
+## Activación gradual
+
+1. Revisar fuentes oficiales, su formato real y permisos. No hay nuevas fuentes
+   de conciertos activas por defecto. La ausencia de fuentes puede reducir las
+   publicaciones; es preferible retener un tema que publicar texto ajeno o incompleto.
+2. Configurar fuentes y secretos en Lovable. Establecer
+   `EDITORIAL_AUTOMATION_PAUSED=true` para la primera publicación.
+3. Integrar el cambio en `main`, revisar la vista previa y pulsar **Publicar**.
+   Comprobar portada, noticias históricas, estándares, autenticación y edición.
+   La pausa detiene únicamente el motor nuevo; comprobar que ningún cron siga
+   apuntando a una versión antigua de Lovable.
+4. Verificar desde el servidor la conectividad con cada feed, página oficial,
+   imagen y Supabase. No llamar a endpoints públicos para probar escritura.
+5. Inspeccionar `cron.job` de Supabase: nombres, frecuencias y destinos. Los
+   archivos históricos muestran intervalos de 1/3 horas y un cambio por ID a
+   12 minutos; no prueban la frecuencia o el destino actual. Registrar en un
+   lugar seguro la configuración previa antes de modificarla.
+6. Con la programación detenida, quitar la pausa y hacer un **GET autenticado**
+   a `/api/public/hooks/editorial-cycle` con header `x-editorial-key`. Es un
+   dry run: lee fuentes y candidatos, pero no inserta artículos ni logs.
+   Revisar `warnings` y cada disposición `publish`/`review`.
+7. Autorizar un piloto controlado con **POST autenticado** al mismo endpoint.
+   Revisa los artículos resultantes y la mesa de pendientes antes de habilitar
+   cron. `inserted` incluye borradores; `published` y `queued` son distintos.
+8. Solo después del piloto, desactivar los jobs antiguos confirmados y crear
+   un job único para este dominio cada 12 minutos. La plantilla SQL adjunta
+   no se ejecuta por Codex y no desactiva jobs a ciegas. Mantener límites de
+   10 publicaciones y 10 temas pendientes por ciclo, con deduplicación. La
+   captación tiene cuatro workers y un presupuesto de 60 segundos, y la
+   publicación otro de 60 segundos; los límites alcanzados se informan.
+9. Verificar durante el primer día notas completas, licencias, imágenes,
+   duplicados, errores de fuentes y volumen. En Search Console comprobar
+   canónicas, indexación, datos estructurados y `sitemap-news.xml`.
+
+El endpoint antiguo `/api/public/hooks/ingest-news` es un alias con las mismas
+reglas y autenticación. GET ya no publica. POST sin secreto devuelve 401 y un
+secreto sin configurar devuelve 503. Actualizar los headers del cron es un
+prerrequisito: publicar código solo no completa la activación.
+
+## SEO y contenido histórico
+
+Se mantienen atribuciones y firmas; un medio se declara como `Organization`,
+no como una persona inventada. Las guías/perfiles/listados usan `Article`.
+Los pendientes y extractos no se incluyen en sitemaps; el de noticias considera
+la ventana de 48 horas, sin fechas futuras. Un fallo de base devuelve 503 en
+vez de fingir un sitemap vacío correcto. No se inventa una fecha de modificación.
+
+Los artículos recortados existentes no se rellenan copiando otra web. Revisar
+fuentes/permiso y reconstruirlos con material autorizado o trabajo editorial
+propio; conservar su URL y registrar correcciones. Se requiere respaldo de las
+filas antes de aplicar cambios históricos. Ese paso está pendiente de acceso y
+material verificable, y no forma parte de las escrituras de esta propuesta.
+
+## Pruebas locales
+
+Desde el checkout existente (no crear worktrees):
+
+```sh
+bun test scripts/editorial-source-rules.test.ts scripts/editorial-pipeline.test.ts
+npx tsc --noEmit
+npm run build
+npm run dev -- --host 0.0.0.0 --port 3000 --strictPort
+```
+
+En el entorno preparado, Bun está en
+`/workspace/.cloud-tools/node_modules/.bin/bun`.
+Las pruebas de integración sustituyen la base y **todas** las peticiones de red.
+No tocan producción. Para una comprobación local sin secretos: GET a
+`/estandares-editoriales` debe renderizar la política; GET/POST al hook sin
+configurar debe devolver 503 y no escribir datos.
+
+## Pausa y reversión
+
+Antes de activar, conservar una exportación segura de artículos e ingestion logs
+y la configuración del cron. Los cambios no requieren migraciones de esquema.
+
+- Si el piloto falla, activar `EDITORIAL_AUTOMATION_PAUSED=true` y detener su
+  job. No ampliar el piloto ni eliminar contenido sin respaldo.
+- Antes de integrar, basta con conservar `main`: la rama de propuesta no cambia
+  la web pública ni sus datos.
+- Después de integrar, revertir el commit de esta propuesta con `git revert`,
+  enviar el commit de reversión a `main` y volver a pulsar **Publicar** en
+  Lovable. No usar `reset --hard` ni force-push; preservar cambios posteriores.
+- Restaurar el cron previo solo después de revisar su destino y seguridad.
+  Restaurar datos históricos requiere el respaldo; revertir Git no deshace
+  artículos insertados, correos enviados ni operaciones de base.

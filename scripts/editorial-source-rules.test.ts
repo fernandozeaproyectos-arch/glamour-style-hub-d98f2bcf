@@ -1,72 +1,366 @@
-import assert from "node:assert/strict";
-import { buildByMode, configuredSourceType, resolveOfficialTitle } from "../src/lib/editorial/sources/external.server";
+import { describe, expect, test } from "bun:test";
+import {
+  buildByMode,
+  configuredSourceType,
+  resolveOfficialTitle,
+} from "../src/lib/editorial/sources/external.server";
+import { parseRss, descriptionToParagraphs } from "../src/lib/editorial/sources/rss.server";
+import { eventDraftsFromHtml } from "../src/lib/editorial/sources/events";
+import { registeredSources } from "../src/lib/editorial/sources/registry.server";
+import { publicationReviewReason, publicHttpsUrl } from "../src/lib/editorial/policy";
+import { editorialPriority, enforceFocusQuota } from "../src/lib/editorial/focus";
+import { selectCycleDrafts } from "../src/lib/editorial/selection";
+import { validateEditorialApproval } from "../src/lib/news-utils";
+import { serializeStructuredData } from "../src/lib/structured-data";
+import type { RegisteredSource } from "../src/lib/editorial/sources/official-sources";
 
-const paragraphs = [
-  "Primer párrafo completo del comunicado oficial con información verificable para el público.",
-  "Segundo párrafo completo con la fecha, el recinto y otros detalles confirmados por la organización.",
-  "Tercer párrafo completo que no debe desaparecer al publicar el comunicado en el sitio.",
-  "Cuarto párrafo completo que comprueba que la salida no se limita a tres frases ni 250 caracteres.",
-];
+const paragraphs = Array.from(
+  { length: 12 },
+  (_, i) =>
+    `Párrafo ${i + 1}: la organización confirmó detalles verificables del encuentro y publicó la información necesaria para el público mexicano en sus canales oficiales, sin indicar disponibilidad de entradas.`,
+);
+const source: RegisteredSource = {
+  name: "Organizador de prueba",
+  rss: "https://events.example.com/feed/",
+  category: "celebridades",
+  type: "official",
+  imagePermission: "Permiso de prensa de prueba",
+};
+const now = new Date("2026-10-08T12:00:00Z");
+const event = {
+  "@type": "MusicEvent",
+  name: "Concierto de prueba",
+  startDate: "2026-11-20T20:00:00-06:00",
+  eventStatus: "https://schema.org/EventScheduled",
+  location: {
+    name: "Recinto de prueba",
+    address: { addressLocality: "Monterrey", addressCountry: "México" },
+  },
+  image: "https://events.example.com/artist.jpg",
+  description: "Texto de un tercero que no debe copiarse",
+};
+const page = (value: unknown) =>
+  `<script type="application/ld+json">${JSON.stringify(value)}</script>`;
+const draft = () =>
+  eventDraftsFromHtml(page(event), "https://events.example.com/event", source, now)[0];
 
-const result = buildByMode(
-  { name: "Organización Oficial", type: "official" },
-  "Comunicado oficial",
-  "https://example.com/comunicado",
-  paragraphs,
-  paragraphs.join(" "),
-);
+describe("Contenido y atribución", () => {
+  test("Quién y otros medios solo detectan temas, sin copiar su cuerpo", () => {
+    expect(configuredSourceType("Quién")).toBe("external");
+    for (const type of ["external", "recognized", "doubtful"] as const) {
+      const result = buildByMode(
+        { name: "Medio", type },
+        "Tema",
+        "https://media.example.com/news",
+        paragraphs,
+        paragraphs.join(" "),
+      );
+      expect(result.mode).toBe("review");
+      expect(result.html).not.toContain(paragraphs[0]);
+    }
+  });
+  test("Una fuente oficial no implica permiso de reproducción", () => {
+    expect(
+      buildByMode(
+        source,
+        "Anuncio",
+        "https://events.example.com/news",
+        paragraphs,
+        paragraphs.join(" "),
+        { complete: true },
+      ).reviewReason,
+    ).toBe("permiso-de-texto-ausente");
+  });
+  test("Un RSS resumido no se publica aunque haya permiso", () => {
+    expect(
+      buildByMode(
+        { ...source, fullTextPermission: "Permiso de prueba" },
+        "Anuncio",
+        "https://events.example.com/news",
+        paragraphs,
+        paragraphs.join(" "),
+      ).reviewReason,
+    ).toBe("rss-resumen-no-es-artículo-completo");
+  });
+  test("Un comunicado completo autorizado conserva todos sus párrafos y atribución", () => {
+    const result = buildByMode(
+      { ...source, fullTextPermission: "Permiso de prueba" },
+      "Anuncio",
+      "https://events.example.com/news",
+      paragraphs,
+      paragraphs.join(" "),
+      { complete: true },
+    );
+    expect(result.mode).toBe("distributed");
+    for (const paragraph of paragraphs) expect(result.html).toContain(paragraph);
+    expect(result.html).toContain("no reclama la autoría");
+    expect(result.excerpt.length).toBeLessThan(300);
+  });
+  test("El material incompleto y las acusaciones permanecen en revisión", () => {
+    const licensed = { ...source, fullTextPermission: "Permiso de prueba" };
+    expect(
+      buildByMode(
+        licensed,
+        "Acusación de abuso",
+        "https://events.example.com/news",
+        paragraphs,
+        paragraphs.join(" "),
+        { complete: true },
+      ).mode,
+    ).toBe("review");
+    expect(
+      buildByMode(
+        licensed,
+        "Anuncio",
+        "https://events.example.com/news",
+        paragraphs,
+        `${paragraphs.join(" ")}…`,
+        { complete: true },
+      ).mode,
+    ).toBe("review");
+  });
+  test("Escapa HTML de comunicados y nunca conserva scripts", () => {
+    const result = buildByMode(
+      { ...source, fullTextPermission: "Permiso de prueba" },
+      "Anuncio",
+      "https://events.example.com/news",
+      ["<script>alert(1)</script>", ...paragraphs],
+      paragraphs.join(" "),
+      { complete: true },
+    );
+    expect(result.html).not.toContain("<script>");
+  });
+  test("El titular genérico usa datos del comunicado", () => {
+    expect(
+      resolveOfficialTitle("Public Statement", [
+        "La organización confirmó la fecha. Más detalles.",
+      ]),
+    ).toBe("La organización confirmó la fecha");
+  });
+  test("RSS completo conserva más de 8000 caracteres y el último párrafo", () => {
+    const full = [
+      ...paragraphs,
+      ...paragraphs,
+      ...paragraphs,
+      ...paragraphs,
+      "Último párrafo íntegro que debe conservarse en el cuerpo del comunicado.",
+    ]
+      .map((p) => `<p>${p}</p>`)
+      .join("");
+    const [item] = parseRss(
+      `<rss><channel><item><title>Anuncio</title><link>https://events.example.com/news</link><description>Resumen corto</description><content:encoded><![CDATA[${full}]]></content:encoded></item></channel></rss>`,
+    );
+    expect(item.hasFullContent).toBe(true);
+    expect(item.description.length).toBeGreaterThan(8000);
+    expect(descriptionToParagraphs(item.description).at(-1)).toContain("Último párrafo íntegro");
+  });
+  test("Un feed con description únicamente se identifica como resumen", () => {
+    const [item] = parseRss(
+      "<rss><channel><item><title>Anuncio</title><link>https://events.example.com/news</link><description>Solo resumen</description></item></channel></rss>",
+    );
+    expect(item.hasFullContent).toBe(false);
+  });
+  test("Atom conserva su contenido y el enlace alternativo", () => {
+    const [item] = parseRss(
+      '<feed><entry><title>Anuncio</title><link href="https://events.example.com/news"/><content type="html">&lt;p&gt;Primer párrafo completo del evento confirmado.&lt;/p&gt;</content></entry></feed>',
+    );
+    expect(item.hasFullContent).toBe(true);
+    expect(item.link).toBe("https://events.example.com/news");
+  });
+  test("No pierde el último bloque aunque sea corto", () => {
+    const text = `${paragraphs.join(" ")} Fin.`;
+    expect(descriptionToParagraphs(text).join(" ")).toBe(text);
+  });
+  test("Atom con atributos conserva el título y no usa el enlace self", () => {
+    const [item] = parseRss(
+      '<feed><entry><title type="text">Concierto anunciado</title><link rel="self" href="https://events.example.com/api"/><link rel="alternate" href="https://events.example.com/news"/><summary type="html">Resumen verificable</summary></entry></feed>',
+    );
+    expect(item.title).toBe("Concierto anunciado");
+    expect(item.link).toBe("https://events.example.com/news");
+    expect(item.description).toBe("Resumen verificable");
+  });
+  test("JSON-LD conserva el texto sin permitir cerrar el script", () => {
+    const metadata = {
+      headline: "</script><script>alert(1)</script> & anuncio",
+      articleBody: paragraphs.join(" "),
+    };
+    const json = serializeStructuredData(metadata);
+    expect(json).not.toContain("</script>");
+    expect(JSON.parse(json)).toEqual(metadata);
+  });
+});
 
-for (const paragraph of paragraphs) assert.ok(result.html.includes(paragraph));
-assert.ok(result.html.includes("Fuente oficial: Organización Oficial"));
-assert.ok(result.html.includes("https://example.com/comunicado"));
-assert.ok(!result.html.includes("Redacción Glamour & Estilo"));
-assert.ok(result.html.length > 250);
-assert.equal(
-  resolveOfficialTitle("Public Statement", paragraphs),
-  "Primer párrafo completo del comunicado oficial con información verificable para el público",
-);
-assert.equal(
-  resolveOfficialTitle("Título informativo del comunicado", paragraphs),
-  "Título informativo del comunicado",
-);
+describe("Notas automáticas basadas en hechos de eventos", () => {
+  test("Redacta desde datos y no copia description ni inventa precios o asistencia", () => {
+    const article = draft();
+    expect(article.contentHtml).not.toContain(event.description);
+    expect(article.contentHtml).toContain(event.startDate);
+    expect(article.contentHtml).toContain("Monterrey");
+    expect(article.contentHtml).toContain("No es una reseña");
+    expect(article.author).toBe("Glamour & Estilo");
+    expect(publicationReviewReason(article)).toBeUndefined();
+  });
+  test("Identidad estable evita duplicados dentro de JSON-LD", () => {
+    expect(
+      eventDraftsFromHtml(
+        page({ "@graph": [event, event] }),
+        "https://events.example.com/event",
+        source,
+        now,
+      ),
+    ).toHaveLength(1);
+    expect(draft().fingerprintInput).toBe(draft().fingerprintInput);
+  });
+  test("No acepta otra procedencia, fuente secundaria ni fecha sin huso horario", () => {
+    expect(
+      eventDraftsFromHtml(page(event), "https://untrusted.example.com/event", source, now),
+    ).toEqual([]);
+    expect(
+      eventDraftsFromHtml(
+        page(event),
+        "https://events.example.com/event",
+        { ...source, type: "recognized" },
+        now,
+      ),
+    ).toEqual([]);
+    expect(
+      eventDraftsFromHtml(
+        page({ ...event, startDate: "2026-11-20T20:00:00" }),
+        "https://events.example.com/event",
+        source,
+        now,
+      ),
+    ).toEqual([]);
+  });
+  test("No publica eventos pasados, cancelados ni fechas inválidas", () => {
+    for (const changes of [
+      { startDate: "2026-01-01T20:00:00Z" },
+      { startDate: "2027-02-30T20:00:00Z" },
+    ]) {
+      expect(
+        eventDraftsFromHtml(
+          page({ ...event, ...changes }),
+          "https://events.example.com/event",
+          source,
+          now,
+        ),
+      ).toEqual([]);
+    }
+  });
+  test("Cancelaciones y aplazamientos generan una alerta privada, sin republicar el anuncio", () => {
+    for (const status of ["EventCancelled", "EventPostponed", "EventRescheduled"]) {
+      const drafts = eventDraftsFromHtml(
+        page({ ...event, eventStatus: `https://schema.org/${status}` }),
+        "https://events.example.com/event",
+        source,
+        now,
+      );
+      expect(drafts).toHaveLength(1);
+      expect(drafts[0].publicationMode).toBe("review");
+      expect(publicationReviewReason(drafts[0])).toContain("Cambio de estado");
+    }
+  });
+  test("Sin permiso de imagen queda pendiente", () => {
+    const article = eventDraftsFromHtml(
+      page(event),
+      "https://events.example.com/event",
+      { ...source, imagePermission: undefined },
+      now,
+    )[0];
+    expect(publicationReviewReason(article)).toBe("imagen-autorizada-pendiente");
+  });
+  test("Sin ciudad o recinto no rellena datos", () => {
+    expect(
+      eventDraftsFromHtml(
+        page({ ...event, location: {} }),
+        "https://events.example.com/event",
+        source,
+        now,
+      ),
+    ).toEqual([]);
+  });
+  test("No inserta ofertas de dominios no revisados", () => {
+    const article = eventDraftsFromHtml(
+      page({ ...event, offers: { url: "https://tickets.example.com/buy" } }),
+      "https://events.example.com/event",
+      source,
+      now,
+    )[0];
+    expect(article.contentHtml).not.toContain("https://tickets.example.com");
+  });
+});
 
-assert.equal(configuredSourceType("Quién"), "external");
-const quienDetector = buildByMode(
-  { name: "Quién", type: configuredSourceType("Quién") },
-  "Tema de espectáculos detectado",
-  "https://example.com/tema",
-  recognizedParagraphs,
-  recognizedParagraphs.join(" "),
-);
-assert.equal(quienDetector.mode, "review");
-assert.equal(quienDetector.reviewReason, "Pendiente de fuente oficial o autorización");
-assert.ok(!quienDetector.html.includes(recognizedParagraphs[0]));
-
-const recognizedParagraphs = [
-  "La organización confirmó el programa completo y explicó los principales detalles del encuentro para el público mexicano.",
-  "La presentación contará con artistas invitados y actividades familiares desde las primeras horas de la tarde.",
-  "Los accesos estarán disponibles mediante los canales oficiales anunciados por el recinto y la promotora responsable.",
-  "El calendario contempla una apertura escalonada para facilitar el ingreso de los asistentes y evitar concentraciones.",
-  "La producción recomendó revisar los horarios publicados antes de trasladarse y conservar el comprobante de compra.",
-  "También se informó que cualquier cambio será comunicado exclusivamente mediante las cuentas oficiales del evento.",
-];
-const recognized = buildByMode(
-  { name: "Medio Reconocido", type: "recognized" },
-  "Presentación confirmada para el público mexicano",
-  "https://example.com/cobertura",
-  recognizedParagraphs,
-  recognizedParagraphs.join(" "),
-);
-assert.equal(recognized.mode, "official_brief");
-assert.ok(recognized.html.length > 400);
-assert.ok(recognized.html.includes("Fuente: Medio Reconocido"));
-
-const insufficient = buildByMode(
-  { name: "Medio Reconocido", type: "recognized" },
-  "Información breve",
-  "https://example.com/breve",
-  ["Solo existe una descripción breve que no permite construir una cobertura útil y completa."],
-  "Solo existe una descripción breve que no permite construir una cobertura útil y completa.",
-);
-assert.equal(insufficient.mode, "review");
-assert.ok(["texto-insuficiente", "información-insuficiente"].includes(insufficient.reviewReason ?? ""));
+describe("Política, selección y revisión", () => {
+  test("Bloquea contenido propio sin evidencia y permisos", () => {
+    expect(publicationReviewReason({ ...draft(), sourceType: "own" })).toBe(
+      "pendiente-verificación-editorial",
+    );
+    expect(publicationReviewReason({ ...draft(), evidence: undefined })).toBe("evidencia-ausente");
+    expect(publicationReviewReason({ ...draft(), imagePermission: undefined })).toBe(
+      "permiso-de-imagen-ausente",
+    );
+  });
+  test("No clasifica todo concierto como México", () => {
+    const mexico = draft();
+    const usa = {
+      ...mexico,
+      title: "Concierto en Miami",
+      excerpt: "Miami, Estados Unidos",
+      tags: ["Conciertos", "Estados Unidos"],
+    };
+    expect(editorialPriority(mexico)).toBeLessThan(editorialPriority(usa));
+  });
+  test("La cuota completa espacios disponibles en ambos grupos", () => {
+    const general = Array.from({ length: 5 }, (_, i) => ({
+      ...draft(),
+      title: `Belleza ${i}`,
+      excerpt: "Rutinas",
+      tags: ["Belleza"],
+      categorySlug: "belleza",
+    }));
+    expect(enforceFocusQuota(general, 5)).toHaveLength(5);
+  });
+  test("Pendientes y duplicados no desplazan a noticias verificadas", () => {
+    const ready = draft();
+    const pending = Array.from({ length: 20 }, (_, i) => ({
+      ...ready,
+      fingerprintInput: `pending:${i}`,
+      reviewReason: "pendiente",
+    }));
+    const selected = selectCycleDrafts([...pending, ready, ready]);
+    expect(selected.filter((d) => !publicationReviewReason(d))).toHaveLength(1);
+    expect(selected).toHaveLength(11);
+  });
+  test("No permite publicar un detector con un clic ni aprobarlo vacío", () => {
+    const article = {
+      title: "Tema",
+      content: "Tema detectado en medio",
+      author: "Glamour & Estilo",
+      cover_image_url: "https://events.example.com/image.jpg",
+    };
+    expect(() => validateEditorialApproval(article, false)).toThrow();
+    expect(() => validateEditorialApproval(article, true)).toThrow();
+    expect(() =>
+      validateEditorialApproval(
+        { ...article, content: paragraphs.map((p) => `<p>${p}</p>`).join("") },
+        true,
+      ),
+    ).not.toThrow();
+  });
+  test("Registro rechaza convenio ausente, páginas ajenas y hosts locales", () => {
+    expect(() => registeredSources(JSON.stringify([{ ...source, type: "authorized" }]))).toThrow();
+    expect(() =>
+      registeredSources(
+        JSON.stringify([{ ...source, eventPages: ["https://other.example.com/event"] }]),
+      ),
+    ).toThrow();
+    for (const url of [
+      "http://events.example.com",
+      "https://127.0.0.1",
+      "https://localhost",
+      "https://foo.internal",
+      "https://user:pass@events.example.com",
+    ])
+      expect(publicHttpsUrl(url)).toBe(false);
+  });
+});

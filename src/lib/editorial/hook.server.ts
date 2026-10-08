@@ -1,0 +1,33 @@
+/** Hooks are authenticated; neither a crawler nor a public GET can publish news. */
+export async function editorialHook(request: Request, dryRun: boolean): Promise<Response> {
+  const expected = process.env.EDITORIAL_CRON_SECRET;
+  if (!expected)
+    return Response.json({ error: "Automatización pendiente de configurar" }, { status: 503 });
+  const supplied = request.headers.get("x-editorial-key") ?? "";
+  if (supplied.length > 512 || !(await equalSecret(supplied, expected))) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  try {
+    const { runEditorialCycle } = await import("./orchestrator.server");
+    return Response.json(await runEditorialCycle({ dryRun }), {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (error) {
+    console.error("[editorial] cycle failed", error instanceof Error ? error.message : "unknown");
+    return Response.json(
+      { error: "No se completó el ciclo editorial; consultar registros" },
+      { status: 500 },
+    );
+  }
+}
+
+async function equalSecret(a: string, b: string): Promise<boolean> {
+  const digest = (value: string) =>
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  const [aHash, bHash] = await Promise.all([digest(a), digest(b)]);
+  const x = new Uint8Array(aHash),
+    y = new Uint8Array(bHash);
+  let difference = 0;
+  for (let i = 0; i < x.length; i++) difference |= x[i] ^ y[i];
+  return difference === 0;
+}

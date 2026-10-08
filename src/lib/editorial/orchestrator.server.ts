@@ -1,13 +1,3 @@
-/**
- * Orquestador del ciclo editorial.
- *
- * FOCO EDITORIAL (70/30): México primero, seguido por certámenes, modelos y
- * realities; se conserva espacio para celebridades, belleza y moda.
- *
- * 1. Recolecta TIPO A (externo verificado) + TIPO B (generadores propios).
- * 2. Clasifica cada draft con `isFocusDraft` y aplica la cuota 70/30.
- * 3. Publica el set ya balanceado por `publishDrafts`.
- */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { collectExternalDrafts } from "./sources/external.server";
 import { collectProfileDrafts } from "./generators/profiles.server";
@@ -15,73 +5,78 @@ import { collectGuideDrafts } from "./generators/guides.server";
 import { collectSpecialDrafts } from "./generators/specials.server";
 import { collectRankingDrafts } from "./generators/rankings.server";
 import { publishDrafts } from "./publish.server";
-import { editorialPriority, enforceFocusQuota, isFocusDraft } from "./focus";
-import type { DraftArticle } from "./types";
+import { selectCycleDrafts } from "./selection";
+import { publicationReviewReason } from "./policy";
 
-const MAX_PER_CYCLE = 10; // tope de publicaciones por ciclo
-
-export async function runEditorialCycle() {
+export async function runEditorialCycle(options: { dryRun?: boolean } = {}) {
   const startedAt = new Date().toISOString();
-  const { data: log } = await supabaseAdmin
+  if (process.env.EDITORIAL_AUTOMATION_PAUSED === "true") {
+    return {
+      startedAt,
+      paused: true,
+      dryRun: !!options.dryRun,
+      inserted: 0,
+      published: 0,
+      queued: 0,
+    };
+  }
+  // Validate source configuration before writing logs or collecting any candidates.
+  const { registeredSources } = await import("./sources/registry.server");
+  registeredSources();
+  const warnings: string[] = [];
+  const [external, profiles, rankings] = await Promise.all([
+    collectExternalDrafts((issue) => warnings.push(issue)),
+    collectProfileDrafts(3),
+    collectRankingDrafts(),
+  ]);
+  const balanced = selectCycleDrafts([
+    ...external,
+    ...profiles,
+    ...rankings,
+    ...collectGuideDrafts(1),
+    ...collectSpecialDrafts(1),
+  ]);
+  if (options.dryRun) {
+    return {
+      startedAt,
+      dryRun: true,
+      externalFetched: external.length,
+      inserted: 0,
+      warnings,
+      candidates: balanced.map((d) => ({
+        title: d.title,
+        source: d.sourceName,
+        url: d.sourceUrl,
+        disposition: publicationReviewReason(d) ? "review" : "publish",
+        reason: publicationReviewReason(d) ?? null,
+      })),
+    };
+  }
+  const { data: log, error: logError } = await supabaseAdmin
     .from("ingestion_logs")
     .insert({ status: "running" })
     .select("id")
     .single();
-  const logId = log?.id;
-
-  // Recolecta todo el universo de candidatos en paralelo.
-  const [external, profiles, rankings] = await Promise.all([
-    collectExternalDrafts(),
-    collectProfileDrafts(3),
-    collectRankingDrafts(),
-  ]);
-  const guides = collectGuideDrafts(1);
-  const specials = collectSpecialDrafts(1);
-
-  // Prioridad dentro de FOCO: externo-foco → perfiles → rankings → especiales-foco.
-  // Prioridad dentro de OTROS: externo-otros → guías → especiales-otros.
-  const externalFocus = external.filter(isFocusDraft);
-  const externalOther = external.filter((d) => !isFocusDraft(d));
-  const specialsFocus = specials.filter(isFocusDraft);
-  const specialsOther = specials.filter((d) => !isFocusDraft(d));
-
-  const ordered: DraftArticle[] = [
-    ...externalFocus,
-    ...profiles,
-    ...rankings,
-    ...specialsFocus,
-    ...externalOther,
-    ...guides,
-    ...specialsOther,
-  ].sort((a, b) => editorialPriority(a) - editorialPriority(b));
-
-  // Aplica cuota 70/30 antes de publicar.
-  const balanced = enforceFocusQuota(ordered, MAX_PER_CYCLE);
-
+  if (logError) throw new Error(`No se puede registrar el ciclo: ${logError.message}`);
   const result = await publishDrafts(balanced);
-
-  if (logId) {
-    await supabaseAdmin
-      .from("ingestion_logs")
-      .update({
-        finished_at: new Date().toISOString(),
-        status: result.inserted > 0 ? "completed" : "failed",
-        items_fetched: external.length,
-        items_inserted: result.inserted,
-        items_skipped: result.skipped,
-        error_message: result.reasons.length ? result.reasons.slice(0, 6).join(" | ") : null,
-      })
-      .eq("id", logId);
-  }
-
+  const { error } = await supabaseAdmin
+    .from("ingestion_logs")
+    .update({
+      finished_at: new Date().toISOString(),
+      status: result.reasons.some((r) => /^(insert|error):/.test(r)) ? "failed" : "completed",
+      items_fetched: external.length,
+      items_inserted: result.inserted,
+      items_skipped: result.skipped,
+      error_message: [...warnings, ...result.reasons].slice(0, 6).join(" | ") || null,
+    })
+    .eq("id", log.id);
+  if (error) throw new Error(`No se puede cerrar el registro del ciclo: ${error.message}`);
   return {
     startedAt,
     finishedAt: new Date().toISOString(),
     externalFetched: external.length,
     candidates: balanced.length,
-    focusCandidates: balanced.filter(isFocusDraft).length,
-    inserted: result.inserted,
-    skipped: result.skipped,
-    reasons: result.reasons.slice(0, 12),
+    warnings,
+    ...result,
   };
 }

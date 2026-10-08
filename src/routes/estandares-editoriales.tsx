@@ -48,8 +48,8 @@ function StandardsPage() {
             atribuciones de diseño, campañas publicitarias) se contrasta con al
             menos una fuente primaria: comunicados oficiales, cuentas verificadas
             de las protagonistas, casas de moda o cadenas informativas de
-            referencia. Cuando un dato no se ha podido verificar, lo indicamos
-            expresamente en el texto.
+            referencia. Los temas que no reúnen evidencia suficiente quedan pendientes
+            de revisión y no se publican automáticamente.
           </p>
 
           <h2>Uso de fuentes</h2>
@@ -59,28 +59,30 @@ function StandardsPage() {
             medio y un enlace directo a la nota original.
           </p>
 
-          <h2>Cero uso de IA en redacción</h2>
+          <h2>Automatización y responsabilidad editorial</h2>
           <p>
-            El contenido editorial de Glamour & Estilo es redactado por personas.
-            No utilizamos modelos generativos de texto para escribir artículos,
-            perfiles ni columnas de opinión. La IA se usa exclusivamente para
-            tareas técnicas internas (clasificación, deduplicación) que no
-            producen contenido publicado.
+            Utilizamos reglas y plantillas automáticas para detectar temas y preparar
+            notas a partir de datos oficiales. Este proceso no utiliza modelos
+            generativos de texto. Las notas automáticas identifican su procedencia;
+            no se presentan como entrevistas ni coberturas presenciales.
           </p>
-
+          <p>
+            Los resúmenes de otros medios sirven para detectar temas. Los rumores,
+            las acusaciones y la información incompleta requieren revisión antes de
+            publicarse. El material de terceros solo se distribuye con permiso y atribución.
+          </p>
           <h2>Imágenes</h2>
           <p>
-            Publicamos únicamente imágenes cuya fuente hemos podido verificar.
-            Cada portada indica su procedencia y no utilizamos imágenes generadas
-            por IA en piezas editoriales.
+            El proceso automático exige una referencia de permiso para usar imágenes.
+            Que una fotografía aparezca en un sitio oficial no implica que sea libre
+            de derechos. No utilizamos imágenes generadas por IA en piezas editoriales.
           </p>
-
           <h2>Política de correcciones</h2>
           <p>
-            Si detectas un error, escríbenos a{" "}
-            <a href="mailto:contacto@glamouryestilo.com">contacto@glamouryestilo.com</a>.
-            Corregimos en menos de 24 horas y marcamos la nota con la fecha de
-            actualización.
+            Para solicitar una corrección, escribe a{' '}
+            <a href="mailto:contacto@glamouryestilo.com">contacto@glamouryestilo.com</a>{' '}
+            e incluye el enlace de la nota y el dato que requiere revisión. La
+            redacción evaluará la solicitud y documentará las correcciones relevantes.
           </p>
 
           <h2>Independencia editorial</h2>
@@ -92,8 +94,7 @@ function StandardsPage() {
 
           <h2>Diversidad</h2>
           <p>
-            Priorizamos la cobertura de talento latinoamericano (el 90% de
-            nuestras notas) y trabajamos activamente para dar visibilidad a
+            Priorizamos México, seguido de Latinoamérica y Estados Unidos, y trabajamos activamente para dar visibilidad a
             perfiles diversos en origen, cuerpo, edad y expresión.
           </p>
 

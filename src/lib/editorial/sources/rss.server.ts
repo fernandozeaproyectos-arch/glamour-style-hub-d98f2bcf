@@ -10,12 +10,20 @@ export interface RssItem {
   description: string;
   pubDate?: string;
   image?: string | null;
+  hasFullContent: boolean;
+}
+
+function xmlText(value: unknown): string {
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (value && typeof value === "object" && "#text" in value) return String(value["#text"] ?? "");
+  return "";
 }
 
 function stripHtml(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, "")
     .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<\/(?:p|div|li)>|<br\s*\/?\s*>/gi, "\n\n")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -23,7 +31,8 @@ function stripHtml(html: string): string {
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\n\s*\n/g, "\n\n")
     .trim();
 }
 
@@ -40,41 +49,79 @@ function pickImage(item: Record<string, unknown>): string | null {
   return m ? m[1] : null;
 }
 
-export async function fetchRss(url: string): Promise<RssItem[]> {
+export async function fetchRss(
+  url: string,
+  report: (issue: string) => void = () => {},
+): Promise<RssItem[]> {
   try {
     const res = await fetch(url, {
+      redirect: "error",
       headers: { "User-Agent": "GlamourEstiloBot/2.0 (+https://glamouryestilo.com)" },
       signal: AbortSignal.timeout(15000),
     });
-    if (!res.ok) return [];
-    const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_" });
-    const data = parser.parse(await res.text());
-    const channel = data?.rss?.channel ?? data?.feed;
-    if (!channel) return [];
-    const raw = (channel.item ?? channel.entry ?? []) as Record<string, unknown>[];
-    const arr = Array.isArray(raw) ? raw : [raw];
-    return arr.slice(0, 8).map((it) => {
-      const link = typeof it.link === "string" ? it.link : (it.link as { "@_href"?: string })?.["@_href"] ?? "";
-      const full = (it["content:encoded"] as string) ?? (it.description as string) ?? (it.summary as string) ?? "";
-      return {
-        title: fixSpelling(stripHtml(String(it.title ?? ""))),
-        link: String(link),
-        description: fixSpelling(stripHtml(String(full)).slice(0, 8000)),
-        pubDate: String(it.pubDate ?? it.published ?? ""),
-        image: pickImage(it),
-      };
-    }).filter((i) => i.title && i.link);
+    if (!res.ok) {
+      report(`RSS HTTP ${res.status}: ${new URL(url).hostname}`);
+      return [];
+    }
+    const body = await res.text();
+    if (body.length > 2_000_000) throw new Error("rss-too-large");
+    return parseRss(body);
   } catch {
+    report(`RSS unavailable: ${new URL(url).hostname}`);
     return [];
   }
 }
 
+export function parseRss(body: string): RssItem[] {
+  const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_" });
+  const data = parser.parse(body);
+  const channel = data?.rss?.channel ?? data?.feed;
+  if (!channel) return [];
+  const raw = (channel.item ?? channel.entry ?? []) as Record<string, unknown>[];
+  const arr = Array.isArray(raw) ? raw : [raw];
+  return arr
+    .slice(0, 8)
+    .map((it) => {
+      const links = Array.isArray(it.link) ? it.link : [it.link];
+      const link =
+        typeof it.link === "string"
+          ? it.link
+          : (links.find(
+              (entry) =>
+                entry &&
+                typeof entry === "object" &&
+                (!entry["@_rel"] || entry["@_rel"] === "alternate"),
+            )?.["@_href"] ?? "");
+      const content = it["content:encoded"] ?? it.content;
+      const fullContent =
+        typeof content === "string" ? content : (content as { "#text"?: string })?.["#text"];
+      const full = fullContent || xmlText(it.description) || xmlText(it.summary);
+      return {
+        title: fixSpelling(stripHtml(xmlText(it.title))),
+        link: String(link),
+        description: fixSpelling(stripHtml(String(full))),
+        hasFullContent: !!fullContent,
+        pubDate: String(it.pubDate ?? it.published ?? ""),
+        image: pickImage(it),
+      };
+    })
+    .filter((i) => i.title && i.link);
+}
+
 export function descriptionToParagraphs(text: string): string[] {
-  const sentences = text.split(/(?<=[\.\!\?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
+  const blocks = text
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  if (blocks.length > 1) return blocks;
+  const sentences = text.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
   const out: string[] = [];
   for (let i = 0; i < sentences.length; i += 3) {
-    const p = sentences.slice(i, i + 3).join(" ").trim();
-    if (p.length > 40) out.push(p);
+    const p = sentences
+      .slice(i, i + 3)
+      .join(" ")
+      .trim();
+    if (p) out.push(p);
   }
   return out;
 }

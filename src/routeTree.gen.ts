@@ -50,6 +50,7 @@ import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authent
 import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
+import { Route as ApiPublicHooksIngestNewsRouteImport } from './routes/api/public/hooks/ingest-news'
 import { Route as ApiPublicHooksInstagramSchedulerRouteImport } from './routes/api/public/hooks/instagram-scheduler'
 import { Route as ApiPublicHooksNewsletterWeeklyRouteImport } from './routes/api/public/hooks/newsletter-weekly'
 import { Route as ApiPublicHooksPublishEditionRouteImport } from './routes/api/public/hooks/publish-edition'
@@ -272,6 +273,12 @@ const ApiPublicHooksEditorialCycleRoute =
     path: '/api/public/hooks/editorial-cycle',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksIngestNewsRoute =
+  ApiPublicHooksIngestNewsRouteImport.update({
+    id: '/api/public/hooks/ingest-news',
+    path: '/api/public/hooks/ingest-news',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksInstagramSchedulerRoute =
   ApiPublicHooksInstagramSchedulerRouteImport.update({
     id: '/api/public/hooks/instagram-scheduler',
@@ -348,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/hooks/newsletter-weekly': typeof ApiPublicHooksNewsletterWeeklyRoute
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
@@ -396,6 +404,7 @@ export interface FileRoutesByTo {
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/hooks/newsletter-weekly': typeof ApiPublicHooksNewsletterWeeklyRoute
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
@@ -446,6 +455,7 @@ export interface FileRoutesById {
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
+  '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
   '/api/public/hooks/newsletter-weekly': typeof ApiPublicHooksNewsletterWeeklyRoute
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/ingest-news'
     | '/api/public/hooks/instagram-scheduler'
     | '/api/public/hooks/newsletter-weekly'
     | '/api/public/hooks/publish-edition'
@@ -544,6 +555,7 @@ export interface FileRouteTypes {
     | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/ingest-news'
     | '/api/public/hooks/instagram-scheduler'
     | '/api/public/hooks/newsletter-weekly'
     | '/api/public/hooks/publish-edition'
@@ -593,6 +605,7 @@ export interface FileRouteTypes {
     | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
+    | '/api/public/hooks/ingest-news'
     | '/api/public/hooks/instagram-scheduler'
     | '/api/public/hooks/newsletter-weekly'
     | '/api/public/hooks/publish-edition'
@@ -636,6 +649,7 @@ export interface RootRouteChildren {
   ApiPublicImgRoute: typeof ApiPublicImgRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
+  ApiPublicHooksIngestNewsRoute: typeof ApiPublicHooksIngestNewsRoute
   ApiPublicHooksInstagramSchedulerRoute: typeof ApiPublicHooksInstagramSchedulerRoute
   ApiPublicHooksNewsletterWeeklyRoute: typeof ApiPublicHooksNewsletterWeeklyRoute
   ApiPublicHooksPublishEditionRoute: typeof ApiPublicHooksPublishEditionRoute
@@ -933,6 +947,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksEditorialCycleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/ingest-news': {
+      id: '/api/public/hooks/ingest-news'
+      path: '/api/public/hooks/ingest-news'
+      fullPath: '/api/public/hooks/ingest-news'
+      preLoaderRoute: typeof ApiPublicHooksIngestNewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/instagram-scheduler': {
       id: '/api/public/hooks/instagram-scheduler'
       path: '/api/public/hooks/instagram-scheduler'
@@ -1046,6 +1067,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicImgRoute: ApiPublicImgRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
+  ApiPublicHooksIngestNewsRoute: ApiPublicHooksIngestNewsRoute,
   ApiPublicHooksInstagramSchedulerRoute: ApiPublicHooksInstagramSchedulerRoute,
   ApiPublicHooksNewsletterWeeklyRoute: ApiPublicHooksNewsletterWeeklyRoute,
   ApiPublicHooksPublishEditionRoute: ApiPublicHooksPublishEditionRoute,

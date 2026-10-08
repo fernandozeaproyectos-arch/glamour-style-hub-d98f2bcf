@@ -18,16 +18,19 @@ export const Route = createFileRoute("/sitemap-news.xml")({
             { auth: { persistSession: false, autoRefreshToken: false } },
           );
           const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
-          const { data } = await supabase
+          const { data, error } = await supabase
             .from("articles")
             .select("slug, title, published_at")
             .eq("is_published", true)
-            .neq("publication_mode", "excerpt")
+            .not("publication_mode", "in", "(excerpt,review)")
+            .in("article_type", ["external", "special"])
+            .lte("published_at", new Date().toISOString())
             .gte("published_at", cutoff)
             .order("published_at", { ascending: false })
             .limit(1000);
 
 
+          if (error) throw error;
           const urls = (data ?? []).map((a) => {
             const articleUrl = `${SITE}/articulo/${a.slug}`;
             const imageUrl = `${SITE}/api/public/og/${encodeURIComponent(a.slug)}.jpg`;
@@ -59,7 +62,7 @@ export const Route = createFileRoute("/sitemap-news.xml")({
           });
         } catch (e) {
           return new Response(`<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>`, {
-            status: 200,
+            status: 503,
             headers: { "Content-Type": "application/xml; charset=utf-8" },
           });
         }

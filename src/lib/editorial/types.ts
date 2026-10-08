@@ -25,6 +25,15 @@ export interface DraftArticle {
   publicationMode?: PublicationMode;
   /** Si existe, la nota entra a revisión y NO se publica automáticamente. */
   reviewReason?: string;
+  /** Evidencia comprobable; nunca inferida del tamaño del texto. */
+  evidence?: {
+    kind: "structured_event" | "licensed_full_text";
+    url: string;
+    checkedAt: string;
+    permission?: string;
+  };
+  imagePermission?: string;
+  author?: string;
 }
 
 export type SourceType = "own" | "official" | "authorized" | "recognized" | "external" | "doubtful";
@@ -32,6 +41,8 @@ export type PublicationMode = "original" | "official_brief" | "distributed" | "e
 
 export interface PublishResult {
   inserted: number;
+  published: number;
+  queued: number;
   skipped: number;
   reasons: string[];
 }

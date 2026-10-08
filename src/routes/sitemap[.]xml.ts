@@ -8,7 +8,7 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const SITE = "https://glamouryestilo.com";
         const staticUrls = [
-          "", "/moda", "/belleza", "/certamenes", "/glamour", "/turismo", "/gastronomia",
+          "", "/celebridades", "/moda", "/belleza", "/certamenes", "/glamour", "/turismo", "/gastronomia",
           "/personalidades", "/revista", "/talento", "/buscar", "/coberturas",
           ...topics.map((t) => `/coberturas/${t.slug}`),
           "/nosotros", "/contacto", "/estandares-editoriales", "/mediakit", "/privacidad",
@@ -25,21 +25,22 @@ export const Route = createFileRoute("/sitemap.xml")({
             .from("articles")
             .select("slug, published_at")
             .eq("is_published", true)
-            .neq("publication_mode", "excerpt")
+            .not("publication_mode", "in", "(excerpt,review)")
+            .lte("published_at", new Date().toISOString())
             .order("published_at", { ascending: false })
             .limit(5000);
-          if (articlesError) console.error("[sitemap.xml] articles error", articlesError);
+          if (articlesError) throw articlesError;
           const { data: personalities, error: personalitiesError } = await supabase
             .from("personalities")
             .select("slug, updated_at")
             .limit(1000);
-          if (personalitiesError) console.error("[sitemap.xml] personalities error", personalitiesError);
+          if (personalitiesError) throw personalitiesError;
           const { data: editions, error: editionsError } = await supabase
             .from("magazine_editions")
             .select("slug, updated_at")
             .eq("status", "published")
             .limit(500);
-          if (editionsError) console.error("[sitemap.xml] editions error", editionsError);
+          if (editionsError) throw editionsError;
 
           const entries = [
             ...staticUrls.map((p) => `<url><loc>${SITE}${p}</loc><changefreq>daily</changefreq></url>`),
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           });
         } catch {
           return new Response(`<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>`, {
-            headers: { "Content-Type": "application/xml; charset=utf-8" },
+            status: 503, headers: { "Content-Type": "application/xml; charset=utf-8" },
           });
         }
       },

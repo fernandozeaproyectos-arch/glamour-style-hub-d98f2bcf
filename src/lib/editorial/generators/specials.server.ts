@@ -66,9 +66,12 @@ export function collectSpecialDrafts(maxPerRun = 1): DraftArticle[] {
       ].slice(0, 6),
       coverImageUrl: it.image,
       coverImageAlt: title,
-      fingerprintInput: `propio:special:${it.slug}:w${Math.floor(dayOfYear / 7)}`,
+      fingerprintInput: `propio:special:${it.slug}`,
       sourceName: "GlamouryEstilo",
       sourceUrl: "",
+      sourceType: "own",
+      publicationMode: "review",
+      reviewReason: "Material editorial pendiente de verificación de hechos e imágenes",
     });
   }
   return drafts;
