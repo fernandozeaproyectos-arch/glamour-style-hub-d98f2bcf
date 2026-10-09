@@ -19,6 +19,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { DraftArticle, PublishResult } from "./types";
 import { publicationReviewReason } from "./policy";
 import { isEditorialCover } from "./cover-data";
+import { validPhotoEvidence } from "./photo-policy";
 
 function slugify(s: string): string {
   return s
@@ -112,7 +113,7 @@ function validateAlt(draft: DraftArticle): ImageCheck {
 
 // ---------- Publish ----------
 
-export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnly?: boolean } = {}): Promise<PublishResult> {
+export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnly?: boolean; reviewLabel?: string } = {}): Promise<PublishResult> {
   let inserted = 0;
   let published = 0;
   let queued = 0;
@@ -128,8 +129,15 @@ export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnl
     }
     try {
       const plain = stripHtml(d.contentHtml);
-      const reviewReason = publicationReviewReason(d) ?? (options.draftsOnly ? "Piloto automático: pendiente de revisión editorial" : undefined);
+      const reviewReason = publicationReviewReason(d) ?? (options.draftsOnly ? options.reviewLabel ?? "Piloto automático: pendiente de revisión editorial" : undefined);
       const isReview = !!reviewReason;
+      // Keep photo-less events retryable. Persisting them as new drafts here
+      // would make dedup permanently prevent a later licensed-photo publication.
+      if (!options.draftsOnly && reviewReason === "fotografía-real-del-protagonista-pendiente") {
+        skipped++;
+        reasons.push(`pending-photo:${d.title.slice(0, 80)}`);
+        continue;
+      }
       const minLen = isReview
         ? 60
         : d.publicationMode === "excerpt"
@@ -169,13 +177,14 @@ export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnl
       interface PickedCover { url: string; hash: string; etag: string | null }
 
       const isOwnContent = (d.sourceType ?? "own") === "own";
+      const reusablePhoto = !!d.imagePermission?.trim() && validPhotoEvidence(d.photo, d.photoSubject, d.coverImageUrl);
       const tryCover = async (url: string | null | undefined): Promise<PickedCover | null> => {
         const raw = (url ?? "").trim();
         // El índice histórico exige una URL distinta por artículo. Para las
         // portadas temáticas propias conservamos el mismo archivo y añadimos
         // una versión determinista; no se crea ni descarga otra imagen.
         const separator = raw.includes("?") ? "&" : "?";
-        const trimmed = isOwnContent && raw ? `${raw}${separator}article=${fp.slice(0, 12)}` : raw;
+        const trimmed = (isOwnContent || reusablePhoto) && raw ? `${raw}${separator}article=${fp.slice(0, 12)}` : raw;
         if (!trimmed) return null;
         if (STOCK_RE.test(trimmed) || JUNK_RE.test(trimmed)) return null;
         const check = await validateImageUrl(trimmed);
@@ -198,7 +207,7 @@ export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnl
           hash = fp.hash;
           etag = fp.etag;
         }
-        if (!isOwnContent) {
+        if (!isOwnContent && !reusablePhoto) {
           const { data: hashClash, error: hashError } = await supabaseAdmin
             .from("articles").select("id").eq("cover_image_hash", hash).maybeSingle();
           if (hashError) throw new Error(`image-hash:${hashError.message}`);
@@ -210,7 +219,7 @@ export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnl
 
       // Temas en revisión: no se procesan imágenes (no son públicos).
       let picked: PickedCover | null = isReview
-        ? { url: isEditorialCover(d.coverImageUrl) ? d.coverImageUrl : "", hash: "", etag: null }
+        ? { url: isEditorialCover(d.coverImageUrl) || reusablePhoto ? d.coverImageUrl : "", hash: "", etag: null }
         : await tryCover(d.coverImageUrl);
 
       if (!picked) {
@@ -234,7 +243,7 @@ export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnl
         cover_image_alt: d.coverImageAlt || d.title,
         // Las portadas temáticas propias pueden reutilizarse. Los hashes se
         // reservan para controlar duplicados visuales de fuentes externas.
-        cover_image_hash: isOwnContent ? null : (picked.hash || null),
+        cover_image_hash: isOwnContent || reusablePhoto ? null : (picked.hash || null),
         cover_image_etag: picked.etag,
         category_slug: d.categorySlug,
         source_name: d.sourceName,

@@ -1,5 +1,85 @@
 # Automatización editorial verificada
 
+## Configuración vigente: redacción y revisión en ChatGPT (v3)
+
+El propietario eligió redacción y revisión desde ChatGPT, sin API de IA de pago.
+`runtimeVersion: licensed-photos-v3` identifica esta versión.
+El cron sigue recopilando temas, datos y fotografías, pero `draftsOnly` es siempre
+`true`. El secret histórico `EDITORIAL_PUBLISH_VERIFIED=true` ya no habilita
+publicaciones de plantillas. No hay un redactor de ChatGPT ejecutándose en segundo
+plano: la redacción completa se hace durante una sesión y requiere revisión antes
+de publicar en la mesa de noticias.
+
+Cambios respecto a v2:
+
+- Entradas más naturales, fechas legibles y datos limitados a lo verificable.
+- Deduplicación antes de ocupar la cuota del ciclo y de consultar fotografías.
+- Selección equilibrada entre fuentes; no se llena todo desde el primer feed.
+- Dos fuentes primarias que coinciden en nombre, fecha, ciudad y recinto se
+  consolidan conservando enlaces y fingerprints alternativos. No se declara
+  corroboración si esos hechos difieren.
+- Búsqueda de fotografías: identidad musical exacta y no ambigua en Wikidata,
+  archivo `P18`, metadatos de Wikimedia Commons, tamaño, tipo, descripción,
+  autor y licencia. No se elige la primera imagen de una búsqueda por palabras.
+- Se admiten CC BY, CC BY-SA, CC0 y dominio público con referencias válidas;
+  se rechazan licencias desconocidas, NC/ND, gráficos y metadatos insuficientes.
+  Los créditos y enlaces a archivo/licencia quedan en el cuerpo de la nota.
+  Las fotos se presentan como archivo del protagonista, no como evidencia del
+  concierto futuro. La comprobación de metadatos no sustituye la revisión visual.
+- Sin una fotografía verificable, la nota queda pendiente. Las tarjetas v2
+  siguen disponibles para los artículos históricos, pero no cumplen el requisito
+  fotográfico de una noticia nueva. No se alteran artículos históricos.
+- Se excluye el evento de prueba de Hombres G del 14/10/2026 pedido eliminar;
+  las demás fechas no quedan bloqueadas.
+- No se cambia el diseño, la navegación, el header ni el footer.
+
+### Verificación y paso a Lovable
+
+Las capturas y CSV anteriores verificaron en v2: guardado privado en Supabase,
+portada JPEG pública, conexiones GET/POST desde `pg_net` con HTTP 200 y cron
+editorial activo cada 12 minutos. La nota de prueba fue publicada mediante SQL,
+no por el ciclo, y el propietario pidió eliminarla. Job 4 (Instagram) no se toca.
+El punto de retorno previo a v3 es `e6ef46f`.
+
+En v3, los tests de red/base son simulados. Codex no tiene credenciales de
+administración de Supabase ni acceso al botón Publicar. En este entorno los
+dominios `www.wikidata.org`, `commons.wikimedia.org` y `upload.wikimedia.org`
+responden 403 del proxy; no se ha observado una fotografía real de esos servicios.
+Hay que comprobar desde Lovable el resultado real antes de usar una portada.
+No se requieren migraciones de base de datos ni una API de IA.
+
+1. Conservar el respaldo seguro existente. Si la versión pública todavía es v2,
+   detener temporalmente job 3 para que no siga publicando plantillas:
+   `SELECT cron.alter_job(job_id := 3, active := false);`.
+2. En la rama de trabajo comprobar GET autenticado `?status=1` en la previa:
+   esperar `licensed-photos-v3`, `editorialWorkflow: chatgpt-review` y
+   `draftsOnly: true`, incluso si el secret histórico de publicación está en true.
+3. GET autenticado `?photo=Hombres%20G` consulta una fotografía, con identidad
+   musical o persona exacta para la revisión. No escribe artículos ni logs.
+   Si devuelve `photograph: null`, revisar `warnings`; no sustituir por una foto
+   sin verificar. Si devuelve foto, abrir su URL y el archivo/licencia originales.
+4. Solo publicar esta versión después de revisar la previa. Comprobar su estado
+   y la fotografía también en `glamouryestilo.com`.
+5. Mantener el hook y secret existentes; reactivar job 3 para recopilar borradores
+   cada 12 minutos. Comprobar un ciclo con `published: 0` y sus registros.
+6. GET autenticado `?drafts=1` exporta hasta 20 pendientes para trabajar en ChatGPT;
+   requiere la misma clave del hook y envía `Cache-Control: no-store`.
+   La exportación no demuestra que los hechos estén verificados.
+7. Redactar la noticia completa, verificar fuentes y fotografía, conservar su
+   crédito y licencia y revisar en `/admin/noticias`. No aprobar todos los temas
+   detectados ni publicar solo por superar un mínimo de caracteres.
+
+Todos esos GET usan `x-editorial-key`; nunca poner la clave en la URL, el chat o
+un fichero del repositorio. Se puede usar un prompt local en el navegador y
+guardar la respuesta JSON para compartir los borradores, sin compartir la clave.
+
+Si v3 falla, desactivar job 3 y revertir únicamente el commit v3. Restituir código
+no implica que se deba reactivar la publicación automática v2: revisar el modo
+editorial elegido antes de activar de nuevo la tarea. Los ejemplos de activación
+que siguen son el historial de v2 y no sustituyen este procedimiento.
+
+## Historial técnico de la implantación v2
+
 ## Estado y límites
 
 Este cambio prepara el motor y su mesa de revisión. No repara ni borra artículos

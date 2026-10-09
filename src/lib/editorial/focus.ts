@@ -33,8 +33,11 @@ export function editorialPriority(d: DraftArticle): number {
 export function enforceFocusQuota(
   drafts: DraftArticle[],
   maxTotal = drafts.length,
+  preserveOrder = false,
 ): DraftArticle[] {
-  const sorted = [...drafts].sort((a, b) => editorialPriority(a) - editorialPriority(b));
+  const sorted = preserveOrder
+    ? [...drafts]
+    : [...drafts].sort((a, b) => editorialPriority(a) - editorialPriority(b));
   const focus = sorted.filter(isFocusDraft);
   const other = sorted.filter((d) => !isFocusDraft(d));
   const total = Math.max(0, maxTotal);
@@ -45,5 +48,7 @@ export function enforceFocusQuota(
     if (chosen.length >= total) break;
     if (!chosen.includes(draft)) chosen.push(draft);
   }
-  return chosen.sort((a, b) => editorialPriority(a) - editorialPriority(b));
+  return preserveOrder
+    ? chosen
+    : chosen.sort((a, b) => editorialPriority(a) - editorialPriority(b));
 }

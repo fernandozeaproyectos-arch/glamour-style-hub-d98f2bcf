@@ -23,6 +23,8 @@ import { selectCycleDrafts } from "../src/lib/editorial/selection";
 import { validateEditorialApproval } from "../src/lib/news-utils";
 import { serializeStructuredData } from "../src/lib/structured-data";
 import type { RegisteredSource } from "../src/lib/editorial/sources/official-sources";
+import { attachCommonsPhoto } from "../src/lib/editorial/sources/commons-photo.server";
+import { photoFixture } from "./editorial-photo-fixture";
 
 const paragraphs = Array.from(
   { length: 12 },
@@ -51,8 +53,9 @@ const event = {
 };
 const page = (value: unknown) =>
   `<script type="application/ld+json">${JSON.stringify(value)}</script>`;
-const draft = () =>
-  eventDraftsFromHtml(page(event), "https://events.example.com/event", source, now)[0];
+const draft = () => attachCommonsPhoto(
+  eventDraftsFromHtml(page(event), "https://events.example.com/event", source, now)[0], photoFixture(event.name),
+);
 
 describe("Contenido y atribución", () => {
   test("Quién y otros medios solo detectan temas, sin copiar su cuerpo", () => {
@@ -270,14 +273,14 @@ describe("Notas automáticas basadas en hechos de eventos", () => {
       expect(publicationReviewReason(drafts[0])).toContain("Cambio de estado");
     }
   });
-  test("Sin permiso de fotografía se usa arte editorial propio, sin reutilizar esa foto", () => {
+  test("Una tarjeta tipográfica no sustituye una fotografía real para publicar", () => {
     const article = eventDraftsFromHtml(
       page(event),
       "https://events.example.com/event",
       { ...source, imagePermission: undefined },
       now,
     )[0];
-    expect(publicationReviewReason(article)).toBeUndefined();
+    expect(publicationReviewReason(article)).toBe("fotografía-real-del-protagonista-pendiente");
     expect(isEditorialCover(article.coverImageUrl)).toBe(true);
     expect(article.coverImageUrl).not.toBe(event.image);
     expect(article.coverImageAlt).toContain("Ilustración editorial");
@@ -483,8 +486,9 @@ test("Calendar-only dates retain confirmed facts without inventing a time", () =
     source,
     now,
   )[0];
-  expect(article.contentHtml).toContain("La fecha anunciada es 2026-11-20");
-  expect(article.contentHtml).toContain("no especifica la hora");
+  expect(article.contentHtml).toContain('datetime="2026-11-20"');
+  expect(article.contentHtml).toContain("20 de noviembre de 2026");
+  expect(article.contentHtml).toContain("no especifican la hora");
   expect(article.contentHtml).not.toContain("20:00");
   expect(article.coverImageUrl).toBe(event.image);
   expect(
@@ -569,7 +573,7 @@ test("Official API yields own copy and artwork only from complete confirmed even
   expect(article.sourceUrl).toBe(apiEvent.url);
   expect(article.contentHtml).toContain("México");
   expect(isEditorialCover(article.coverImageUrl)).toBe(true);
-  expect(publicationReviewReason(article)).toBeUndefined();
+  expect(publicationReviewReason(article)).toBe("fotografía-real-del-protagonista-pendiente");
   for (const changes of [
     { url: "https://fake.example.com/event" },
     { classifications: [{ segment: { name: "Sports" } }] },
@@ -665,6 +669,6 @@ test("OCESA adapter reads split JSON application records without executing scrip
   expect(ds).toHaveLength(1);
   expect(ds[0].contentHtml).toContain("Ciudad de México");
   expect(ds[0].contentHtml).not.toContain("Third-party description");
-  expect(publicationReviewReason(ds[0])).toBeUndefined();
+  expect(publicationReviewReason(ds[0])).toBe("fotografía-real-del-protagonista-pendiente");
   expect(officialPageDrafts(html, "https://fake.example.com/", src, now)).toEqual([]);
 });

@@ -3,6 +3,7 @@ import { escapeHtml, publicHttpsUrl, sameSourceOrigin, sensitiveTopic } from "..
 import type { DraftArticle } from "../types";
 import type { RegisteredSource } from "./official-sources";
 import { editorialCoverUrl, OWN_COVER_PERMISSION } from "../cover-data";
+import { suppressedEvent } from "../data/suppressed-events";
 
 const text = z
   .string()
@@ -178,8 +179,14 @@ export function eventDraftsFromHtml(
       )[rawCountry.toUpperCase()] ?? rawCountry;
     const city = event.location.address.addressLocality;
     const [year, month, day] = event.startDate.slice(0, 10).split("-");
-    const title = `${event.name}: ${day}/${month}/${year} en ${city}`;
-    const lead = `${source.name} publica información sobre ${event.name} en ${event.location.name}, en ${city}, ${country}.`;
+    const dateLabel = new Intl.DateTimeFormat("es-MX", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${year}-${month}-${day}T12:00:00Z`));
+    const title = `${event.name} en ${city}: ${dateLabel}`;
+    const lead = `${event.name} figura en la programación de ${event.location.name} para el ${dateLabel}, en ${city}, ${country}, de acuerdo con la información publicada por ${source.name}.`;
     const rawOffers = event.offers
       ? Array.isArray(event.offers)
         ? event.offers
@@ -199,20 +206,21 @@ export function eventDraftsFromHtml(
           date: event.startDate,
         });
     const eventUrl = event.url && sameSourceOrigin(event.url, source.rss) ? event.url : url;
+    if (suppressedEvent(eventUrl, event.name, event.startDate)) continue;
     const identity = `${eventUrl}#event=${encodeURIComponent(event.name)}&date=${encodeURIComponent(event.startDate)}`;
     if (seen.has(identity)) continue;
     seen.add(identity);
     const htmlBody = [
       `<p>${escapeHtml(lead)}</p>`,
-      `<h2>Fecha y lugar confirmados</h2>`,
+      `<h2>Cuándo y dónde será el evento</h2>`,
       dateOnly
-        ? `<p>La fecha anunciada es ${escapeHtml(event.startDate)}. La fuente no especifica la hora en los datos verificados; consulta su anuncio antes de asistir. El recinto es ${escapeHtml(event.location.name)} y la ciudad es ${escapeHtml(city)}, ${escapeHtml(country)}.</p>`
-        : `<p>La fecha y hora anunciadas son ${escapeHtml(event.startDate)} (con el huso horario indicado por la fuente). El recinto es ${escapeHtml(event.location.name)} y la ciudad es ${escapeHtml(city)}, ${escapeHtml(country)}.</p>`,
-      `<h2>Información para asistir</h2>`,
+        ? `<p>La presentación está anunciada para el <time datetime="${escapeHtml(event.startDate)}">${escapeHtml(dateLabel)}</time>. Los datos consultados no especifican la hora; conviene revisar el anuncio del organizador antes de planear la visita.</p>`
+        : `<p>El anuncio indica la fecha y hora <time datetime="${escapeHtml(event.startDate)}">${escapeHtml(event.startDate)}</time>, con el huso horario indicado por la fuente. La sede es ${escapeHtml(event.location.name)}, en ${escapeHtml(city)}.</p>`,
+      `<h2>Acceso y detalles por confirmar</h2>`,
       ticket
         ? `<p>La fuente enlaza la <a href="${escapeHtml(ticket)}" rel="noopener" target="_blank">información de acceso al evento</a>. Consulta ese canal para conocer disponibilidad y condiciones.</p>`
-        : `<p>Los datos verificados para esta nota son el nombre del evento, su fecha y su ubicación. Consulta el anuncio oficial para confirmar condiciones de acceso; esta nota no confirma precios ni disponibilidad de entradas.</p>`,
-      `<p>Nota automática de Glamour &amp; Estilo elaborada a partir de datos estructurados de <a href="${escapeHtml(eventUrl)}" rel="noopener" target="_blank">${escapeHtml(source.name)}</a>. No es una reseña de asistencia al evento.</p>`,
+        : `<p>El registro consultado confirma el evento, la fecha y el recinto, pero no permite verificar precios ni disponibilidad de entradas. Esos detalles deben comprobarse directamente en los canales oficiales; esta nota no afirma que haya boletos a la venta.</p>`,
+      `<p>Glamour &amp; Estilo elaboró esta nota de agenda a partir de los datos del <a href="${escapeHtml(eventUrl)}" rel="noopener" target="_blank">anuncio oficial de ${escapeHtml(source.name)}</a>. No es una reseña de asistencia al evento ni una entrevista. Las actualizaciones del organizador pueden modificar la programación.</p>`,
     ].join("\n");
     drafts.push({
       type: "external",
@@ -235,6 +243,13 @@ export function eventDraftsFromHtml(
       sourceType: "official",
       publicationMode: "official_brief",
       author: "Glamour & Estilo",
+      photoSubject: event.name,
+      eventFacts: {
+        name: event.name,
+        date: event.startDate.slice(0, 10),
+        city,
+        venue: event.location.name,
+      },
       evidence: { kind: "structured_event", url: eventUrl, checkedAt: now.toISOString() },
       imagePermission: authorizedPhoto ? source.imagePermission : OWN_COVER_PERMISSION,
     });

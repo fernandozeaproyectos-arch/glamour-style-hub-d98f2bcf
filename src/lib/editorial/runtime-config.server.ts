@@ -1,4 +1,4 @@
-export const EDITORIAL_RUNTIME_VERSION = "pilot-config-v2";
+export const EDITORIAL_RUNTIME_VERSION = "licensed-photos-v3";
 
 /** Pause flags are not credentials. Unknown/missing configuration stays paused. */
 export function editorialRuntimeConfig() {
@@ -8,6 +8,10 @@ export function editorialRuntimeConfig() {
     runtimeVersion: EDITORIAL_RUNTIME_VERSION,
     pauseState,
     paused: raw !== "false",
-    draftsOnly: process.env.EDITORIAL_PUBLISH_VERIFIED !== "true",
+    // User selected writing/review in ChatGPT, not unattended template publishing.
+    // Retain the old secret for rollback; it cannot bypass this editorial workflow.
+    draftsOnly: true,
+    editorialWorkflow: "chatgpt-review",
+    realEventPhotosRequired: true,
   };
 }

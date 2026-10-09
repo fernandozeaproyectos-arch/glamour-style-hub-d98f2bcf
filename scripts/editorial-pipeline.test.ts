@@ -1,6 +1,10 @@
 import { beforeEach, afterAll, describe, expect, mock, test } from "bun:test";
 import { eventDraftsFromHtml } from "../src/lib/editorial/sources/events";
 import type { RegisteredSource } from "../src/lib/editorial/sources/official-sources";
+import { attachCommonsPhoto } from "../src/lib/editorial/sources/commons-photo.server";
+import { photoFixture, commonsPageFixture } from "./editorial-photo-fixture";
+import { sha1 } from "../src/lib/news-utils";
+import { unseenDrafts } from "../src/lib/editorial/unseen-drafts.server";
 
 const writes: Array<{ table: string; kind: string; row: Record<string, unknown> }> = [];
 let duplicate = false;
@@ -9,7 +13,10 @@ let dbReads = 0;
 let insertError = false;
 let lookupError = false;
 let sourceHtml: string | null = null;
+const seenFingerprints = new Set<string>();
 let schemaError = false;
+let wikimediaWorks = false;
+const fakeSubjects = new Map<string, string>();
 const originalFetch = globalThis.fetch;
 const originalSecret = process.env.EDITORIAL_CRON_SECRET;
 const originalPause = process.env.EDITORIAL_AUTOMATION_PAUSED;
@@ -27,6 +34,11 @@ mock.module("@/integrations/supabase/client.server", () => ({
           return query;
         },
         eq() {
+          return query;
+        },
+        in(_column: string, values: string[]) {
+          query.fingerprints = values;
+          dbReads++;
           return query;
         },
         order() {
@@ -76,8 +88,11 @@ mock.module("@/integrations/supabase/client.server", () => ({
         then(resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) {
           if (query.kind !== "read") writes.push({ table, kind: query.kind, row: query.row });
           return Promise.resolve({
-            data: table === "ingestion_logs" ? { id: "test-log" } : null,
+            data: query.fingerprints
+              ? query.fingerprints.filter((fingerprint: string) => duplicate || seenFingerprints.has(fingerprint)).map((fingerprint: string) => ({ fingerprint }))
+              : table === "ingestion_logs" ? { id: "test-log" } : null,
             error:
+              query.fingerprints && lookupError ? { message: "lookup failed" } :
               insertError && table === "articles" ? { message: "simulated insert failure" } : null,
           }).then(resolve, reject);
         },
@@ -97,6 +112,27 @@ globalThis.fetch = mock(async (_input: any, init?: RequestInit) => {
   if (sourceHtml && String(_input).startsWith("https://events.example.com/")) {
     return new Response(sourceHtml, { headers: { "Content-Type": "text/html" } });
   }
+  if (wikimediaWorks && String(_input).startsWith("https://www.wikidata.org/w/api.php")) {
+    const url = new URL(String(_input));
+    if (url.searchParams.get("action") === "wbsearchentities") {
+      const subject = url.searchParams.get("search")!;
+      const id = `Q${1000 + fakeSubjects.size}`;
+      fakeSubjects.set(id, subject);
+      return Response.json({ search: [{ id, label: subject }] });
+    }
+    const entities = Object.fromEntries(url.searchParams.get("ids")!.split("|").map((id) => {
+      const subject = fakeSubjects.get(id)!;
+      return [id, { id, labels: { es: { value: subject } }, claims: {
+        P31: [{ mainsnak: { datavalue: { value: { id: "Q215380" } } } }],
+        P18: [{ mainsnak: { datavalue: { value: `${subject}.jpg` } } }],
+      } }];
+    }));
+    return Response.json({ entities });
+  }
+  if (wikimediaWorks && String(_input).startsWith("https://commons.wikimedia.org/w/api.php")) {
+    const subject = new URL(String(_input)).searchParams.get("titles")!.slice(5, -4);
+    return Response.json({ query: { pages: { "1": commonsPageFixture(subject) } } });
+  }
   return new Response("<rss><channel></channel></rss>", {
     headers: { "Content-Type": "application/xml" },
   });
@@ -115,13 +151,12 @@ const source: RegisteredSource = {
   category: "celebridades",
   imagePermission: "Permiso de prueba",
 };
-const makeDraft = () =>
-  eventDraftsFromHtml(
+const makeDraft = () => attachCommonsPhoto(eventDraftsFromHtml(
     `<script type="application/ld+json">${JSON.stringify({ "@type": "MusicEvent", name: "Concierto de prueba", startDate: "2026-11-20T20:00:00-06:00", location: { name: "Recinto", address: { addressLocality: "Monterrey", addressCountry: "México" } }, image: "https://events.example.com/artist.jpg" })}</script>`,
     "https://events.example.com/event",
     source,
     new Date("2026-10-08T12:00:00Z"),
-  )[0];
+  )[0], photoFixture());
 
 beforeEach(() => {
   writes.length = 0;
@@ -132,6 +167,9 @@ beforeEach(() => {
   lookupError = false;
   sourceHtml = null;
   schemaError = false;
+  seenFingerprints.clear();
+  wikimediaWorks = false;
+  fakeSubjects.clear();
   delete process.env.EDITORIAL_CRON_SECRET;
   process.env.EDITORIAL_AUTOMATION_PAUSED = "false";
   delete process.env.EDITORIAL_OFFICIAL_SOURCES;
@@ -163,7 +201,8 @@ describe("Publicación con base y red simuladas", () => {
       true,
     );
     const result = await response.json();
-    expect(result.runtimeVersion).toBe("pilot-config-v2");
+    expect(result.runtimeVersion).toBe("licensed-photos-v3");
+    expect(result.realEventPhotosRequired).toBe(true);
     expect(result.pauseState).toBe("true");
     expect(result.paused).toBe(true);
     expect(JSON.stringify(result)).not.toContain("test-secret");
@@ -177,6 +216,52 @@ describe("Publicación con base y red simuladas", () => {
       expect((await runEditorialCycle({ pilot: true })).paused).toBe(true);
     }
     expect(dbReads).toBe(0);
+    expect(writes).toHaveLength(0);
+  });
+  test("Selected ChatGPT workflow cannot be bypassed by the old publish flag", async () => {
+    process.env.EDITORIAL_PUBLISH_VERIFIED = "true";
+    process.env.EDITORIAL_CRON_SECRET = "test-secret";
+    const response = await editorialHook(new Request("https://site.example.com/api/public/hooks/editorial-cycle?status=1", {
+      headers: { "x-editorial-key": "test-secret" },
+    }), true);
+    const result = await response.json();
+    expect(result.draftsOnly).toBe(true);
+    expect(result.editorialWorkflow).toBe("chatgpt-review");
+    expect(writes).toHaveLength(0);
+  });
+  test("Fresh licensed-photo dossiers keep credit and stay private for ChatGPT review", async () => {
+    wikimediaWorks = true;
+    sourceHtml = `<script type="application/ld+json">${JSON.stringify({ "@type": "MusicEvent", name: "Grupo de prueba", startDate: new Date(Date.now() + 30 * 86400000).toISOString(), location: { name: "Recinto oficial", address: { addressLocality: "Ciudad de México", addressCountry: "MX" } } })}</script>`;
+    process.env.EDITORIAL_OFFICIAL_SOURCES = JSON.stringify([{ ...source, imagePermission: undefined, eventOnly: true, eventPages: ["https://events.example.com/event"] }]);
+    process.env.EDITORIAL_PUBLISH_VERIFIED = "true";
+    const result = await runEditorialCycle();
+    expect(result.published).toBe(0);
+    expect(result.realPhotos).toBe(1);
+    const row = writes.find((write) => write.table === "articles" && String(write.row.title).includes("Grupo de prueba"))!.row;
+    expect(row.is_published).toBe(false);
+    expect(row.cover_image_url).toContain("upload.wikimedia.org");
+    expect(row.content).toContain("Fotógrafa de prueba");
+    expect(row.content).toContain("https://creativecommons.org/licenses/by/4.0/");
+    expect(row.review_reason).toBe("Pendiente de redacción y revisión editorial en ChatGPT");
+  });
+  test("Stored sources and aliases are removed before consuming the next cycle's quota", async () => {
+    const a = makeDraft();
+    const b = { ...a, fingerprintInput: "new-event" };
+    seenFingerprints.add(await sha1("secondary-event"));
+    expect(await unseenDrafts([{ ...a, fingerprintAliases: ["secondary-event"] }, b])).toEqual([b]);
+    expect(writes).toHaveLength(0);
+    lookupError = true;
+    await expect(unseenDrafts([b])).rejects.toThrow("editorial-dedup-read-failed");
+  });
+  test("Authenticated review bundle reads private drafts without writes or source collection", async () => {
+    process.env.EDITORIAL_CRON_SECRET = "test-secret";
+    const response = await editorialHook(new Request("https://site.example.com/api/public/hooks/editorial-cycle?drafts=1", {
+      headers: { "x-editorial-key": "test-secret" },
+    }), true);
+    const result = await response.json();
+    expect(response.status).toBe(200);
+    expect(result.workflow).toBe("chatgpt-review");
+    expect(Array.isArray(result.articles)).toBe(true);
     expect(writes).toHaveLength(0);
   });
   test("Missing article schema blocks all writes and dry-run reports safe metadata", async () => {
@@ -208,10 +293,12 @@ describe("Publicación con base y red simuladas", () => {
     expect(event.row.source_url).toBe("https://events.example.com/event");
   });
   test("Authenticated pilot writes at most one event and stays private even with publishing enabled", async () => {
+    wikimediaWorks = true;
     const events = ["Evento uno", "Evento dos", "Evento tres"].map((name) => ({
       "@type": "MusicEvent",
       name,
       startDate: new Date(Date.now() + 30 * 86400000).toISOString().replace(/\.\d{3}Z$/, "Z"),
+      image: "https://events.example.com/artist.jpg",
       location: {
         name: "Recinto oficial",
         address: { addressLocality: "Ciudad de México", addressCountry: "MX" },

@@ -14,6 +14,29 @@ export async function editorialHook(request: Request, dryRun: boolean): Promise<
         { headers: { "Cache-Control": "no-store" } },
       );
     }
+    if (dryRun && new URL(request.url).searchParams.get("drafts") === "1") {
+      const { editorialReviewBundle } = await import("./review-bundle.server");
+      return Response.json(await editorialReviewBundle(), {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    const photoSubject = dryRun ? new URL(request.url).searchParams.get("photo") : null;
+    if (photoSubject !== null) {
+      if (photoSubject.trim().length < 3 || photoSubject.length > 200 || /[<>]/.test(photoSubject))
+        return Response.json({ error: "Nombre de protagonista inválido" }, { status: 400 });
+      const { findCommonsPhoto } = await import("./sources/commons-photo.server");
+      const warnings: string[] = [];
+      const photo = await findCommonsPhoto(
+        photoSubject.trim(),
+        (issue) => warnings.push(issue),
+        fetch,
+        "person",
+      );
+      return Response.json(
+        { photograph: photo ?? null, warnings, inserted: 0, published: 0 },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
     const { runEditorialCycle } = await import("./orchestrator.server");
     const inspectWhilePaused = dryRun && new URL(request.url).searchParams.get("inspect") === "1";
     const pilot = new URL(request.url).searchParams.get("pilot") === "1";

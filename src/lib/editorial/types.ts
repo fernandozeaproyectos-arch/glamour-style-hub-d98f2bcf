@@ -34,6 +34,29 @@ export interface DraftArticle {
   };
   imagePermission?: string;
   author?: string;
+  /** Exact subject from verified event facts, never inferred from a headline. */
+  photoSubject?: string;
+  photo?: LicensedPhoto;
+  eventFacts?: { name: string; date: string; city: string; venue: string };
+  supportingSources?: Array<{ name: string; url: string }>;
+  fingerprintAliases?: string[];
+}
+
+export interface LicensedPhoto {
+  provider: "wikimedia-commons";
+  subject: string;
+  entityId: string;
+  fileTitle: string;
+  url: string;
+  pageUrl: string;
+  credit: string;
+  license: string;
+  licenseUrl: string;
+  checkedAt: string;
+  /** An archive photograph of the subject, not evidence of this performance. */
+  scope: "subject-archive";
+  /** Source metadata for editorial review; never copied into reporting. */
+  description?: string;
 }
 
 export type SourceType = "own" | "official" | "authorized" | "recognized" | "external" | "doubtful";

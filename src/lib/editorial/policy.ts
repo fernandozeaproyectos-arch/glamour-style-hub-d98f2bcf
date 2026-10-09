@@ -1,4 +1,6 @@
 import type { DraftArticle } from "./types";
+import { isEditorialCover } from "./cover-data";
+import { validPhotoEvidence } from "./photo-policy";
 
 export function escapeHtml(text: string): string {
   return text.replace(
@@ -53,6 +55,12 @@ export function publicationReviewReason(draft: DraftArticle): string | undefined
   if (draft.evidence.kind === "structured_event" && draft.sourceType !== "official")
     return "evento-sin-fuente-primaria";
   if (!draft.imagePermission?.trim()) return "permiso-de-imagen-ausente";
+  if (
+    draft.evidence.kind === "structured_event" &&
+    (isEditorialCover(draft.coverImageUrl) ||
+      !validPhotoEvidence(draft.photo, draft.photoSubject, draft.coverImageUrl))
+  )
+    return "fotografía-real-del-protagonista-pendiente";
   if (!publicHttpsUrl(draft.coverImageUrl) || draft.coverImageAlt.trim().length < 4)
     return "imagen-autorizada-pendiente";
   if (sensitiveTopic(`${draft.title} ${draft.contentHtml}`))
