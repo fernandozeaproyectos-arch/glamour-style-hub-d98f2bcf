@@ -26,9 +26,31 @@ export interface RegisteredSource {
   fullContent?: boolean;
   /** Páginas oficiales con MusicEvent/Event JSON-LD para redactar desde datos. */
   eventPages?: string[];
+  /** Use official event pages rather than treating the site as an RSS feed. */
+  eventOnly?: boolean;
+  /** Discover a bounded set of event-detail links on the configured pages. */
+  discoverEvents?: boolean;
 }
 
 export const REGISTERED_SOURCES: RegisteredSource[] = [
+  {
+    name: "Auditorio Nacional",
+    rss: "https://www.auditorio.com.mx/",
+    category: "celebridades",
+    type: "official",
+    eventPages: ["https://www.auditorio.com.mx/"],
+    eventOnly: true,
+    discoverEvents: true,
+  },
+  {
+    name: "OCESA",
+    rss: "https://www.ocesa.com.mx/",
+    category: "celebridades",
+    type: "official",
+    eventPages: ["https://www.ocesa.com.mx/"],
+    eventOnly: true,
+    discoverEvents: true,
+  },
   {
     name: "Miss Universe",
     rss: "https://www.missuniverse.com/feed/",

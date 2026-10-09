@@ -1,37 +1,39 @@
--- PLANTILLA DE ACTIVACIÓN, NO EJECUTADA POR CODEX.
--- Aplicar únicamente tras comprobar el piloto y respaldar los jobs actuales.
--- Desactivar por nombre los jobs antiguos VERIFICADOS antes de habilitar este.
--- No se asume que el job 3 corresponde a Glamour & Estilo.
--- Requiere el mismo secreto en Lovable (EDITORIAL_CRON_SECRET) y Supabase Vault
--- (name = editorial_cron_secret). Nunca incluir su valor en este archivo.
+-- PREPARACIÓN MANUAL EN LOVABLE SQL EDITOR; NO EJECUTADA POR CODEX.
+-- Aplicar después de publicar el código nuevo con la pausa activa y comprobar
+-- GET autenticado en el dominio público. Reutiliza el job 3 ya identificado.
+-- Deja la tarea INACTIVA para realizar el piloto manual antes de programarla.
+BEGIN;
 DO $$
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM vault.decrypted_secrets
-    WHERE name = 'editorial_cron_secret' AND length(decrypted_secret) >= 32
-  ) THEN
-    RAISE EXCEPTION 'Configurar editorial_cron_secret en Vault antes de activar';
+  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobid = 3 AND jobname = 'editorial-cycle-hourly') THEN
+    RAISE EXCEPTION 'El job editorial no coincide: no modificar ninguna tarea';
   END IF;
-  IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'glamour-editorial-verified-12m') THEN
-    RAISE EXCEPTION 'El job ya existe: revisar su configuración, no duplicarlo';
+  IF NOT EXISTS (SELECT 1 FROM editorial_ops.cron_backup WHERE jobid = 3 AND jobname = 'editorial-cycle-hourly') THEN
+    RAISE EXCEPTION 'Falta el respaldo confirmado de la tarea editorial';
+  END IF;
+  IF (SELECT count(*) FROM vault.decrypted_secrets WHERE name = 'editorial_cron_secret') <> 1
+     OR NOT EXISTS (SELECT 1 FROM vault.decrypted_secrets WHERE name = 'editorial_cron_secret' AND length(decrypted_secret) >= 32) THEN
+    RAISE EXCEPTION 'Revisar el secreto editorial en Vault';
   END IF;
 END $$;
-
-SELECT cron.schedule(
-  'glamour-editorial-verified-12m',
-  '*/12 * * * *',
-  $job$
+SELECT cron.alter_job(
+  job_id := 3,
+  schedule := '*/12 * * * *',
+  command := $job$
     SELECT net.http_post(
       url := 'https://glamouryestilo.com/api/public/hooks/editorial-cycle',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
-        'x-editorial-key', (
-          SELECT decrypted_secret FROM vault.decrypted_secrets
-          WHERE name = 'editorial_cron_secret' LIMIT 1
-        )
+        'x-editorial-key', (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'editorial_cron_secret')
       ),
       body := '{}'::jsonb,
       timeout_milliseconds := 180000
     );
-  $job$
+  $job$,
+  active := false
 );
+COMMIT;
+SELECT jobid, jobname, schedule, active FROM cron.job WHERE jobid = 3;
+-- DESPUÉS del piloto satisfactorio, ejecutar aparte:
+-- SELECT cron.alter_job(job_id := 3, active := true);
+-- El job 4 de Instagram no se modifica.

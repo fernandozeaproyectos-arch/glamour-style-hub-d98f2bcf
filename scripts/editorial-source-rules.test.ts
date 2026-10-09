@@ -1,4 +1,5 @@
 import { fetchSource, sourceFailure } from "../src/lib/editorial/sources/transport.server";
+import { eventDetailLinks } from "../src/lib/editorial/sources/event-discovery";
 import { describe, expect, test } from "bun:test";
 import {
   buildByMode,
@@ -409,4 +410,51 @@ test("source diagnostics expose safe categories, never raw exception messages", 
   expect(sourceFailure(new Error("request contained a secret"))).toBe("network-or-runtime-error");
   expect(sourceFailure({ cause: { code: "ENOTFOUND" } })).toBe("ENOTFOUND");
   expect(sourceFailure(new Error("invalid-xml"))).toBe("invalid-xml");
+});
+
+test("event discovery bounds requests and excludes external and unsafe links", () => {
+  const html = `<a href="/eventos/concierto">Evento</a>
+    <a href="/eventos/concierto#info">Duplicate</a>
+    <a href="https://other.example.com/eventos/otro">Outside</a>
+    <a href="http://source.example.com/eventos/otro">HTTP</a>
+    <a href="/contacto">Other</a><a href="/eventos/cartel.pdf">PDF</a>`;
+  expect(eventDetailLinks(html, "https://source.example.com/")).toEqual([
+    "https://source.example.com/eventos/concierto",
+  ]);
+  expect(
+    eventDetailLinks(
+      Array.from({ length: 20 }, (_, i) => `<a href="/evento/${i}">Link</a>`).join(""),
+      "https://source.example.com/",
+    ),
+  ).toHaveLength(6);
+});
+
+test("official event-only configuration requires pages on its own origin", () => {
+  expect(() =>
+    registeredSources(
+      JSON.stringify([
+        {
+          name: "Official",
+          type: "official",
+          category: "celebridades",
+          rss: "https://source.example.com/",
+          eventOnly: true,
+        },
+      ]),
+    ),
+  ).toThrow();
+  expect(() =>
+    registeredSources(
+      JSON.stringify([
+        {
+          name: "Official",
+          type: "official",
+          category: "celebridades",
+          rss: "https://source.example.com/",
+          eventOnly: true,
+          eventPages: ["https://outside.example.com/evento"],
+        },
+      ]),
+    ),
+  ).toThrow();
 });

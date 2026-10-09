@@ -80,8 +80,8 @@ Nunca copiar secretos al repositorio, al chat, a URLs o a logs.
 
 ## Activación gradual
 
-1. Revisar fuentes oficiales, su formato real y permisos. No hay nuevas fuentes
-   de conciertos activas por defecto. La ausencia de fuentes puede reducir las
+1. Revisar fuentes oficiales, su formato real y permisos. Auditorio Nacional y OCESA se configuran para consultar páginas de eventos;
+   su extracción real debe validarse en Lovable antes de activar el motor. La ausencia de fuentes puede reducir las
    publicaciones; es preferible retener un tema que publicar texto ajeno o incompleto.
 2. Configurar fuentes y secretos en Lovable. Establecer
    `EDITORIAL_AUTOMATION_PAUSED=true` para la primera publicación.
@@ -102,9 +102,8 @@ Nunca copiar secretos al repositorio, al chat, a URLs o a logs.
 7. Autorizar un piloto controlado con **POST autenticado** al mismo endpoint.
    Revisa los artículos resultantes y la mesa de pendientes antes de habilitar
    cron. `inserted` incluye borradores; `published` y `queued` son distintos.
-8. Solo después del piloto, desactivar los jobs antiguos confirmados y crear
-   un job único para este dominio cada 12 minutos. La plantilla SQL adjunta
-   no se ejecuta por Codex y no desactiva jobs a ciegas. Mantener límites de
+8. Solo después del piloto, reutilizar el job 3 confirmado para este dominio cada 12 minutos. La plantilla SQL adjunta
+   no se ejecuta por Codex, exige el respaldo y deja ese job inactivo para el piloto. Mantener límites de
    10 publicaciones y 10 temas pendientes por ciclo, con deduplicación. La
    captación tiene cuatro workers y un presupuesto de 60 segundos, y la
    publicación otro de 60 segundos; los límites alcanzados se informan.
@@ -201,3 +200,32 @@ del servidor de Lovable. La causa de Lovable debe obtenerse repitiendo el GET
 autenticado `?inspect=1` en su vista previa después de sincronizar esta revisión.
 Mantener `EDITORIAL_AUTOMATION_PAUSED=true`; no activar cron ni publicar para
 realizar esta comprobación. No se han validado nuevos feeds en vivo.
+
+### Arranque en borradores y fuentes de eventos
+
+`EDITORIAL_PUBLISH_VERIFIED` ausente o distinto de `true` hace que todos los
+candidatos se guarden privados y pendientes al ejecutar un POST con la pausa
+desactivada. El GET siempre es una simulación. Solo establecerlo en `true`
+tras validar el piloto, las fuentes y los permisos de imagen. La pausa
+`EDITORIAL_AUTOMATION_PAUSED=true` sigue deteniendo cualquier POST.
+
+Auditorio Nacional y OCESA consultan sus páginas oficiales, sin suponer que
+existe un feed RSS. `eventOnly` evita interpretar su portada como RSS y
+`discoverEvents` examina hasta seis enlaces de detalle del mismo origen, sin
+rastrear recursivamente. Solo datos estructurados completos, vigentes y
+verificables producen notas; no se copia la descripción del organizador.
+No se inventan permisos de imágenes. Sin esos permisos, la nota queda privada.
+La configuración de estas páginas no acredita que entreguen JSON-LD: debe
+verificarse con `?inspect=1` en Lovable. Si no lo entregan, hace falta una
+adaptación comprobada o una API oficial antes de publicar desde esa fuente.
+
+Feeds retirados tras el diagnóstico de Lovable: Sash Factor (530),
+Missosology (526), Vanidades (404) y Global Beauties (timeout). Se pueden
+reincorporar mediante `EDITORIAL_OFFICIAL_SOURCES` tras validar su URL.
+Quién continúa detectando temas privados y Miss Universe continúa como
+fuente primaria, sin permiso implícito para copiar artículos.
+
+La plantilla SQL ahora modifica exclusivamente el job 3 y no crea tareas
+duplicadas. `scripts/editorial-cron-restore.sql` restaura la configuración
+respaldada. Estos archivos están preparados pero no ejecutados ni comprobados
+contra el servidor de base de datos. No requieren migraciones de tablas.

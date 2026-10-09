@@ -13,6 +13,8 @@ export async function runEditorialCycle(
 ) {
   const startedAt = new Date().toISOString();
   const paused = process.env.EDITORIAL_AUTOMATION_PAUSED === "true";
+  // Publishing requires an explicit switch after the draft pilot is validated.
+  const draftsOnly = process.env.EDITORIAL_PUBLISH_VERIFIED !== "true";
   if (paused && !(options.dryRun && options.inspectWhilePaused)) {
     return {
       startedAt,
@@ -44,6 +46,7 @@ export async function runEditorialCycle(
       startedAt,
       dryRun: true,
       paused,
+      draftsOnly,
       externalFetched: external.length,
       inserted: 0,
       warnings,
@@ -51,8 +54,10 @@ export async function runEditorialCycle(
         title: d.title,
         source: d.sourceName,
         url: d.sourceUrl,
-        disposition: publicationReviewReason(d) ? "review" : "publish",
-        reason: publicationReviewReason(d) ?? null,
+        disposition: publicationReviewReason(d) || draftsOnly ? "review" : "publish",
+        reason:
+          publicationReviewReason(d) ??
+          (draftsOnly ? "Piloto automático: pendiente de revisión editorial" : null),
       })),
     };
   }
@@ -62,7 +67,7 @@ export async function runEditorialCycle(
     .select("id")
     .single();
   if (logError) throw new Error(`No se puede registrar el ciclo: ${logError.message}`);
-  const result = await publishDrafts(balanced);
+  const result = await publishDrafts(balanced, { draftsOnly });
   const { error } = await supabaseAdmin
     .from("ingestion_logs")
     .update({
@@ -79,6 +84,7 @@ export async function runEditorialCycle(
     startedAt,
     finishedAt: new Date().toISOString(),
     externalFetched: external.length,
+    draftsOnly,
     candidates: balanced.length,
     warnings,
     ...result,

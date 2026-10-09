@@ -22,8 +22,11 @@ const sourceSchema = z
     imagePermission: z.string().trim().min(5).optional(),
     fullContent: z.boolean().optional(),
     eventPages: z.array(url).max(12).optional(),
+    eventOnly: z.boolean().optional(),
+    discoverEvents: z.boolean().optional(),
   })
   .refine((s) => s.type !== "authorized" || !!s.agreement, "Convenio obligatorio")
+  .refine((s) => !s.eventOnly || !!s.eventPages?.length, "Faltan páginas de eventos")
   .refine(
     (s) => s.eventPages?.every((page) => sameSourceOrigin(page, s.rss)) ?? true,
     "Páginas fuera del dominio oficial",

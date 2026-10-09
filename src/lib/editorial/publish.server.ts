@@ -111,7 +111,7 @@ function validateAlt(draft: DraftArticle): ImageCheck {
 
 // ---------- Publish ----------
 
-export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResult> {
+export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnly?: boolean } = {}): Promise<PublishResult> {
   let inserted = 0;
   let published = 0;
   let queued = 0;
@@ -127,7 +127,7 @@ export async function publishDrafts(drafts: DraftArticle[]): Promise<PublishResu
     }
     try {
       const plain = stripHtml(d.contentHtml);
-      const reviewReason = publicationReviewReason(d);
+      const reviewReason = publicationReviewReason(d) ?? (options.draftsOnly ? "Piloto automático: pendiente de revisión editorial" : undefined);
       const isReview = !!reviewReason;
       const minLen = isReview
         ? 60

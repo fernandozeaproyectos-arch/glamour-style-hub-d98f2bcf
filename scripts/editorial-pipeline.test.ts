@@ -8,10 +8,12 @@ let imageWorks = true;
 let dbReads = 0;
 let insertError = false;
 let lookupError = false;
+let sourceHtml: string | null = null;
 const originalFetch = globalThis.fetch;
 const originalSecret = process.env.EDITORIAL_CRON_SECRET;
 const originalPause = process.env.EDITORIAL_AUTOMATION_PAUSED;
 const originalSources = process.env.EDITORIAL_OFFICIAL_SOURCES;
+const originalPublishing = process.env.EDITORIAL_PUBLISH_VERIFIED;
 
 mock.module("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
@@ -73,6 +75,9 @@ globalThis.fetch = mock(async (_input: any, init?: RequestInit) => {
       ? new Response(new Uint8Array([1, 2, 3]), { headers: { "Content-Type": "image/jpeg" } })
       : new Response("missing", { status: 404 });
   }
+  if (sourceHtml && String(_input).startsWith("https://events.example.com/")) {
+    return new Response(sourceHtml, { headers: { "Content-Type": "text/html" } });
+  }
   return new Response("<rss><channel></channel></rss>", {
     headers: { "Content-Type": "application/xml" },
   });
@@ -106,9 +111,11 @@ beforeEach(() => {
   dbReads = 0;
   insertError = false;
   lookupError = false;
+  sourceHtml = null;
   delete process.env.EDITORIAL_CRON_SECRET;
   delete process.env.EDITORIAL_AUTOMATION_PAUSED;
   delete process.env.EDITORIAL_OFFICIAL_SOURCES;
+  delete process.env.EDITORIAL_PUBLISH_VERIFIED;
 });
 afterAll(() => {
   globalThis.fetch = originalFetch;
@@ -116,6 +123,7 @@ afterAll(() => {
     EDITORIAL_CRON_SECRET: originalSecret,
     EDITORIAL_AUTOMATION_PAUSED: originalPause,
     EDITORIAL_OFFICIAL_SOURCES: originalSources,
+    EDITORIAL_PUBLISH_VERIFIED: originalPublishing,
   })) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
@@ -123,6 +131,34 @@ afterAll(() => {
 });
 
 describe("Publicación con base y red simuladas", () => {
+  test("Official page collection stores original event notes privately by default", async () => {
+    sourceHtml = `<script type="application/ld+json">${JSON.stringify({ "@type": "MusicEvent", name: "Presentación confirmada", startDate: new Date(Date.now() + 30 * 86400000).toISOString().replace(/\.\d{3}Z$/, "Z"), location: { name: "Recinto oficial", address: { addressLocality: "Ciudad de México", addressCountry: "México" } }, image: "https://events.example.com/photo.jpg", description: "Descripción del organizador que no debe copiarse" })}</script>`;
+    process.env.EDITORIAL_OFFICIAL_SOURCES = JSON.stringify([
+      { ...source, eventOnly: true, eventPages: ["https://events.example.com/event"] },
+    ]);
+    const result = await runEditorialCycle();
+    expect(result.draftsOnly).toBe(true);
+    expect(result.published).toBe(0);
+    const articleWrites = writes.filter((w) => w.table === "articles");
+    expect(articleWrites.length).toBeGreaterThan(0);
+    expect(articleWrites.every((w) => w.row.is_published === false)).toBe(true);
+    const event = articleWrites.find((w) =>
+      String(w.row.title).includes("Presentación confirmada"),
+    )!;
+    expect(event.row.author).toBe("Glamour & Estilo");
+    expect(event.row.content).not.toContain("Descripción del organizador");
+    expect(event.row.source_url).toBe("https://events.example.com/event");
+  });
+  test("Draft pilot queues even verified content and never publishes", async () => {
+    const result = await publishDrafts([makeDraft()], { draftsOnly: true });
+    expect(result.inserted).toBe(1);
+    expect(result.published).toBe(0);
+    expect(result.queued).toBe(1);
+    const article = writes.find((w) => w.table === "articles")!.row;
+    expect(article.is_published).toBe(false);
+    expect(article.review_status).toBe("pending");
+    expect(article.content).toBe(makeDraft().contentHtml);
+  });
   test("Persiste evento verificado como público con cuerpo completo y firma del medio", async () => {
     const draft = makeDraft();
     const result = await publishDrafts([draft]);

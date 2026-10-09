@@ -9,6 +9,7 @@ import type { DraftArticle, SourceType } from "../types";
 import { fetchRss, descriptionToParagraphs } from "./rss.server";
 import { registeredSources } from "./registry.server";
 import { eventDraftsFromHtml } from "./events";
+import { eventDetailLinks } from "./event-discovery";
 import { escapeHtml, sameSourceOrigin, sensitiveTopic } from "../policy";
 import { fetchSource, sourceFailure } from "./transport.server";
 import type { RegisteredSource } from "./official-sources";
@@ -24,6 +25,8 @@ interface SourceDef {
   fullContent?: boolean;
   agreement?: string;
   eventPages?: string[];
+  eventOnly?: boolean;
+  discoverEvents?: boolean;
 }
 
 /**
@@ -31,32 +34,7 @@ interface SourceDef {
  * Todas son en español o feeds especializados en certámenes.
  */
 const SOURCES: SourceDef[] = [
-  // Certámenes — medios especializados
-  {
-    name: "Missosology",
-    rss: "https://missosology.org/feed/",
-    category: "certamenes",
-    type: "recognized",
-  },
-  {
-    name: "Sash Factor",
-    rss: "https://sashfactor.com/feed/",
-    category: "certamenes",
-    type: "recognized",
-  },
-  {
-    name: "Global Beauties",
-    rss: "https://globalbeauties.com/feed/",
-    category: "certamenes",
-    type: "recognized",
-  },
-  // Belleza
-  {
-    name: "Vanidades",
-    rss: "https://www.vanidades.com/feed/",
-    category: "belleza",
-    type: "recognized",
-  },
+  // Feeds con 404/526/530 o timeout retirados hasta validar una URL operativa.
   // Celebridades
   // Quién solo detecta temas: su texto nunca se convierte en contenido público.
   { name: "Quién", rss: "https://www.quien.com/rss", category: "celebridades", type: "external" },
@@ -128,12 +106,15 @@ export async function collectExternalDrafts(
         report(`collection-budget: ${source.name}`);
         break;
       }
-      drafts.push(...(await collectEventsFromPage(page, source, report)));
+      drafts.push(
+        ...(await collectEventsFromPage(page, source, report, deadline, !!source.discoverEvents)),
+      );
     }
     if (Date.now() >= deadline) {
       report(`collection-budget: ${source.name}`);
       return drafts;
     }
+    if (source.eventOnly) return drafts;
     const items = await fetchRss(source.rss, report);
     for (const item of items.slice(0, 4)) {
       // imagen: solo la que venga del RSS, sin scraping adicional
@@ -271,11 +252,13 @@ async function collectEventsFromPage(
   url: string,
   source: SourceDef,
   report: (issue: string) => void,
+  deadline = Date.now() + 15_000,
+  discover = false,
 ): Promise<DraftArticle[]> {
   if (source.type !== "official" || !sameSourceOrigin(url, source.rss)) return [];
   try {
     const response = await fetchSource(url, {
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(Math.max(1, Math.min(15000, deadline - Date.now()))),
       headers: { "User-Agent": "GlamourEstiloBot/3.0 (+https://glamouryestilo.com)" },
     });
     if (!response.ok) {
@@ -284,7 +267,15 @@ async function collectEventsFromPage(
     }
     const html = await response.text();
     if (html.length > 2_000_000) return [];
-    return eventDraftsFromHtml(html, url, source as RegisteredSource);
+    const drafts = eventDraftsFromHtml(html, url, source as RegisteredSource);
+    if (discover) {
+      for (const detail of eventDetailLinks(html, url)) {
+        if (Date.now() >= deadline) break;
+        drafts.push(...(await collectEventsFromPage(detail, source, report, deadline, false)));
+      }
+    }
+    if (!drafts.length) report(`official events unavailable or incomplete: ${source.name}`);
+    return drafts;
   } catch (error) {
     report(`official page failure ${sourceFailure(error)}: ${source.name}`);
     return [];
