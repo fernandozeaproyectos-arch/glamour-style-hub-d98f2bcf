@@ -1,8 +1,9 @@
 /**
  * Helpers RSS puros. Sin lógica de negocio, sin scraping de páginas.
  */
-import { XMLParser } from "fast-xml-parser";
+import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { fixSpelling } from "../spelling";
+import { fetchSource, sourceFailure } from "./transport.server";
 
 export interface RssItem {
   title: string;
@@ -54,8 +55,7 @@ export async function fetchRss(
   report: (issue: string) => void = () => {},
 ): Promise<RssItem[]> {
   try {
-    const res = await fetch(url, {
-      redirect: "error",
+    const res = await fetchSource(url, {
       headers: { "User-Agent": "GlamourEstiloBot/2.0 (+https://glamouryestilo.com)" },
       signal: AbortSignal.timeout(15000),
     });
@@ -65,9 +65,13 @@ export async function fetchRss(
     }
     const body = await res.text();
     if (body.length > 2_000_000) throw new Error("rss-too-large");
-    return parseRss(body);
-  } catch {
-    report(`RSS unavailable: ${new URL(url).hostname}`);
+    if (XMLValidator.validate(body) !== true) throw new Error("invalid-xml");
+    if (!/<(?:rss|feed)(?:\s|>)/i.test(body)) throw new Error("not-rss-or-atom");
+    const items = parseRss(body);
+    if (!items.length) report(`RSS empty: ${new URL(url).hostname}`);
+    return items;
+  } catch (error) {
+    report(`RSS failure ${sourceFailure(error)}: ${new URL(url).hostname}`);
     return [];
   }
 }

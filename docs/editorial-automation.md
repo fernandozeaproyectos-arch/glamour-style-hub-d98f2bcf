@@ -54,23 +54,23 @@ contenido deben verificarse antes de asumir que produce noticias publicables.
 Se pueden agregar fuentes sin editar código mediante la variable de servidor
 `EDITORIAL_OFFICIAL_SOURCES`, un JSON con hasta 20 objetos. Cada objeto admite:
 
-| Campo | Uso |
-| --- | --- |
-| `name` | Nombre verdadero de la fuente |
-| `rss` | URL HTTPS del feed; define el origen oficial aprobado |
-| `category` | Categoría existente; conciertos pueden usar `celebridades` |
-| `type` | `official`, `authorized` o `recognized` |
-| `eventPages` | Hasta 12 URLs con JSON-LD, del mismo origen que el feed |
-| `fullContent` | Solo `true` si se verificó que el feed entrega cuerpos completos |
-| `fullTextPermission` | Referencia comprobable de permiso para reproducir el texto |
-| `agreement` | Convenio obligatorio para `authorized` |
-| `imagePermission` | Referencia comprobable de permiso que cubra esas fotografías |
+| Campo                | Uso                                                              |
+| -------------------- | ---------------------------------------------------------------- |
+| `name`               | Nombre verdadero de la fuente                                    |
+| `rss`                | URL HTTPS del feed; define el origen oficial aprobado            |
+| `category`           | Categoría existente; conciertos pueden usar `celebridades`       |
+| `type`               | `official`, `authorized` o `recognized`                          |
+| `eventPages`         | Hasta 12 URLs con JSON-LD, del mismo origen que el feed          |
+| `fullContent`        | Solo `true` si se verificó que el feed entrega cuerpos completos |
+| `fullTextPermission` | Referencia comprobable de permiso para reproducir el texto       |
+| `agreement`          | Convenio obligatorio para `authorized`                           |
+| `imagePermission`    | Referencia comprobable de permiso que cubra esas fotografías     |
 
 No introducir valores ficticios de permiso. Esta variable no lleva credenciales.
 No se aceptan HTTP, IPs, usuarios en URLs, dominios locales ni redirecciones.
 Si un proveedor usa otro dominio o CDN, revisar su configuración y permisos antes
 de ampliar las reglas. Enlaces de entradas de otros orígenes no se publican
- automáticamente; se conserva el enlace al anuncio oficial.
+automáticamente; se conserva el enlace al anuncio oficial.
 
 Las variables de Supabase existentes permanecen necesarias. Configurar
 `SUPABASE_SERVICE_ROLE_KEY` como secreto solo de servidor, nunca `VITE_*`.
@@ -185,3 +185,19 @@ ni registros. Un POST con ese parámetro no puede saltarse la pausa.
 La vista previa de Lovable bloqueó pg_net con 401 de texto plano; el operador
 confirmó desde su navegador autenticado HTTP 200 y la pausa activa. No cambiar
 secretos para resolver esa protección ni asumir que producción ya está validada.
+
+### Diagnóstico de conexiones a fuentes
+
+La inspección pausada distingue HTTP de la fuente, tiempo agotado, códigos de
+conexión (por ejemplo ENOTFOUND), redirecciones fuera del sitio, XML inválido,
+respuestas que no son RSS/Atom y canales sin entradas utilizables. No devuelve
+mensajes crudos de excepciones ni credenciales. Se admiten hasta tres
+redirecciones HTTPS dentro del mismo origen; una redirección a otro dominio
+requiere revisar y corregir explícitamente la URL configurada.
+
+En el diagnóstico de Codex, las seis fuentes configuradas recibieron rechazo
+403 del túnel de salida del entorno. Ese resultado no identifica el fallo
+del servidor de Lovable. La causa de Lovable debe obtenerse repitiendo el GET
+autenticado `?inspect=1` en su vista previa después de sincronizar esta revisión.
+Mantener `EDITORIAL_AUTOMATION_PAUSED=true`; no activar cron ni publicar para
+realizar esta comprobación. No se han validado nuevos feeds en vivo.

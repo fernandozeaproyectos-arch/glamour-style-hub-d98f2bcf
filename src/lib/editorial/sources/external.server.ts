@@ -10,6 +10,7 @@ import { fetchRss, descriptionToParagraphs } from "./rss.server";
 import { registeredSources } from "./registry.server";
 import { eventDraftsFromHtml } from "./events";
 import { escapeHtml, sameSourceOrigin, sensitiveTopic } from "../policy";
+import { fetchSource, sourceFailure } from "./transport.server";
 import type { RegisteredSource } from "./official-sources";
 
 interface SourceDef {
@@ -273,8 +274,7 @@ async function collectEventsFromPage(
 ): Promise<DraftArticle[]> {
   if (source.type !== "official" || !sameSourceOrigin(url, source.rss)) return [];
   try {
-    const response = await fetch(url, {
-      redirect: "error",
+    const response = await fetchSource(url, {
       signal: AbortSignal.timeout(15000),
       headers: { "User-Agent": "GlamourEstiloBot/3.0 (+https://glamouryestilo.com)" },
     });
@@ -285,8 +285,8 @@ async function collectEventsFromPage(
     const html = await response.text();
     if (html.length > 2_000_000) return [];
     return eventDraftsFromHtml(html, url, source as RegisteredSource);
-  } catch {
-    report(`official page unavailable: ${source.name}`);
+  } catch (error) {
+    report(`official page failure ${sourceFailure(error)}: ${source.name}`);
     return [];
   }
 }

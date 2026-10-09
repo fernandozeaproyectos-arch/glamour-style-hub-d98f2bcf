@@ -1,3 +1,4 @@
+import { fetchSource, sourceFailure } from "../src/lib/editorial/sources/transport.server";
 import { describe, expect, test } from "bun:test";
 import {
   buildByMode,
@@ -363,4 +364,49 @@ describe("Política, selección y revisión", () => {
     ])
       expect(publicHttpsUrl(url)).toBe(false);
   });
+});
+
+test("source transport follows same-origin redirects without forwarding elsewhere", async () => {
+  const visited: string[] = [];
+  const request = (async (url: string, init: RequestInit) => {
+    visited.push(url);
+    expect(init.redirect).toBe("manual");
+    return visited.length === 1
+      ? new Response(null, { status: 301, headers: { location: "/feed.xml" } })
+      : new Response("<rss/>");
+  }) as typeof fetch;
+  expect(await (await fetchSource("https://source.example.com/feed", {}, request)).text()).toBe(
+    "<rss/>",
+  );
+  expect(visited).toEqual([
+    "https://source.example.com/feed",
+    "https://source.example.com/feed.xml",
+  ]);
+});
+
+test("source transport rejects outside-origin redirects and redirect loops", async () => {
+  let calls = 0;
+  const outside = (async () => {
+    calls++;
+    return new Response(null, {
+      status: 302,
+      headers: { location: "https://other.example.com/feed" },
+    });
+  }) as typeof fetch;
+  await expect(fetchSource("https://source.example.com/feed", {}, outside)).rejects.toThrow(
+    "redirect-outside-source",
+  );
+  expect(calls).toBe(1);
+  const loop = (async () =>
+    new Response(null, { status: 301, headers: { location: "/feed" } })) as typeof fetch;
+  await expect(fetchSource("https://source.example.com/feed", {}, loop)).rejects.toThrow(
+    "too-many-redirects",
+  );
+});
+
+test("source diagnostics expose safe categories, never raw exception messages", () => {
+  expect(sourceFailure(new DOMException("private details", "TimeoutError"))).toBe("timeout");
+  expect(sourceFailure(new Error("request contained a secret"))).toBe("network-or-runtime-error");
+  expect(sourceFailure({ cause: { code: "ENOTFOUND" } })).toBe("ENOTFOUND");
+  expect(sourceFailure(new Error("invalid-xml"))).toBe("invalid-xml");
 });
