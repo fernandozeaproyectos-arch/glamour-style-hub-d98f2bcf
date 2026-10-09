@@ -10,7 +10,8 @@ export async function editorialHook(request: Request, dryRun: boolean): Promise<
   try {
     const { runEditorialCycle } = await import("./orchestrator.server");
     const inspectWhilePaused = dryRun && new URL(request.url).searchParams.get("inspect") === "1";
-    return Response.json(await runEditorialCycle({ dryRun, inspectWhilePaused }), {
+    const pilot = new URL(request.url).searchParams.get("pilot") === "1";
+    return Response.json(await runEditorialCycle({ dryRun, inspectWhilePaused, pilot }), {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {

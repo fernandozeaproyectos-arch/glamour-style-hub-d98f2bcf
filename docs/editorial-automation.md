@@ -258,3 +258,18 @@ México/Estados Unidos, sin redirecciones ni valores de clave en logs. No hace
 falta configurarla para usar los lectores comprobados de Auditorio/OCESA.
 Sus pruebas usan respuestas simuladas; la integración con una clave real
 todavía no está comprobada. Revisar las condiciones/cuotas del proveedor.
+
+### Piloto de un solo borrador
+
+Después de desactivar y comprobar el job 3, y manteniendo
+`EDITORIAL_PUBLISH_VERIFIED` ausente/false, cambiar temporalmente
+`EDITORIAL_AUTOMATION_PAUSED` a `false` en la vista previa. Un POST autenticado
+a `/api/public/hooks/editorial-cycle?pilot=1` selecciona como máximo un evento
+completo verificado y lo guarda privado, aunque el interruptor de publicación
+estuviera en true. No guarda perfiles ni temas secundarios como sustituto.
+Sin eventos elegibles responde `blocked: true` sin escribir logs ni noticias.
+La pausa sigue prevaleciendo sobre el piloto. Tras la solicitud, restablecer
+la pausa a true antes de revisar el borrador. No pulsar Publicar para este
+piloto; la escritura en Supabase sí es real y debe inspeccionarse en la mesa
+editorial. Si `inserted=0` por duplicado, no equivale a un piloto de escritura
+satisfactorio; revisar el borrador existente en lugar de reintentar a ciegas.

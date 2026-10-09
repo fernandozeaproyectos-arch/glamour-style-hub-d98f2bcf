@@ -181,6 +181,48 @@ describe("Publicación con base y red simuladas", () => {
     expect(event.row.content).not.toContain("Descripción del organizador");
     expect(event.row.source_url).toBe("https://events.example.com/event");
   });
+  test("Authenticated pilot writes at most one event and stays private even with publishing enabled", async () => {
+    const events = ["Evento uno", "Evento dos", "Evento tres"].map((name) => ({
+      "@type": "MusicEvent",
+      name,
+      startDate: new Date(Date.now() + 30 * 86400000).toISOString().replace(/\.\d{3}Z$/, "Z"),
+      location: {
+        name: "Recinto oficial",
+        address: { addressLocality: "Ciudad de México", addressCountry: "MX" },
+      },
+    }));
+    sourceHtml = `<script type="application/ld+json">${JSON.stringify(events)}</script>`;
+    process.env.EDITORIAL_OFFICIAL_SOURCES = JSON.stringify([
+      { ...source, eventOnly: true, eventPages: ["https://events.example.com/event"] },
+    ]);
+    process.env.EDITORIAL_CRON_SECRET = "test-secret";
+    process.env.EDITORIAL_PUBLISH_VERIFIED = "true";
+    const response = await editorialHook(
+      new Request("https://site.example.com/api/public/hooks/editorial-cycle?pilot=1", {
+        method: "POST",
+        headers: { "x-editorial-key": "test-secret" },
+      }),
+      false,
+    );
+    const result = await response.json();
+    expect(response.status).toBe(200);
+    expect(result.pilot).toBe(true);
+    expect(result.inserted).toBe(1);
+    expect(result.published).toBe(0);
+    expect(result.queued).toBe(1);
+    const articles = writes.filter((w) => w.table === "articles");
+    expect(articles).toHaveLength(1);
+    expect(articles[0].row.is_published).toBe(false);
+  });
+  test("Pilot cannot bypass pause or fall back to unverified candidates", async () => {
+    process.env.EDITORIAL_AUTOMATION_PAUSED = "true";
+    expect((await runEditorialCycle({ pilot: true })).inserted).toBe(0);
+    expect(dbReads).toBe(0);
+    delete process.env.EDITORIAL_AUTOMATION_PAUSED;
+    const result = await runEditorialCycle({ pilot: true });
+    expect(result.blocked).toBe(true);
+    expect(writes).toHaveLength(0);
+  });
   test("Draft pilot queues even verified content and never publishes", async () => {
     const result = await publishDrafts([makeDraft()], { draftsOnly: true });
     expect(result.inserted).toBe(1);

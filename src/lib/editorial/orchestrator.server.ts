@@ -11,12 +11,12 @@ import { checkEditorialDatabase } from "./database-check.server";
 import { collectTicketmasterDrafts } from "./sources/ticketmaster.server";
 
 export async function runEditorialCycle(
-  options: { dryRun?: boolean; inspectWhilePaused?: boolean } = {},
+  options: { dryRun?: boolean; inspectWhilePaused?: boolean; pilot?: boolean } = {},
 ) {
   const startedAt = new Date().toISOString();
   const paused = process.env.EDITORIAL_AUTOMATION_PAUSED === "true";
   // Publishing requires an explicit switch after the draft pilot is validated.
-  const draftsOnly = process.env.EDITORIAL_PUBLISH_VERIFIED !== "true";
+  const draftsOnly = !!options.pilot || process.env.EDITORIAL_PUBLISH_VERIFIED !== "true";
   if (paused && !(options.dryRun && options.inspectWhilePaused)) {
     return {
       startedAt,
@@ -66,19 +66,28 @@ export async function runEditorialCycle(
     collectProfileDrafts(3),
     collectRankingDrafts(),
   ]);
-  const balanced = selectCycleDrafts([
+  const selected = selectCycleDrafts([
     ...external,
     ...profiles,
     ...rankings,
     ...collectGuideDrafts(1),
     ...collectSpecialDrafts(1),
   ]);
+  // A pilot can write at most one complete, sourced event, always privately.
+  const balanced = options.pilot
+    ? selected
+        .filter(
+          (draft) => draft.evidence?.kind === "structured_event" && !publicationReviewReason(draft),
+        )
+        .slice(0, 1)
+    : selected;
   if (options.dryRun) {
     return {
       startedAt,
       dryRun: true,
       paused,
       draftsOnly,
+      pilot: !!options.pilot,
       database,
       externalFetched: external.length,
       inserted: 0,
@@ -94,6 +103,18 @@ export async function runEditorialCycle(
       })),
     };
   }
+  if (options.pilot && !balanced.length)
+    return {
+      startedAt,
+      pilot: true,
+      draftsOnly: true,
+      blocked: true,
+      inserted: 0,
+      published: 0,
+      queued: 0,
+      warnings,
+      reasons: ["pilot-no-verified-event"],
+    };
   const { data: log, error: logError } = await supabaseAdmin
     .from("ingestion_logs")
     .insert({ status: "running" })
@@ -118,6 +139,7 @@ export async function runEditorialCycle(
     finishedAt: new Date().toISOString(),
     externalFetched: external.length,
     draftsOnly,
+    pilot: !!options.pilot,
     candidates: balanced.length,
     warnings,
     ...result,
