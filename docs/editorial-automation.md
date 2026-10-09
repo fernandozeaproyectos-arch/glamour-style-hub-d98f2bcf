@@ -18,8 +18,8 @@ que se completen los requisitos de activación evita alterar la operación actua
 
 - Otros medios, incluido Quién, solo producen un tema privado con fuente y URL.
   No se almacena su cuerpo ni se reorganizan frases como si fueran autoría propia.
-- Un `MusicEvent`/`Event` JSON-LD de un dominio oficial aprobado permite una nota
-  automática desde nombre, fecha con zona horaria, recinto, ciudad y país.
+- Un evento estructurado de un dominio oficial aprobado permite una nota
+  automática desde nombre, fecha (día confirmado, o fecha y hora con zona horaria), recinto, ciudad y país.
   No se copia `description`, no se inventan precios, declaraciones o asistencia,
   y se mantiene la atribución. Cancelaciones, fechas inválidas y campos faltantes
   no se convierten en anuncios nuevos. Cancelaciones y aplazamientos producen
@@ -30,8 +30,8 @@ que se completen los requisitos de activación evita alterar la operación actua
   `fullTextPermission` (o `agreement` si es un distribuidor autorizado).
   Ser una fuente oficial no implica permiso de reproducción.
 - Publicar automáticamente requiere `imagePermission`, una imagen utilizable y
-  los controles técnicos de portada. No se buscan otras imágenes para suplir una
-  portada que falla. Una URL visible no demuestra permiso de uso.
+  los controles técnicos de portada. Para eventos sin permiso de fotografía se genera una ilustración editorial
+  propia: no se descargan fotos alternativas. Una URL visible no demuestra permiso de uso.
 - Perfiles, listados y evergreen generados quedan en revisión; no se publican
   afirmaciones sobre popularidad o reportería inexistente. Los perfiles solo
   utilizan los campos existentes. Guías y especiales tienen identidad estable,
@@ -48,8 +48,9 @@ La automatización se declara en la política editorial y en las notas de evento
 ## Fuentes y configuración en Lovable
 
 El registro estático está en `src/lib/editorial/sources/official-sources.ts`.
-Actualmente solo contiene Miss Universe, sin permisos inventados. Su feed y su
-contenido deben verificarse antes de asumir que produce noticias publicables.
+Contiene Auditorio Nacional, OCESA y Miss Universe. Las dos primeras tienen
+lectores de eventos comprobados con respuestas reales; Miss Universe detecta
+comunicados, sin permiso implícito para copiar su texto.
 
 Se pueden agregar fuentes sin editar código mediante la variable de servidor
 `EDITORIAL_OFFICIAL_SOURCES`, un JSON con hasta 20 objetos. Cada objeto admite:
@@ -60,14 +61,14 @@ Se pueden agregar fuentes sin editar código mediante la variable de servidor
 | `rss`                | URL HTTPS del feed; define el origen oficial aprobado            |
 | `category`           | Categoría existente; conciertos pueden usar `celebridades`       |
 | `type`               | `official`, `authorized` o `recognized`                          |
-| `eventPages`         | Hasta 12 URLs con JSON-LD, del mismo origen que el feed          |
+| `eventPages`         | Hasta 12 URLs oficiales de eventos, del mismo origen que el feed |
 | `fullContent`        | Solo `true` si se verificó que el feed entrega cuerpos completos |
 | `fullTextPermission` | Referencia comprobable de permiso para reproducir el texto       |
 | `agreement`          | Convenio obligatorio para `authorized`                           |
 | `imagePermission`    | Referencia comprobable de permiso que cubra esas fotografías     |
 
 No introducir valores ficticios de permiso. Esta variable no lleva credenciales.
-No se aceptan HTTP, IPs, usuarios en URLs, dominios locales ni redirecciones.
+No se aceptan HTTP, IPs, usuarios en URLs, dominios locales ni redirecciones fuera del origen aprobado.
 Si un proveedor usa otro dominio o CDN, revisar su configuración y permisos antes
 de ampliar las reglas. Enlaces de entradas de otros orígenes no se publican
 automáticamente; se conserva el enlace al anuncio oficial.
@@ -194,12 +195,12 @@ mensajes crudos de excepciones ni credenciales. Se admiten hasta tres
 redirecciones HTTPS dentro del mismo origen; una redirección a otro dominio
 requiere revisar y corregir explícitamente la URL configurada.
 
-En el diagnóstico de Codex, las seis fuentes configuradas recibieron rechazo
-403 del túnel de salida del entorno. Ese resultado no identifica el fallo
-del servidor de Lovable. La causa de Lovable debe obtenerse repitiendo el GET
-autenticado `?inspect=1` en su vista previa después de sincronizar esta revisión.
-Mantener `EDITORIAL_AUTOMATION_PAUSED=true`; no activar cron ni publicar para
-realizar esta comprobación. No se han validado nuevos feeds en vivo.
+El bloqueo inicial 403 del túnel de Codex se resolvió con la herramienta
+de permisos de red, con alcance de turno. Una consulta posterior devolvió
+HTTP 200. La captación real produjo 29 candidatos: 21 notas de eventos
+elegibles por reglas (13 de Auditorio y 8 de OCESA) y 8 temas/comunicados
+pendientes de Quién y Miss Universe. Fue una lectura sin escrituras ni logs
+en Supabase; ese resultado no valida la publicación ni el cron de Lovable.
 
 ### Arranque en borradores y fuentes de eventos
 
@@ -214,10 +215,14 @@ existe un feed RSS. `eventOnly` evita interpretar su portada como RSS y
 `discoverEvents` examina hasta seis enlaces de detalle del mismo origen, sin
 rastrear recursivamente. Solo datos estructurados completos, vigentes y
 verificables producen notas; no se copia la descripción del organizador.
-No se inventan permisos de imágenes. Sin esos permisos, la nota queda privada.
-La configuración de estas páginas no acredita que entreguen JSON-LD: debe
-verificarse con `?inspect=1` en Lovable. Si no lo entregan, hace falta una
-adaptación comprobada o una API oficial antes de publicar desde esa fuente.
+Auditorio usa microdatos de la cabecera principal, con el recinto y su
+ubicación respaldados por el Organization oficial (CDMX/MX). Solo se utiliza
+el día: las horas de sus distintos campos difieren. OCESA usa matrices JSON
+embebidas en los registros de su aplicación Next; se leen sin ejecutar scripts.
+Se exige evento no eliminado, nombre, día, recinto, ciudad, país y URL del mismo
+origen. Las descripciones no se guardan ni se reformulan.
+Ambos formatos se comprobaron contra páginas oficiales reales. Mantener
+la inspección en Lovable antes de habilitar escrituras y publicación.
 
 Feeds retirados tras el diagnóstico de Lovable: Sash Factor (530),
 Missosology (526), Vanidades (404) y Global Beauties (timeout). Se pueden
@@ -229,3 +234,27 @@ La plantilla SQL ahora modifica exclusivamente el job 3 y no crea tareas
 duplicadas. `scripts/editorial-cron-restore.sql` restaura la configuración
 respaldada. Estos archivos están preparados pero no ejecutados ni comprobados
 contra el servidor de base de datos. No requieren migraciones de tablas.
+
+### Portadas originales y comprobación de Supabase
+
+Las notas de eventos sin fotografía autorizada usan tarjetas informativas
+originales en JPEG 1200×630. El endpoint `/api/public/editorial-cover` no
+consulta bases de datos, fotos externas ni modelos de IA. La fuente Playfair
+Display está incluida con licencia SIL OFL y referencia/verificación SHA-256
+en `src/lib/editorial/assets`. Su diseño identifica el arte como ilustración
+editorial. La URL contiene solo los datos públicos de título, fecha y lugar.
+Una prueba HTTP real en desarrollo devolvió 200, image/jpeg y 68.196 bytes.
+El mismo endpoint deberá verificarse en Lovable y en el dominio publicado.
+
+El ciclo comprueba con SELECT las columnas que usará el publicador y las
+categorías necesarias. Si faltan, el GET devuelve `blocked: true` y códigos
+de error sin exponer registros; el POST se detiene antes de escribir. Esa
+comprobación acredita lectura/esquema, no permisos de escritura. El primer
+piloto debe mantenerse en `draftsOnly: true`.
+
+La integración de Discovery API de Ticketmaster es opcional mediante
+`TICKETMASTER_API_KEY`, solo de servidor. Se consulta su API oficial para
+México/Estados Unidos, sin redirecciones ni valores de clave en logs. No hace
+falta configurarla para usar los lectores comprobados de Auditorio/OCESA.
+Sus pruebas usan respuestas simuladas; la integración con una clave real
+todavía no está comprobada. Revisar las condiciones/cuotas del proveedor.

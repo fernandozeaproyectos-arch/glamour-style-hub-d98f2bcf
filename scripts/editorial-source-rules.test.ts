@@ -1,5 +1,13 @@
+import { officialPageDrafts } from "../src/lib/editorial/sources/official-page-adapters";
 import { fetchSource, sourceFailure } from "../src/lib/editorial/sources/transport.server";
 import { eventDetailLinks } from "../src/lib/editorial/sources/event-discovery";
+import { isEditorialCover, editorialCoverUrl } from "../src/lib/editorial/cover-data";
+import { renderEditorialCover, editorialCoverResponse } from "../src/lib/editorial/cover.server";
+import jpeg from "jpeg-js";
+import {
+  ticketmasterDrafts,
+  collectTicketmasterDrafts,
+} from "../src/lib/editorial/sources/ticketmaster.server";
 import { describe, expect, test } from "bun:test";
 import {
   buildByMode,
@@ -262,14 +270,18 @@ describe("Notas automáticas basadas en hechos de eventos", () => {
       expect(publicationReviewReason(drafts[0])).toContain("Cambio de estado");
     }
   });
-  test("Sin permiso de imagen queda pendiente", () => {
+  test("Sin permiso de fotografía se usa arte editorial propio, sin reutilizar esa foto", () => {
     const article = eventDraftsFromHtml(
       page(event),
       "https://events.example.com/event",
       { ...source, imagePermission: undefined },
       now,
     )[0];
-    expect(publicationReviewReason(article)).toBe("imagen-autorizada-pendiente");
+    expect(publicationReviewReason(article)).toBeUndefined();
+    expect(isEditorialCover(article.coverImageUrl)).toBe(true);
+    expect(article.coverImageUrl).not.toBe(event.image);
+    expect(article.coverImageAlt).toContain("Ilustración editorial");
+    expect(article.imagePermission).toContain("propia");
   });
   test("Sin ciudad o recinto no rellena datos", () => {
     expect(
@@ -457,4 +469,202 @@ test("official event-only configuration requires pages on its own origin", () =>
       ]),
     ),
   ).toThrow();
+});
+
+test("Calendar-only dates retain confirmed facts without inventing a time", () => {
+  const article = eventDraftsFromHtml(
+    page({
+      ...event,
+      startDate: "2026-11-20",
+      image: { url: event.image },
+      "@type": "https://schema.org/MusicEvent",
+    }),
+    "https://events.example.com/event",
+    source,
+    now,
+  )[0];
+  expect(article.contentHtml).toContain("La fecha anunciada es 2026-11-20");
+  expect(article.contentHtml).toContain("no especifica la hora");
+  expect(article.contentHtml).not.toContain("20:00");
+  expect(article.coverImageUrl).toBe(event.image);
+  expect(
+    eventDraftsFromHtml(
+      page({ ...event, startDate: "2026-02-30" }),
+      "https://events.example.com/event",
+      source,
+      now,
+    ),
+  ).toEqual([]);
+});
+
+test("Event diagnostics identify absence and rejected fields without source prose", () => {
+  const issues: string[] = [];
+  eventDraftsFromHtml(
+    "<html>Public page</html>",
+    "https://events.example.com/event",
+    source,
+    now,
+    (issue) => issues.push(issue),
+  );
+  expect(issues[0]).toContain("jsonld=0");
+  eventDraftsFromHtml(
+    page({ ...event, startDate: "not a date", description: "Do not retain this prose" }),
+    "https://events.example.com/event",
+    source,
+    now,
+    (issue) => issues.push(issue),
+  );
+  expect(issues[1]).toContain("fields=startDate");
+  expect(issues.join(" ")).not.toContain("Do not retain this prose");
+});
+
+test("Own covers render real 1200x630 JPEGs with distinct bytes and validate requests", async () => {
+  const data = {
+    title: "Concierto de prueba",
+    city: "Ciudad de México",
+    venue: "Recinto de prueba",
+    date: "2026-11-20",
+  };
+  const bytes = renderEditorialCover(data);
+  const decoded = jpeg.decode(bytes);
+  expect(decoded.width).toBe(1200);
+  expect(decoded.height).toBe(630);
+  expect(bytes.byteLength).toBeGreaterThan(1024);
+  expect(bytes.byteLength).toBeLessThan(150000);
+  const other = renderEditorialCover({ ...data, title: "Otro concierto" });
+  expect(bytes).not.toEqual(other);
+  expect(isEditorialCover(editorialCoverUrl(data))).toBe(true);
+  expect(
+    isEditorialCover(editorialCoverUrl(data).replace("glamouryestilo.com", "fake.example.com")),
+  ).toBe(false);
+  const response = editorialCoverResponse(new Request(editorialCoverUrl(data)));
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toBe("image/jpeg");
+  expect(
+    editorialCoverResponse(
+      new Request("https://glamouryestilo.com/api/public/editorial-cover?v=1&data=bad"),
+    ).status,
+  ).toBe(400);
+});
+
+const apiEvent = {
+  name: "Concierto desde API oficial",
+  url: "https://www.ticketmaster.com.mx/event/fixture",
+  classifications: [{ segment: { name: "Music" } }],
+  dates: { start: { dateTime: "2026-11-20T02:00:00.000Z" }, status: { code: "onsale" } },
+  _embedded: {
+    venues: [
+      {
+        name: "Recinto confirmado",
+        city: { name: "Ciudad de México" },
+        country: { countryCode: "MX" },
+      },
+    ],
+  },
+};
+test("Official API yields own copy and artwork only from complete confirmed events", () => {
+  const article = ticketmasterDrafts({ _embedded: { events: [apiEvent] } }, now)[0];
+  expect(article.author).toBe("Glamour & Estilo");
+  expect(article.sourceName).toBe("Ticketmaster");
+  expect(article.sourceUrl).toBe(apiEvent.url);
+  expect(article.contentHtml).toContain("México");
+  expect(isEditorialCover(article.coverImageUrl)).toBe(true);
+  expect(publicationReviewReason(article)).toBeUndefined();
+  for (const changes of [
+    { url: "https://fake.example.com/event" },
+    { classifications: [{ segment: { name: "Sports" } }] },
+    { dates: { ...apiEvent.dates, start: { localDate: "2026-11-20", dateTBA: true } } },
+    { _embedded: { venues: [] } },
+  ])
+    expect(
+      ticketmasterDrafts({ _embedded: { events: [{ ...apiEvent, ...changes }] } }, now),
+    ).toEqual([]);
+});
+
+test("Official API cancellations remain private alerts", () => {
+  const article = ticketmasterDrafts(
+    {
+      _embedded: {
+        events: [{ ...apiEvent, dates: { ...apiEvent.dates, status: { code: "cancelled" } } }],
+      },
+    },
+    now,
+  )[0];
+  expect(article.publicationMode).toBe("review");
+  expect(publicationReviewReason(article)).toContain("Cambio de estado");
+});
+
+test("API collector keeps credentials out of reports and uses controlled destinations", async () => {
+  const reports: string[] = [];
+  const countries: string[] = [];
+  const request = (async (input: URL, init: RequestInit) => {
+    expect(input.origin).toBe("https://app.ticketmaster.com");
+    expect(init.redirect).toBe("error");
+    countries.push(input.searchParams.get("countryCode")!);
+    throw new Error("URL with fixture-key: must not reach reports");
+  }) as typeof fetch;
+  expect(
+    await collectTicketmasterDrafts((issue) => reports.push(issue), request, "fixture-key"),
+  ).toEqual([]);
+  expect(countries).toEqual(["MX", "US"]);
+  expect(reports.join(" ")).not.toContain("fixture-key");
+  countries.length = 0;
+  await collectTicketmasterDrafts((issue) => reports.push(issue), request, "");
+  expect(countries).toHaveLength(0);
+  expect(reports.at(-1)).toContain("TICKETMASTER_API_KEY");
+});
+
+test("Auditorio adapter confines dates to the main header and verifies the venue", () => {
+  const html = `<script type="application/ld+json">${JSON.stringify({ "@type": "Organization", name: "Auditorio Nacional", address: { addressRegion: "CDMX", addressCountry: "MX" } })}</script>
+    <section><div class="header-titulo"><li itemprop="startDate" content="2026-11-20 20:10:30"></li><h1 itemprop="name">Artista de prueba</h1><div itemprop="location"><p itemprop="name">Auditorio Nacional</p></div></div></section>
+    <li itemprop="startDate" content="2026-11-25 22:30:00"></li><div itemprop="description">Third-party description</div>`;
+  const src = {
+    name: "Auditorio Nacional",
+    rss: "https://www.auditorio.com.mx/",
+    type: "official" as const,
+    category: "celebridades",
+  };
+  const url = "https://www.auditorio.com.mx/cartelera/2026/noviembre/prueba.html";
+  const ds = officialPageDrafts(html, url, src, now);
+  expect(ds).toHaveLength(1);
+  expect(ds[0].contentHtml).toContain("2026-11-20");
+  expect(ds[0].contentHtml).not.toContain("2026-11-25");
+  expect(ds[0].contentHtml).not.toContain("20:10:30");
+  expect(ds[0].contentHtml).not.toContain("Third-party description");
+  expect(officialPageDrafts(html.replace('"CDMX"', '"Unknown"'), url, src, now)).toEqual([]);
+});
+
+test("OCESA adapter reads split JSON application records without executing scripts or copying prose", () => {
+  const event = {
+    name: "Concierto confirmado",
+    eventDate: "2026-11-20T00:00:00Z",
+    isDeleted: false,
+    url: "/todos-los-eventos/prueba",
+    venue: { name: "Recinto confirmado", city: "Mexico City", country: "Mexico" },
+    mainEventInformation: "Third-party description",
+  };
+  const raw = `5:["props",{"events":${JSON.stringify([event, event, { ...event, isDeleted: true }, { ...event, url: "https://fake.example.com/" }])}}]`;
+  const script = (chunk: string) =>
+    `<script>self.__next_f.push(${JSON.stringify([1, chunk])})</script>`;
+  const html =
+    script(raw.slice(0, 45)) +
+    script(raw.slice(45)) +
+    `<script>throw new Error("Never execute scripts")</script>`;
+  const src = {
+    name: "OCESA",
+    rss: "https://www.ocesa.com.mx/",
+    type: "official" as const,
+    category: "celebridades",
+  };
+  const ds = officialPageDrafts(
+    html,
+    "https://www.ocesa.com.mx/todos-los-eventos/prueba",
+    src,
+    now,
+  );
+  expect(ds).toHaveLength(1);
+  expect(ds[0].contentHtml).toContain("Ciudad de México");
+  expect(ds[0].contentHtml).not.toContain("Third-party description");
+  expect(publicationReviewReason(ds[0])).toBeUndefined();
+  expect(officialPageDrafts(html, "https://fake.example.com/", src, now)).toEqual([]);
 });

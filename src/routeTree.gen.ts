@@ -47,6 +47,7 @@ import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
 import { Route as AuthenticatedAdminRevistaRouteImport } from './routes/_authenticated/admin.revista'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
+import { Route as ApiPublicEditorialCoverRouteImport } from './routes/api/public/editorial-cover'
 import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
@@ -256,6 +257,11 @@ const AuthenticatedAdminTalentoRoute =
     path: '/admin/talento',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicEditorialCoverRoute = ApiPublicEditorialCoverRouteImport.update({
+  id: '/api/public/editorial-cover',
+  path: '/api/public/editorial-cover',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicImgRoute = ApiPublicImgRouteImport.update({
   id: '/api/public/img',
   path: '/api/public/img',
@@ -352,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
@@ -401,6 +408,7 @@ export interface FileRoutesByTo {
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
@@ -452,6 +460,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/_authenticated/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
@@ -503,6 +512,7 @@ export interface FileRouteTypes {
     | '/admin/personalidades'
     | '/admin/revista'
     | '/admin/talento'
+    | '/api/public/editorial-cover'
     | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
@@ -552,6 +562,7 @@ export interface FileRouteTypes {
     | '/admin/personalidades'
     | '/admin/revista'
     | '/admin/talento'
+    | '/api/public/editorial-cover'
     | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
@@ -602,6 +613,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/personalidades'
     | '/_authenticated/admin/revista'
     | '/_authenticated/admin/talento'
+    | '/api/public/editorial-cover'
     | '/api/public/img'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
@@ -646,6 +658,7 @@ export interface RootRouteChildren {
   TemasIndexRoute: typeof TemasIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicEditorialCoverRoute: typeof ApiPublicEditorialCoverRoute
   ApiPublicImgRoute: typeof ApiPublicImgRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
@@ -926,6 +939,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTalentoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/editorial-cover': {
+      id: '/api/public/editorial-cover'
+      path: '/api/public/editorial-cover'
+      fullPath: '/api/public/editorial-cover'
+      preLoaderRoute: typeof ApiPublicEditorialCoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/img': {
       id: '/api/public/img'
       path: '/api/public/img'
@@ -1064,6 +1084,7 @@ const rootRouteChildren: RootRouteChildren = {
   TemasIndexRoute: TemasIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicEditorialCoverRoute: ApiPublicEditorialCoverRoute,
   ApiPublicImgRoute: ApiPublicImgRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,

@@ -9,11 +9,13 @@ let dbReads = 0;
 let insertError = false;
 let lookupError = false;
 let sourceHtml: string | null = null;
+let schemaError = false;
 const originalFetch = globalThis.fetch;
 const originalSecret = process.env.EDITORIAL_CRON_SECRET;
 const originalPause = process.env.EDITORIAL_AUTOMATION_PAUSED;
 const originalSources = process.env.EDITORIAL_OFFICIAL_SOURCES;
 const originalPublishing = process.env.EDITORIAL_PUBLISH_VERIFIED;
+const originalTicketmaster = process.env.TICKETMASTER_API_KEY;
 
 mock.module("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
@@ -52,7 +54,24 @@ mock.module("@/integrations/supabase/client.server", () => ({
         },
         limit() {
           dbReads++;
-          return Promise.resolve({ data: [], error: null });
+          return Promise.resolve({
+            data:
+              table === "categories"
+                ? [
+                    "celebridades",
+                    "certamenes",
+                    "moda",
+                    "belleza",
+                    "glamour",
+                    "turismo",
+                    "gastronomia",
+                  ].map((slug) => ({ slug }))
+                : [],
+            error:
+              schemaError && table === "articles"
+                ? { code: "42703", message: "Private database message" }
+                : null,
+          });
         },
         then(resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) {
           if (query.kind !== "read") writes.push({ table, kind: query.kind, row: query.row });
@@ -112,10 +131,12 @@ beforeEach(() => {
   insertError = false;
   lookupError = false;
   sourceHtml = null;
+  schemaError = false;
   delete process.env.EDITORIAL_CRON_SECRET;
   delete process.env.EDITORIAL_AUTOMATION_PAUSED;
   delete process.env.EDITORIAL_OFFICIAL_SOURCES;
   delete process.env.EDITORIAL_PUBLISH_VERIFIED;
+  delete process.env.TICKETMASTER_API_KEY;
 });
 afterAll(() => {
   globalThis.fetch = originalFetch;
@@ -124,6 +145,7 @@ afterAll(() => {
     EDITORIAL_AUTOMATION_PAUSED: originalPause,
     EDITORIAL_OFFICIAL_SOURCES: originalSources,
     EDITORIAL_PUBLISH_VERIFIED: originalPublishing,
+    TICKETMASTER_API_KEY: originalTicketmaster,
   })) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
@@ -131,6 +153,16 @@ afterAll(() => {
 });
 
 describe("Publicación con base y red simuladas", () => {
+  test("Missing article schema blocks all writes and dry-run reports safe metadata", async () => {
+    schemaError = true;
+    const result = await runEditorialCycle({ dryRun: true });
+    expect(result.blocked).toBe(true);
+    expect(result.database.articleSchemaReadable).toBe(false);
+    expect(result.database.errorCodes).toEqual(["42703"]);
+    expect(JSON.stringify(result)).not.toContain("Private database message");
+    await expect(runEditorialCycle()).rejects.toThrow("database-preflight");
+    expect(writes).toHaveLength(0);
+  });
   test("Official page collection stores original event notes privately by default", async () => {
     sourceHtml = `<script type="application/ld+json">${JSON.stringify({ "@type": "MusicEvent", name: "Presentación confirmada", startDate: new Date(Date.now() + 30 * 86400000).toISOString().replace(/\.\d{3}Z$/, "Z"), location: { name: "Recinto oficial", address: { addressLocality: "Ciudad de México", addressCountry: "México" } }, image: "https://events.example.com/photo.jpg", description: "Descripción del organizador que no debe copiarse" })}</script>`;
     process.env.EDITORIAL_OFFICIAL_SOURCES = JSON.stringify([

@@ -7,6 +7,8 @@ import { collectRankingDrafts } from "./generators/rankings.server";
 import { publishDrafts } from "./publish.server";
 import { selectCycleDrafts } from "./selection";
 import { publicationReviewReason } from "./policy";
+import { checkEditorialDatabase } from "./database-check.server";
+import { collectTicketmasterDrafts } from "./sources/ticketmaster.server";
 
 export async function runEditorialCycle(
   options: { dryRun?: boolean; inspectWhilePaused?: boolean } = {},
@@ -27,10 +29,40 @@ export async function runEditorialCycle(
   }
   // Validate source configuration before writing logs or collecting any candidates.
   const { registeredSources } = await import("./sources/registry.server");
-  registeredSources();
+  const configured = registeredSources();
+  const database = await checkEditorialDatabase([
+    "celebridades",
+    "certamenes",
+    "moda",
+    ...configured.map((source) => source.category),
+  ]);
+  if (!database.ready) {
+    if (options.dryRun)
+      return {
+        startedAt,
+        dryRun: true,
+        paused,
+        draftsOnly,
+        inserted: 0,
+        blocked: true,
+        database,
+        warnings: [
+          "database-preflight: revisar columnas editoriales y categorías antes del piloto",
+        ],
+        candidates: [],
+      };
+    throw new Error(
+      "database-preflight: revisar columnas editoriales y categorías antes de escribir",
+    );
+  }
   const warnings: string[] = [];
   const [external, profiles, rankings] = await Promise.all([
-    collectExternalDrafts((issue) => warnings.push(issue)),
+    Promise.all([
+      process.env.TICKETMASTER_API_KEY
+        ? collectTicketmasterDrafts((issue) => warnings.push(issue))
+        : Promise.resolve([]),
+      collectExternalDrafts((issue) => warnings.push(issue)),
+    ]).then((groups) => groups.flat()),
     collectProfileDrafts(3),
     collectRankingDrafts(),
   ]);
@@ -47,6 +79,7 @@ export async function runEditorialCycle(
       dryRun: true,
       paused,
       draftsOnly,
+      database,
       externalFetched: external.length,
       inserted: 0,
       warnings,

@@ -11,7 +11,8 @@
  * - Validación final: si el texto no cabe limpio, se acorta automáticamente.
  */
 import jpeg from "jpeg-js";
-import { parse as parseFont, type Font, type Glyph } from "opentype.js";
+import type { Font, Glyph } from "opentype.js";
+import { parse as parseFont } from "opentype.js/dist/opentype.mjs";
 import { decode as decodePng } from "fast-png";
 
 import {

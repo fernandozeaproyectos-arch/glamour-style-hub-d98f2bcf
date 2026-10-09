@@ -10,6 +10,7 @@ import { fetchRss, descriptionToParagraphs } from "./rss.server";
 import { registeredSources } from "./registry.server";
 import { eventDraftsFromHtml } from "./events";
 import { eventDetailLinks } from "./event-discovery";
+import { officialPageDrafts } from "./official-page-adapters";
 import { escapeHtml, sameSourceOrigin, sensitiveTopic } from "../policy";
 import { fetchSource, sourceFailure } from "./transport.server";
 import type { RegisteredSource } from "./official-sources";
@@ -267,14 +268,20 @@ async function collectEventsFromPage(
     }
     const html = await response.text();
     if (html.length > 2_000_000) return [];
-    const drafts = eventDraftsFromHtml(html, url, source as RegisteredSource);
+    const adapted = officialPageDrafts(html, url, source as RegisteredSource);
+    const pageIssues: string[] = [];
+    const drafts = adapted.length
+      ? adapted
+      : eventDraftsFromHtml(html, url, source as RegisteredSource, new Date(), (issue) =>
+          pageIssues.push(issue),
+        );
     if (discover) {
       for (const detail of eventDetailLinks(html, url)) {
         if (Date.now() >= deadline) break;
         drafts.push(...(await collectEventsFromPage(detail, source, report, deadline, false)));
       }
     }
-    if (!drafts.length) report(`official events unavailable or incomplete: ${source.name}`);
+    if (!drafts.length) pageIssues.forEach(report);
     return drafts;
   } catch (error) {
     report(`official page failure ${sourceFailure(error)}: ${source.name}`);

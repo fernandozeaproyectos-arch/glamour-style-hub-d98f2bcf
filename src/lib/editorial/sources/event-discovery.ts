@@ -9,7 +9,7 @@ export function eventDetailLinks(html: string, page: string): string[] {
       url.hash = "";
       if (!sameSourceOrigin(url.href, page) || url.href === page) continue;
       if (
-        !/\/(?:evento[s]?|event[s]?|concierto[s]?|cartelera|presentacion(?:es)?)\/[^/]+/i.test(
+        !/\/(?:evento[s]?|event[s]?|todos-los-eventos|concierto[s]?|cartelera|presentacion(?:es)?)\/[^/]+/i.test(
           url.pathname,
         )
       )

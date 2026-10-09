@@ -18,6 +18,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { DraftArticle, PublishResult } from "./types";
 import { publicationReviewReason } from "./policy";
+import { isEditorialCover } from "./cover-data";
 
 function slugify(s: string): string {
   return s
@@ -209,7 +210,7 @@ export async function publishDrafts(drafts: DraftArticle[], options: { draftsOnl
 
       // Temas en revisión: no se procesan imágenes (no son públicos).
       let picked: PickedCover | null = isReview
-        ? { url: "", hash: "", etag: null }
+        ? { url: isEditorialCover(d.coverImageUrl) ? d.coverImageUrl : "", hash: "", etag: null }
         : await tryCover(d.coverImageUrl);
 
       if (!picked) {
