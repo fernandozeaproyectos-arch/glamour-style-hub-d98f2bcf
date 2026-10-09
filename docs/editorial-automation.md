@@ -175,3 +175,13 @@ el valor introducido. Esto no verifica aún el valor cargado en la web.
 Configuró `EDITORIAL_AUTOMATION_PAUSED=true` en Lovable. La versión publicada,
 el piloto, los headers del cron y las fuentes autorizadas siguen pendientes
 de comprobar; no crear un segundo job editorial.
+
+### Diagnóstico en vista previa sin quitar la pausa
+
+Un GET autenticado a `/api/public/hooks/editorial-cycle?inspect=1` permite
+consultar fuentes y candidatos manteniendo `EDITORIAL_AUTOMATION_PAUSED=true`.
+Devuelve `paused: true`, `dryRun: true` e `inserted: 0` y no escribe artículos
+ni registros. Un POST con ese parámetro no puede saltarse la pausa.
+La vista previa de Lovable bloqueó pg_net con 401 de texto plano; el operador
+confirmó desde su navegador autenticado HTTP 200 y la pausa activa. No cambiar
+secretos para resolver esa protección ni asumir que producción ya está validada.

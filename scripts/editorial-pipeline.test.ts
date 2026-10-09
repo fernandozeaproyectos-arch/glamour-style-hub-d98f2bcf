@@ -174,6 +174,37 @@ describe("Publicación con base y red simuladas", () => {
     expect(writes).toHaveLength(0);
     expect(dbReads).toBe(0);
   });
+  test("Inspección autenticada permite leer con la pausa activa sin escribir", async () => {
+    process.env.EDITORIAL_AUTOMATION_PAUSED = "true";
+    process.env.EDITORIAL_CRON_SECRET = "test-only-secret";
+    const response = await editorialHook(
+      new Request("https://example.com/api/public/hooks/editorial-cycle?inspect=1", {
+        headers: { "x-editorial-key": "test-only-secret" },
+      }),
+      true,
+    );
+    const result = await response.json();
+    expect(response.status).toBe(200);
+    expect(result.paused).toBe(true);
+    expect(result.dryRun).toBe(true);
+    expect(Array.isArray(result.candidates)).toBe(true);
+    expect(dbReads).toBeGreaterThan(0);
+    expect(writes).toHaveLength(0);
+  });
+  test("POST no puede saltarse la pausa con inspect=1", async () => {
+    process.env.EDITORIAL_AUTOMATION_PAUSED = "true";
+    process.env.EDITORIAL_CRON_SECRET = "test-only-secret";
+    const response = await editorialHook(
+      new Request("https://example.com/api/public/hooks/editorial-cycle?inspect=1", {
+        method: "POST",
+        headers: { "x-editorial-key": "test-only-secret" },
+      }),
+      false,
+    );
+    expect((await response.json()).paused).toBe(true);
+    expect(dbReads).toBe(0);
+    expect(writes).toHaveLength(0);
+  });
   test("Configuración inválida falla antes de cualquier escritura", async () => {
     process.env.EDITORIAL_OFFICIAL_SOURCES = "invalid-json";
     await expect(runEditorialCycle()).rejects.toThrow();

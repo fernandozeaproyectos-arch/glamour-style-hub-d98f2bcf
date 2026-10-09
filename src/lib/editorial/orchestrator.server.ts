@@ -8,9 +8,12 @@ import { publishDrafts } from "./publish.server";
 import { selectCycleDrafts } from "./selection";
 import { publicationReviewReason } from "./policy";
 
-export async function runEditorialCycle(options: { dryRun?: boolean } = {}) {
+export async function runEditorialCycle(
+  options: { dryRun?: boolean; inspectWhilePaused?: boolean } = {},
+) {
   const startedAt = new Date().toISOString();
-  if (process.env.EDITORIAL_AUTOMATION_PAUSED === "true") {
+  const paused = process.env.EDITORIAL_AUTOMATION_PAUSED === "true";
+  if (paused && !(options.dryRun && options.inspectWhilePaused)) {
     return {
       startedAt,
       paused: true,
@@ -40,6 +43,7 @@ export async function runEditorialCycle(options: { dryRun?: boolean } = {}) {
     return {
       startedAt,
       dryRun: true,
+      paused,
       externalFetched: external.length,
       inserted: 0,
       warnings,

@@ -17,12 +17,13 @@ interface Row {
 }
 
 export async function collectRankingDrafts(): Promise<DraftArticle[]> {
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("personalities")
     .select("slug, name, title, origin, short_bio, cover_image_url")
     .eq("is_published", true)
     .order("sort_order", { ascending: true })
     .limit(6);
+  if (error) throw new Error("No se pudo consultar la selección editorial en Supabase");
 
   const rows = (data ?? []) as Row[];
   if (rows.length < 1) return [];

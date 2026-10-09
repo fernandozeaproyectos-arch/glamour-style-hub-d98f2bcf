@@ -19,12 +19,13 @@ interface Row {
 }
 
 export async function collectProfileDrafts(limit = 3): Promise<DraftArticle[]> {
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("personalities")
     .select("slug, name, title, subtitle, origin, short_bio, cover_image_url")
     .eq("is_published", true)
     .order("sort_order", { ascending: true })
     .limit(limit);
+  if (error) throw new Error("No se pudieron consultar los perfiles editoriales en Supabase");
 
   const drafts: DraftArticle[] = [];
   for (const row of (data ?? []) as Row[]) {
