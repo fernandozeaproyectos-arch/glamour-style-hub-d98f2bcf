@@ -30,7 +30,7 @@ export function commonsImageUrl(value: string): boolean {
 export function openPhotoLicense(name: string, value: string): boolean {
   const url = hostUrl(value, "creativecommons.org");
   if (!url || url.search || url.hash) return false;
-  if (/^\/licenses\/by(?:-sa)?\/(?:2\.0|2\.5|3\.0|4\.0)\/$/.test(url.pathname))
+  if (/^\/licenses\/by(?:-sa)?\/(?:2\.0|2\.5|3\.0|4\.0)\/?$/.test(url.pathname))
     return (
       /^CC BY(?:-SA)? (?:2\.0|2\.5|3\.0|4\.0)$/i.test(name) &&
       /by-sa/.test(url.pathname) === /BY-SA/i.test(name) &&

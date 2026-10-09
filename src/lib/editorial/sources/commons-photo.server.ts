@@ -97,13 +97,16 @@ export function photoFromCommons(
     return;
   const meta = (key: string) => plain(info.extmetadata?.[key]?.value);
   const description = meta("ImageDescription");
-  const nature = `${description} ${meta("Categories")}`;
+  const categories = meta("Categories");
+  const nature = `${description} ${categories}`;
+  const cameraPhoto = /(?:^|\|)\s*Taken with [^|]+(?:\||$)/i.test(categories);
   if (
     !` ${normalizedSubject(description)} `.includes(` ${normalizedSubject(subject)} `) ||
     GENERATED_OR_GRAPHIC.test(`${entry.title} ${nature}`) ||
-    !/\b(photograph(?:s|y)?|photo(?:s)?|fotograf[ií]a(?:s)?|foto(?:s)?|concert(?:s)?|concierto(?:s)?)\b/i.test(
-      nature,
-    )
+    (!cameraPhoto &&
+      !/\b(photograph(?:s|y)?|photo(?:s)?|fotograf[ií]a(?:s)?|foto(?:s)?|concert(?:s)?|concierto(?:s)?)\b/i.test(
+        nature,
+      ))
   )
     return;
   const license = meta("LicenseShortName"),
@@ -120,8 +123,30 @@ export function photoFromCommons(
     meta("Restrictions")
   )
     return;
-  const imageUrl = info.thumburl ?? info.url ?? "";
-  if (!commonsImageUrl(imageUrl) || !commonsImageUrl(info.url ?? "")) return;
+  if (!commonsImageUrl(info.url ?? "")) return;
+  let imageUrl = info.thumburl ?? info.url ?? "";
+  if (!commonsImageUrl(imageUrl)) {
+    // Commons now also returns a separate thumbnail hostname. Keep downloads
+    // on the approved upload origin using its canonical resize URL, bound to
+    // the original file. Do not follow arbitrary hosts or use large originals.
+    if (!publicHttpsUrl(imageUrl)) return;
+    const thumbnail = new URL(imageUrl);
+    if (
+      thumbnail.hostname !== "thumb.wikimedia.org" ||
+      !thumbnail.pathname.startsWith("/wikipedia/commons/thumb/")
+    )
+      return;
+    const original = new URL(info.url!);
+    if (!/^\/wikipedia\/commons\/[a-f0-9]\/[a-f0-9]{2}\/[^/]+$/.test(original.pathname)) return;
+    const filename = original.pathname.split("/").at(-1)!;
+    const width = Math.min(1280, info.width ?? 1280);
+    original.pathname =
+      original.pathname.replace("/wikipedia/commons/", "/wikipedia/commons/thumb/") +
+      `/${width}px-${filename}`;
+    original.search = "";
+    original.hash = "";
+    imageUrl = original.href;
+  }
   const pageUrl = info.descriptionurl ?? "";
   if (
     !publicHttpsUrl(pageUrl) ||

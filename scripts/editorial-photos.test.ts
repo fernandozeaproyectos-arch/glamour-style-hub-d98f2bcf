@@ -125,6 +125,39 @@ describe("Fotografías relacionadas con licencia comprobable", () => {
       commonsImageUrl("https://upload.wikimedia.org.evil.example.com/wikipedia/commons/photo.jpg"),
     ).toBe(false);
   });
+  test("Reconoce procedencia de cámara sin aceptar gráficos ni perder identidad", () => {
+    const page = commonsPageFixture(subject);
+    page.imageinfo[0].extmetadata.LicenseShortName = { value: "CC BY-SA 2.0" };
+    page.imageinfo[0].extmetadata.LicenseUrl = {
+      value: "https://creativecommons.org/licenses/by-sa/2.0",
+    };
+    page.imageinfo[0].extmetadata.ImageDescription = { value: `${subject} en el estudio cantando` };
+    page.imageinfo[0].extmetadata.Categories = {
+      value: "Taken with Canon EOS 550D|Streaming|Flickr images reviewed by FlickreviewR",
+    };
+    expect(photoFromCommons(page, subject, "Q123", `${subject}.jpg`)).toBeDefined();
+    page.imageinfo[0].extmetadata.ImageDescription = { value: `Drawing of ${subject}` };
+    expect(photoFromCommons(page, subject, "Q123", `${subject}.jpg`)).toBeUndefined();
+    page.imageinfo[0].extmetadata.ImageDescription = { value: "Otro grupo en el estudio cantando" };
+    expect(photoFromCommons(page, subject, "Q123", `${subject}.jpg`)).toBeUndefined();
+  });
+  test("Resuelve el nuevo host de miniaturas en el origen aprobado del archivo", () => {
+    const page = commonsPageFixture(subject);
+    page.imageinfo[0].thumburl =
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Grupo.jpg/1920px-Grupo.jpg";
+    const photo = photoFromCommons(page, subject, "Q123", `${subject}.jpg`)!;
+    expect(photo.url).toBe(
+      `https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/${encodeURIComponent(subject)}.jpg/1280px-${encodeURIComponent(subject)}.jpg`,
+    );
+    expect(validPhotoEvidence(photo, subject, photo.url)).toBe(true);
+    page.imageinfo[0].width = 900;
+    expect(photoFromCommons(page, subject, "Q123", `${subject}.jpg`)!.url).toContain("/900px-");
+  });
+  test("No acepta miniaturas de un origen desconocido", () => {
+    const page = commonsPageFixture(subject);
+    page.imageinfo[0].thumburl = "https://other.example.com/photo.jpg";
+    expect(photoFromCommons(page, subject, "Q123", `${subject}.jpg`)).toBeUndefined();
+  });
   test("Crédito y licencia quedan en el artículo y la imagen se identifica como archivo", () => {
     const original = draft();
     const photo = photoFixture(subject);
