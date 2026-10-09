@@ -8,12 +8,24 @@ export async function editorialHook(request: Request, dryRun: boolean): Promise<
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
+    if (dryRun && new URL(request.url).searchParams.get("status") === "1") {
+      return Response.json(
+        { ...editorialRuntimeConfig(), dryRun: true, inserted: 0, published: 0 },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
     const { runEditorialCycle } = await import("./orchestrator.server");
     const inspectWhilePaused = dryRun && new URL(request.url).searchParams.get("inspect") === "1";
     const pilot = new URL(request.url).searchParams.get("pilot") === "1";
-    return Response.json(await runEditorialCycle({ dryRun, inspectWhilePaused, pilot }), {
-      headers: { "Cache-Control": "no-store" },
-    });
+    return Response.json(
+      {
+        ...editorialRuntimeConfig(),
+        ...(await runEditorialCycle({ dryRun, inspectWhilePaused, pilot })),
+      },
+      {
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
   } catch (error) {
     console.error("[editorial] cycle failed", error instanceof Error ? error.message : "unknown");
     return Response.json(
@@ -33,3 +45,4 @@ async function equalSecret(a: string, b: string): Promise<boolean> {
   for (let i = 0; i < x.length; i++) difference |= x[i] ^ y[i];
   return difference === 0;
 }
+import { editorialRuntimeConfig } from "./runtime-config.server";

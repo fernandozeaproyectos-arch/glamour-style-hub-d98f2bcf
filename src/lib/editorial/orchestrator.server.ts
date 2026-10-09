@@ -9,12 +9,13 @@ import { selectCycleDrafts } from "./selection";
 import { publicationReviewReason } from "./policy";
 import { checkEditorialDatabase } from "./database-check.server";
 import { collectTicketmasterDrafts } from "./sources/ticketmaster.server";
+import { editorialRuntimeConfig } from "./runtime-config.server";
 
 export async function runEditorialCycle(
   options: { dryRun?: boolean; inspectWhilePaused?: boolean; pilot?: boolean } = {},
 ) {
   const startedAt = new Date().toISOString();
-  const paused = process.env.EDITORIAL_AUTOMATION_PAUSED === "true";
+  const paused = editorialRuntimeConfig().paused;
   // Publishing requires an explicit switch after the draft pilot is validated.
   const draftsOnly = !!options.pilot || process.env.EDITORIAL_PUBLISH_VERIFIED !== "true";
   if (paused && !(options.dryRun && options.inspectWhilePaused)) {

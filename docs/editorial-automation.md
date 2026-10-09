@@ -273,3 +273,14 @@ la pausa a true antes de revisar el borrador. No pulsar Publicar para este
 piloto; la escritura en Supabase sí es real y debe inspeccionarse en la mesa
 editorial. Si `inserted=0` por duplicado, no equivale a un piloto de escritura
 satisfactorio; revisar el borrador existente en lugar de reintentar a ciegas.
+
+### Diagnóstico de propagación de secretos
+
+El GET autenticado `?status=1` devuelve `runtimeVersion: pilot-config-v2`,
+`pauseState` (true/false/missing/invalid) y los modos efectivos, sin consultar
+fuentes o Supabase ni devolver credenciales. `EDITORIAL_AUTOMATION_PAUSED`
+debe ser exactamente `false` para permitir escrituras: ausente o inválido
+mantiene la pausa. La vista previa respondió repetidamente con pausa true
+aunque el operador indicó que recreó el secreto en false. La causa de esa
+propagación no está confirmada; no asumir un error en la base de datos.
+Comprobar la versión y la configuración efectiva antes de repetir el POST.

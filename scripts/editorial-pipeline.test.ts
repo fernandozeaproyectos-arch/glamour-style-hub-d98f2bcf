@@ -133,7 +133,7 @@ beforeEach(() => {
   sourceHtml = null;
   schemaError = false;
   delete process.env.EDITORIAL_CRON_SECRET;
-  delete process.env.EDITORIAL_AUTOMATION_PAUSED;
+  process.env.EDITORIAL_AUTOMATION_PAUSED = "false";
   delete process.env.EDITORIAL_OFFICIAL_SOURCES;
   delete process.env.EDITORIAL_PUBLISH_VERIFIED;
   delete process.env.TICKETMASTER_API_KEY;
@@ -153,6 +153,32 @@ afterAll(() => {
 });
 
 describe("Publicación con base y red simuladas", () => {
+  test("Authenticated status reports only safe configuration without reading or writing", async () => {
+    process.env.EDITORIAL_CRON_SECRET = "test-secret";
+    process.env.EDITORIAL_AUTOMATION_PAUSED = "true";
+    const response = await editorialHook(
+      new Request("https://site.example.com/api/public/hooks/editorial-cycle?status=1", {
+        headers: { "x-editorial-key": "test-secret" },
+      }),
+      true,
+    );
+    const result = await response.json();
+    expect(result.runtimeVersion).toBe("pilot-config-v2");
+    expect(result.pauseState).toBe("true");
+    expect(result.paused).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("test-secret");
+    expect(dbReads).toBe(0);
+    expect(writes).toHaveLength(0);
+  });
+  test("Missing or invalid pause configuration never allows a writing cycle", async () => {
+    for (const value of [undefined, "FALSE", " false ", ""]) {
+      if (value === undefined) delete process.env.EDITORIAL_AUTOMATION_PAUSED;
+      else process.env.EDITORIAL_AUTOMATION_PAUSED = value;
+      expect((await runEditorialCycle({ pilot: true })).paused).toBe(true);
+    }
+    expect(dbReads).toBe(0);
+    expect(writes).toHaveLength(0);
+  });
   test("Missing article schema blocks all writes and dry-run reports safe metadata", async () => {
     schemaError = true;
     const result = await runEditorialCycle({ dryRun: true });
@@ -218,7 +244,7 @@ describe("Publicación con base y red simuladas", () => {
     process.env.EDITORIAL_AUTOMATION_PAUSED = "true";
     expect((await runEditorialCycle({ pilot: true })).inserted).toBe(0);
     expect(dbReads).toBe(0);
-    delete process.env.EDITORIAL_AUTOMATION_PAUSED;
+    process.env.EDITORIAL_AUTOMATION_PAUSED = "false";
     const result = await runEditorialCycle({ pilot: true });
     expect(result.blocked).toBe(true);
     expect(writes).toHaveLength(0);
