@@ -8,7 +8,8 @@ contra Supabase de producción: falta su service-role en la máquina de Codex.
 La incorporación a Google News y el posicionamiento no están garantizados.
 
 El punto de restauración anterior al cambio es
-`79f5d8a3a9b1a3d29ea0ba54d31804c8cea323f3`.
+`63d3cc14a9e528a0e2d054fdd516bc5ad76b74c5`.
+La rama conserva la actualización de Lovable a vite-tanstack-config 2.25.3.
 La publicación del código en GitHub no publica la web: Lovable sincroniza y el
 operador debe pulsar **Publicar**. Mantener esta propuesta fuera de `main` hasta
 que se completen los requisitos de activación evita alterar la operación actual.
@@ -163,3 +164,14 @@ y la configuración del cron. Los cambios no requieren migraciones de esquema.
 - Restaurar el cron previo solo después de revisar su destino y seguridad.
   Restaurar datos históricos requiere el respaldo; revertir Git no deshace
   artículos insertados, correos enviados ni operaciones de base.
+
+## Preparación confirmada por el operador
+
+El operador confirmó que el job 3 (`editorial-cycle-hourly`) está activo cada
+12 minutos y llama a `/api/public/hooks/editorial-cycle`. Creó su respaldo
+en `editorial_ops.cron_backup`, sin cambiar la tarea. También confirmó un
+único registro Vault `editorial_cron_secret` y comparación satisfactoria con
+el valor introducido. Esto no verifica aún el valor cargado en la web.
+Configuró `EDITORIAL_AUTOMATION_PAUSED=true` en Lovable. La versión publicada,
+el piloto, los headers del cron y las fuentes autorizadas siguen pendientes
+de comprobar; no crear un segundo job editorial.
