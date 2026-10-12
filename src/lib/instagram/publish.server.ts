@@ -7,10 +7,9 @@ const IG_API = "https://graph.instagram.com/v23.0";
 
 export const SITE_ORIGIN = "https://glamouryestilo.com";
 
-function igToken(): string {
-  const token = process.env["IG_ACCESS_TOKEN"]?.trim();
-  if (!token) throw new Error("Instagram no está configurado: falta IG_ACCESS_TOKEN.");
-  return token;
+async function igToken(): Promise<string> {
+  const { getInstagramToken } = await import("./token.server");
+  return getInstagramToken();
 }
 
 async function igAccountId(token: string): Promise<string> {
