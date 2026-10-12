@@ -1,3 +1,5 @@
+> Actualización del 12 de octubre de 2026: el propietario autoriza ahora redacción y publicación autónomas mediante tareas de ChatGPT con MCP. La recopilación del servidor sigue produciendo borradores privados. La política operativa vigente y su alcance están en [editorial-expansion-phase-1.md](editorial-expansion-phase-1.md); las instrucciones históricas siguientes describen el flujo anterior.
+
 # Mesa editorial de Glamour & Estilo
 
 ## Alcance

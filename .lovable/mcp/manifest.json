@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "glamour-estilo",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Glamour & Estilo"
     },
     "tools": [
@@ -45,16 +45,54 @@
           "type": "object",
           "properties": {
             "limit": {
-              "description": "Cantidad de artículos a devolver (1-50, por defecto 10).",
+              "description": "Cantidad de artículos a devolver (1-100, por defecto 10).",
               "type": "integer",
               "minimum": 1,
-              "maximum": 50
+              "maximum": 100
+            },
+            "offset": {
+              "description": "Desplazamiento para consultar antecedentes más antiguos.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "query": {
+              "description": "Nombre de artista, programa o acontecimiento para buscar en titulares históricos.",
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
             },
             "category_slug": {
               "description": "Filtrar por categoría: certamenes, moda, belleza, celebridades, glamour, turismo, gastronomia.",
               "type": "string"
             }
           }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_article",
+        "title": "Consultar artículo completo",
+        "description": "Recupera el cuerpo, fuentes y atribuciones de un artículo por UUID. Respeta los permisos del usuario autenticado.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID del artículo."
+            }
+          },
+          "required": [
+            "id"
+          ]
         },
         "outputSchema": null
       },
@@ -73,10 +111,14 @@
           "properties": {
             "title": {
               "type": "string",
+              "minLength": 8,
+              "maxLength": 200,
               "description": "Título del artículo (8-200 caracteres, español)."
             },
             "excerpt": {
               "type": "string",
+              "minLength": 20,
+              "maxLength": 300,
               "description": "Bajada/resumen (20-300 caracteres)."
             },
             "content": {
@@ -94,6 +136,29 @@
             "cover_image_alt": {
               "type": "string",
               "description": "Texto alternativo descriptivo en español (4-160 caracteres)."
+            },
+            "source_url": {
+              "description": "URL de la fuente primaria comprobada.",
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https:\\/\\/.*"
+            },
+            "story_key": {
+              "description": "Identidad estable: protagonista|fecha o edición|hecho concreto. No uses el titular; conserva la misma clave para el mismo hecho.",
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 240
+            },
+            "article_type": {
+              "description": "guide para guías; external para noticias basadas en fuentes verificadas.",
+              "type": "string",
+              "enum": [
+                "external",
+                "profile",
+                "ranking",
+                "guide",
+                "special"
+              ]
             },
             "tags": {
               "description": "Hasta 6 etiquetas en español, minúsculas.",
