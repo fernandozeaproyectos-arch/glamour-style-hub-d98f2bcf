@@ -271,6 +271,27 @@ export type Database = {
         }
         Relationships: []
       }
+      instagram_token: {
+        Row: {
+          access_token: string
+          expires_at: string | null
+          id: boolean
+          refreshed_at: string
+        }
+        Insert: {
+          access_token: string
+          expires_at?: string | null
+          id?: boolean
+          refreshed_at?: string
+        }
+        Update: {
+          access_token?: string
+          expires_at?: string | null
+          id?: boolean
+          refreshed_at?: string
+        }
+        Relationships: []
+      }
       magazine_editions: {
         Row: {
           cover_article_slug: string | null
