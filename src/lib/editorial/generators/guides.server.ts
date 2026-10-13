@@ -30,9 +30,12 @@ export function collectGuideDrafts(maxPerRun = 1): DraftArticle[] {
       coverImageUrl: g.image,
       coverImageAlt: g.title,
       // Fingerprint estable por semana: una guía solo se republica si pasa una semana.
-      fingerprintInput: `propio:guide:${g.slug}:w${Math.floor(dayOfYear / 7)}`,
+      fingerprintInput: `propio:guide:${g.slug}`,
       sourceName: "GlamouryEstilo",
       sourceUrl: "",
+      sourceType: "own",
+      publicationMode: "review",
+      reviewReason: "Material editorial pendiente de verificación de hechos e imágenes",
     });
   }
   return drafts;

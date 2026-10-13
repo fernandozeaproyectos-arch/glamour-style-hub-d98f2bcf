@@ -4,14 +4,19 @@ import { runtimeEnv } from "../supabase";
 
 const IG_API = "https://graph.instagram.com/v23.0";
 
-function igToken() {
-  const token = runtimeEnv("IG_ACCESS_TOKEN")?.trim();
-  if (!token) {
-    throw new ToolError(
-      "Instagram no está configurado: falta el secreto IG_ACCESS_TOKEN (formato IGAA...).",
-    );
+async function igToken() {
+  try {
+    const { getInstagramToken } = await import("@/lib/instagram/token.server");
+    return await getInstagramToken();
+  } catch {
+    const token = runtimeEnv("IG_ACCESS_TOKEN")?.trim();
+    if (!token) {
+      throw new ToolError(
+        "Instagram no está configurado: falta el secreto IG_ACCESS_TOKEN (formato IGAA...).",
+      );
+    }
+    return token;
   }
-  return token;
 }
 
 /**
@@ -73,7 +78,7 @@ export default defineTool({
     if (type === "REELS" && !video_url) throw new ToolError("Para REELS necesitas video_url.");
     if (type === "IMAGE" && !image_url) throw new ToolError("Para IMAGE necesitas image_url.");
 
-    const token = igToken();
+    const token = await igToken();
     const accountId = await igAccountId(token);
 
 

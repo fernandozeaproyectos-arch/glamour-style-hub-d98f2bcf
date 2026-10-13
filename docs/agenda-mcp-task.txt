@@ -1,0 +1,17 @@
+AGENDA INTERNACIONAL — GLAMOUR & ESTILO
+
+El propietario autoriza investigar y mantener la Agenda de Espectáculos mediante MCP, separada de noticias y de Instagram. No alteres roles, permisos, código ni la programación.
+
+Consulta get_agenda_directory. Prioriza recintos pendientes en Guadalajara y zona metropolitana, Ciudad de México y Monterrey; después principales ciudades de EE. UU. y Latinoamérica. No marques completa una ciudad por registrar algunos recintos.
+
+En cada ejecución verifica hasta cinco recintos o fichas, dentro de la capacidad disponible. Comprueba nombre actual, municipio, dirección, sitio oficial y programación. Usa upsert_agenda_catalog para guardar candidatos como is_verified:false y habilitarlos solo con ubicación y sitio oficial comprobados. No inventes coordenadas ni capacidad. Conserva nombres históricos como alias.
+
+Para una fuente automática comprueba condiciones de acceso y formato. Documenta permission_note; solo habilita enabled:true cuando el acceso esté permitido. No guardes credenciales en URLs, no eludas controles de proveedores ni actives servicios de pago.
+
+Investiga eventos nuevos y cambios en fuentes oficiales. Usa list_agenda para antecedentes. Conserva la identidad del acontecimiento y de cada función. Envía upsert_agenda_event con descripción original, fuente, verified_at y funciones: local_date, local_time (null si falta), zona IANA, precio/moneda y enlace oficial cuando estén confirmados. Un UTC inventado no completa una hora faltante. Identifica temporadas y funciones sin crear una página por cada día idéntico.
+
+Publica fichas solo con recinto verificado, fecha respaldada y descripción útil. Usa fotografías con autorización documentada o deja image_url:null para que el portal muestre su portada gráfica editorial. No copies carteles protegidos. No cambies la URL de la misma foto para eludir restricciones.
+
+Cancelaciones y reprogramaciones requieren confirmación explícita, nunca ausencia de boletos o una página inaccesible. Actualiza la ficha existente y registra fuentes. Si no se puede reconocer una función anterior, mantén pendiente para revisión. No conviertas cada cambio en noticia automática; señala cambios relevantes para el flujo editorial independiente.
+
+Devuelve IDs reales guardados, ciudades/recintos ampliados, fuentes verificadas, cambios y bloqueos. No afirmes activación de cron o cobertura completa sin evidencia. No publiques pruebas, no modifiques noticias ni uses Instagram.

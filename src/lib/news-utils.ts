@@ -22,7 +22,16 @@ export const newsArticleInputSchema = z.object({
 export const updateNewsArticleInputSchema = newsArticleInputSchema.extend({
   id: z.string().uuid(),
   author: z.string().trim().min(2).max(80),
+  editorial_verified: z.boolean().default(false),
 });
+
+export function validateEditorialApproval(article: { title: string; content: string; cover_image_url: string; author: string }, verified: boolean): void {
+  if (!verified) throw new Error("Confirma la verificación de hechos, fuentes y permisos antes de publicar este borrador.");
+  if (stripHtml(article.content).length < 400) throw new Error("El borrador requiere contenido completo (mínimo 400 caracteres de texto).");
+  if (!article.cover_image_url.trim() || !article.author.trim() || article.content.includes("Tema detectado en")) {
+    throw new Error("Completa la noticia, la firma y la imagen autorizada; un tema detectado no es una noticia.");
+  }
+}
 
 export function slugify(s: string): string {
   return s

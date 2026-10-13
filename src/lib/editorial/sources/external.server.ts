@@ -7,14 +7,27 @@
  */
 import type { DraftArticle, SourceType } from "../types";
 import { fetchRss, descriptionToParagraphs } from "./rss.server";
-import { REGISTERED_SOURCES } from "./official-sources";
+import { registeredSources } from "./registry.server";
+import { eventDraftsFromHtml } from "./events";
+import { eventDetailLinks } from "./event-discovery";
+import { officialPageDrafts } from "./official-page-adapters";
+import { escapeHtml, sameSourceOrigin, sensitiveTopic } from "../policy";
+import { fetchSource, sourceFailure } from "./transport.server";
+import type { RegisteredSource } from "./official-sources";
 
 interface SourceDef {
   name: string;
   rss: string;
   category: string;
-   /** Clasificación editorial de la fuente. Por defecto: fuente en revisión. */
+  /** Clasificación editorial de la fuente. Por defecto: fuente en revisión. */
   type?: SourceType;
+  fullTextPermission?: string;
+  imagePermission?: string;
+  fullContent?: boolean;
+  agreement?: string;
+  eventPages?: string[];
+  eventOnly?: boolean;
+  discoverEvents?: boolean;
 }
 
 /**
@@ -22,26 +35,16 @@ interface SourceDef {
  * Todas son en español o feeds especializados en certámenes.
  */
 const SOURCES: SourceDef[] = [
-  // Certámenes — medios especializados
-  { name: "Missosology",      rss: "https://missosology.org/feed/",   category: "certamenes", type: "recognized" },
-  { name: "Sash Factor",      rss: "https://sashfactor.com/feed/",    category: "certamenes", type: "recognized" },
-  { name: "Global Beauties",  rss: "https://globalbeauties.com/feed/", category: "certamenes", type: "recognized" },
-  // Belleza
-  { name: "Vanidades",        rss: "https://www.vanidades.com/feed/", category: "belleza", type: "recognized" },
+  // Feeds con 404/526/530 o timeout retirados hasta validar una URL operativa.
   // Celebridades
   // Quién solo detecta temas: su texto nunca se convierte en contenido público.
-  { name: "Quién",            rss: "https://www.quien.com/rss",       category: "celebridades", type: "external" },
+  { name: "Quién", rss: "https://www.quien.com/rss", category: "celebridades", type: "external" },
 ];
 
 export function configuredSourceType(name: string): SourceType | undefined {
-  return SOURCES.find((source) => source.name.toLocaleLowerCase("es-MX") === name.toLocaleLowerCase("es-MX"))?.type;
-}
-
-const STOCK_RE = /(unsplash|pexels|pixabay|istockphoto|gettyimages|shutterstock|stock\.adobe|placehold)/i;
-const LOGO_RE  = /(logo|sprite|icon|avatar|placeholder|default[-_]?(image|cover|thumb))/i;
-
-function buildHtml(paragraphs: string[]): string {
-  return paragraphs.filter(Boolean).map((p) => `<p>${p}</p>`).join("\n");
+  return SOURCES.find(
+    (source) => source.name.toLocaleLowerCase("es-MX") === name.toLocaleLowerCase("es-MX"),
+  )?.type;
 }
 
 function buildExcerpt(text: string, max = 220): string {
@@ -66,55 +69,6 @@ export function resolveOfficialTitle(feedTitle: string, paragraphs: string[]): s
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120)).trim()}…`;
 }
 
-function isGenericPressTitle(title: string): boolean {
-  return GENERIC_PRESS_TITLE_RE.test(title.trim()) || /^comunicado oficial$/i.test(title.trim());
-}
-
-function decodePageText(value: string): string {
-  return value
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;|&#34;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&#(\d+);/g, (_match, code) => String.fromCodePoint(Number(code)))
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-interface OfficialPost {
-  title?: string;
-  paragraphs: string[];
-}
-
-async function fetchOfficialPost(url: string): Promise<OfficialPost> {
-  try {
-    const parsed = new URL(url);
-    const slug = parsed.pathname.split("/").filter(Boolean).at(-1);
-    if (!slug) return { paragraphs: [] };
-    const endpoint = `${parsed.origin}/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}`;
-    const response = await fetch(endpoint, {
-      headers: { "User-Agent": "GlamourEstiloBot/2.0 (+https://glamouryestilo.com)" },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) return { paragraphs: [] };
-    const posts = await response.json() as Array<{
-      title?: { rendered?: string };
-      content?: { rendered?: string };
-    }>;
-    const rendered = posts[0]?.content?.rendered ?? "";
-    const paragraphs = [...rendered.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
-      .map((match) => decodePageText(match[1]))
-      .filter((paragraph) => paragraph.length >= 20);
-    const postTitle = decodePageText(posts[0]?.title?.rendered ?? "");
-    return { title: postTitle || undefined, paragraphs };
-  } catch {
-    return { paragraphs: [] };
-  }
-}
-
 function deriveTags(title: string, category: string): string[] {
   const out = [category];
   const lower = title.toLowerCase();
@@ -122,10 +76,10 @@ function deriveTags(title: string, category: string): string[] {
     "miss universo": "Miss Universo",
     "mexicana universal": "Mexicana Universal",
     "miss méxico": "Miss México",
-    "reina": "Reinas",
-    "certamen": "Certámenes",
-    "belleza": "Belleza",
-    "moda": "Moda",
+    reina: "Reinas",
+    certamen: "Certámenes",
+    belleza: "Belleza",
+    moda: "Moda",
   };
   for (const [k, v] of Object.entries(dict)) {
     if (lower.includes(k) && !out.includes(v)) out.push(v);
@@ -133,32 +87,70 @@ function deriveTags(title: string, category: string): string[] {
   return out.slice(0, 6);
 }
 
-export async function collectExternalDrafts(): Promise<DraftArticle[]> {
-  const drafts: DraftArticle[] = [];
+export async function collectExternalDrafts(
+  report: (issue: string) => void = console.warn,
+): Promise<DraftArticle[]> {
   const all: SourceDef[] = [
     ...SOURCES,
-    ...REGISTERED_SOURCES.filter((r) => r.type === "official" || r.type === "recognized" || (r.type === "authorized" && !!r.agreement)),
+    ...registeredSources().filter(
+      (r) =>
+        r.type === "official" ||
+        r.type === "recognized" ||
+        (r.type === "authorized" && !!r.agreement),
+    ),
   ];
-  for (const source of all) {
-    const items = await fetchRss(source.rss);
+  const deadline = Date.now() + 60_000;
+  const collectSource = async (source: SourceDef): Promise<DraftArticle[]> => {
+    const drafts: DraftArticle[] = [];
+    for (const page of source.eventPages ?? []) {
+      if (Date.now() >= deadline) {
+        report(`collection-budget: ${source.name}`);
+        break;
+      }
+      drafts.push(
+        ...(await collectEventsFromPage(page, source, report, deadline, !!source.discoverEvents)),
+      );
+    }
+    if (Date.now() >= deadline) {
+      report(`collection-budget: ${source.name}`);
+      return drafts;
+    }
+    if (source.eventOnly) return drafts;
+    const items = await fetchRss(source.rss, report);
     for (const item of items.slice(0, 4)) {
       // imagen: solo la que venga del RSS, sin scraping adicional
       const img = item.image ?? "";
-      let paragraphs = descriptionToParagraphs(item.description);
-      let officialPostTitle: string | undefined;
-      if (source.type === "official") {
-        const officialPost = await fetchOfficialPost(item.link);
-        officialPostTitle = officialPost.title;
-        if (officialPost.paragraphs.length > paragraphs.length) paragraphs = officialPost.paragraphs;
+      const paragraphs = descriptionToParagraphs(item.description);
+      if (
+        Date.now() < deadline &&
+        source.type === "official" &&
+        sameSourceOrigin(item.link, source.rss)
+      ) {
+        const events = await collectEventsFromPage(item.link, source, report);
+        if (events.length) {
+          drafts.push(...events);
+          continue;
+        }
       }
       const text = paragraphs.join(" ");
-      const resolvedTitle = source.type === "official"
-        ? resolveOfficialTitle(
-            officialPostTitle && !isGenericPressTitle(officialPostTitle) ? officialPostTitle : item.title,
-            paragraphs,
-          )
-        : item.title;
-      const built = buildByMode(source, resolvedTitle, item.link, paragraphs, text);
+      const resolvedTitle =
+        source.type === "official" ? resolveOfficialTitle(item.title, paragraphs) : item.title;
+      const built = buildByMode(source, resolvedTitle, item.link, paragraphs, text, {
+        complete:
+          !!source.fullContent && item.hasFullContent && sameSourceOrigin(item.link, source.rss),
+      });
+      const sourceTime = Date.parse(item.pubDate ?? "");
+      if (built.mode === "distributed") {
+        if (
+          !Number.isFinite(sourceTime) ||
+          sourceTime > Date.now() + 300_000 ||
+          sourceTime < Date.now() - 72 * 3_600_000
+        ) {
+          built.reviewReason = "fecha-de-fuente-pendiente-o-desactualizada";
+        } else {
+          built.html += `\n<p>Publicación de la fuente: ${new Date(sourceTime).toISOString()}.</p>`;
+        }
+      }
       drafts.push({
         type: "external",
         title: resolvedTitle,
@@ -174,114 +166,125 @@ export async function collectExternalDrafts(): Promise<DraftArticle[]> {
         fingerprintInput: item.link,
         sourceName: source.name,
         sourceUrl: item.link,
-        publishedAt: item.pubDate ? safeDate(item.pubDate) : undefined,
+        // Publication date belongs to this edition, not to the original medium.
+        evidence:
+          built.mode === "distributed"
+            ? {
+                kind: "licensed_full_text",
+                url: item.link,
+                checkedAt: new Date().toISOString(),
+                permission: source.fullTextPermission ?? source.agreement,
+              }
+            : undefined,
+        imagePermission: source.imagePermission,
+        author: built.mode === "distributed" ? source.name : undefined,
       });
     }
-  }
-  return drafts;
+    return drafts;
+  };
+  // Official sources get the collection budget first. Four workers bound network load.
+  all.sort((a, b) => Number(b.type === "official") - Number(a.type === "official"));
+  const results: DraftArticle[][] = new Array(all.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(4, all.length) }, async () => {
+      while (next < all.length) {
+        const index = next++;
+        if (Date.now() >= deadline) {
+          report(`collection-budget: ${all[index].name}`);
+          results[index] = [];
+          continue;
+        }
+        results[index] = await collectSource(all[index]);
+      }
+    }),
+  );
+  return results.flat();
 }
-
-const RUMOR_RE = /\b(rumor|rumores|se rumora|supuestamente|presuntamente|al parecer|filtraci[oó]n|sin confirmar|habr[ií]a|estar[ií]a|ser[ií]a la nueva)\b/i;
 
 function esc(t: string): string {
-  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function cut250(text: string): string {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (clean.length <= 250) return clean;
-  const c = clean.slice(0, 249);
-  const sp = c.lastIndexOf(" ");
-  return (sp > 150 ? c.slice(0, sp) : c).trim() + "…";
-}
-
-const LEAD_PREFIXES = [
-  "Entre los datos publicados por",
-  "La cobertura de",
-  "De acuerdo con la información disponible en",
-  "Según lo documentado por",
-] as const;
-
-/**
- * Cobertura factual sin IA para medios reconocidos. Conserva únicamente
- * hechos breves del RSS y los reorganiza con aperturas editoriales propias.
- */
-function buildRecognizedCoverage(name: string, title: string, link: string, paragraphs: string[], text: string) {
-  const sentences = (paragraphs.length ? paragraphs : [text])
-    .flatMap((paragraph) => paragraph.split(/(?<=[.!?])\s+/))
-    .map((sentence) => sentence.replace(/\s+/g, " ").trim())
-    .filter((sentence) => sentence.length > 30);
-  const facts = [...new Set(sentences)].slice(0, 9);
-  if (facts.length < 5 || facts.join(" ").length < 400) return null;
-  const seed = Array.from(title).reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  const prefix = LEAD_PREFIXES[seed % LEAD_PREFIXES.length];
-  const grouped: string[] = [];
-  for (let index = 0; index < facts.length; index += 2) {
-    grouped.push(facts.slice(index, index + 2).join(" "));
-  }
-  return [
-    `<p>${prefix} ${name}, ${esc(grouped[0].replace(/^./, (character) => character.toLowerCase()))}</p>`,
-    ...grouped.slice(1).map((paragraph) => `<p>${esc(paragraph)}</p>`),
-    `<p><strong>Fuente: ${name}.</strong> <a href="${link}" target="_blank" rel="noopener">Consultar la publicación original</a></p>`,
-  ].join("\n");
+  return t
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 /** Reglas deterministas por tipo de fuente (sin IA). */
 export function buildByMode(
-  source: { name: string; type?: SourceType },
+  source: { name: string; type?: SourceType; fullTextPermission?: string; agreement?: string },
   title: string,
   link: string,
   paragraphs: string[],
   text: string,
+  options: { complete?: boolean } = {},
 ): { mode: DraftArticle["publicationMode"]; excerpt: string; html: string; reviewReason?: string } {
   const type = source.type ?? "external";
   const name = esc(source.name);
   const url = esc(link);
-  const short = cut250(text || title);
-  const excerptHtml = `<p>${esc(short)}</p>\n<p><em>Información publicada originalmente por ${name}.</em> <a href="${url}" target="_blank" rel="noopener nofollow">Leer la nota completa en ${name}</a></p>`;
 
-  // Medio externo sin convenio: solo detector de temas. Nunca se publica ni
-  // se guarda su texto; queda en revisión con título, medio y URL original.
-  if (type === "external") {
-    const topicHtml = `<p>Tema detectado en ${name}: ${esc(title)}</p>\n<p><a href="${url}" target="_blank" rel="noopener nofollow">${url}</a></p>`;
-    return { mode: "review", excerpt: title.slice(0, 250), html: topicHtml, reviewReason: "Pendiente de fuente oficial o autorización" };
-  }
-
-  let reviewReason: string | undefined;
-  if (type === "doubtful") reviewReason = "fuente-dudosa";
-  else if (RUMOR_RE.test(`${title} ${text.slice(0, 600)}`)) reviewReason = "rumor-no-confirmado";
-  else if (!text || text.length < 120) reviewReason = "texto-insuficiente";
-  else if ((type === "official" || type === "authorized") && paragraphs.length < 2) reviewReason = "texto-incompleto";
-  if (reviewReason) {
-    // En revisión nunca se guarda el cuerpo completo de terceros.
-    return { mode: "review", excerpt: short, html: excerptHtml, reviewReason };
-  }
-
-  if (type === "official") {
-    // Una fuente oficial puede publicar el comunicado completo: no se resume
-    // ni se aplica el límite de 250 caracteres al cuerpo.
-    const completeParagraphs = paragraphs.filter((p) => p.trim().length > 0);
-    const html = [
-      ...completeParagraphs.map((p) => `<p>${esc(p)}</p>`),
-      `<p><strong>Fuente oficial: ${name}.</strong> <a href="${url}" target="_blank" rel="noopener">Consultar el comunicado original</a></p>`,
-    ].join("\n");
-    return { mode: "official_brief", excerpt: buildExcerpt(completeParagraphs[0] ?? title), html };
-  }
-  if (type === "recognized") {
-    const html = buildRecognizedCoverage(name, title, url, paragraphs, text);
-    if (!html) {
-      return { mode: "review", excerpt: short, html: excerptHtml, reviewReason: "información-insuficiente" };
-    }
-    return { mode: "official_brief", excerpt: buildExcerpt(text), html };
-  }
-  if (type === "authorized") {
-    const html = `${buildHtml(paragraphs)}\n<p><em>Publicado originalmente por ${name}. Contenido distribuido con autorización; Glamour & Estilo no reclama su autoría.</em> <a href="${url}" target="_blank" rel="noopener">Leer en ${name}</a></p>`;
-    return { mode: "distributed", excerpt: buildExcerpt(paragraphs[0] ?? title), html };
-  }
-  return { mode: "excerpt", excerpt: short, html: excerptHtml };
+  // Other media detect topics; no article text is retained or copied.
+  const topicHtml = `<p>Tema detectado en ${name}: ${esc(title)}</p>\n<p><a href="${url}" target="_blank" rel="noopener nofollow">Consultar la fuente</a></p>`;
+  const review = (reason: string) => ({
+    mode: "review" as const,
+    excerpt: title.slice(0, 250),
+    html: topicHtml,
+    reviewReason: reason,
+  });
+  if (type === "external" || type === "recognized")
+    return review("Pendiente de fuente oficial o autorización");
+  if (type === "doubtful") return review("fuente-dudosa");
+  if (!sameSourceOrigin(link, link)) return review("url-no-admitida");
+  if (sensitiveTopic(`${title} ${text}`)) return review("tema-sensible-requiere-revisión");
+  const permission =
+    source.fullTextPermission ?? (type === "authorized" ? source.agreement : undefined);
+  if (!permission?.trim()) return review("permiso-de-texto-ausente");
+  if (!options.complete) return review("rss-resumen-no-es-artículo-completo");
+  if (text.length < 400 || paragraphs.length < 2 || /(?:…|\.\.\.)\s*$/.test(text))
+    return review("contenido-incompleto");
+  const html = [
+    ...paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`),
+    `<p>Contenido distribuido con permiso de ${name}. <a href="${url}" target="_blank" rel="noopener">Consultar la publicación original</a>. Glamour &amp; Estilo no reclama la autoría de este texto.</p>`,
+  ].join("\n");
+  return { mode: "distributed", excerpt: buildExcerpt(paragraphs[0] ?? title), html };
 }
 
-function safeDate(s: string): string | undefined {
-  const d = new Date(s);
-  return Number.isFinite(d.getTime()) ? d.toISOString() : undefined;
+async function collectEventsFromPage(
+  url: string,
+  source: SourceDef,
+  report: (issue: string) => void,
+  deadline = Date.now() + 15_000,
+  discover = false,
+): Promise<DraftArticle[]> {
+  if (source.type !== "official" || !sameSourceOrigin(url, source.rss)) return [];
+  try {
+    const response = await fetchSource(url, {
+      signal: AbortSignal.timeout(Math.max(1, Math.min(15000, deadline - Date.now()))),
+      headers: { "User-Agent": "GlamourEstiloBot/3.0 (+https://glamouryestilo.com)" },
+    });
+    if (!response.ok) {
+      report(`official page HTTP ${response.status}: ${source.name}`);
+      return [];
+    }
+    const html = await response.text();
+    if (html.length > 2_000_000) return [];
+    const adapted = officialPageDrafts(html, url, source as RegisteredSource);
+    const pageIssues: string[] = [];
+    const drafts = adapted.length
+      ? adapted
+      : eventDraftsFromHtml(html, url, source as RegisteredSource, new Date(), (issue) =>
+          pageIssues.push(issue),
+        );
+    if (discover) {
+      for (const detail of eventDetailLinks(html, url)) {
+        if (Date.now() >= deadline) break;
+        drafts.push(...(await collectEventsFromPage(detail, source, report, deadline, false)));
+      }
+    }
+    if (!drafts.length) pageIssues.forEach(report);
+    return drafts;
+  } catch (error) {
+    report(`official page failure ${sourceFailure(error)}: ${source.name}`);
+    return [];
+  }
 }

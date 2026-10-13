@@ -7,10 +7,9 @@ const IG_API = "https://graph.instagram.com/v23.0";
 
 export const SITE_ORIGIN = "https://glamouryestilo.com";
 
-function igToken(): string {
-  const token = process.env["IG_ACCESS_TOKEN"]?.trim();
-  if (!token) throw new Error("Instagram no está configurado: falta IG_ACCESS_TOKEN.");
-  return token;
+async function igToken(): Promise<string> {
+  const { getInstagramToken } = await import("./token.server");
+  return getInstagramToken();
 }
 
 async function igAccountId(token: string): Promise<string> {
@@ -47,7 +46,7 @@ async function igContainerStatus(containerId: string, token: string): Promise<st
 
 /** Publica una imagen ya renderizada. Devuelve el id del medio publicado. */
 export async function publishImageToInstagram(imageUrl: string, caption: string): Promise<string> {
-  const token = igToken();
+  const token = await igToken();
   const accountId = await igAccountId(token);
   const container = await igPost(`${accountId}/media`, { image_url: imageUrl, caption }, token);
   if (!container.id) throw new Error("Instagram no devolvió un contenedor de medios.");
@@ -87,7 +86,7 @@ export function renderedPublicUrl(postId: string): string {
 
 /** Publica una Historia (9:16) ya renderizada. Devuelve el id del medio. */
 export async function publishStoryToInstagram(imageUrl: string): Promise<string> {
-  const token = igToken();
+  const token = await igToken();
   const accountId = await igAccountId(token);
   const container = await igPost(
     `${accountId}/media`,

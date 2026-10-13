@@ -9,6 +9,7 @@ import {
   stripHtml,
   toContentHtml,
   updateNewsArticleInputSchema,
+  validateEditorialApproval,
 } from "@/lib/news-utils";
 
 export const createNewsArticle = createServerFn({ method: "POST" })
@@ -58,13 +59,19 @@ export const listMyNews = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const fields = "id, slug, title, category_slug, is_published, published_at, cover_image_url, review_status, review_reason, source_name, source_url";
+    const { data: pending, error: pendingError } = await supabaseAdmin.from("articles")
+      .select(fields).eq("review_status", "pending").eq("is_published", false)
+      .order("published_at", { ascending: false }).limit(100);
+    if (pendingError) throw new Error(pendingError.message);
     const { data, error } = await supabaseAdmin
       .from("articles")
-      .select("id, slug, title, category_slug, is_published, published_at, cover_image_url")
+      .select(fields)
       .order("published_at", { ascending: false })
       .limit(50);
     if (error) throw new Error(error.message);
-    return { items: data ?? [] };
+    const pendingIds = new Set((pending ?? []).map((a) => a.id));
+    return { items: [...(pending ?? []), ...(data ?? []).filter((a) => !pendingIds.has(a.id))] };
   });
 
 export const deleteNewsArticle = createServerFn({ method: "POST" })
@@ -84,6 +91,12 @@ export const toggleNewsPublished = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: article, error: readError } = await supabaseAdmin.from("articles").select("review_status, publication_mode")
+      .eq("id", data.id).single();
+    if (readError) throw new Error(readError.message);
+    if (data.is_published && (article.review_status === "pending" || article.publication_mode === "review")) {
+      throw new Error("Abre Editar y verifica el borrador antes de publicarlo.");
+    }
     const { error } = await supabaseAdmin.from("articles").update({ is_published: data.is_published }).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true as const };
@@ -97,7 +110,7 @@ export const getNewsArticle = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("articles")
-      .select("id, slug, title, excerpt, content, category_slug, cover_image_url, cover_image_alt, tags, author, is_published")
+      .select("id, slug, title, excerpt, content, category_slug, cover_image_url, cover_image_alt, tags, author, is_published, review_status, review_reason, source_name, source_url")
       .eq("id", data.id)
       .single();
     if (error) throw new Error(error.message);
@@ -110,6 +123,11 @@ export const updateNewsArticle = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: before, error: beforeError } = await supabaseAdmin.from("articles")
+      .select("review_status, publication_mode").eq("id", data.id).single();
+    if (beforeError) throw new Error(beforeError.message);
+    const pending = before.review_status === "pending" || before.publication_mode === "review";
+    if (pending && data.is_published) validateEditorialApproval(data, data.editorial_verified);
     const plain = stripHtml(data.content);
     const wordCount = plain.split(/\s+/).filter(Boolean).length;
     const readingMinutes = Math.max(2, Math.round(wordCount / 220));
@@ -127,6 +145,10 @@ export const updateNewsArticle = createServerFn({ method: "POST" })
         author: data.author,
         is_published: data.is_published,
         reading_minutes: readingMinutes,
+        ...(pending && data.is_published ? {
+          review_status: "published", review_reason: null, publication_mode: "original",
+          published_at: new Date().toISOString(),
+        } : {}),
       })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
