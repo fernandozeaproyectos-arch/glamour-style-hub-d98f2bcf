@@ -1,4 +1,4 @@
-export const EDITORIAL_DAILY_LIMIT = 40;
+export const EDITORIAL_DAILY_LIMIT = 50;
 export const EDITORIAL_TIME_ZONE = "America/Bogota";
 
 /** Same subject, occurrence and news angle stays the same story across titles. */

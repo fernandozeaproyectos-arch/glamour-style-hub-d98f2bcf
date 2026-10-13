@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "glamour-estilo",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "Glamour & Estilo"
     },
     "tools": [
@@ -92,6 +92,107 @@
           },
           "required": [
             "id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_agenda",
+        "title": "Consultar agenda de espectáculos",
+        "description": "Consulta fichas públicas de eventos por país, ciudad, recinto, fechas y artista. La agenda es independiente de las noticias.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "filters": {
+              "description": "JSON de filtros: q,country,city,venue,category,from,to,page. Devuelve hasta 25 eventos y sus funciones.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_agenda_directory",
+        "title": "Directorio y fuentes de agenda",
+        "description": "Consulta ciudades, recintos candidatos/verificados y fuentes autorizadas. Necesita permisos de administrador para fuentes. Los candidatos no prueban cobertura completa.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "city_id": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "upsert_agenda_catalog",
+        "title": "Actualizar directorio de agenda",
+        "description": "Registra ciudades, recintos y fuentes con permisos admin. No inventar direcciones, capacidad, permisos o coordenadas. Un recinto candidato usa is_verified:false y no permite publicar fichas. Una fuente habilitada exige condiciones de acceso documentadas. Nunca guardar claves en URLs.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "string",
+              "enum": [
+                "city",
+                "venue",
+                "source"
+              ]
+            },
+            "payload": {
+              "type": "string",
+              "description": "JSON del recurso. Usa get_agenda_directory para ids y formatos. Ciudad: id,slug,name,region,country_code,country_name,time_zone,priority. Recinto: slug,name,city_id,address,website,is_verified,aliases. Fuente: name,url,city_id,format(jsonld/rss/ticketmaster/manual),enabled,permission_note."
+            }
+          },
+          "required": [
+            "resource",
+            "payload"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "upsert_agenda_event",
+        "title": "Guardar ficha y funciones de agenda",
+        "description": "Crea o actualiza una ficha de evento con identidad estable y funciones. No publica noticias. Exige rol admin; recinto verificado para publicar. Registra cambios de fechas, precios y cancelaciones. Fuente y fechas verificadas obligatorias; nunca deducir cancelación de ausencia de entradas.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "payload": {
+              "type": "string",
+              "description": "JSON {event:{slug,identity_key,venue_id,name,category,description,status,is_published,source_url,verified_at,...},occurrences:[{source_key,local_date,local_time,time_zone,status,price_min,price_max,currency,ticket_url,source_url,verified_at,...}]}. Fechas locales sin horario usan local_time:null,start_at:null. No inventar monedas, precios, horas, URLs o permisos. image_url requiere image_alt,image_permission,image_source_url. Conserva identity_key y source_key al actualizar."
+            }
+          },
+          "required": [
+            "payload"
           ]
         },
         "outputSchema": null

@@ -1,3 +1,5 @@
+> Actualización del 13/10/2026: el objetivo vigente es un máximo de 50 noticias por día, con tarea horaria de hasta cinco notas. El límite SQL y las instrucciones actuales reflejan ese cambio. La implementación de agenda se documenta en agenda-international.md.
+
 # Ampliación editorial — fase 1
 
 Autorización del propietario: 12 de octubre de 2026. Redacción original asistida por ChatGPT y publicación por MCP. Se reutilizan el portal, las categorías y la recopilación determinista de borradores. No se añade una API de pago.
@@ -14,16 +16,16 @@ La tarea debe consultar `list_recent_articles` al comienzo y antes de cada publi
 
 No confundir esta lista de fuentes candidatas con feeds activados o permisos de reproducción. Verificar en cada ejecución fecha, acceso, publicación original y condiciones de imagen.
 
-| Cobertura | Fuentes primarias que investigar | Contraste y detección |
-| --- | --- | --- |
-| Farándula mexicana | Artistas, representantes y entrevistas completas; TelevisaUnivision, Las Estrellas, ViX, TV Azteca | Medios de entretenimiento identificables; separar entrevistas originales de republicaciones |
-| Comunidad latina EE. UU. | Telemundo, Univision, artistas, productoras y organizadores | Prensa local y especializada con fecha y origen comprobables |
-| Realities y televisión | Sitios y canales oficiales del programa, emisora, productora y comunicados | No resultados filtrados, cuentas de fans o clips fuera de contexto como confirmación |
-| Colombia y región | Caracol, RCN, Telefe, Chilevisión y emisoras correspondientes al hecho | Prensa nacional y local; verificar país, versión y temporada del programa |
-| Conciertos y ferias | Recintos, artistas, promotores, boleteras autorizadas y organismos de la feria | Prensa local para contexto; no deducir cancelaciones de la ausencia de boletos |
-| Certámenes | Organizador nacional e internacional y resultados oficiales | Entrevistas y medios acreditados, sin confundir ediciones |
-| Moda y belleza | Casas, marcas, diseñadores y entidades especialistas | Confirmación independiente para eficacia cosmética; publicidad no equivale a prueba |
-| Turismo y gastronomía | Autoridades, museos, operadores, restaurantes y chefs | Fuentes locales independientes; no fingir visitas o degustaciones |
+| Cobertura                | Fuentes primarias que investigar                                                                   | Contraste y detección                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Farándula mexicana       | Artistas, representantes y entrevistas completas; TelevisaUnivision, Las Estrellas, ViX, TV Azteca | Medios de entretenimiento identificables; separar entrevistas originales de republicaciones |
+| Comunidad latina EE. UU. | Telemundo, Univision, artistas, productoras y organizadores                                        | Prensa local y especializada con fecha y origen comprobables                                |
+| Realities y televisión   | Sitios y canales oficiales del programa, emisora, productora y comunicados                         | No resultados filtrados, cuentas de fans o clips fuera de contexto como confirmación        |
+| Colombia y región        | Caracol, RCN, Telefe, Chilevisión y emisoras correspondientes al hecho                             | Prensa nacional y local; verificar país, versión y temporada del programa                   |
+| Conciertos y ferias      | Recintos, artistas, promotores, boleteras autorizadas y organismos de la feria                     | Prensa local para contexto; no deducir cancelaciones de la ausencia de boletos              |
+| Certámenes               | Organizador nacional e internacional y resultados oficiales                                        | Entrevistas y medios acreditados, sin confundir ediciones                                   |
+| Moda y belleza           | Casas, marcas, diseñadores y entidades especialistas                                               | Confirmación independiente para eficacia cosmética; publicidad no equivale a prueba         |
+| Turismo y gastronomía    | Autoridades, museos, operadores, restaurantes y chefs                                              | Fuentes locales independientes; no fingir visitas o degustaciones                           |
 
 Conservar la cobertura existente de Auditorio Nacional, OCESA y Miss Universe. No activar dominios o adaptadores sin probar su acceso y formato. El buscador de la tarea permite investigar fuentes adicionales sin convertir cada web en un feed de servidor.
 

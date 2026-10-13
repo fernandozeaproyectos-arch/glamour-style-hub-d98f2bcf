@@ -6,3 +6,5 @@ Allow: /
 
 Sitemap: https://glamouryestilo.com/sitemap.xml
 Sitemap: https://glamouryestilo.com/sitemap-news.xml
+
+Sitemap: https://glamouryestilo.com/sitemap-agenda.xml

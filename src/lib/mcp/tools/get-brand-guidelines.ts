@@ -7,7 +7,7 @@ Medio de entretenimiento para México, la comunidad latina en Estados Unidos y L
 
 ## Autorización y operación
 El propietario autoriza redacción asistida por IA y publicación mediante el MCP desde tareas programadas. Esto sustituye la prohibición anterior. No añadir llamadas de IA al motor determinista de recopilación del servidor.
-Cinco ediciones, a las 09:00, 12:00, 15:00, 18:00 y 21:00, America/Bogota. Máximo ocho noticias por edición y 40 por día; nunca completar una cuota con contenido insuficiente. Las fichas de agenda no cuentan como noticias y tendrán un sistema separado.
+Ediciones cada hora, según la tarea configurada, America/Bogota. Máximo cinco noticias por ejecución y 50 por día; nunca completar una cuota con contenido insuficiente. Las fichas de agenda no cuentan como noticias y tendrán un sistema separado.
 Consultar list_recent_articles por protagonista/tema y paginar antecedentes; get_article devuelve el contenido completo. Una búsqueda limitada a registros recientes no demuestra ausencia de duplicados. Usar story_key estable: protagonista|fecha o edición|hecho concreto. No cambiar la clave ni reescribir titulares para publicar otra versión del mismo hecho. source_url registra la fuente primaria.
 
 ## Prioridades

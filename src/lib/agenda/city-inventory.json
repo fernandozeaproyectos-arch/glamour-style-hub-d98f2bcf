@@ -1,0 +1,1212 @@
+[
+  {
+    "id": "mx-ciudad-de-mexico-ciudad-de-mexico",
+    "slug": "mx-ciudad-de-mexico-ciudad-de-mexico",
+    "name": "Ciudad de México",
+    "region": "Ciudad de México",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 1
+  },
+  {
+    "id": "mx-jalisco-guadalajara",
+    "slug": "mx-jalisco-guadalajara",
+    "name": "Guadalajara",
+    "region": "Jalisco",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 1
+  },
+  {
+    "id": "mx-jalisco-zapopan",
+    "slug": "mx-jalisco-zapopan",
+    "name": "Zapopan",
+    "region": "Jalisco",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 1
+  },
+  {
+    "id": "mx-jalisco-puerto-vallarta",
+    "slug": "mx-jalisco-puerto-vallarta",
+    "name": "Puerto Vallarta",
+    "region": "Jalisco",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-jalisco-tlajomulco-de-zuniga",
+    "slug": "mx-jalisco-tlajomulco-de-zuniga",
+    "name": "Tlajomulco de Zúñiga",
+    "region": "Jalisco",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-nuevo-leon-monterrey",
+    "slug": "mx-nuevo-leon-monterrey",
+    "name": "Monterrey",
+    "region": "Nuevo León",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Monterrey",
+    "priority": 1
+  },
+  {
+    "id": "mx-nuevo-leon-san-pedro-garza-garcia",
+    "slug": "mx-nuevo-leon-san-pedro-garza-garcia",
+    "name": "San Pedro Garza García",
+    "region": "Nuevo León",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Monterrey",
+    "priority": 3
+  },
+  {
+    "id": "mx-puebla-puebla",
+    "slug": "mx-puebla-puebla",
+    "name": "Puebla",
+    "region": "Puebla",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-queretaro-queretaro",
+    "slug": "mx-queretaro-queretaro",
+    "name": "Querétaro",
+    "region": "Querétaro",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-guanajuato-leon",
+    "slug": "mx-guanajuato-leon",
+    "name": "León",
+    "region": "Guanajuato",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-aguascalientes-aguascalientes",
+    "slug": "mx-aguascalientes-aguascalientes",
+    "name": "Aguascalientes",
+    "region": "Aguascalientes",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-san-luis-potosi-san-luis-potosi",
+    "slug": "mx-san-luis-potosi-san-luis-potosi",
+    "name": "San Luis Potosí",
+    "region": "San Luis Potosí",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-michoacan-morelia",
+    "slug": "mx-michoacan-morelia",
+    "name": "Morelia",
+    "region": "Michoacán",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-estado-de-mexico-toluca",
+    "slug": "mx-estado-de-mexico-toluca",
+    "name": "Toluca",
+    "region": "Estado de México",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-hidalgo-pachuca",
+    "slug": "mx-hidalgo-pachuca",
+    "name": "Pachuca",
+    "region": "Hidalgo",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-morelos-cuernavaca",
+    "slug": "mx-morelos-cuernavaca",
+    "name": "Cuernavaca",
+    "region": "Morelos",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-yucatan-merida",
+    "slug": "mx-yucatan-merida",
+    "name": "Mérida",
+    "region": "Yucatán",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Merida",
+    "priority": 3
+  },
+  {
+    "id": "mx-quintana-roo-cancun",
+    "slug": "mx-quintana-roo-cancun",
+    "name": "Cancún",
+    "region": "Quintana Roo",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Cancun",
+    "priority": 3
+  },
+  {
+    "id": "mx-quintana-roo-playa-del-carmen",
+    "slug": "mx-quintana-roo-playa-del-carmen",
+    "name": "Playa del Carmen",
+    "region": "Quintana Roo",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Cancun",
+    "priority": 3
+  },
+  {
+    "id": "mx-quintana-roo-tulum",
+    "slug": "mx-quintana-roo-tulum",
+    "name": "Tulum",
+    "region": "Quintana Roo",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Cancun",
+    "priority": 3
+  },
+  {
+    "id": "mx-baja-california-tijuana",
+    "slug": "mx-baja-california-tijuana",
+    "name": "Tijuana",
+    "region": "Baja California",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Tijuana",
+    "priority": 3
+  },
+  {
+    "id": "mx-baja-california-mexicali",
+    "slug": "mx-baja-california-mexicali",
+    "name": "Mexicali",
+    "region": "Baja California",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Tijuana",
+    "priority": 3
+  },
+  {
+    "id": "mx-baja-california-ensenada",
+    "slug": "mx-baja-california-ensenada",
+    "name": "Ensenada",
+    "region": "Baja California",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Tijuana",
+    "priority": 3
+  },
+  {
+    "id": "mx-sonora-hermosillo",
+    "slug": "mx-sonora-hermosillo",
+    "name": "Hermosillo",
+    "region": "Sonora",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Hermosillo",
+    "priority": 3
+  },
+  {
+    "id": "mx-sinaloa-culiacan",
+    "slug": "mx-sinaloa-culiacan",
+    "name": "Culiacán",
+    "region": "Sinaloa",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mazatlan",
+    "priority": 3
+  },
+  {
+    "id": "mx-sinaloa-mazatlan",
+    "slug": "mx-sinaloa-mazatlan",
+    "name": "Mazatlán",
+    "region": "Sinaloa",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mazatlan",
+    "priority": 3
+  },
+  {
+    "id": "mx-chihuahua-chihuahua",
+    "slug": "mx-chihuahua-chihuahua",
+    "name": "Chihuahua",
+    "region": "Chihuahua",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Chihuahua",
+    "priority": 3
+  },
+  {
+    "id": "mx-chihuahua-ciudad-juarez",
+    "slug": "mx-chihuahua-ciudad-juarez",
+    "name": "Ciudad Juárez",
+    "region": "Chihuahua",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Ciudad_Juarez",
+    "priority": 3
+  },
+  {
+    "id": "mx-coahuila-torreon",
+    "slug": "mx-coahuila-torreon",
+    "name": "Torreón",
+    "region": "Coahuila",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Monterrey",
+    "priority": 3
+  },
+  {
+    "id": "mx-coahuila-saltillo",
+    "slug": "mx-coahuila-saltillo",
+    "name": "Saltillo",
+    "region": "Coahuila",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Monterrey",
+    "priority": 3
+  },
+  {
+    "id": "mx-durango-durango",
+    "slug": "mx-durango-durango",
+    "name": "Durango",
+    "region": "Durango",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Monterrey",
+    "priority": 3
+  },
+  {
+    "id": "mx-zacatecas-zacatecas",
+    "slug": "mx-zacatecas-zacatecas",
+    "name": "Zacatecas",
+    "region": "Zacatecas",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-veracruz-veracruz",
+    "slug": "mx-veracruz-veracruz",
+    "name": "Veracruz",
+    "region": "Veracruz",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-veracruz-boca-del-rio",
+    "slug": "mx-veracruz-boca-del-rio",
+    "name": "Boca del Río",
+    "region": "Veracruz",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-veracruz-xalapa",
+    "slug": "mx-veracruz-xalapa",
+    "name": "Xalapa",
+    "region": "Veracruz",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-oaxaca-oaxaca",
+    "slug": "mx-oaxaca-oaxaca",
+    "name": "Oaxaca",
+    "region": "Oaxaca",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-chiapas-tuxtla-gutierrez",
+    "slug": "mx-chiapas-tuxtla-gutierrez",
+    "name": "Tuxtla Gutiérrez",
+    "region": "Chiapas",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-tabasco-villahermosa",
+    "slug": "mx-tabasco-villahermosa",
+    "name": "Villahermosa",
+    "region": "Tabasco",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-guerrero-acapulco",
+    "slug": "mx-guerrero-acapulco",
+    "name": "Acapulco",
+    "region": "Guerrero",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "mx-nayarit-tepic",
+    "slug": "mx-nayarit-tepic",
+    "name": "Tepic",
+    "region": "Nayarit",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mazatlan",
+    "priority": 3
+  },
+  {
+    "id": "mx-colima-colima",
+    "slug": "mx-colima-colima",
+    "name": "Colima",
+    "region": "Colima",
+    "country_code": "MX",
+    "country_name": "México",
+    "time_zone": "America/Mexico_City",
+    "priority": 3
+  },
+  {
+    "id": "us-california-los-angeles",
+    "slug": "us-california-los-angeles",
+    "name": "Los Ángeles",
+    "region": "California",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 2
+  },
+  {
+    "id": "us-california-anaheim",
+    "slug": "us-california-anaheim",
+    "name": "Anaheim",
+    "region": "California",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 3
+  },
+  {
+    "id": "us-california-san-diego",
+    "slug": "us-california-san-diego",
+    "name": "San Diego",
+    "region": "California",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 3
+  },
+  {
+    "id": "us-california-san-francisco",
+    "slug": "us-california-san-francisco",
+    "name": "San Francisco",
+    "region": "California",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 3
+  },
+  {
+    "id": "us-california-san-jose",
+    "slug": "us-california-san-jose",
+    "name": "San José",
+    "region": "California",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 3
+  },
+  {
+    "id": "us-california-sacramento",
+    "slug": "us-california-sacramento",
+    "name": "Sacramento",
+    "region": "California",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 3
+  },
+  {
+    "id": "us-nevada-las-vegas",
+    "slug": "us-nevada-las-vegas",
+    "name": "Las Vegas",
+    "region": "Nevada",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 3
+  },
+  {
+    "id": "us-arizona-phoenix",
+    "slug": "us-arizona-phoenix",
+    "name": "Phoenix",
+    "region": "Arizona",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Phoenix",
+    "priority": 3
+  },
+  {
+    "id": "us-arizona-tucson",
+    "slug": "us-arizona-tucson",
+    "name": "Tucson",
+    "region": "Arizona",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Phoenix",
+    "priority": 3
+  },
+  {
+    "id": "us-nuevo-mexico-albuquerque",
+    "slug": "us-nuevo-mexico-albuquerque",
+    "name": "Albuquerque",
+    "region": "Nuevo México",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Denver",
+    "priority": 3
+  },
+  {
+    "id": "us-colorado-denver",
+    "slug": "us-colorado-denver",
+    "name": "Denver",
+    "region": "Colorado",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Denver",
+    "priority": 3
+  },
+  {
+    "id": "us-utah-salt-lake-city",
+    "slug": "us-utah-salt-lake-city",
+    "name": "Salt Lake City",
+    "region": "Utah",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Denver",
+    "priority": 3
+  },
+  {
+    "id": "us-washington-seattle",
+    "slug": "us-washington-seattle",
+    "name": "Seattle",
+    "region": "Washington",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 3
+  },
+  {
+    "id": "us-oregon-portland",
+    "slug": "us-oregon-portland",
+    "name": "Portland",
+    "region": "Oregón",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Los_Angeles",
+    "priority": 3
+  },
+  {
+    "id": "us-texas-dallas",
+    "slug": "us-texas-dallas",
+    "name": "Dallas",
+    "region": "Texas",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-texas-fort-worth",
+    "slug": "us-texas-fort-worth",
+    "name": "Fort Worth",
+    "region": "Texas",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-texas-houston",
+    "slug": "us-texas-houston",
+    "name": "Houston",
+    "region": "Texas",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-texas-san-antonio",
+    "slug": "us-texas-san-antonio",
+    "name": "San Antonio",
+    "region": "Texas",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-texas-austin",
+    "slug": "us-texas-austin",
+    "name": "Austin",
+    "region": "Texas",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-texas-mcallen",
+    "slug": "us-texas-mcallen",
+    "name": "McAllen",
+    "region": "Texas",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-texas-laredo",
+    "slug": "us-texas-laredo",
+    "name": "Laredo",
+    "region": "Texas",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-texas-el-paso",
+    "slug": "us-texas-el-paso",
+    "name": "El Paso",
+    "region": "Texas",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Denver",
+    "priority": 3
+  },
+  {
+    "id": "us-florida-miami",
+    "slug": "us-florida-miami",
+    "name": "Miami",
+    "region": "Florida",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 2
+  },
+  {
+    "id": "us-florida-fort-lauderdale",
+    "slug": "us-florida-fort-lauderdale",
+    "name": "Fort Lauderdale",
+    "region": "Florida",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-florida-orlando",
+    "slug": "us-florida-orlando",
+    "name": "Orlando",
+    "region": "Florida",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-florida-tampa",
+    "slug": "us-florida-tampa",
+    "name": "Tampa",
+    "region": "Florida",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-florida-jacksonville",
+    "slug": "us-florida-jacksonville",
+    "name": "Jacksonville",
+    "region": "Florida",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-georgia-atlanta",
+    "slug": "us-georgia-atlanta",
+    "name": "Atlanta",
+    "region": "Georgia",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-tennessee-nashville",
+    "slug": "us-tennessee-nashville",
+    "name": "Nashville",
+    "region": "Tennessee",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-illinois-chicago",
+    "slug": "us-illinois-chicago",
+    "name": "Chicago",
+    "region": "Illinois",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "us-michigan-detroit",
+    "slug": "us-michigan-detroit",
+    "name": "Detroit",
+    "region": "Michigan",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Detroit",
+    "priority": 3
+  },
+  {
+    "id": "us-nueva-york-nueva-york",
+    "slug": "us-nueva-york-nueva-york",
+    "name": "Nueva York",
+    "region": "Nueva York",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-nueva-jersey-newark",
+    "slug": "us-nueva-jersey-newark",
+    "name": "Newark",
+    "region": "Nueva Jersey",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-massachusetts-boston",
+    "slug": "us-massachusetts-boston",
+    "name": "Boston",
+    "region": "Massachusetts",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-pensilvania-filadelfia",
+    "slug": "us-pensilvania-filadelfia",
+    "name": "Filadelfia",
+    "region": "Pensilvania",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-distrito-de-columbia-washington-d-c",
+    "slug": "us-distrito-de-columbia-washington-d-c",
+    "name": "Washington D. C.",
+    "region": "Distrito de Columbia",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-carolina-del-norte-charlotte",
+    "slug": "us-carolina-del-norte-charlotte",
+    "name": "Charlotte",
+    "region": "Carolina del Norte",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/New_York",
+    "priority": 3
+  },
+  {
+    "id": "us-luisiana-nueva-orleans",
+    "slug": "us-luisiana-nueva-orleans",
+    "name": "Nueva Orleans",
+    "region": "Luisiana",
+    "country_code": "US",
+    "country_name": "Estados Unidos",
+    "time_zone": "America/Chicago",
+    "priority": 3
+  },
+  {
+    "id": "co-bogota-d-c-bogota",
+    "slug": "co-bogota-d-c-bogota",
+    "name": "Bogotá",
+    "region": "Bogotá D. C.",
+    "country_code": "CO",
+    "country_name": "Colombia",
+    "time_zone": "America/Bogota",
+    "priority": 2
+  },
+  {
+    "id": "co-antioquia-medellin",
+    "slug": "co-antioquia-medellin",
+    "name": "Medellín",
+    "region": "Antioquia",
+    "country_code": "CO",
+    "country_name": "Colombia",
+    "time_zone": "America/Bogota",
+    "priority": 3
+  },
+  {
+    "id": "co-valle-del-cauca-cali",
+    "slug": "co-valle-del-cauca-cali",
+    "name": "Cali",
+    "region": "Valle del Cauca",
+    "country_code": "CO",
+    "country_name": "Colombia",
+    "time_zone": "America/Bogota",
+    "priority": 3
+  },
+  {
+    "id": "co-atlantico-barranquilla",
+    "slug": "co-atlantico-barranquilla",
+    "name": "Barranquilla",
+    "region": "Atlántico",
+    "country_code": "CO",
+    "country_name": "Colombia",
+    "time_zone": "America/Bogota",
+    "priority": 3
+  },
+  {
+    "id": "co-bolivar-cartagena",
+    "slug": "co-bolivar-cartagena",
+    "name": "Cartagena",
+    "region": "Bolívar",
+    "country_code": "CO",
+    "country_name": "Colombia",
+    "time_zone": "America/Bogota",
+    "priority": 3
+  },
+  {
+    "id": "co-santander-bucaramanga",
+    "slug": "co-santander-bucaramanga",
+    "name": "Bucaramanga",
+    "region": "Santander",
+    "country_code": "CO",
+    "country_name": "Colombia",
+    "time_zone": "America/Bogota",
+    "priority": 3
+  },
+  {
+    "id": "co-risaralda-pereira",
+    "slug": "co-risaralda-pereira",
+    "name": "Pereira",
+    "region": "Risaralda",
+    "country_code": "CO",
+    "country_name": "Colombia",
+    "time_zone": "America/Bogota",
+    "priority": 3
+  },
+  {
+    "id": "ar-buenos-aires-buenos-aires",
+    "slug": "ar-buenos-aires-buenos-aires",
+    "name": "Buenos Aires",
+    "region": "Buenos Aires",
+    "country_code": "AR",
+    "country_name": "Argentina",
+    "time_zone": "America/Argentina/Buenos_Aires",
+    "priority": 2
+  },
+  {
+    "id": "ar-buenos-aires-mar-del-plata",
+    "slug": "ar-buenos-aires-mar-del-plata",
+    "name": "Mar del Plata",
+    "region": "Buenos Aires",
+    "country_code": "AR",
+    "country_name": "Argentina",
+    "time_zone": "America/Argentina/Buenos_Aires",
+    "priority": 3
+  },
+  {
+    "id": "ar-cordoba-cordoba",
+    "slug": "ar-cordoba-cordoba",
+    "name": "Córdoba",
+    "region": "Córdoba",
+    "country_code": "AR",
+    "country_name": "Argentina",
+    "time_zone": "America/Argentina/Cordoba",
+    "priority": 3
+  },
+  {
+    "id": "ar-santa-fe-rosario",
+    "slug": "ar-santa-fe-rosario",
+    "name": "Rosario",
+    "region": "Santa Fe",
+    "country_code": "AR",
+    "country_name": "Argentina",
+    "time_zone": "America/Argentina/Cordoba",
+    "priority": 3
+  },
+  {
+    "id": "ar-mendoza-mendoza",
+    "slug": "ar-mendoza-mendoza",
+    "name": "Mendoza",
+    "region": "Mendoza",
+    "country_code": "AR",
+    "country_name": "Argentina",
+    "time_zone": "America/Argentina/Mendoza",
+    "priority": 3
+  },
+  {
+    "id": "cl-region-metropolitana-santiago",
+    "slug": "cl-region-metropolitana-santiago",
+    "name": "Santiago",
+    "region": "Región Metropolitana",
+    "country_code": "CL",
+    "country_name": "Chile",
+    "time_zone": "America/Santiago",
+    "priority": 2
+  },
+  {
+    "id": "cl-valparaiso-vina-del-mar",
+    "slug": "cl-valparaiso-vina-del-mar",
+    "name": "Viña del Mar",
+    "region": "Valparaíso",
+    "country_code": "CL",
+    "country_name": "Chile",
+    "time_zone": "America/Santiago",
+    "priority": 3
+  },
+  {
+    "id": "cl-valparaiso-valparaiso",
+    "slug": "cl-valparaiso-valparaiso",
+    "name": "Valparaíso",
+    "region": "Valparaíso",
+    "country_code": "CL",
+    "country_name": "Chile",
+    "time_zone": "America/Santiago",
+    "priority": 3
+  },
+  {
+    "id": "cl-biobio-concepcion",
+    "slug": "cl-biobio-concepcion",
+    "name": "Concepción",
+    "region": "Biobío",
+    "country_code": "CL",
+    "country_name": "Chile",
+    "time_zone": "America/Santiago",
+    "priority": 3
+  },
+  {
+    "id": "pe-lima-lima",
+    "slug": "pe-lima-lima",
+    "name": "Lima",
+    "region": "Lima",
+    "country_code": "PE",
+    "country_name": "Perú",
+    "time_zone": "America/Lima",
+    "priority": 2
+  },
+  {
+    "id": "pe-arequipa-arequipa",
+    "slug": "pe-arequipa-arequipa",
+    "name": "Arequipa",
+    "region": "Arequipa",
+    "country_code": "PE",
+    "country_name": "Perú",
+    "time_zone": "America/Lima",
+    "priority": 3
+  },
+  {
+    "id": "pe-la-libertad-trujillo",
+    "slug": "pe-la-libertad-trujillo",
+    "name": "Trujillo",
+    "region": "La Libertad",
+    "country_code": "PE",
+    "country_name": "Perú",
+    "time_zone": "America/Lima",
+    "priority": 3
+  },
+  {
+    "id": "pe-cusco-cusco",
+    "slug": "pe-cusco-cusco",
+    "name": "Cusco",
+    "region": "Cusco",
+    "country_code": "PE",
+    "country_name": "Perú",
+    "time_zone": "America/Lima",
+    "priority": 3
+  },
+  {
+    "id": "ec-pichincha-quito",
+    "slug": "ec-pichincha-quito",
+    "name": "Quito",
+    "region": "Pichincha",
+    "country_code": "EC",
+    "country_name": "Ecuador",
+    "time_zone": "America/Guayaquil",
+    "priority": 3
+  },
+  {
+    "id": "ec-guayas-guayaquil",
+    "slug": "ec-guayas-guayaquil",
+    "name": "Guayaquil",
+    "region": "Guayas",
+    "country_code": "EC",
+    "country_name": "Ecuador",
+    "time_zone": "America/Guayaquil",
+    "priority": 3
+  },
+  {
+    "id": "ec-azuay-cuenca",
+    "slug": "ec-azuay-cuenca",
+    "name": "Cuenca",
+    "region": "Azuay",
+    "country_code": "EC",
+    "country_name": "Ecuador",
+    "time_zone": "America/Guayaquil",
+    "priority": 3
+  },
+  {
+    "id": "br-sao-paulo-sao-paulo",
+    "slug": "br-sao-paulo-sao-paulo",
+    "name": "São Paulo",
+    "region": "São Paulo",
+    "country_code": "BR",
+    "country_name": "Brasil",
+    "time_zone": "America/Sao_Paulo",
+    "priority": 3
+  },
+  {
+    "id": "br-rio-de-janeiro-rio-de-janeiro",
+    "slug": "br-rio-de-janeiro-rio-de-janeiro",
+    "name": "Río de Janeiro",
+    "region": "Río de Janeiro",
+    "country_code": "BR",
+    "country_name": "Brasil",
+    "time_zone": "America/Sao_Paulo",
+    "priority": 3
+  },
+  {
+    "id": "br-minas-gerais-belo-horizonte",
+    "slug": "br-minas-gerais-belo-horizonte",
+    "name": "Belo Horizonte",
+    "region": "Minas Gerais",
+    "country_code": "BR",
+    "country_name": "Brasil",
+    "time_zone": "America/Sao_Paulo",
+    "priority": 3
+  },
+  {
+    "id": "br-parana-curitiba",
+    "slug": "br-parana-curitiba",
+    "name": "Curitiba",
+    "region": "Paraná",
+    "country_code": "BR",
+    "country_name": "Brasil",
+    "time_zone": "America/Sao_Paulo",
+    "priority": 3
+  },
+  {
+    "id": "br-rio-grande-do-sul-porto-alegre",
+    "slug": "br-rio-grande-do-sul-porto-alegre",
+    "name": "Porto Alegre",
+    "region": "Rio Grande do Sul",
+    "country_code": "BR",
+    "country_name": "Brasil",
+    "time_zone": "America/Sao_Paulo",
+    "priority": 3
+  },
+  {
+    "id": "pa-panama-ciudad-de-panama",
+    "slug": "pa-panama-ciudad-de-panama",
+    "name": "Ciudad de Panamá",
+    "region": "Panamá",
+    "country_code": "PA",
+    "country_name": "Panamá",
+    "time_zone": "America/Panama",
+    "priority": 3
+  },
+  {
+    "id": "cr-san-jose-san-jose",
+    "slug": "cr-san-jose-san-jose",
+    "name": "San José",
+    "region": "San José",
+    "country_code": "CR",
+    "country_name": "Costa Rica",
+    "time_zone": "America/Costa_Rica",
+    "priority": 3
+  },
+  {
+    "id": "gt-guatemala-ciudad-de-guatemala",
+    "slug": "gt-guatemala-ciudad-de-guatemala",
+    "name": "Ciudad de Guatemala",
+    "region": "Guatemala",
+    "country_code": "GT",
+    "country_name": "Guatemala",
+    "time_zone": "America/Guatemala",
+    "priority": 3
+  },
+  {
+    "id": "sv-san-salvador-san-salvador",
+    "slug": "sv-san-salvador-san-salvador",
+    "name": "San Salvador",
+    "region": "San Salvador",
+    "country_code": "SV",
+    "country_name": "El Salvador",
+    "time_zone": "America/El_Salvador",
+    "priority": 3
+  },
+  {
+    "id": "hn-francisco-morazan-tegucigalpa",
+    "slug": "hn-francisco-morazan-tegucigalpa",
+    "name": "Tegucigalpa",
+    "region": "Francisco Morazán",
+    "country_code": "HN",
+    "country_name": "Honduras",
+    "time_zone": "America/Tegucigalpa",
+    "priority": 3
+  },
+  {
+    "id": "hn-cortes-san-pedro-sula",
+    "slug": "hn-cortes-san-pedro-sula",
+    "name": "San Pedro Sula",
+    "region": "Cortés",
+    "country_code": "HN",
+    "country_name": "Honduras",
+    "time_zone": "America/Tegucigalpa",
+    "priority": 3
+  },
+  {
+    "id": "ni-managua-managua",
+    "slug": "ni-managua-managua",
+    "name": "Managua",
+    "region": "Managua",
+    "country_code": "NI",
+    "country_name": "Nicaragua",
+    "time_zone": "America/Managua",
+    "priority": 3
+  },
+  {
+    "id": "do-distrito-nacional-santo-domingo",
+    "slug": "do-distrito-nacional-santo-domingo",
+    "name": "Santo Domingo",
+    "region": "Distrito Nacional",
+    "country_code": "DO",
+    "country_name": "República Dominicana",
+    "time_zone": "America/Santo_Domingo",
+    "priority": 3
+  },
+  {
+    "id": "do-santiago-santiago-de-los-caballeros",
+    "slug": "do-santiago-santiago-de-los-caballeros",
+    "name": "Santiago de los Caballeros",
+    "region": "Santiago",
+    "country_code": "DO",
+    "country_name": "República Dominicana",
+    "time_zone": "America/Santo_Domingo",
+    "priority": 3
+  },
+  {
+    "id": "pr-san-juan-san-juan",
+    "slug": "pr-san-juan-san-juan",
+    "name": "San Juan",
+    "region": "San Juan",
+    "country_code": "PR",
+    "country_name": "Puerto Rico",
+    "time_zone": "America/Puerto_Rico",
+    "priority": 3
+  },
+  {
+    "id": "uy-montevideo-montevideo",
+    "slug": "uy-montevideo-montevideo",
+    "name": "Montevideo",
+    "region": "Montevideo",
+    "country_code": "UY",
+    "country_name": "Uruguay",
+    "time_zone": "America/Montevideo",
+    "priority": 3
+  },
+  {
+    "id": "py-asuncion-asuncion",
+    "slug": "py-asuncion-asuncion",
+    "name": "Asunción",
+    "region": "Asunción",
+    "country_code": "PY",
+    "country_name": "Paraguay",
+    "time_zone": "America/Asuncion",
+    "priority": 3
+  },
+  {
+    "id": "bo-santa-cruz-santa-cruz-de-la-sierra",
+    "slug": "bo-santa-cruz-santa-cruz-de-la-sierra",
+    "name": "Santa Cruz de la Sierra",
+    "region": "Santa Cruz",
+    "country_code": "BO",
+    "country_name": "Bolivia",
+    "time_zone": "America/La_Paz",
+    "priority": 3
+  },
+  {
+    "id": "bo-la-paz-la-paz",
+    "slug": "bo-la-paz-la-paz",
+    "name": "La Paz",
+    "region": "La Paz",
+    "country_code": "BO",
+    "country_name": "Bolivia",
+    "time_zone": "America/La_Paz",
+    "priority": 3
+  }
+]

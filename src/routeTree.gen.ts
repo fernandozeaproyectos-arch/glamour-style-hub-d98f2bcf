@@ -22,11 +22,13 @@ import { Route as MediaKitRouteImport } from './routes/media-kit'
 import { Route as MediakitRouteImport } from './routes/mediakit'
 import { Route as NosotrosRouteImport } from './routes/nosotros'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as SitemapAgendaDotxmlRouteImport } from './routes/sitemap-agenda[.]xml'
 import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TalentoRouteImport } from './routes/talento'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as CoberturasIndexRouteImport } from './routes/coberturas.index'
 import { Route as CoberturasTopicRouteImport } from './routes/coberturas.$topic'
@@ -41,14 +43,20 @@ import { Route as TemasIndexRouteImport } from './routes/temas.index'
 import { Route as TemasTopicRouteImport } from './routes/temas.$topic'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as AuthenticatedAdminAgendaRouteImport } from './routes/_authenticated/admin.agenda'
 import { Route as AuthenticatedAdminInstagramRouteImport } from './routes/_authenticated/admin.instagram'
 import { Route as AuthenticatedAdminNewsletterRouteImport } from './routes/_authenticated/admin.newsletter'
 import { Route as AuthenticatedAdminNoticiasRouteImport } from './routes/_authenticated/admin.noticias'
 import { Route as AuthenticatedAdminPersonalidadesRouteImport } from './routes/_authenticated/admin.personalidades'
 import { Route as AuthenticatedAdminRevistaRouteImport } from './routes/_authenticated/admin.revista'
 import { Route as AuthenticatedAdminTalentoRouteImport } from './routes/_authenticated/admin.talento'
+import { Route as AgendaCiudadSlugRouteImport } from './routes/agenda.ciudad.$slug'
+import { Route as AgendaEventoSlugRouteImport } from './routes/agenda.evento.$slug'
+import { Route as AgendaFestivalSlugRouteImport } from './routes/agenda.festival.$slug'
+import { Route as AgendaRecintoSlugRouteImport } from './routes/agenda.recinto.$slug'
 import { Route as ApiPublicEditorialCoverRouteImport } from './routes/api/public/editorial-cover'
 import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
+import { Route as ApiPublicHooksAgendaCycleRouteImport } from './routes/api/public/hooks/agenda-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksIngestNewsRouteImport } from './routes/api/public/hooks/ingest-news'
@@ -123,6 +131,11 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
   path: '/privacidad',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapAgendaDotxmlRoute = SitemapAgendaDotxmlRouteImport.update({
+  id: '/sitemap-agenda.xml',
+  path: '/sitemap-agenda.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapNewsDotxmlRoute = SitemapNewsDotxmlRouteImport.update({
   id: '/sitemap-news.xml',
   path: '/sitemap-news.xml',
@@ -150,6 +163,11 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
     path: '/.well-known/oauth-protected-resource',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AgendaIndexRoute = AgendaIndexRouteImport.update({
+  id: '/agenda/',
+  path: '/agenda/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticuloSlugRoute = ArticuloSlugRouteImport.update({
   id: '/articulo/$slug',
   path: '/articulo/$slug',
@@ -221,6 +239,12 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedAdminAgendaRoute =
+  AuthenticatedAdminAgendaRouteImport.update({
+    id: '/admin/agenda',
+    path: '/admin/agenda',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminInstagramRoute =
   AuthenticatedAdminInstagramRouteImport.update({
     id: '/admin/instagram',
@@ -257,6 +281,26 @@ const AuthenticatedAdminTalentoRoute =
     path: '/admin/talento',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AgendaCiudadSlugRoute = AgendaCiudadSlugRouteImport.update({
+  id: '/agenda/ciudad/$slug',
+  path: '/agenda/ciudad/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgendaEventoSlugRoute = AgendaEventoSlugRouteImport.update({
+  id: '/agenda/evento/$slug',
+  path: '/agenda/evento/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgendaFestivalSlugRoute = AgendaFestivalSlugRouteImport.update({
+  id: '/agenda/festival/$slug',
+  path: '/agenda/festival/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgendaRecintoSlugRoute = AgendaRecintoSlugRouteImport.update({
+  id: '/agenda/recinto/$slug',
+  path: '/agenda/recinto/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEditorialCoverRoute = ApiPublicEditorialCoverRouteImport.update({
   id: '/api/public/editorial-cover',
   path: '/api/public/editorial-cover',
@@ -267,6 +311,12 @@ const ApiPublicImgRoute = ApiPublicImgRouteImport.update({
   path: '/api/public/img',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksAgendaCycleRoute =
+  ApiPublicHooksAgendaCycleRouteImport.update({
+    id: '/api/public/hooks/agenda-cycle',
+    path: '/api/public/hooks/agenda-cycle',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksBackfillCoversRoute =
   ApiPublicHooksBackfillCoversRouteImport.update({
     id: '/api/public/hooks/backfill-covers',
@@ -333,6 +383,7 @@ export interface FileRoutesByFullPath {
   '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/sitemap-agenda.xml': typeof SitemapAgendaDotxmlRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
@@ -346,20 +397,27 @@ export interface FileRoutesByFullPath {
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/temas/$topic': typeof TemasTopicRoute
+  '/agenda/': typeof AgendaIndexRoute
   '/coberturas/': typeof CoberturasIndexRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
   '/temas/': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/agenda': typeof AuthenticatedAdminAgendaRoute
   '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
   '/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/agenda/ciudad/$slug': typeof AgendaCiudadSlugRoute
+  '/agenda/evento/$slug': typeof AgendaEventoSlugRoute
+  '/agenda/festival/$slug': typeof AgendaFestivalSlugRoute
+  '/agenda/recinto/$slug': typeof AgendaRecintoSlugRoute
   '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
+  '/api/public/hooks/agenda-cycle': typeof ApiPublicHooksAgendaCycleRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
@@ -383,6 +441,7 @@ export interface FileRoutesByTo {
   '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/sitemap-agenda.xml': typeof SitemapAgendaDotxmlRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
@@ -396,20 +455,27 @@ export interface FileRoutesByTo {
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/temas/$topic': typeof TemasTopicRoute
+  '/agenda': typeof AgendaIndexRoute
   '/coberturas': typeof CoberturasIndexRoute
   '/personalidades': typeof PersonalidadesIndexRoute
   '/revista': typeof RevistaIndexRoute
   '/temas': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/agenda': typeof AuthenticatedAdminAgendaRoute
   '/admin/instagram': typeof AuthenticatedAdminInstagramRoute
   '/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/agenda/ciudad/$slug': typeof AgendaCiudadSlugRoute
+  '/agenda/evento/$slug': typeof AgendaEventoSlugRoute
+  '/agenda/festival/$slug': typeof AgendaFestivalSlugRoute
+  '/agenda/recinto/$slug': typeof AgendaRecintoSlugRoute
   '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
+  '/api/public/hooks/agenda-cycle': typeof ApiPublicHooksAgendaCycleRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
@@ -435,6 +501,7 @@ export interface FileRoutesById {
   '/mediakit': typeof MediakitRoute
   '/nosotros': typeof NosotrosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/sitemap-agenda.xml': typeof SitemapAgendaDotxmlRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/talento': typeof TalentoRouteWithChildren
@@ -448,20 +515,27 @@ export interface FileRoutesById {
   '/revista/$slug': typeof RevistaSlugRoute
   '/talento/gracias': typeof TalentoGraciasRoute
   '/temas/$topic': typeof TemasTopicRoute
+  '/agenda/': typeof AgendaIndexRoute
   '/coberturas/': typeof CoberturasIndexRoute
   '/personalidades/': typeof PersonalidadesIndexRoute
   '/revista/': typeof RevistaIndexRoute
   '/temas/': typeof TemasIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/_authenticated/admin/agenda': typeof AuthenticatedAdminAgendaRoute
   '/_authenticated/admin/instagram': typeof AuthenticatedAdminInstagramRoute
   '/_authenticated/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/_authenticated/admin/noticias': typeof AuthenticatedAdminNoticiasRoute
   '/_authenticated/admin/personalidades': typeof AuthenticatedAdminPersonalidadesRoute
   '/_authenticated/admin/revista': typeof AuthenticatedAdminRevistaRoute
   '/_authenticated/admin/talento': typeof AuthenticatedAdminTalentoRoute
+  '/agenda/ciudad/$slug': typeof AgendaCiudadSlugRoute
+  '/agenda/evento/$slug': typeof AgendaEventoSlugRoute
+  '/agenda/festival/$slug': typeof AgendaFestivalSlugRoute
+  '/agenda/recinto/$slug': typeof AgendaRecintoSlugRoute
   '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
+  '/api/public/hooks/agenda-cycle': typeof ApiPublicHooksAgendaCycleRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
@@ -487,6 +561,7 @@ export interface FileRouteTypes {
     | '/mediakit'
     | '/nosotros'
     | '/privacidad'
+    | '/sitemap-agenda.xml'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
     | '/talento'
@@ -500,20 +575,27 @@ export interface FileRouteTypes {
     | '/revista/$slug'
     | '/talento/gracias'
     | '/temas/$topic'
+    | '/agenda/'
     | '/coberturas/'
     | '/personalidades/'
     | '/revista/'
     | '/temas/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/agenda'
     | '/admin/instagram'
     | '/admin/newsletter'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/revista'
     | '/admin/talento'
+    | '/agenda/ciudad/$slug'
+    | '/agenda/evento/$slug'
+    | '/agenda/festival/$slug'
+    | '/agenda/recinto/$slug'
     | '/api/public/editorial-cover'
     | '/api/public/img'
+    | '/api/public/hooks/agenda-cycle'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/ingest-news'
@@ -537,6 +619,7 @@ export interface FileRouteTypes {
     | '/mediakit'
     | '/nosotros'
     | '/privacidad'
+    | '/sitemap-agenda.xml'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
     | '/talento'
@@ -550,20 +633,27 @@ export interface FileRouteTypes {
     | '/revista/$slug'
     | '/talento/gracias'
     | '/temas/$topic'
+    | '/agenda'
     | '/coberturas'
     | '/personalidades'
     | '/revista'
     | '/temas'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/agenda'
     | '/admin/instagram'
     | '/admin/newsletter'
     | '/admin/noticias'
     | '/admin/personalidades'
     | '/admin/revista'
     | '/admin/talento'
+    | '/agenda/ciudad/$slug'
+    | '/agenda/evento/$slug'
+    | '/agenda/festival/$slug'
+    | '/agenda/recinto/$slug'
     | '/api/public/editorial-cover'
     | '/api/public/img'
+    | '/api/public/hooks/agenda-cycle'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/ingest-news'
@@ -588,6 +678,7 @@ export interface FileRouteTypes {
     | '/mediakit'
     | '/nosotros'
     | '/privacidad'
+    | '/sitemap-agenda.xml'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
     | '/talento'
@@ -601,20 +692,27 @@ export interface FileRouteTypes {
     | '/revista/$slug'
     | '/talento/gracias'
     | '/temas/$topic'
+    | '/agenda/'
     | '/coberturas/'
     | '/personalidades/'
     | '/revista/'
     | '/temas/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/_authenticated/admin/agenda'
     | '/_authenticated/admin/instagram'
     | '/_authenticated/admin/newsletter'
     | '/_authenticated/admin/noticias'
     | '/_authenticated/admin/personalidades'
     | '/_authenticated/admin/revista'
     | '/_authenticated/admin/talento'
+    | '/agenda/ciudad/$slug'
+    | '/agenda/evento/$slug'
+    | '/agenda/festival/$slug'
+    | '/agenda/recinto/$slug'
     | '/api/public/editorial-cover'
     | '/api/public/img'
+    | '/api/public/hooks/agenda-cycle'
     | '/api/public/hooks/backfill-covers'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/ingest-news'
@@ -640,6 +738,7 @@ export interface RootRouteChildren {
   MediakitRoute: typeof MediakitRoute
   NosotrosRoute: typeof NosotrosRoute
   PrivacidadRoute: typeof PrivacidadRoute
+  SitemapAgendaDotxmlRoute: typeof SitemapAgendaDotxmlRoute
   SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TalentoRoute: typeof TalentoRouteWithChildren
@@ -652,14 +751,20 @@ export interface RootRouteChildren {
   PersonalidadesSlugRoute: typeof PersonalidadesSlugRoute
   RevistaSlugRoute: typeof RevistaSlugRoute
   TemasTopicRoute: typeof TemasTopicRoute
+  AgendaIndexRoute: typeof AgendaIndexRoute
   CoberturasIndexRoute: typeof CoberturasIndexRoute
   PersonalidadesIndexRoute: typeof PersonalidadesIndexRoute
   RevistaIndexRoute: typeof RevistaIndexRoute
   TemasIndexRoute: typeof TemasIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  AgendaCiudadSlugRoute: typeof AgendaCiudadSlugRoute
+  AgendaEventoSlugRoute: typeof AgendaEventoSlugRoute
+  AgendaFestivalSlugRoute: typeof AgendaFestivalSlugRoute
+  AgendaRecintoSlugRoute: typeof AgendaRecintoSlugRoute
   ApiPublicEditorialCoverRoute: typeof ApiPublicEditorialCoverRoute
   ApiPublicImgRoute: typeof ApiPublicImgRoute
+  ApiPublicHooksAgendaCycleRoute: typeof ApiPublicHooksAgendaCycleRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
   ApiPublicHooksIngestNewsRoute: typeof ApiPublicHooksIngestNewsRoute
@@ -764,6 +869,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap-agenda.xml': {
+      id: '/sitemap-agenda.xml'
+      path: '/sitemap-agenda.xml'
+      fullPath: '/sitemap-agenda.xml'
+      preLoaderRoute: typeof SitemapAgendaDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap-news.xml': {
       id: '/sitemap-news.xml'
       path: '/sitemap-news.xml'
@@ -797,6 +909,13 @@ declare module '@tanstack/react-router' {
       path: '/.well-known/oauth-protected-resource'
       fullPath: '/.well-known/oauth-protected-resource'
       preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agenda/': {
+      id: '/agenda/'
+      path: '/agenda'
+      fullPath: '/agenda/'
+      preLoaderRoute: typeof AgendaIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/articulo/$slug': {
@@ -897,6 +1016,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/agenda': {
+      id: '/_authenticated/admin/agenda'
+      path: '/admin/agenda'
+      fullPath: '/admin/agenda'
+      preLoaderRoute: typeof AuthenticatedAdminAgendaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/instagram': {
       id: '/_authenticated/admin/instagram'
       path: '/admin/instagram'
@@ -939,6 +1065,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTalentoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/agenda/ciudad/$slug': {
+      id: '/agenda/ciudad/$slug'
+      path: '/agenda/ciudad/$slug'
+      fullPath: '/agenda/ciudad/$slug'
+      preLoaderRoute: typeof AgendaCiudadSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agenda/evento/$slug': {
+      id: '/agenda/evento/$slug'
+      path: '/agenda/evento/$slug'
+      fullPath: '/agenda/evento/$slug'
+      preLoaderRoute: typeof AgendaEventoSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agenda/festival/$slug': {
+      id: '/agenda/festival/$slug'
+      path: '/agenda/festival/$slug'
+      fullPath: '/agenda/festival/$slug'
+      preLoaderRoute: typeof AgendaFestivalSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agenda/recinto/$slug': {
+      id: '/agenda/recinto/$slug'
+      path: '/agenda/recinto/$slug'
+      fullPath: '/agenda/recinto/$slug'
+      preLoaderRoute: typeof AgendaRecintoSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/editorial-cover': {
       id: '/api/public/editorial-cover'
       path: '/api/public/editorial-cover'
@@ -951,6 +1105,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/img'
       fullPath: '/api/public/img'
       preLoaderRoute: typeof ApiPublicImgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/agenda-cycle': {
+      id: '/api/public/hooks/agenda-cycle'
+      path: '/api/public/hooks/agenda-cycle'
+      fullPath: '/api/public/hooks/agenda-cycle'
+      preLoaderRoute: typeof ApiPublicHooksAgendaCycleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/backfill-covers': {
@@ -1020,6 +1181,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminAgendaRoute: typeof AuthenticatedAdminAgendaRoute
   AuthenticatedAdminInstagramRoute: typeof AuthenticatedAdminInstagramRoute
   AuthenticatedAdminNewsletterRoute: typeof AuthenticatedAdminNewsletterRoute
   AuthenticatedAdminNoticiasRoute: typeof AuthenticatedAdminNoticiasRoute
@@ -1029,6 +1191,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminAgendaRoute: AuthenticatedAdminAgendaRoute,
   AuthenticatedAdminInstagramRoute: AuthenticatedAdminInstagramRoute,
   AuthenticatedAdminNewsletterRoute: AuthenticatedAdminNewsletterRoute,
   AuthenticatedAdminNoticiasRoute: AuthenticatedAdminNoticiasRoute,
@@ -1065,6 +1228,7 @@ const rootRouteChildren: RootRouteChildren = {
   MediakitRoute: MediakitRoute,
   NosotrosRoute: NosotrosRoute,
   PrivacidadRoute: PrivacidadRoute,
+  SitemapAgendaDotxmlRoute: SitemapAgendaDotxmlRoute,
   SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TalentoRoute: TalentoRouteWithChildren,
@@ -1078,14 +1242,20 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalidadesSlugRoute: PersonalidadesSlugRoute,
   RevistaSlugRoute: RevistaSlugRoute,
   TemasTopicRoute: TemasTopicRoute,
+  AgendaIndexRoute: AgendaIndexRoute,
   CoberturasIndexRoute: CoberturasIndexRoute,
   PersonalidadesIndexRoute: PersonalidadesIndexRoute,
   RevistaIndexRoute: RevistaIndexRoute,
   TemasIndexRoute: TemasIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  AgendaCiudadSlugRoute: AgendaCiudadSlugRoute,
+  AgendaEventoSlugRoute: AgendaEventoSlugRoute,
+  AgendaFestivalSlugRoute: AgendaFestivalSlugRoute,
+  AgendaRecintoSlugRoute: AgendaRecintoSlugRoute,
   ApiPublicEditorialCoverRoute: ApiPublicEditorialCoverRoute,
   ApiPublicImgRoute: ApiPublicImgRoute,
+  ApiPublicHooksAgendaCycleRoute: ApiPublicHooksAgendaCycleRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
   ApiPublicHooksIngestNewsRoute: ApiPublicHooksIngestNewsRoute,

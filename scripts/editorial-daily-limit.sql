@@ -1,4 +1,4 @@
--- Límite global de 40 nuevas publicaciones por día de America/Bogota.
+-- Límite global de 50 nuevas publicaciones por día de America/Bogota.
 -- Ejecutar una vez en Cloud → SQL editor. No modifica artículos históricos.
 BEGIN;
 CREATE TABLE IF NOT EXISTS public.editorial_daily_publications (
@@ -31,8 +31,8 @@ BEGIN
   ON CONFLICT (publication_day)
   DO UPDATE SET publication_count = quota.publication_count + 1
   RETURNING publication_count INTO used;
-  IF used > 40 THEN
-    RAISE EXCEPTION 'Límite diario alcanzado: máximo 40 publicaciones por día (America/Bogota)'
+  IF used > 50 THEN
+    RAISE EXCEPTION 'Límite diario alcanzado: máximo 50 publicaciones por día (America/Bogota)'
       USING ERRCODE = '23514';
   END IF;
   NEW.published_at := clock_timestamp();
