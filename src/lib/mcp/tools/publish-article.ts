@@ -1,3 +1,4 @@
+import { validateCommonsCover } from "../cover-validation";
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
@@ -62,6 +63,11 @@ export default defineTool({
     }
     if (!/^https?:\/\//i.test(input.cover_image_url) && !input.cover_image_url.startsWith("/")) {
       throw new ToolError("cover_image_url debe ser una URL https válida.");
+    }
+
+    if (input.cover_image_url) {
+      try { await validateCommonsCover(input.cover_image_url.trim()); }
+      catch (error) { throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada."); }
     }
 
     const supabase = supabaseForUser(ctx);

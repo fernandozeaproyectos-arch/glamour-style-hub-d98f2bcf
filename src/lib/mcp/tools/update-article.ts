@@ -1,3 +1,4 @@
+import { validateCommonsCover } from "../cover-validation";
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
@@ -50,6 +51,11 @@ export default defineTool({
       patch.reading_minutes = Math.max(2, Math.round(words / 220));
     }
     if (Object.keys(patch).length === 0) throw new ToolError("No hay campos que actualizar.");
+
+    if (input.cover_image_url) {
+      try { await validateCommonsCover(input.cover_image_url.trim()); }
+      catch (error) { throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada."); }
+    }
 
     const supabase = supabaseForUser(ctx);
     let query = supabase.from("articles").update(patch);
