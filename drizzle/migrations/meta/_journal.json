@@ -22,6 +22,34 @@
       "when": 1791843551861,
       "tag": "0002_instagram_token_store",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791936975623,
+      "tag": "0003_agenda_install",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791950470076,
+      "tag": "0004_newsletter_admin_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791954122751,
+      "tag": "0005_talent_upload_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791956458064,
+      "tag": "0006_drop_public_cover_listing",
+      "breakpoints": true
     }
   ]
 }
