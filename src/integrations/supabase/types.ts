@@ -14,6 +14,432 @@ export type Database = {
   }
   public: {
     Tables: {
+      agenda_changes: {
+        Row: {
+          changes: Json
+          checked_at: string
+          event_id: string | null
+          id: string
+          kind: string
+          source_url: string
+        }
+        Insert: {
+          changes: Json
+          checked_at?: string
+          event_id?: string | null
+          id?: string
+          kind: string
+          source_url: string
+        }
+        Update: {
+          changes?: Json
+          checked_at?: string
+          event_id?: string | null
+          id?: string
+          kind?: string
+          source_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_changes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agenda_checks: {
+        Row: {
+          checked_at: string
+          id: string
+          items: number
+          result: string
+          source_id: string
+        }
+        Insert: {
+          checked_at?: string
+          id?: string
+          items?: number
+          result: string
+          source_id: string
+        }
+        Update: {
+          checked_at?: string
+          id?: string
+          items?: number
+          result?: string
+          source_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_checks_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agenda_cities: {
+        Row: {
+          aliases: string[]
+          country_code: string
+          country_name: string
+          id: string
+          name: string
+          priority: number
+          region: string
+          slug: string
+          time_zone: string
+        }
+        Insert: {
+          aliases?: string[]
+          country_code: string
+          country_name: string
+          id: string
+          name: string
+          priority?: number
+          region: string
+          slug: string
+          time_zone: string
+        }
+        Update: {
+          aliases?: string[]
+          country_code?: string
+          country_name?: string
+          id?: string
+          name?: string
+          priority?: number
+          region?: string
+          slug?: string
+          time_zone?: string
+        }
+        Relationships: []
+      }
+      agenda_events: {
+        Row: {
+          artists: string[]
+          category: string
+          description: string
+          genres: string[]
+          id: string
+          identity_key: string
+          image_alt: string | null
+          image_credit: string | null
+          image_license: string | null
+          image_license_url: string | null
+          image_permission: string | null
+          image_source_url: string | null
+          image_url: string | null
+          is_published: boolean
+          name: string
+          related_article_ids: string[]
+          season_end: string | null
+          season_start: string | null
+          series_name: string | null
+          slug: string
+          source_id: string | null
+          source_url: string
+          status: string
+          updated_at: string
+          venue_id: string
+          verified_at: string
+        }
+        Insert: {
+          artists?: string[]
+          category: string
+          description?: string
+          genres?: string[]
+          id?: string
+          identity_key: string
+          image_alt?: string | null
+          image_credit?: string | null
+          image_license?: string | null
+          image_license_url?: string | null
+          image_permission?: string | null
+          image_source_url?: string | null
+          image_url?: string | null
+          is_published?: boolean
+          name: string
+          related_article_ids?: string[]
+          season_end?: string | null
+          season_start?: string | null
+          series_name?: string | null
+          slug: string
+          source_id?: string | null
+          source_url: string
+          status?: string
+          updated_at?: string
+          venue_id: string
+          verified_at: string
+        }
+        Update: {
+          artists?: string[]
+          category?: string
+          description?: string
+          genres?: string[]
+          id?: string
+          identity_key?: string
+          image_alt?: string | null
+          image_credit?: string | null
+          image_license?: string | null
+          image_license_url?: string | null
+          image_permission?: string | null
+          image_source_url?: string | null
+          image_url?: string | null
+          is_published?: boolean
+          name?: string
+          related_article_ids?: string[]
+          season_end?: string | null
+          season_start?: string | null
+          series_name?: string | null
+          slug?: string
+          source_id?: string | null
+          source_url?: string
+          status?: string
+          updated_at?: string
+          venue_id?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_events_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agenda_events_venue_id_fkey"
+            columns: ["venue_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_venues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agenda_occurrences: {
+        Row: {
+          artists: string[]
+          currency: string | null
+          end_at: string | null
+          event_id: string
+          fees_included: boolean | null
+          id: string
+          local_date: string
+          local_time: string | null
+          price_max: number | null
+          price_min: number | null
+          sales_status: string
+          seller: string | null
+          source_key: string
+          source_url: string
+          start_at: string | null
+          status: string
+          ticket_check_result: string | null
+          ticket_checked_at: string | null
+          ticket_url: string | null
+          time_zone: string
+          verified_at: string
+        }
+        Insert: {
+          artists?: string[]
+          currency?: string | null
+          end_at?: string | null
+          event_id: string
+          fees_included?: boolean | null
+          id?: string
+          local_date: string
+          local_time?: string | null
+          price_max?: number | null
+          price_min?: number | null
+          sales_status?: string
+          seller?: string | null
+          source_key: string
+          source_url: string
+          start_at?: string | null
+          status?: string
+          ticket_check_result?: string | null
+          ticket_checked_at?: string | null
+          ticket_url?: string | null
+          time_zone: string
+          verified_at: string
+        }
+        Update: {
+          artists?: string[]
+          currency?: string | null
+          end_at?: string | null
+          event_id?: string
+          fees_included?: boolean | null
+          id?: string
+          local_date?: string
+          local_time?: string | null
+          price_max?: number | null
+          price_min?: number | null
+          sales_status?: string
+          seller?: string | null
+          source_key?: string
+          source_url?: string
+          start_at?: string | null
+          status?: string
+          ticket_check_result?: string | null
+          ticket_checked_at?: string | null
+          ticket_url?: string | null
+          time_zone?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_occurrences_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agenda_source_pages: {
+        Row: {
+          id: string
+          last_checked_at: string | null
+          last_result: string | null
+          next_check_at: string
+          source_id: string
+          url: string
+        }
+        Insert: {
+          id?: string
+          last_checked_at?: string | null
+          last_result?: string | null
+          next_check_at?: string
+          source_id: string
+          url: string
+        }
+        Update: {
+          id?: string
+          last_checked_at?: string | null
+          last_result?: string | null
+          next_check_at?: string
+          source_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_source_pages_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agenda_sources: {
+        Row: {
+          city_id: string | null
+          enabled: boolean
+          format: string
+          id: string
+          last_checked_at: string | null
+          last_result: string | null
+          name: string
+          next_check_at: string
+          permission_note: string | null
+          url: string
+          verified_at: string | null
+        }
+        Insert: {
+          city_id?: string | null
+          enabled?: boolean
+          format?: string
+          id?: string
+          last_checked_at?: string | null
+          last_result?: string | null
+          name: string
+          next_check_at?: string
+          permission_note?: string | null
+          url: string
+          verified_at?: string | null
+        }
+        Update: {
+          city_id?: string | null
+          enabled?: boolean
+          format?: string
+          id?: string
+          last_checked_at?: string | null
+          last_result?: string | null
+          name?: string
+          next_check_at?: string
+          permission_note?: string | null
+          url?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_sources_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agenda_venues: {
+        Row: {
+          address: string | null
+          aliases: string[]
+          capacity: number | null
+          city_id: string
+          id: string
+          is_verified: boolean
+          kind: string
+          latitude: number | null
+          longitude: number | null
+          name: string
+          slug: string
+          verified_at: string | null
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          aliases?: string[]
+          capacity?: number | null
+          city_id: string
+          id?: string
+          is_verified?: boolean
+          kind?: string
+          latitude?: number | null
+          longitude?: number | null
+          name: string
+          slug: string
+          verified_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          aliases?: string[]
+          capacity?: number | null
+          city_id?: string
+          id?: string
+          is_verified?: boolean
+          kind?: string
+          latitude?: number | null
+          longitude?: number | null
+          name?: string
+          slug?: string
+          verified_at?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_venues_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       articles: {
         Row: {
           article_type: string
@@ -662,6 +1088,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agenda_coverage: { Args: never; Returns: Json[] }
+      agenda_save_event: { Args: { payload: Json }; Returns: string }
+      agenda_search_events: { Args: { filters?: Json }; Returns: Json[] }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
