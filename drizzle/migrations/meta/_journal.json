@@ -36,6 +36,13 @@
       "when": 1791950470076,
       "tag": "0004_newsletter_admin_only",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791954122751,
+      "tag": "0005_talent_upload_types",
+      "breakpoints": true
     }
   ]
 }
