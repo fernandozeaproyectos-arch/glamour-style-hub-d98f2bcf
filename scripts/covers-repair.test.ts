@@ -159,12 +159,14 @@ test("unresolved photo does not stop the rest of the queue or replace another ev
         : new Response(jpg, { headers: { "content-type": "image/jpeg" } })) as typeof fetch,
   );
 });
-test("missing agenda cover can use a verified exact artist archive photo with credit", async () => {
+test("concert without performer metadata resolves only its complete exact musical title", async () => {
   const event = {
     id: "event-1",
     is_published: true,
     image_url: null,
-    artists: ["The Real Artist"],
+    artists: [],
+    category: "concert",
+    name: "The Real Artist",
   };
   const fixture = database([{ id: "job-1", kind: "agenda", entity_id: "event-1", attempts: 1 }], {
     agenda_events: [event],

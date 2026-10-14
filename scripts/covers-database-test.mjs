@@ -15,13 +15,14 @@ await db.exec(`
  ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
  GRANT SELECT,INSERT,UPDATE,DELETE ON storage.objects TO authenticated,anon,service_role;
  CREATE POLICY old_broad_policy ON storage.objects FOR ALL TO anon,authenticated USING(true) WITH CHECK(true);
- CREATE TABLE articles(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),title text,is_published boolean DEFAULT false,cover_image_url text);
+ CREATE TABLE articles(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),title text,published_at timestamptz DEFAULT now(),is_published boolean DEFAULT false,cover_image_url text);
  CREATE TABLE agenda_venues(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),is_verified boolean);
- CREATE TABLE agenda_events(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),venue_id uuid REFERENCES agenda_venues(id),is_published boolean DEFAULT false,image_url text);
+ CREATE TABLE agenda_events(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),venue_id uuid REFERENCES agenda_venues(id),verified_at timestamptz DEFAULT now(),is_published boolean DEFAULT false,image_url text);
 `);
 const sql = await readFile("scripts/covers-install.sql", "utf8");
 await db.exec(sql);
 await db.exec(sql);
+await db.exec(await readFile("scripts/covers-priority.sql", "utf8"));
 assert.equal(
   (await db.query("SELECT public FROM storage.buckets WHERE id='managed-covers'")).rows[0].public,
   false,
@@ -99,6 +100,35 @@ await db.query("UPDATE articles SET title='edited title' WHERE id=$1", [art]);
 assert.equal(
   (await db.query("SELECT status FROM cover_jobs WHERE entity_id=$1", [art])).rows[0].status,
   "needs_review",
+);
+// Urgent recent news and agenda precede the historical archive.
+await db.exec("UPDATE cover_jobs SET status='ready'; SET request.jwt.claim.role='service_role'");
+const historical = (
+  await db.query(
+    "INSERT INTO articles(title,published_at,is_published,cover_image_url) VALUES('archive','2000-01-01',true,'https://example.org/old.jpg') RETURNING id",
+  )
+).rows[0].id;
+const recent = (
+  await db.query(
+    "INSERT INTO articles(title,published_at,is_published,cover_image_url) VALUES('recent',now(),true,'https://example.org/recent.jpg') RETURNING id",
+  )
+).rows[0].id;
+const agenda = (
+  await db.query("INSERT INTO agenda_events(venue_id,is_published) VALUES($1,true) RETURNING id", [
+    venue,
+  ])
+).rows[0].id;
+assert.equal(
+  (await db.query("SELECT entity_id FROM claim_cover_jobs(1)")).rows[0].entity_id,
+  recent,
+);
+assert.equal(
+  (await db.query("SELECT entity_id FROM claim_cover_jobs(1)")).rows[0].entity_id,
+  agenda,
+);
+assert.equal(
+  (await db.query("SELECT entity_id FROM claim_cover_jobs(1)")).rows[0].entity_id,
+  historical,
 );
 console.log(
   "PASS: repeatable migration, durable queue/leases, private storage, admin-only writes and public visibility bound to published records.",

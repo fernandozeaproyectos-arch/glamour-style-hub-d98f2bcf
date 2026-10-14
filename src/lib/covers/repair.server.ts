@@ -4,10 +4,11 @@ import { findCommonsPhoto } from "../editorial/sources/commons-photo.server";
 import type { CoverEvidence } from "./prepare.server";
 
 /** Small durable batches: failures are visible and do not block the rest of the queue. */
-export async function repairCovers(db: CoverDb, limit = 4) {
-  const deadline = Date.now() + 90_000;
+export async function repairCovers(db: CoverDb, limit = 24) {
+  const deadline = Date.now() + 75_000;
+  const photos = new Map<string, Awaited<ReturnType<typeof findCommonsPhoto>>>();
   const results: Array<{ kind: string; id: string; status: string; reason?: string }> = [];
-  for (let i = 0; i < Math.min(Math.max(limit, 1), 10) && Date.now() < deadline; i++) {
+  for (let i = 0; i < Math.min(Math.max(limit, 1), 32) && Date.now() < deadline; i++) {
     const claimed = await db.rpc("claim_cover_jobs", { batch_size: 1 });
     if (claimed.error) throw new Error("cover-queue-unavailable");
     const job = claimed.data?.[0];
@@ -55,8 +56,19 @@ export async function repairCovers(db: CoverDb, limit = 4) {
         };
         if (!raw || /\/api\/public\/editorial-cover|^data:image\/svg/i.test(raw)) {
           // Do not interpret a show title (e.g. Macbeth) as the name of a real performer.
-          for (const subject of [...new Set(event.artists)].slice(0, 2)) {
-            const photo = await findCommonsPhoto(subject, () => {}, fetch, "person");
+          const subjects = event.artists.length
+            ? event.artists
+            : event.category === "concert"
+              ? [event.name]
+              : [];
+          for (const subject of [...new Set(subjects)].slice(0, 2)) {
+            // A concert's entire title may resolve only to an exact musical entity;
+            // never strip words or interpret an opera/play title as a real person.
+            const kind = event.artists.length ? "person" : "music";
+            const key = `${kind}:${subject}`;
+            if (!photos.has(key))
+              photos.set(key, await findCommonsPhoto(subject, () => {}, fetch, kind));
+            const photo = photos.get(key);
             if (!photo) continue;
             raw = photo.url;
             evidence = {
