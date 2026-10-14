@@ -176,7 +176,29 @@ const ADAPTERS: Record<string, (html: string, url: string) => Node[]> = {
   "www.conjuntosantander.com": conjuntoSantander,
   "www.auditorio-telmex.com": auditorioTelmex,
   "www.ocesa.com.mx": ocesa,
+  "granteatronacional.pe": granTeatroNacional,
 };
+
+/** Gran Teatro Nacional (Lima): Drupal cards with h3 title link and printed "14 Oct 2026". */
+function granTeatroNacional(html: string, url: string): Node[] {
+  const nodes: Node[] = [];
+  for (const card of html.split('class="card-body"').slice(1, 101)) {
+    const link = /<h3[^>]*>\s*<a href="(\/evento\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/i.exec(card);
+    const startDate = spanishDate(clean(/<time[^>]*>([\s\S]*?)<\/time>/i.exec(card)?.[1] ?? ""));
+    if (!link || !startDate) continue;
+    nodes.push({
+      "@type": "Event",
+      name: clean(link[2]),
+      startDate,
+      url: new URL(link[1], url).href,
+      location: {
+        name: "Gran Teatro Nacional",
+        address: { addressLocality: "Lima", addressCountry: "PE" },
+      },
+    });
+  }
+  return nodes;
+}
 
 export function htmlAdapterNodes(html: string, url: string): Node[] {
   try {
