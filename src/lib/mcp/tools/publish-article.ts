@@ -66,8 +66,11 @@ export default defineTool({
     }
 
     if (input.cover_image_url) {
-      try { await validateCommonsCover(input.cover_image_url.trim()); }
-      catch (error) { throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada."); }
+      try {
+        await validateCommonsCover(input.cover_image_url.trim());
+      } catch (error) {
+        throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada.");
+      }
     }
 
     const supabase = supabaseForUser(ctx);

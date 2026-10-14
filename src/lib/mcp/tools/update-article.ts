@@ -29,7 +29,10 @@ export default defineTool({
   handler: async (input, ctx) => {
     if (!ctx.isAuthenticated()) throw new ToolError("No autenticado.");
     if (!input.id && !input.slug) throw new ToolError("Indica id o slug del artículo.");
-    if (input.category_slug && !(CATEGORY_SLUGS as readonly string[]).includes(input.category_slug)) {
+    if (
+      input.category_slug &&
+      !(CATEGORY_SLUGS as readonly string[]).includes(input.category_slug)
+    ) {
       throw new ToolError(`Categoría inválida. Usa una de: ${CATEGORY_SLUGS.join(", ")}`);
     }
 
@@ -45,7 +48,8 @@ export default defineTool({
     if (input.content) {
       const contentHtml = toContentHtml(input.content);
       const plain = stripHtml(contentHtml);
-      if (plain.length < 400) throw new ToolError("El cuerpo es demasiado corto: mínimo 400 caracteres de texto real.");
+      if (plain.length < 400)
+        throw new ToolError("El cuerpo es demasiado corto: mínimo 400 caracteres de texto real.");
       patch.content = contentHtml;
       const words = plain.split(/\s+/).filter(Boolean).length;
       patch.reading_minutes = Math.max(2, Math.round(words / 220));
@@ -53,8 +57,11 @@ export default defineTool({
     if (Object.keys(patch).length === 0) throw new ToolError("No hay campos que actualizar.");
 
     if (input.cover_image_url) {
-      try { await validateCommonsCover(input.cover_image_url.trim()); }
-      catch (error) { throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada."); }
+      try {
+        await validateCommonsCover(input.cover_image_url.trim());
+      } catch (error) {
+        throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada.");
+      }
     }
 
     const supabase = supabaseForUser(ctx);
@@ -64,7 +71,12 @@ export default defineTool({
     if (error) throw new ToolError(error.message);
 
     return {
-      content: [{ type: "text", text: `Actualizado: ${data.title}\nhttps://glamouryestilo.com/articulo/${data.slug}` }],
+      content: [
+        {
+          type: "text",
+          text: `Actualizado: ${data.title}\nhttps://glamouryestilo.com/articulo/${data.slug}`,
+        },
+      ],
       structuredContent: { article: data },
     };
   },
