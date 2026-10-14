@@ -1,6 +1,6 @@
 # Portadas comunes de noticias y agenda
 
-Esta rama implementa una reparación general, no un cambio puntual de Timbiriche. No está desplegada ni instalada en producción desde Codex. El repositorio disponible no contiene los últimos lectores creados en Lovable: incorporar este parche conservando esos cambios, no reemplazar el proyecto con esta copia.
+Esta rama implementa una reparación general, no un cambio puntual de Timbiriche. No está desplegada ni instalada en producción desde Codex. Se incorporaron los lectores y correcciones de Lovable hasta `af47743` (Medellín, Lunario y Pepsi) antes de integrar el parche en la rama conectada `codex/editorial-verificado-20261008`. Conservar también cualquier cambio posterior de Lovable.
 
 ## Comportamiento
 
