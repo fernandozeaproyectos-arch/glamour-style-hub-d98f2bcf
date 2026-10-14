@@ -66,7 +66,10 @@ export async function downloadCover(
     const response = await request(url.href, {
       redirect: "manual",
       signal,
-      headers: { Accept: "image/jpeg,image/png,image/webp" },
+      headers: {
+        Accept: "image/jpeg,image/png,image/webp",
+        "User-Agent": "GlamourYEstiloCovers/1.0 (https://glamouryestilo.com)",
+      },
     });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       const location = response.headers.get("location");
@@ -108,7 +111,12 @@ export async function resolveCommons(
   const data = JSON.parse(
     new TextDecoder().decode(
       await bounded(
-        await request(api.href, { redirect: "error", signal: AbortSignal.timeout(8000) }),
+        // Workers reject redirect:"error"; "manual" makes any redirect fail via bounded().
+        await request(api.href, {
+          redirect: "manual",
+          signal: AbortSignal.timeout(8000),
+          headers: { "User-Agent": "GlamourYEstiloCovers/1.0 (https://glamouryestilo.com)" },
+        }),
         1_000_000,
       ),
     ),
