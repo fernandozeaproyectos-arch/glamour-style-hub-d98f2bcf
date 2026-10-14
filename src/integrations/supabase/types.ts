@@ -575,6 +575,84 @@ export type Database = {
         }
         Relationships: []
       }
+      cover_assets: {
+        Row: {
+          alt: string
+          bytes: number
+          checked_at: string
+          content_type: string
+          credit: string
+          id: string
+          license: string
+          license_url: string
+          original_url: string
+          permission: string
+          share_path: string | null
+          source_url: string
+          storage_path: string
+        }
+        Insert: {
+          alt: string
+          bytes: number
+          checked_at?: string
+          content_type: string
+          credit: string
+          id: string
+          license: string
+          license_url?: string
+          original_url: string
+          permission: string
+          share_path?: string | null
+          source_url: string
+          storage_path: string
+        }
+        Update: {
+          alt?: string
+          bytes?: number
+          checked_at?: string
+          content_type?: string
+          credit?: string
+          id?: string
+          license?: string
+          license_url?: string
+          original_url?: string
+          permission?: string
+          share_path?: string | null
+          source_url?: string
+          storage_path?: string
+        }
+        Relationships: []
+      }
+      cover_jobs: {
+        Row: {
+          attempts: number
+          entity_id: string
+          id: string
+          kind: string
+          last_error: string | null
+          next_check_at: string
+          status: string
+        }
+        Insert: {
+          attempts?: number
+          entity_id: string
+          id?: string
+          kind: string
+          last_error?: string | null
+          next_check_at?: string
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          entity_id?: string
+          id?: string
+          kind?: string
+          last_error?: string | null
+          next_check_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       ingestion_logs: {
         Row: {
           error_message: string | null
@@ -1091,6 +1169,25 @@ export type Database = {
       agenda_coverage: { Args: never; Returns: Json[] }
       agenda_save_event: { Args: { payload: Json }; Returns: string }
       agenda_search_events: { Args: { filters?: Json }; Returns: Json[] }
+      claim_cover_jobs: {
+        Args: { batch_size?: number }
+        Returns: {
+          attempts: number
+          entity_id: string
+          id: string
+          kind: string
+          last_error: string | null
+          next_check_at: string
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "cover_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      cover_is_published: { Args: { asset_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
