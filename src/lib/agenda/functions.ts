@@ -105,7 +105,7 @@ export const agendaAdminData = createServerFn({ method: "GET" })
           .select("*")
           .gte("local_date", new Date(Date.now() - 86400000).toISOString().slice(0, 10))
           .limit(10000),
-        db.rpc("agenda_coverage", {}),
+        db.rpc("agenda_coverage"),
       ]);
     for (const r of [cities, venues, sources, events, checks, changes, occurrences, coverage])
       if (r.error) throw new Error("Instala la agenda antes de administrarla");

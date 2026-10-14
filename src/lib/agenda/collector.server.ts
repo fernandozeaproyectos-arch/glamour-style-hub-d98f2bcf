@@ -176,7 +176,7 @@ export async function runAgendaCycle() {
         if (newVenues.length) {
           const saved = await db
             .from("agenda_venues")
-            .upsert(newVenues, { onConflict: "slug", ignoreDuplicates: true });
+            .upsert(newVenues as never, { onConflict: "slug", ignoreDuplicates: true });
           if (saved.error) issues.push(`${source.id}:venue-discovery-save-failed`);
         }
         const extracted = extractAgendaEvents(
