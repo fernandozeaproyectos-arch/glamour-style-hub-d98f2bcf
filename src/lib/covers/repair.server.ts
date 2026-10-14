@@ -151,6 +151,7 @@ export async function repairCovers(db: CoverDb, limit = 24) {
       if (saved.error) throw new Error("cover-queue-write-failed");
       results.push({ kind: job.kind, id: job.entity_id, status: "ready" });
     } catch (error) {
+      console.error("[covers] job failed", job.kind, job.entity_id, error);
       const message =
         error instanceof Error && /^cover-[a-z0-9-]+$/.test(error.message)
           ? error.message
