@@ -96,33 +96,39 @@ function auditorioTelmex(html: string, url: string): Node[] {
   return nodes;
 }
 
-/** OCESA pages embed their own event records (name, venue, local date). */
+/**
+ * OCESA event pages print the artist in the first <h1>, the city and venue in
+ * the "venuedetails" block, and one <time dateTime> per show date. Dates are
+ * emitted date-only: the page's midnight-UTC instants are not local times.
+ */
 function ocesa(html: string, url: string): Node[] {
-  const data = html.replace(/\\"/g, '"');
-  const nodes: Node[] = [];
-  const seen = new Set<string>();
-  for (const m of data.matchAll(
-    /"venue":\{"id":\d+,"name":"([^"]{2,120})","city":"([^"]{2,80})","country":"([^"]{2,60})"/g,
-  )) {
-    const before = data.slice(Math.max(0, m.index! - 2500), m.index);
-    const after = data.slice(m.index!, m.index! + 2500);
-    const name = [...before.matchAll(/"promoterIds":\[[\d,]*\],"name":"([^"]{2,200})"/g)].pop()?.[1];
-    const date = [...before.matchAll(/"eventDate":"(\d{4}-\d{2}-\d{2})T00:00:00Z?"/g)].pop()?.[1];
-    const path = /"url":"(\/todos-los-eventos\/[a-z0-9-]+)"/.exec(after)?.[1];
-    if (!name || !date || !path) continue;
-    const key = `${path}|${date}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    nodes.push({
-      "@type": "Event",
-      name,
-      startDate: date,
-      url: new URL(path, url).href,
-      // OCESA labels metro areas loosely (Zapopan as "Guadalajara"); match by venue + country.
-      location: { name: m[1], address: { addressCountry: m[3] } },
-    });
-  }
-  return nodes;
+  if (!url.includes("/todos-los-eventos/")) return [];
+  const name = clean(/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] ?? "");
+  const venueBlock =
+    /data-testid="aedp-event-information-block-venuedetails">([\s\S]*?)<\/h3>/i.exec(html)?.[1] ??
+    "";
+  const venueParts = venueBlock
+    .split(/<span[^>]*><\/span>/i)
+    .map((p) => clean(p))
+    .filter(Boolean);
+  const venueName = venueParts.at(-1) ?? "";
+  const cityName = venueParts.length > 1 ? venueParts[0] : "";
+  if (!name || name === "Eventos" || !venueName) return [];
+  const dates = [
+    ...new Set(
+      [...html.matchAll(/<time dateTime="(\d{4}-\d{2}-\d{2})T/g)].map((m) => m[1]),
+    ),
+  ].slice(0, 60);
+  return dates.map((date) => ({
+    "@type": "MusicEvent",
+    name,
+    startDate: date,
+    url,
+    location: {
+      name: venueName,
+      address: { addressLocality: cityName, addressCountry: "MX" },
+    },
+  }));
 }
 
 const EN_MONTHS: Record<string, string> = {
