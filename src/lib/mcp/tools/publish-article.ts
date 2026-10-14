@@ -1,4 +1,5 @@
-import { validateCommonsCover } from "../cover-validation";
+import { prepareCover, coverCredit } from "@/lib/covers/prepare.server";
+import type { CoverDb } from "@/lib/covers/db.server";
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
@@ -32,6 +33,18 @@ export default defineTool({
     cover_image_alt: z
       .string()
       .describe("Texto alternativo descriptivo en español (4-160 caracteres)."),
+    cover_source_url: z
+      .string()
+      .url()
+      .optional()
+      .describe("Ficha original y evidencia de procedencia; Commons se consulta automáticamente."),
+    cover_credit: z.string().optional(),
+    cover_license: z.string().optional(),
+    cover_license_url: z.string().url().optional(),
+    cover_permission: z
+      .string()
+      .optional()
+      .describe("Permiso documentado de reutilización para imágenes fuera de Commons."),
     source_url: z
       .string()
       .url()
@@ -65,16 +78,8 @@ export default defineTool({
       throw new ToolError("cover_image_url debe ser una URL https válida.");
     }
 
-    if (input.cover_image_url) {
-      try {
-        await validateCommonsCover(input.cover_image_url.trim());
-      } catch (error) {
-        throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada.");
-      }
-    }
-
     const supabase = supabaseForUser(ctx);
-    const contentHtml = toContentHtml(input.content);
+    let contentHtml = toContentHtml(input.content);
     const plain = stripHtml(contentHtml);
     if (plain.length < 400)
       throw new ToolError("El cuerpo es demasiado corto: mínimo 400 caracteres de texto real.");
@@ -102,6 +107,21 @@ export default defineTool({
         },
       };
     const slug = `${slugify(input.title)}-${fp.slice(0, 6)}`;
+    let cover;
+    try {
+      cover = await prepareCover(supabase as unknown as CoverDb, input.cover_image_url, {
+        alt: input.cover_image_alt,
+        sourceUrl: input.cover_source_url,
+        credit: input.cover_credit,
+        license: input.cover_license,
+        licenseUrl: input.cover_license_url,
+        permission: input.cover_permission,
+      });
+    } catch (error) {
+      throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada");
+    }
+    if (!contentHtml.includes(cover.asset.source_url))
+      contentHtml += "\n" + coverCredit(cover.asset);
 
     const { data, error } = await supabase
       .from("articles")
@@ -110,7 +130,7 @@ export default defineTool({
         title: input.title.trim(),
         excerpt: input.excerpt.trim(),
         content: contentHtml,
-        cover_image_url: input.cover_image_url.trim(),
+        cover_image_url: cover.url,
         cover_image_alt: input.cover_image_alt.trim(),
         category_slug: input.category_slug,
         source_name: "Glamour & Estilo",

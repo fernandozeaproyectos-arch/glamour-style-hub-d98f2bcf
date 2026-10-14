@@ -1,3 +1,4 @@
+import { CoverPhoto } from "@/components/CoverPhoto";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { agendaEventBySlug } from "@/lib/agenda/functions";
 import {
@@ -64,11 +65,11 @@ function Page() {
           </p>
         )}
         <figure className="my-8">
-          <img
+          <CoverPhoto
+            kind="agenda"
+            id={e.id}
             src={eventImage(b)}
-            alt={e.image_alt ?? `Portada gráfica editorial: ${e.name}`}
-            width={1200}
-            height={630}
+            alt={e.image_alt ?? `Fotografía: ${e.name}`}
             className="w-full aspect-[1200/630] object-contain bg-ink"
           />
           <figcaption className="text-xs text-muted-foreground mt-3">
@@ -105,7 +106,7 @@ function Page() {
                 )}
               </>
             ) : (
-              "Portada gráfica editorial; no es una fotografía del espectáculo."
+              "Fotografía pendiente de verificación; no es una fotografía del espectáculo."
             )}
           </figcaption>
         </figure>

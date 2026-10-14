@@ -1,21 +1,9 @@
 import type { EventBundle, Occurrence } from "./types";
-import { editorialCoverUrl } from "../editorial/cover-data";
 import { localToday } from "./policy";
-const clean = (s: string) =>
-  Array.from(s, (c) => (c.charCodeAt(0) < 32 || c === "<" || c === ">" ? " " : c))
-    .join("")
-    .trim()
-    .slice(0, 200) || "Por confirmar";
 export function eventImage(bundle: EventBundle) {
-  return (
-    bundle.event.image_url ??
-    editorialCoverUrl({
-      title: clean(bundle.event.name),
-      venue: clean(bundle.venue.name),
-      city: clean(bundle.city.name),
-      date: bundle.occurrences[0]?.local_date ?? "1970-01-01",
-    })
-  );
+  // Only actual stored photographs belong in event imagery and structured data.
+  const image = bundle.event.image_url;
+  return image && !/^data:|\/api\/public\/editorial-cover/i.test(image) ? image : "";
 }
 export function priceLabel(o: Occurrence) {
   if (o.price_min === null || !o.currency) return "Consultar precios";
@@ -66,7 +54,7 @@ export function eventStructuredData(b: EventBundle) {
     endDate: o.end_at ?? b.event.season_end ?? undefined,
     eventStatus: `https://schema.org/${statuses[o.status]}`,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    image: eventImage(b),
+    image: eventImage(b) || undefined,
     location: {
       "@type": "Place",
       name: b.venue.name,

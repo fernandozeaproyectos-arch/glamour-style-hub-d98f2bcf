@@ -1,0 +1,36 @@
+# Portadas comunes de noticias y agenda
+
+Esta rama implementa una reparación general, no un cambio puntual de Timbiriche. No está desplegada ni instalada en producción desde Codex. El repositorio disponible no contiene los últimos lectores creados en Lovable: incorporar este parche conservando esos cambios, no reemplazar el proyecto con esta copia.
+
+## Comportamiento
+
+- El MCP prepara la portada antes de crear/publicar una noticia o cambiar su imagen. Recupera las URL canónicas y licencia de Wikimedia Commons, descarga una fotografía JPEG/PNG, comprueba tipo, límites y decodificación y guarda una copia con hash SHA-256 en un bucket privado. Las imágenes WebP requieren una versión JPEG/PNG (el runtime actual no tiene decodificador WebP).
+- `saveEvent` utiliza la misma preparación para imágenes de agenda con procedencia y permiso. Los eventos sin foto ingresan en una cola persistente; la agenda deja de sustituirlos por tarjetas gráficas. La ausencia de foto queda explícita.
+- El mantenimiento recorre todos los artículos y eventos públicos existentes, no solo los últimos 50. Migra las portadas válidas, recupera las de Commons con hash incorrecto y vuelve a firmar los archivos propios antes de copiarlos.
+- Para un evento sin foto, solo busca una fotografía de archivo del artista mediante una identidad exacta de Wikidata y una licencia comprobada de Commons. No interpreta el título del espectáculo como una persona; no reutiliza carteles ni fotografías promocionales por estar en una cartelera pública. Sin identidad/foto válida: `needs_review`, sin imagen inventada.
+- La copia se sirve desde un enlace propio estable, ligado a un artículo público o evento público de un recinto verificado. No expone archivos privados ni abre el bucket. No depende de un token de diez años.
+- Se guarda también una miniatura JPEG propia de 1200×630 para compartir, que conserva el encuadre completo y no añade texto. Open Graph utiliza esta copia para las portadas migradas, sin depender de un redimensionador ajeno.
+- Las tarjetas, portada y secciones de noticias comparten la recuperación por ID. Open Graph usa esa misma imagen recuperada. Las portadas históricas ajenas no se copian sin evidencia; el procesamiento deja un motivo de revisión.
+- Los cambios de portada no consumen la cuota de nuevas noticias ni publican nuevos artículos. No cambian horarios editoriales o Instagram.
+
+## Instalación y comprobación en Lovable
+
+1. Aplicar `scripts/covers-install.sql` en la base de producción existente. Es repetible; crea tablas, bucket privado, RLS, cola y triggers. No desactiva controles actuales.
+2. Incorporar esta rama conservando los lectores y correcciones actuales de Lovable, publicar y comprobar que las rutas nuevas estén desplegadas.
+3. Ejecutar una llamada autenticada de prueba a `/api/public/hooks/cover-cycle` con el mismo `x-editorial-key` de la agenda, sin revelar la clave en informes.
+4. Tras comprobar el despliegue, aplicar `scripts/covers-cron.sql`. Añade únicamente `cover-cycle` cada cinco minutos; no toca cron de agenda/noticias/Instagram. Reutiliza el secreto existente; no requiere nuevas claves o servicios pagados.
+5. Consultar `scripts/covers-status.sql`. `ready` debe corresponder a una fotografía almacenada y visible en la noticia/evento público; `needs_review` contiene un motivo. La cola avanza por lotes de hasta cuatro y presupuesto de 90 segundos, con arrendamientos y reintentos limitados para fallos transitorios. No afirmar que terminó sin consultar todo el balance.
+6. Refrescar el MCP en ChatGPT: los argumentos de las herramientas incorporan procedencia y permisos opcionales para fotos fuera de Commons. Para Commons el servidor obtiene autor/licencia directamente.
+7. Comprobar noticia Timbiriche, una noticia antigua con archivo propio, un evento con artista y un evento sin foto autorizada. Revisar escritorio, móvil y Open Graph. Ejecutar seguridad: público puede ver solo portadas de registros publicados; usuarios no administradores no pueden subir ni modificar archivos de este bucket.
+
+`COVER_IMAGE_ALLOWED_HOSTS`, opcional, es una lista NO secreta de hosts adicionales expresamente aprobados; no implica permiso de copyright. Los predeterminados son el sitio propio, el proyecto Supabase propio y upload.wikimedia.org. No abrir a cualquier host ni añadir IPs privadas. No es necesario configurarla para Commons.
+
+## Límites reales
+
+La solución técnica no crea derechos de uso ni garantiza que todos los artistas tengan una foto abierta. Los eventos sin foto legal permanecen pendientes de imagen. No garantiza 50 noticias al día ni completa la cobertura de ciudades. Las copias usan el almacenamiento existente, cuya capacidad/coste debe vigilarse; no se contrató un servicio nuevo. Los archivos sin referencias no son accesibles públicamente y pueden limpiarse en un trabajo posterior.
+
+Los borradores del MCP conservan portada privada: la ruta pública devuelve 404 hasta publicar. El panel puede obtener su vista previa firmada mediante Storage con identidad administrativa, sin hacer público el borrador.
+
+## Verificación local
+
+Pruebas de descarga, metadata, permisos, reparación y cola; TypeScript, lint y compilación. `scripts/covers-database-test.mjs` prueba el SQL con PostgreSQL aislado, nunca producción. La prueba real de Commons para Timbiriche recuperó la URL canónica y una fotografía descargable con licencia CC BY 2.0.

@@ -1,3 +1,4 @@
+import { CoverPhoto } from "@/components/CoverPhoto";
 import { Link } from "@tanstack/react-router";
 import type { EventBundle } from "@/lib/agenda/types";
 import { EVENT_LABELS, STATUS_LABELS } from "@/lib/agenda/types";
@@ -19,12 +20,12 @@ export function EventCard({ bundle }: { bundle: EventBundle }) {
   return (
     <article className="border border-border bg-background overflow-hidden rounded-lg">
       <Link to="/agenda/evento/$slug" params={{ slug: bundle.event.slug }}>
-        <img
+        <CoverPhoto
+          kind="agenda"
+          id={bundle.event.id}
           src={eventImage(bundle)}
           alt={bundle.event.image_alt ?? `Portada editorial: ${bundle.event.name}`}
           loading="lazy"
-          width={640}
-          height={336}
           className="aspect-[1200/630] w-full object-cover"
         />
       </Link>
@@ -78,7 +79,7 @@ export function EventCard({ bundle }: { bundle: EventBundle }) {
           )}
         </div>
         {!bundle.event.image_url && (
-          <small className="text-muted-foreground">Portada gráfica editorial</small>
+          <small className="text-muted-foreground">Fotografía pendiente de verificación</small>
         )}
       </div>
     </article>

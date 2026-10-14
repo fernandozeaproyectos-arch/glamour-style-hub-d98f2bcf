@@ -1,4 +1,5 @@
-import { validateCommonsCover } from "../cover-validation";
+import { prepareCover, coverCredit } from "@/lib/covers/prepare.server";
+import type { CoverDb } from "@/lib/covers/db.server";
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
@@ -21,6 +22,11 @@ export default defineTool({
     category_slug: z.string().optional(),
     cover_image_url: z.string().optional(),
     cover_image_alt: z.string().optional(),
+    cover_source_url: z.string().url().optional(),
+    cover_credit: z.string().optional(),
+    cover_license: z.string().optional(),
+    cover_license_url: z.string().url().optional(),
+    cover_permission: z.string().optional(),
     tags: z.array(z.string()).optional(),
     author: z.string().optional(),
     is_published: z.boolean().optional(),
@@ -56,15 +62,32 @@ export default defineTool({
     }
     if (Object.keys(patch).length === 0) throw new ToolError("No hay campos que actualizar.");
 
-    if (input.cover_image_url) {
+    const supabase = supabaseForUser(ctx);
+
+    if (input.cover_image_url || input.is_published === true) {
+      let lookup = supabase.from("articles").select("cover_image_url, cover_image_alt, content");
+      lookup = input.id ? lookup.eq("id", input.id) : lookup.eq("slug", input.slug!);
+      const original = await lookup.single();
+      if (original.error) throw new ToolError(original.error.message);
+      const raw = input.cover_image_url ?? original.data.cover_image_url;
+      if (!raw) throw new ToolError("La publicación necesita una fotografía comprobada.");
       try {
-        await validateCommonsCover(input.cover_image_url.trim());
+        const cover = await prepareCover(supabase as unknown as CoverDb, raw, {
+          alt: input.cover_image_alt ?? original.data.cover_image_alt ?? "Fotografía de archivo",
+          sourceUrl: input.cover_source_url,
+          credit: input.cover_credit,
+          license: input.cover_license,
+          licenseUrl: input.cover_license_url,
+          permission: input.cover_permission,
+        });
+        patch.cover_image_url = cover.url;
+        const body = patch.content ?? original.data.content ?? "";
+        if (!body.includes(cover.asset.source_url))
+          patch.content = body + "\n" + coverCredit(cover.asset);
       } catch (error) {
-        throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada.");
+        throw new ToolError(error instanceof Error ? error.message : "Portada no comprobada");
       }
     }
-
-    const supabase = supabaseForUser(ctx);
     let query = supabase.from("articles").update(patch);
     query = input.id ? query.eq("id", input.id) : query.eq("slug", input.slug!);
     const { data, error } = await query.select("id, slug, title, is_published").single();

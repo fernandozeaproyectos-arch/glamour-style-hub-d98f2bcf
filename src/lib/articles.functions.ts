@@ -4,10 +4,18 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getRenderableArticleImage } from "@/lib/article-images";
 import { topics } from "@/data/topics";
 
+const ARTICLE_CARD_FIELDS =
+  "id, slug, title, excerpt, cover_image_url, cover_image_alt, category_slug, published_at, reading_minutes, author";
 
-const ARTICLE_CARD_FIELDS = "slug, title, excerpt, cover_image_url, cover_image_alt, category_slug, published_at, reading_minutes, author";
-
-function normalizeArticleCover<T extends { title: string; category_slug?: string | null; tags?: string[] | null; cover_image_url?: string | null; cover_image_alt?: string | null }>(article: T): T {
+function normalizeArticleCover<
+  T extends {
+    title: string;
+    category_slug?: string | null;
+    tags?: string[] | null;
+    cover_image_url?: string | null;
+    cover_image_alt?: string | null;
+  },
+>(article: T): T {
   const cover = getRenderableArticleImage(article);
   return {
     ...article,
@@ -45,7 +53,7 @@ export const getHomeArticles = createServerFn({ method: "GET" }).handler(async (
       // Avoid showing articles already in the slider
       const articles = (data ?? []).filter((a) => !sliderIds.has(a.slug)).slice(0, 4);
       return { category: cat, articles };
-    })
+    }),
   );
 
   return {
@@ -58,7 +66,7 @@ export const getHomeArticles = createServerFn({ method: "GET" }).handler(async (
 
 export const getArticlesByCategory = createServerFn({ method: "GET" })
   .inputValidator((d: { category: string }) =>
-    z.object({ category: z.string().min(1).max(50) }).parse(d)
+    z.object({ category: z.string().min(1).max(50) }).parse(d),
   )
   .handler(async ({ data }) => {
     const { data: category } = await supabaseAdmin
@@ -81,9 +89,7 @@ export const getArticlesByCategory = createServerFn({ method: "GET" })
   });
 
 export const getArticleBySlug = createServerFn({ method: "GET" })
-  .inputValidator((d: { slug: string }) =>
-    z.object({ slug: z.string().min(1).max(200) }).parse(d)
-  )
+  .inputValidator((d: { slug: string }) => z.object({ slug: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
     const { data: article } = await supabaseAdmin
       .from("articles")
@@ -112,9 +118,7 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
 
     // Recirculación: hubs temáticos que cubren esta nota y fichas de las
     // personalidades mencionadas, para que la visita continúe en el sitio.
-    const haystack = [article.title, article.slug, ...(article.tags ?? [])]
-      .join(" ")
-      .toLowerCase();
+    const haystack = [article.title, article.slug, ...(article.tags ?? [])].join(" ").toLowerCase();
     const relatedTopics = topics
       .filter((t) => t.keywords.some((k) => haystack.includes(k.toLowerCase())))
       .slice(0, 3)
@@ -136,23 +140,50 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
     };
   });
 
-
 /**
  * Resuelve URLs heredadas del sitio anterior (WordPress) hacia el artículo
  * o sección equivalente para poder responder con un 301 en vez de un 404.
  * Google todavía conserva impresiones en esas direcciones antiguas.
  */
 const LEGACY_STOPWORDS = new Set([
-  "para", "como", "sobre", "desde", "entre", "esta", "este", "esto", "estos",
-  "unas", "unos", "sus", "los", "las", "del", "por", "con", "que", "una",
-  "más", "mas", "tras", "sin", "hacia", "sera", "será", "fue", "son", "muy",
-  "html", "index", "page", "post", "amp",
+  "para",
+  "como",
+  "sobre",
+  "desde",
+  "entre",
+  "esta",
+  "este",
+  "esto",
+  "estos",
+  "unas",
+  "unos",
+  "sus",
+  "los",
+  "las",
+  "del",
+  "por",
+  "con",
+  "que",
+  "una",
+  "más",
+  "mas",
+  "tras",
+  "sin",
+  "hacia",
+  "sera",
+  "será",
+  "fue",
+  "son",
+  "muy",
+  "html",
+  "index",
+  "page",
+  "post",
+  "amp",
 ]);
 
 export const resolveLegacyPath = createServerFn({ method: "GET" })
-  .inputValidator((d: { path: string }) =>
-    z.object({ path: z.string().min(1).max(300) }).parse(d)
-  )
+  .inputValidator((d: { path: string }) => z.object({ path: z.string().min(1).max(300) }).parse(d))
   .handler(async ({ data }) => {
     const slug = data.path
       .toLowerCase()
@@ -183,9 +214,7 @@ export const resolveLegacyPath = createServerFn({ method: "GET" })
         .select("slug, published_at")
         .eq("is_published", true);
       for (const token of picked) query = query.ilike("slug", `%${token}%`);
-      const { data: match } = await query
-        .order("published_at", { ascending: false })
-        .limit(1);
+      const { data: match } = await query.order("published_at", { ascending: false }).limit(1);
       if (match?.[0]) return { target: `/articulo/${match[0].slug}` };
     }
 
@@ -202,15 +231,11 @@ export const resolveLegacyPath = createServerFn({ method: "GET" })
     );
     if (hit) return { target: `/${hit.slug}` };
 
-
     return { target: null as string | null };
   });
 
 export const searchArticles = createServerFn({ method: "GET" })
-
-  .inputValidator((d: { q: string }) =>
-    z.object({ q: z.string().min(1).max(100) }).parse(d)
-  )
+  .inputValidator((d: { q: string }) => z.object({ q: z.string().min(1).max(100) }).parse(d))
   .handler(async ({ data }) => {
     const term = data.q.trim();
     if (!term) return { results: [] };

@@ -56,8 +56,10 @@ import { Route as AgendaFestivalSlugRouteImport } from './routes/agenda.festival
 import { Route as AgendaRecintoSlugRouteImport } from './routes/agenda.recinto.$slug'
 import { Route as ApiPublicEditorialCoverRouteImport } from './routes/api/public/editorial-cover'
 import { Route as ApiPublicImgRouteImport } from './routes/api/public/img'
+import { Route as ApiPublicCoversIdRouteImport } from './routes/api/public/covers/$id'
 import { Route as ApiPublicHooksAgendaCycleRouteImport } from './routes/api/public/hooks/agenda-cycle'
 import { Route as ApiPublicHooksBackfillCoversRouteImport } from './routes/api/public/hooks/backfill-covers'
+import { Route as ApiPublicHooksCoverCycleRouteImport } from './routes/api/public/hooks/cover-cycle'
 import { Route as ApiPublicHooksEditorialCycleRouteImport } from './routes/api/public/hooks/editorial-cycle'
 import { Route as ApiPublicHooksIngestNewsRouteImport } from './routes/api/public/hooks/ingest-news'
 import { Route as ApiPublicHooksInstagramSchedulerRouteImport } from './routes/api/public/hooks/instagram-scheduler'
@@ -65,6 +67,8 @@ import { Route as ApiPublicHooksNewsletterWeeklyRouteImport } from './routes/api
 import { Route as ApiPublicHooksPublishEditionRouteImport } from './routes/api/public/hooks/publish-edition'
 import { Route as ApiPublicIgIdDotjpgRouteImport } from './routes/api/public/ig/$id[.]jpg'
 import { Route as ApiPublicOgSlugDotjpgRouteImport } from './routes/api/public/og/$slug[.]jpg'
+import { Route as ApiPublicCoverForKindIdRouteImport } from './routes/api/public/cover-for/$kind/$id'
+import { Route as ApiPublicCoversIdShareDotjpgRouteImport } from './routes/api/public/covers/$id/share[.]jpg'
 import { Route as ApiPublicIgStoryIdDotjpgRouteImport } from './routes/api/public/ig/story/$id[.]jpg'
 
 const IndexRoute = IndexRouteImport.update({
@@ -311,6 +315,11 @@ const ApiPublicImgRoute = ApiPublicImgRouteImport.update({
   path: '/api/public/img',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCoversIdRoute = ApiPublicCoversIdRouteImport.update({
+  id: '/api/public/covers/$id',
+  path: '/api/public/covers/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksAgendaCycleRoute =
   ApiPublicHooksAgendaCycleRouteImport.update({
     id: '/api/public/hooks/agenda-cycle',
@@ -321,6 +330,12 @@ const ApiPublicHooksBackfillCoversRoute =
   ApiPublicHooksBackfillCoversRouteImport.update({
     id: '/api/public/hooks/backfill-covers',
     path: '/api/public/hooks/backfill-covers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksCoverCycleRoute =
+  ApiPublicHooksCoverCycleRouteImport.update({
+    id: '/api/public/hooks/cover-cycle',
+    path: '/api/public/hooks/cover-cycle',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksEditorialCycleRoute =
@@ -363,6 +378,17 @@ const ApiPublicOgSlugDotjpgRoute = ApiPublicOgSlugDotjpgRouteImport.update({
   path: '/api/public/og/$slug.jpg',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCoverForKindIdRoute = ApiPublicCoverForKindIdRouteImport.update({
+  id: '/api/public/cover-for/$kind/$id',
+  path: '/api/public/cover-for/$kind/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCoversIdShareDotjpgRoute =
+  ApiPublicCoversIdShareDotjpgRouteImport.update({
+    id: '/share.jpg',
+    path: '/share.jpg',
+    getParentRoute: () => ApiPublicCoversIdRoute,
+  } as any)
 const ApiPublicIgStoryIdDotjpgRoute =
   ApiPublicIgStoryIdDotjpgRouteImport.update({
     id: '/api/public/ig/story/$id.jpg',
@@ -417,8 +443,10 @@ export interface FileRoutesByFullPath {
   '/agenda/recinto/$slug': typeof AgendaRecintoSlugRoute
   '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
+  '/api/public/covers/$id': typeof ApiPublicCoversIdRouteWithChildren
   '/api/public/hooks/agenda-cycle': typeof ApiPublicHooksAgendaCycleRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
+  '/api/public/hooks/cover-cycle': typeof ApiPublicHooksCoverCycleRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
@@ -426,6 +454,8 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
+  '/api/public/cover-for/$kind/$id': typeof ApiPublicCoverForKindIdRoute
+  '/api/public/covers/$id/share.jpg': typeof ApiPublicCoversIdShareDotjpgRoute
   '/api/public/ig/story/$id.jpg': typeof ApiPublicIgStoryIdDotjpgRoute
 }
 export interface FileRoutesByTo {
@@ -475,8 +505,10 @@ export interface FileRoutesByTo {
   '/agenda/recinto/$slug': typeof AgendaRecintoSlugRoute
   '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
+  '/api/public/covers/$id': typeof ApiPublicCoversIdRouteWithChildren
   '/api/public/hooks/agenda-cycle': typeof ApiPublicHooksAgendaCycleRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
+  '/api/public/hooks/cover-cycle': typeof ApiPublicHooksCoverCycleRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
@@ -484,6 +516,8 @@ export interface FileRoutesByTo {
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
+  '/api/public/cover-for/$kind/$id': typeof ApiPublicCoverForKindIdRoute
+  '/api/public/covers/$id/share.jpg': typeof ApiPublicCoversIdShareDotjpgRoute
   '/api/public/ig/story/$id.jpg': typeof ApiPublicIgStoryIdDotjpgRoute
 }
 export interface FileRoutesById {
@@ -535,8 +569,10 @@ export interface FileRoutesById {
   '/agenda/recinto/$slug': typeof AgendaRecintoSlugRoute
   '/api/public/editorial-cover': typeof ApiPublicEditorialCoverRoute
   '/api/public/img': typeof ApiPublicImgRoute
+  '/api/public/covers/$id': typeof ApiPublicCoversIdRouteWithChildren
   '/api/public/hooks/agenda-cycle': typeof ApiPublicHooksAgendaCycleRoute
   '/api/public/hooks/backfill-covers': typeof ApiPublicHooksBackfillCoversRoute
+  '/api/public/hooks/cover-cycle': typeof ApiPublicHooksCoverCycleRoute
   '/api/public/hooks/editorial-cycle': typeof ApiPublicHooksEditorialCycleRoute
   '/api/public/hooks/ingest-news': typeof ApiPublicHooksIngestNewsRoute
   '/api/public/hooks/instagram-scheduler': typeof ApiPublicHooksInstagramSchedulerRoute
@@ -544,6 +580,8 @@ export interface FileRoutesById {
   '/api/public/hooks/publish-edition': typeof ApiPublicHooksPublishEditionRoute
   '/api/public/ig/$id.jpg': typeof ApiPublicIgIdDotjpgRoute
   '/api/public/og/$slug.jpg': typeof ApiPublicOgSlugDotjpgRoute
+  '/api/public/cover-for/$kind/$id': typeof ApiPublicCoverForKindIdRoute
+  '/api/public/covers/$id/share.jpg': typeof ApiPublicCoversIdShareDotjpgRoute
   '/api/public/ig/story/$id.jpg': typeof ApiPublicIgStoryIdDotjpgRoute
 }
 export interface FileRouteTypes {
@@ -595,8 +633,10 @@ export interface FileRouteTypes {
     | '/agenda/recinto/$slug'
     | '/api/public/editorial-cover'
     | '/api/public/img'
+    | '/api/public/covers/$id'
     | '/api/public/hooks/agenda-cycle'
     | '/api/public/hooks/backfill-covers'
+    | '/api/public/hooks/cover-cycle'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/ingest-news'
     | '/api/public/hooks/instagram-scheduler'
@@ -604,6 +644,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/publish-edition'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
+    | '/api/public/cover-for/$kind/$id'
+    | '/api/public/covers/$id/share.jpg'
     | '/api/public/ig/story/$id.jpg'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -653,8 +695,10 @@ export interface FileRouteTypes {
     | '/agenda/recinto/$slug'
     | '/api/public/editorial-cover'
     | '/api/public/img'
+    | '/api/public/covers/$id'
     | '/api/public/hooks/agenda-cycle'
     | '/api/public/hooks/backfill-covers'
+    | '/api/public/hooks/cover-cycle'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/ingest-news'
     | '/api/public/hooks/instagram-scheduler'
@@ -662,6 +706,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/publish-edition'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
+    | '/api/public/cover-for/$kind/$id'
+    | '/api/public/covers/$id/share.jpg'
     | '/api/public/ig/story/$id.jpg'
   id:
     | '__root__'
@@ -712,8 +758,10 @@ export interface FileRouteTypes {
     | '/agenda/recinto/$slug'
     | '/api/public/editorial-cover'
     | '/api/public/img'
+    | '/api/public/covers/$id'
     | '/api/public/hooks/agenda-cycle'
     | '/api/public/hooks/backfill-covers'
+    | '/api/public/hooks/cover-cycle'
     | '/api/public/hooks/editorial-cycle'
     | '/api/public/hooks/ingest-news'
     | '/api/public/hooks/instagram-scheduler'
@@ -721,6 +769,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/publish-edition'
     | '/api/public/ig/$id.jpg'
     | '/api/public/og/$slug.jpg'
+    | '/api/public/cover-for/$kind/$id'
+    | '/api/public/covers/$id/share.jpg'
     | '/api/public/ig/story/$id.jpg'
   fileRoutesById: FileRoutesById
 }
@@ -764,8 +814,10 @@ export interface RootRouteChildren {
   AgendaRecintoSlugRoute: typeof AgendaRecintoSlugRoute
   ApiPublicEditorialCoverRoute: typeof ApiPublicEditorialCoverRoute
   ApiPublicImgRoute: typeof ApiPublicImgRoute
+  ApiPublicCoversIdRoute: typeof ApiPublicCoversIdRouteWithChildren
   ApiPublicHooksAgendaCycleRoute: typeof ApiPublicHooksAgendaCycleRoute
   ApiPublicHooksBackfillCoversRoute: typeof ApiPublicHooksBackfillCoversRoute
+  ApiPublicHooksCoverCycleRoute: typeof ApiPublicHooksCoverCycleRoute
   ApiPublicHooksEditorialCycleRoute: typeof ApiPublicHooksEditorialCycleRoute
   ApiPublicHooksIngestNewsRoute: typeof ApiPublicHooksIngestNewsRoute
   ApiPublicHooksInstagramSchedulerRoute: typeof ApiPublicHooksInstagramSchedulerRoute
@@ -773,6 +825,7 @@ export interface RootRouteChildren {
   ApiPublicHooksPublishEditionRoute: typeof ApiPublicHooksPublishEditionRoute
   ApiPublicIgIdDotjpgRoute: typeof ApiPublicIgIdDotjpgRoute
   ApiPublicOgSlugDotjpgRoute: typeof ApiPublicOgSlugDotjpgRoute
+  ApiPublicCoverForKindIdRoute: typeof ApiPublicCoverForKindIdRoute
   ApiPublicIgStoryIdDotjpgRoute: typeof ApiPublicIgStoryIdDotjpgRoute
 }
 
@@ -1107,6 +1160,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicImgRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/covers/$id': {
+      id: '/api/public/covers/$id'
+      path: '/api/public/covers/$id'
+      fullPath: '/api/public/covers/$id'
+      preLoaderRoute: typeof ApiPublicCoversIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/agenda-cycle': {
       id: '/api/public/hooks/agenda-cycle'
       path: '/api/public/hooks/agenda-cycle'
@@ -1119,6 +1179,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/backfill-covers'
       fullPath: '/api/public/hooks/backfill-covers'
       preLoaderRoute: typeof ApiPublicHooksBackfillCoversRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/cover-cycle': {
+      id: '/api/public/hooks/cover-cycle'
+      path: '/api/public/hooks/cover-cycle'
+      fullPath: '/api/public/hooks/cover-cycle'
+      preLoaderRoute: typeof ApiPublicHooksCoverCycleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/editorial-cycle': {
@@ -1170,6 +1237,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOgSlugDotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cover-for/$kind/$id': {
+      id: '/api/public/cover-for/$kind/$id'
+      path: '/api/public/cover-for/$kind/$id'
+      fullPath: '/api/public/cover-for/$kind/$id'
+      preLoaderRoute: typeof ApiPublicCoverForKindIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/covers/$id/share.jpg': {
+      id: '/api/public/covers/$id/share.jpg'
+      path: '/share.jpg'
+      fullPath: '/api/public/covers/$id/share.jpg'
+      preLoaderRoute: typeof ApiPublicCoversIdShareDotjpgRouteImport
+      parentRoute: typeof ApiPublicCoversIdRoute
+    }
     '/api/public/ig/story/$id.jpg': {
       id: '/api/public/ig/story/$id.jpg'
       path: '/api/public/ig/story/$id.jpg'
@@ -1214,6 +1295,17 @@ const TalentoRouteChildren: TalentoRouteChildren = {
 const TalentoRouteWithChildren =
   TalentoRoute._addFileChildren(TalentoRouteChildren)
 
+interface ApiPublicCoversIdRouteChildren {
+  ApiPublicCoversIdShareDotjpgRoute: typeof ApiPublicCoversIdShareDotjpgRoute
+}
+
+const ApiPublicCoversIdRouteChildren: ApiPublicCoversIdRouteChildren = {
+  ApiPublicCoversIdShareDotjpgRoute: ApiPublicCoversIdShareDotjpgRoute,
+}
+
+const ApiPublicCoversIdRouteWithChildren =
+  ApiPublicCoversIdRoute._addFileChildren(ApiPublicCoversIdRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -1255,8 +1347,10 @@ const rootRouteChildren: RootRouteChildren = {
   AgendaRecintoSlugRoute: AgendaRecintoSlugRoute,
   ApiPublicEditorialCoverRoute: ApiPublicEditorialCoverRoute,
   ApiPublicImgRoute: ApiPublicImgRoute,
+  ApiPublicCoversIdRoute: ApiPublicCoversIdRouteWithChildren,
   ApiPublicHooksAgendaCycleRoute: ApiPublicHooksAgendaCycleRoute,
   ApiPublicHooksBackfillCoversRoute: ApiPublicHooksBackfillCoversRoute,
+  ApiPublicHooksCoverCycleRoute: ApiPublicHooksCoverCycleRoute,
   ApiPublicHooksEditorialCycleRoute: ApiPublicHooksEditorialCycleRoute,
   ApiPublicHooksIngestNewsRoute: ApiPublicHooksIngestNewsRoute,
   ApiPublicHooksInstagramSchedulerRoute: ApiPublicHooksInstagramSchedulerRoute,
@@ -1264,6 +1358,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksPublishEditionRoute: ApiPublicHooksPublishEditionRoute,
   ApiPublicIgIdDotjpgRoute: ApiPublicIgIdDotjpgRoute,
   ApiPublicOgSlugDotjpgRoute: ApiPublicOgSlugDotjpgRoute,
+  ApiPublicCoverForKindIdRoute: ApiPublicCoverForKindIdRoute,
   ApiPublicIgStoryIdDotjpgRoute: ApiPublicIgStoryIdDotjpgRoute,
 }
 export const routeTree = rootRouteImport

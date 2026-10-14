@@ -1,10 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import {
-  getRenderableArticleImage,
-  recoverArticleImage,
-} from "@/lib/article-images";
+import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 
 export interface ArticleCardData {
+  id?: string;
   slug: string;
   title: string;
   excerpt: string;
@@ -23,34 +21,32 @@ interface Props {
 }
 
 const categoryLabels: Record<string, string> = {
-  moda: "Fashion", belleza: "Beauty", celebridades: "Celebridades",
-  glamour: "Lifestyle", turismo: "Travel", certamenes: "Certámenes",
+  moda: "Fashion",
+  belleza: "Beauty",
+  celebridades: "Celebridades",
+  glamour: "Lifestyle",
+  turismo: "Travel",
+  certamenes: "Certámenes",
 };
 
 function formatDate(d: string) {
   return new Date(d).toLocaleDateString("es-ES", {
-    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
   });
 }
 
-/** Typographic editorial placeholder when no source image is available.
- *  No generic stock / AI fallback — branded text-only surface. */
-function NoImageSurface({
-  catLabel, title, ratio,
-}: { catLabel: string; title: string; ratio: string }) {
+/** Honest missing-photo state; never a generated typographic cover. */
+function NoImageSurface({ title, ratio }: { catLabel: string; title: string; ratio: string }) {
   return (
     <div
-      className={`${ratio} w-full overflow-hidden bg-[linear-gradient(135deg,#f7f1e6_0%,#efe6d3_100%)] flex flex-col justify-between p-6 sm:p-8 border-b border-gold/30`}
-      aria-label={title}
+      className={`${ratio} w-full bg-muted flex items-center justify-center text-muted-foreground p-5 text-sm`}
+      role="img"
+      aria-label={`Fotografía pendiente: ${title}`}
     >
-      <span className="eyebrow !text-gold-deep">{catLabel}</span>
-      <div className="font-display italic text-2xl sm:text-3xl leading-tight text-ink/70 line-clamp-4">
-        {title}
-      </div>
-      <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.28em] text-ink/55">
-        <span className="h-px w-8 bg-gold/60" />
-        Glamour &amp; Estilo
-      </div>
+      Fotografía pendiente de verificación
     </div>
   );
 }
@@ -75,22 +71,35 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
               loading={priority ? "eager" : "lazy"}
               onError={(event) => recoverArticleImage(event.currentTarget, article)}
               className="img-zoom h-full w-full object-contain object-center"
-              width={1200} height={1500}
+              width={1200}
+              height={1500}
             />
           ) : (
             <NoImageSurface catLabel={catLabel} title={article.title} ratio="h-full" />
           )}
-          {imgOk && <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent" />}
+          {imgOk && (
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent" />
+          )}
         </div>
-        <div className={`absolute inset-x-0 bottom-0 p-7 sm:p-10 ${imgOk ? "text-white" : "text-ink"}`}>
-          <span className={`eyebrow ${imgOk ? "!text-gold-bright" : "!text-gold-deep"}`}>{catLabel}</span>
-          <h2 className={`mt-4 font-display font-medium text-3xl sm:text-4xl lg:text-5xl leading-[1.02] tracking-[-0.015em] max-w-3xl transition-colors duration-500 ${imgOk ? "group-hover:text-gold-bright" : "group-hover:text-gold-deep"}`}>
+        <div
+          className={`absolute inset-x-0 bottom-0 p-7 sm:p-10 ${imgOk ? "text-white" : "text-ink"}`}
+        >
+          <span className={`eyebrow ${imgOk ? "!text-gold-bright" : "!text-gold-deep"}`}>
+            {catLabel}
+          </span>
+          <h2
+            className={`mt-4 font-display font-medium text-3xl sm:text-4xl lg:text-5xl leading-[1.02] tracking-[-0.015em] max-w-3xl transition-colors duration-500 ${imgOk ? "group-hover:text-gold-bright" : "group-hover:text-gold-deep"}`}
+          >
             {article.title}
           </h2>
-          <p className={`mt-4 font-display italic text-lg max-w-2xl line-clamp-2 ${imgOk ? "text-white/85" : "text-ink/70"}`}>
+          <p
+            className={`mt-4 font-display italic text-lg max-w-2xl line-clamp-2 ${imgOk ? "text-white/85" : "text-ink/70"}`}
+          >
             {article.excerpt}
           </p>
-          <div className={`mt-5 text-[10px] uppercase tracking-[0.28em] flex items-center gap-3 ${imgOk ? "text-white/65" : "text-ink/55"}`}>
+          <div
+            className={`mt-5 text-[10px] uppercase tracking-[0.28em] flex items-center gap-3 ${imgOk ? "text-white/65" : "text-ink/55"}`}
+          >
             <span className="h-px w-6 bg-gold/70" />
             {article.author} · {formatDate(article.published_at)} · {article.reading_minutes} min
           </div>
@@ -114,7 +123,8 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
               loading="lazy"
               onError={(event) => recoverArticleImage(event.currentTarget, article)}
               className="img-zoom h-full w-full object-contain object-center"
-              width={800} height={600}
+              width={800}
+              height={600}
             />
           ) : (
             <NoImageSurface catLabel={catLabel} title={article.title} ratio="h-full" />
@@ -151,7 +161,8 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
               loading="lazy"
               onError={(event) => recoverArticleImage(event.currentTarget, article)}
               className="img-zoom h-full w-full object-contain object-center"
-              width={240} height={280}
+              width={240}
+              height={280}
             />
           ) : (
             <div className="h-full w-full bg-[linear-gradient(135deg,#f7f1e6,#efe6d3)] flex items-center justify-center">
@@ -209,7 +220,8 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
             loading="lazy"
             onError={(event) => recoverArticleImage(event.currentTarget, article)}
             className="img-zoom h-full w-full object-contain object-center"
-            width={800} height={1000}
+            width={800}
+            height={1000}
           />
         ) : (
           <NoImageSurface catLabel={catLabel} title={article.title} ratio="h-full" />

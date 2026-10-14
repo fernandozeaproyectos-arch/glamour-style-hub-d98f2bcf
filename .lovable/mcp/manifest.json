@@ -238,6 +238,25 @@
               "type": "string",
               "description": "Texto alternativo descriptivo en español (4-160 caracteres)."
             },
+            "cover_source_url": {
+              "description": "Ficha original y evidencia de procedencia; Commons se consulta automáticamente.",
+              "type": "string",
+              "format": "uri"
+            },
+            "cover_credit": {
+              "type": "string"
+            },
+            "cover_license": {
+              "type": "string"
+            },
+            "cover_license_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "cover_permission": {
+              "description": "Permiso documentado de reutilización para imágenes fuera de Commons.",
+              "type": "string"
+            },
             "source_url": {
               "description": "URL de la fuente primaria comprobada.",
               "type": "string",
@@ -326,6 +345,23 @@
               "type": "string"
             },
             "cover_image_alt": {
+              "type": "string"
+            },
+            "cover_source_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "cover_credit": {
+              "type": "string"
+            },
+            "cover_license": {
+              "type": "string"
+            },
+            "cover_license_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "cover_permission": {
               "type": "string"
             },
             "tags": {

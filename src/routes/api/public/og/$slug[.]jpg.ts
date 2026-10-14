@@ -36,10 +36,15 @@ async function resolveImageUrl(slugRaw: string): Promise<string> {
   // 1) Artículo
   const { data: article } = await supabaseAdmin
     .from("articles")
-    .select("cover_image_url")
+    .select("id, cover_image_url")
     .eq("slug", slug)
+    .eq("is_published", true)
     .maybeSingle();
-  if (article?.cover_image_url) return absolute(article.cover_image_url);
+  if (article?.cover_image_url) {
+    const { managedCoverId, coverUrl } = await import("@/lib/covers/policy");
+    const id = managedCoverId(article.cover_image_url);
+    return id ? `${coverUrl(id)}/share.jpg` : `${SITE}/api/public/cover-for/article/${article.id}`;
+  }
 
   // 2) Personalidad
   const { data: person } = await supabaseAdmin
@@ -164,6 +169,10 @@ async function fetchRaw(target: string): Promise<Response | null> {
 }
 
 async function serve(target: string): Promise<Response> {
+  if (/\/api\/public\/covers\/[a-f0-9]{64}\/share\.jpg$/.test(target)) {
+    const own = await fetchRaw(target);
+    if (own) return own;
+  }
   return (
     (await fetchNormalized(target)) ??
     (await fetchRaw(target)) ??
