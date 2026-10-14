@@ -44,6 +44,7 @@ const statusMap: Record<string, EventStatus> = {
   EventPostponed: "postponed",
   EventRescheduled: "rescheduled",
 };
+import { htmlAdapterNodes } from "./html-adapters";
 import { officialPageDrafts } from "../editorial/sources/official-page-adapters";
 
 export function extractAgendaEvents(
@@ -57,6 +58,8 @@ export function extractAgendaEvents(
   const items: Array<AgendaInput & { status_explicit: boolean }> = [];
   const issues: string[] = [];
   const nodes = jsonLdNodes(html);
+  if (!nodes.some((n) => list(n["@type"]).some((t) => String(t).includes("Event"))))
+    nodes.push(...htmlAdapterNodes(html, sourceUrl));
   if (!nodes.some((n) => list(n["@type"]).some((t) => String(t).includes("Event")))) {
     const drafts = officialPageDrafts(
       html,
@@ -98,7 +101,7 @@ export function extractAgendaEvents(
     )
       continue;
     const name = text(n.name);
-    const rawDate = text(n.startDate);
+    const rawDate = text(n.startDate).replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/, "$1T$2");
     const location = obj(n.location);
     const address = obj(location.address);
     if (!name || !/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(rawDate)) {

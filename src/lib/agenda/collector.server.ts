@@ -272,7 +272,13 @@ export async function runAgendaCycle() {
             }
           }
           input.event.slug =
-            old.data?.slug ?? `${slugify(input.event.name).replace(/-$/, "")}-${hash.slice(0, 8)}`;
+            old.data?.slug ??
+            `${
+              slugify(input.event.name)
+                .replace(/[^a-z0-9-]/g, "-")
+                .replace(/-+/g, "-")
+                .replace(/^-|-$/g, "") || "evento"
+            }-${hash.slice(0, 8)}`;
           input.event.source_id = source.id;
           if (old.data) {
             // Never overwrite editorial descriptions or licensed covers with source prose.
@@ -322,7 +328,20 @@ export async function runAgendaCycle() {
               continue;
             }
           }
-          await saveEvent(db, input);
+          try {
+            await saveEvent(db, input);
+          } catch (error) {
+            // One rejected event must not discard the rest of the official listing.
+            console.error(
+              "[agenda] save rejected",
+              source.name,
+              input.event.name.slice(0, 80),
+              error instanceof Error ? error.message.slice(0, 200) : "unknown",
+            );
+            issues.push(`${source.id}:save-rejected`);
+            rejected++;
+            continue;
+          }
           checked++;
           updated++;
           closest = Math.min(
@@ -338,6 +357,7 @@ export async function runAgendaCycle() {
       if (!checked && !rejected) result = "no-structured-events";
     } catch (error) {
       const msg = error instanceof Error ? error.message : "unknown";
+      console.error("[agenda] source failed", source.name, msg.slice(0, 200));
       result =
         /^(http-\d+|provider-key-and-contract-pending|manual-source|source-too-large|empty-body|lookup-failed|occurrence-read-failed|discovery-save-failed|discovery-read-failed|unsafe-feed)$/.test(
           msg,
