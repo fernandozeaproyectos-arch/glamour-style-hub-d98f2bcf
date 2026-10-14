@@ -19,6 +19,7 @@ export function allowedCoverUrl(raw: string, projectUrl: string, extraHosts = ""
   const hosts = new Set([
     "glamouryestilo.com",
     "upload.wikimedia.org",
+    "thumb.wikimedia.org",
     new URL(projectUrl).hostname,
     ...extraHosts
       .split(",")
@@ -49,7 +50,11 @@ export function allowedCoverUrl(raw: string, projectUrl: string, extraHosts = ""
 export function commonsFilename(raw: string): string | null {
   try {
     const url = new URL(raw);
-    if (url.protocol !== "https:" || url.hostname !== "upload.wikimedia.org") return null;
+    if (
+      url.protocol !== "https:" ||
+      !["upload.wikimedia.org", "thumb.wikimedia.org"].includes(url.hostname)
+    )
+      return null;
     // File identity comes from the original name, never the guessed hash or thumb suffix.
     const m = /^\/wikipedia\/commons\/(?:thumb\/)?[a-f0-9]\/[a-f0-9]{2}\/([^/]+)(?:\/[^/]+)?$/.exec(
       url.pathname,

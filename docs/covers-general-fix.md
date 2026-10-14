@@ -41,3 +41,13 @@ Pruebas de descarga, metadata, permisos, reparación y cola; TypeScript, lint y 
 Después de instalar, aplicar `scripts/covers-priority.sql`: primero noticias de los últimos siete días, después eventos con artistas o conciertos, luego el resto de eventos y finalmente noticias históricas. No reinicia registros en revisión ni borra portadas.
 
 El ciclo admite hasta 24 registros con presupuesto de 75 segundos (comprueba el tiempo antes de comenzar cada registro; la última descarga puede extenderlo). No garantiza una cantidad fija: depende de red, licencias y decodificación. Mantiene caché por artista dentro de la ejecución. No aumentar la frecuencia de cron. Cuando no haya registros pendientes o trabajando, reducir el cron de mantenimiento a una hora para evitar despertares innecesarios de la base. Los registros `needs_review` no son fotos reparadas ni una cola resuelta editorialmente.
+
+## Búsqueda de nuevas fotografías cuando falla la anterior
+
+La búsqueda ahora comprueba varios archivos: P18, fotografías con depicts/P180 del mismo identificador de Wikidata y categorías Commons/P373 asociadas a esa identidad. Cada archivo vuelve a superar procedencia, sujeto, carácter fotográfico y licencia; se usan pruebas de cámara EXIF cuando existen. El mantenimiento comprueba además la descarga y decodificación de cada candidata antes de elegirla. Si falla, prueba otra dentro del presupuesto de tiempo.
+
+Las noticias con portada ilegible o sin permiso pueden buscar otra del sujeto identificado explícitamente en el título y su alt/etiquetas. No se adivinan personas a partir de una categoría genérica. La copia usa la miniatura de 1280 px suministrada por la API de Commons cuando está disponible, conservando el autor y licencia, para evitar originales gigantes. Se admite el origen oficial `thumb.wikimedia.org`; debe ser accesible desde el alojamiento, igual que `upload.wikimedia.org`.
+
+Después de desplegar, ejecutar una vez `scripts/covers-search-retry.sql` para reintentar los registros bloqueados por la búsqueda anterior. No reinicia registros reparados. Ejecutar el ciclo autenticado y comprobar las fotos reales antes de declarar concluido el trabajo. La prueba real de búsqueda encontró para Hombres G `File:Hombres G en el estudio cantando.jpg`, CC BY-SA 2.0, autor nvivo.es/5gig; no se publicó ni guardó en producción desde Codex.
+
+Diagnóstico adicional comprobado: el original de Hombres G (3456×2304, 1.533.254 bytes) es un JPEG válido, pero jpeg-js excede su presupuesto de 64 MB al decodificarlo. Por eso se conserva el límite de memoria del servidor y se utiliza la miniatura oficial, en vez de clasificar el fallo como ausencia de licencia o aumentar la memoria sin conocer la capacidad del alojamiento.

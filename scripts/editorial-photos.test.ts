@@ -284,3 +284,66 @@ describe("Fuentes y diversidad", () => {
     expect(result[0].eventFacts?.date).toBe("2026-10-13");
   });
 });
+
+describe("Alternativas fotográficas del mismo artista", () => {
+  test("si P18 no tiene permiso busca otros archivos ligados a la identidad verificada", async () => {
+    const calls: URL[] = [];
+    const request = (async (raw: unknown) => {
+      const url = new URL(String(raw));
+      calls.push(url);
+      if (url.searchParams.get("action") === "wbsearchentities")
+        return Response.json({ search: [{ id: "Q123", label: subject }] });
+      if (url.searchParams.get("action") === "wbgetentities")
+        return Response.json({ entities: { Q123: entity() } });
+      const page = commonsPageFixture(subject);
+      if (!url.searchParams.has("generator"))
+        page.imageinfo[0].extmetadata.LicenseShortName.value = "All rights reserved";
+      else page.title = `File:${subject} live.jpg`;
+      return Response.json({ query: { pages: { 1: page } } });
+    }) as typeof fetch;
+    const photo = await findCommonsPhoto(subject, () => {}, request);
+    expect(photo?.fileTitle).toBe(`File:${subject} live.jpg`);
+    expect(calls.some((url) => url.searchParams.get("gsrsearch")?.includes("P180=Q123"))).toBe(
+      true,
+    );
+  });
+  test("si una candidata no se puede descargar prueba la siguiente foto autorizada", async () => {
+    const accepted: string[] = [];
+    const request = (async (raw: unknown) => {
+      const url = new URL(String(raw));
+      if (url.searchParams.get("action") === "wbsearchentities")
+        return Response.json({ search: [{ id: "Q123", label: subject }] });
+      if (url.searchParams.get("action") === "wbgetentities")
+        return Response.json({ entities: { Q123: entity() } });
+      const page = commonsPageFixture(subject);
+      if (url.searchParams.has("generator")) page.title = `File:${subject} alternate.jpg`;
+      return Response.json({ query: { pages: { 1: page } } });
+    }) as typeof fetch;
+    const photo = await findCommonsPhoto(
+      subject,
+      () => {},
+      request,
+      "music",
+      async (candidate) => {
+        accepted.push(candidate.fileTitle);
+        return candidate.fileTitle.includes("alternate");
+      },
+    );
+    expect(photo?.fileTitle).toContain("alternate");
+    expect(accepted).toHaveLength(2);
+  });
+  test("EXIF de cámara acredita una foto sin categoría Taken with, pero no acepta dibujos", () => {
+    const page = commonsPageFixture(subject);
+    page.imageinfo[0].extmetadata.ImageDescription.value = subject;
+    page.imageinfo[0].extmetadata.Categories.value = subject;
+    Object.assign(page.imageinfo[0], {
+      metadata: [
+        { name: "Model", value: "Camera model" },
+        { name: "Make", value: "Camera maker" },
+      ],
+    });
+    expect(photoFromCommons(page, subject, "Q123", `${subject}.jpg`)).toBeDefined();
+    page.imageinfo[0].extmetadata.ImageDescription.value = `AI-generated illustration of ${subject}`;
+    expect(photoFromCommons(page, subject, "Q123", `${subject}.jpg`)).toBeUndefined();
+  });
+});

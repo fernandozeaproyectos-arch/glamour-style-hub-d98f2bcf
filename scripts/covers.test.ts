@@ -265,3 +265,39 @@ test("share previews contain the same real photograph at 1200x630 without text",
   expect(image.height).toBe(630);
   expect(image.data[(315 * 1200 + 600) * 4]).not.toBe(image.data[0]);
 });
+
+test("replacement subjects must occur in both the news title and existing metadata", async () => {
+  const { articlePhotoSubjects } = await import("../src/lib/covers/subjects");
+  expect(
+    articlePhotoSubjects(
+      "Don Francisco vuelve a Univision",
+      "Don Francisco durante una entrevista",
+    ),
+  ).toEqual(["Don Francisco"]);
+  expect(
+    articlePhotoSubjects(
+      "Consejos para elegir protector solar",
+      "Una mujer durante sus vacaciones",
+    ),
+  ).toEqual([]);
+  expect(
+    articlePhotoSubjects(
+      "Bunbury prepara conciertos",
+      "Fotografía de archivo de Bunbury en un concierto",
+    ),
+  ).toEqual(["Bunbury"]);
+});
+
+test("uses the official resized photo instead of decoding an oversized original", async () => {
+  const thumbnail =
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Timbiriche.jpg/1280px-Timbiriche.jpg";
+  const request = requester(async () => {
+    const data = await commons().json();
+    data.query.pages.one.imageinfo[0].thumburl = thumbnail;
+    return Response.json(data);
+  });
+  const resolved = await resolveCommons(wrong, { alt: "Archivo" }, request);
+  expect(resolved.url).toBe(thumbnail);
+  expect(allowedCoverUrl(resolved.url, project).hostname).toBe("thumb.wikimedia.org");
+  expect(commonsFilename(thumbnail)).toBe("Timbiriche.jpg");
+});

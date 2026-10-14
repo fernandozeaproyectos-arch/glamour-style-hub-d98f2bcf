@@ -82,6 +82,7 @@ export function photoFromCommons(
       width?: number;
       height?: number;
       extmetadata?: Record<string, { value?: unknown }>;
+      metadata?: Array<{ name?: string; value?: unknown }>;
     }>;
   } | null;
   if (!entry || entry.title !== `File:${expectedFile}` || !/^Q\d+$/.test(entityId)) return;
@@ -99,7 +100,14 @@ export function photoFromCommons(
   const description = meta("ImageDescription");
   const categories = meta("Categories");
   const nature = `${description} ${categories}`;
-  const cameraPhoto = /(?:^|\|)\s*Taken with [^|]+(?:\||$)/i.test(categories);
+  const cameraPhoto =
+    /(?:^|\|)\s*Taken with [^|]+(?:\||$)/i.test(categories) ||
+    (!!info.metadata?.some(
+      (v) => v.name === "Model" && typeof v.value === "string" && v.value.trim(),
+    ) &&
+      !!info.metadata?.some(
+        (v) => ["Make", "ExposureTime", "FNumber"].includes(v.name ?? "") && v.value,
+      ));
   if (
     !` ${normalizedSubject(description)} `.includes(` ${normalizedSubject(subject)} `) ||
     GENERATED_OR_GRAPHIC.test(`${entry.title} ${nature}`) ||
@@ -217,6 +225,8 @@ export async function findCommonsPhoto(
   report: (issue: string) => void,
   request: typeof fetch = fetch,
   kind: "music" | "person" = "music",
+  accept: (photo: LicensedPhoto) => Promise<boolean> = async () => true,
+  deadlineAt = Date.now() + 30_000,
 ): Promise<LicensedPhoto | undefined> {
   if (subject.trim().length < 3 || subject.length > 200 || /[<>]/.test(subject)) return;
   try {
@@ -253,7 +263,7 @@ export async function findCommonsPhoto(
       {
         action: "wbgetentities",
         ids: ids.join("|"),
-        props: "labels|aliases|claims",
+        props: "labels|aliases|claims|sitelinks",
         languages: "es|en",
       },
       request,
@@ -274,13 +284,14 @@ export async function findCommonsPhoto(
       .filter((v) => typeof v === "string" && v.length <= 250)
       .slice(0, 3) as string[];
     for (const file of files) {
+      if (Date.now() >= deadlineAt) break;
       const data = (await jsonRequest(
         COMMONS,
         {
           action: "query",
           titles: `File:${file}`,
           prop: "imageinfo",
-          iiprop: "url|size|mime|mediatype|extmetadata",
+          iiprop: "url|size|mime|mediatype|metadata|extmetadata",
           iiurlwidth: "1200",
           iiextmetadatalanguage: "es",
         },
@@ -288,7 +299,47 @@ export async function findCommonsPhoto(
       )) as { query?: { pages?: Record<string, { title?: string }> } };
       const page = Object.values(data.query?.pages ?? {}).find((p) => p.title === `File:${file}`);
       const photo = photoFromCommons(page, subject, entity.id!, file);
-      if (photo) return photo;
+      if (photo && (await accept(photo))) return photo;
+    }
+    // Search other real photographs linked to the exact verified entity, not
+    // merely the single P18 image. Category/depiciction queries are bounded.
+    const categories = claimValues(entity, "P373")
+      .filter((v): v is string => typeof v === "string" && v.length <= 200)
+      .slice(0, 2);
+    const site = (entity as Entity & { sitelinks?: { commonswiki?: { title?: string } } }).sitelinks
+      ?.commonswiki?.title;
+    if (site?.startsWith("Category:") && categories.length < 2) categories.push(site.slice(9));
+    const queries = [
+      `haswbstatement:P180=${entity.id} filetype:bitmap`,
+      ...new Set(
+        categories.map((category) => `deepcat:${JSON.stringify(category)} filetype:bitmap`),
+      ),
+    ];
+    const seen = new Set(files.map((file) => `File:${file}`));
+    for (const query of queries.slice(0, 3)) {
+      if (Date.now() >= deadlineAt) break;
+      const data = (await jsonRequest(
+        COMMONS,
+        {
+          action: "query",
+          generator: "search",
+          gsrsearch: query,
+          gsrnamespace: "6",
+          gsrlimit: "12",
+          prop: "imageinfo",
+          iiprop: "url|size|mime|mediatype|metadata|extmetadata",
+          iiurlwidth: "1200",
+          iiextmetadatalanguage: "es",
+        },
+        request,
+      )) as { query?: { pages?: Record<string, { title?: string }> } };
+      for (const page of Object.values(data.query?.pages ?? {})) {
+        if (Date.now() >= deadlineAt) break;
+        if (!page.title?.startsWith("File:") || seen.has(page.title)) continue;
+        seen.add(page.title);
+        const photo = photoFromCommons(page, subject, entity.id!, page.title.slice(5));
+        if (photo && (await accept(photo))) return photo;
+      }
     }
     report(`photo-no-licensed-photograph:${subject}`);
   } catch (error) {

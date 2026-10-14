@@ -106,6 +106,7 @@ export async function resolveCommons(
     titles: `File:${filename}`,
     prop: "imageinfo",
     iiprop: "url|mime|mediatype|extmetadata",
+    iiurlwidth: "1280",
     redirects: "1",
   }).toString();
   const data = JSON.parse(
@@ -125,6 +126,7 @@ export async function resolveCommons(
     title?: string;
     imageinfo?: Array<{
       url: string;
+      thumburl?: string;
       descriptionurl: string;
       mime: string;
       mediatype: string;
@@ -154,7 +156,13 @@ export async function resolveCommons(
   )
     throw new Error("cover-commons-origin-invalid");
   return {
-    url: info.url,
+    url:
+      info.thumburl &&
+      ["upload.wikimedia.org", "thumb.wikimedia.org"].includes(new URL(info.thumburl).hostname) &&
+      new URL(info.thumburl).protocol === "https:" &&
+      new URL(info.thumburl).pathname.startsWith("/wikipedia/commons/thumb/")
+        ? info.thumburl
+        : info.url,
     evidence: {
       ...evidence,
       sourceUrl: info.descriptionurl,

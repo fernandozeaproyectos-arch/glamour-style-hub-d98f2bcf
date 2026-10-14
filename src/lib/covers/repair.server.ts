@@ -1,12 +1,14 @@
 import type { CoverDb } from "./db.server";
 import { prepareCover, coverCredit } from "./prepare.server";
 import { findCommonsPhoto } from "../editorial/sources/commons-photo.server";
+import { articlePhotoSubjects } from "./subjects";
 import type { CoverEvidence } from "./prepare.server";
 
 /** Small durable batches: failures are visible and do not block the rest of the queue. */
 export async function repairCovers(db: CoverDb, limit = 24) {
   const deadline = Date.now() + 75_000;
   const photos = new Map<string, Awaited<ReturnType<typeof findCommonsPhoto>>>();
+  const snapshots = new Map<string, Awaited<ReturnType<typeof prepareCover>>>();
   const results: Array<{ kind: string; id: string; status: string; reason?: string }> = [];
   for (let i = 0; i < Math.min(Math.max(limit, 1), 32) && Date.now() < deadline; i++) {
     const claimed = await db.rpc("claim_cover_jobs", { batch_size: 1 });
@@ -16,8 +18,66 @@ export async function repairCovers(db: CoverDb, limit = 24) {
     let old: string | null = null;
     try {
       let raw: string | null = null;
+      let prepared: Awaited<ReturnType<typeof prepareCover>> | undefined;
+      const replacePhoto = async (subjects: string[], kind: "person" | "music") => {
+        for (const subject of [...new Set(subjects)].slice(0, 2)) {
+          if (Date.now() >= deadline) return false;
+          const key = `${kind}:${subject}`;
+          if (!photos.has(key)) {
+            let failure: unknown;
+            const photo = await findCommonsPhoto(
+              subject,
+              () => {},
+              fetch,
+              kind,
+              async (candidate) => {
+                const proof = {
+                  alt: `Fotografía de archivo de ${candidate.subject}; no corresponde al evento anunciado.`,
+                  sourceUrl: candidate.pageUrl,
+                  credit: candidate.credit,
+                  license: candidate.license,
+                  licenseUrl: candidate.licenseUrl,
+                  permission: `${candidate.license}; ${candidate.licenseUrl}; ${candidate.credit}`,
+                };
+                try {
+                  snapshots.set(key, await prepareCover(db, candidate.url, proof));
+                  return true;
+                } catch (error) {
+                  failure = error;
+                  return false;
+                }
+              },
+              Math.min(deadline, Date.now() + 30_000),
+            );
+            if (
+              !photo &&
+              failure instanceof Error &&
+              /storage|metadata-save|project-unconfigured/.test(failure.message)
+            )
+              throw failure;
+            photos.set(key, photo);
+          }
+          const photo = photos.get(key),
+            snapshot = snapshots.get(key);
+          if (!photo || !snapshot) continue;
+          prepared = snapshot;
+          raw = snapshot.url;
+          evidence = {
+            alt: `Fotografía de archivo de ${photo.subject}; no corresponde al evento anunciado.`,
+            sourceUrl: photo.pageUrl,
+            credit: photo.credit,
+            license: photo.license,
+            licenseUrl: photo.licenseUrl,
+            permission: `${photo.license}; ${photo.licenseUrl}; ${photo.credit}`,
+          };
+          return true;
+        }
+        return false;
+      };
       let evidence: CoverEvidence = { alt: "Fotografía de archivo" };
       let article: {
+        title: string;
+        tags: string[] | null;
         content: string | null;
         cover_image_url: string | null;
         cover_image_alt: string | null;
@@ -26,7 +86,7 @@ export async function repairCovers(db: CoverDb, limit = 24) {
       if (job.kind === "article") {
         const row = await db
           .from("articles")
-          .select("content,cover_image_url,cover_image_alt,is_published")
+          .select("title,tags,content,cover_image_url,cover_image_alt,is_published")
           .eq("id", job.entity_id)
           .maybeSingle();
         if (row.error) throw new Error("cover-article-read-failed");
@@ -61,28 +121,18 @@ export async function repairCovers(db: CoverDb, limit = 24) {
             : event.category === "concert"
               ? [event.name]
               : [];
-          for (const subject of [...new Set(subjects)].slice(0, 2)) {
-            // A concert's entire title may resolve only to an exact musical entity;
-            // never strip words or interpret an opera/play title as a real person.
-            const kind = event.artists.length ? "person" : "music";
-            const key = `${kind}:${subject}`;
-            if (!photos.has(key))
-              photos.set(key, await findCommonsPhoto(subject, () => {}, fetch, kind));
-            const photo = photos.get(key);
-            if (!photo) continue;
-            raw = photo.url;
-            evidence = {
-              alt: `Fotografía de archivo de ${photo.subject}; no corresponde al evento anunciado.`,
-              sourceUrl: photo.pageUrl,
-              credit: photo.credit,
-              license: photo.license,
-              licenseUrl: photo.licenseUrl,
-              permission: `${photo.license}; ${photo.licenseUrl}; ${photo.credit}`,
-            };
-            break;
-          }
+          await replacePhoto(subjects, event.artists.length ? "person" : "music");
         }
       }
+      if (!raw && article)
+        await replacePhoto(
+          articlePhotoSubjects(
+            article.title ?? "",
+            article.cover_image_alt ?? "",
+            article.tags ?? [],
+          ),
+          "person",
+        );
       if (!raw) throw new Error("cover-no-verified-photo");
       // Own legacy uploads: keep the owner's existing file, never a third-party OG image.
       const parsed = new URL(raw, "https://glamouryestilo.com");
@@ -108,7 +158,27 @@ export async function repairCovers(db: CoverDb, limit = 24) {
             "Migración técnica de una portada ya subida al almacenamiento editorial; no concede derechos nuevos.",
         };
       }
-      const cover = await prepareCover(db, raw, evidence);
+      let cover = prepared;
+      if (!cover) {
+        try {
+          cover = await prepareCover(db, raw, evidence);
+        } catch (error) {
+          if (
+            article &&
+            (await replacePhoto(
+              articlePhotoSubjects(
+                article.title ?? "",
+                article.cover_image_alt ?? "",
+                article.tags ?? [],
+              ),
+              "person",
+            ))
+          )
+            cover = prepared;
+          else throw error;
+        }
+      }
+      if (!cover) throw new Error("cover-no-verified-photo");
       if (job.kind === "article") {
         let q = db
           .from("articles")
