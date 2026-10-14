@@ -177,7 +177,34 @@ const ADAPTERS: Record<string, (html: string, url: string) => Node[]> = {
   "www.auditorio-telmex.com": auditorioTelmex,
   "www.ocesa.com.mx": ocesa,
   "granteatronacional.pe": granTeatroNacional,
+  "teatrometropolitano.com": teatroMetropolitano,
 };
+
+/** Teatro Metropolitano (Medellín): rendered event cards "Título | vie. 16 oct. 2026 - 19:00". */
+function teatroMetropolitano(html: string, url: string): Node[] {
+  const body = html.split("window.__NUXT__")[0];
+  const seen = new Set<string>();
+  const nodes: Node[] = [];
+  for (const m of body.matchAll(/<a href="(\/programacion\/eventos\/[a-z0-9-]+\/\d+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const after = body.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 400);
+    const text = (clean(m[2]) + " " + clean(after.split("<a ")[0])).replace(/&quot;/g, '"').replace(/&[a-z]+;/gi, (e) => ({ "&oacute;": "ó", "&aacute;": "á", "&eacute;": "é", "&iacute;": "í", "&uacute;": "ú", "&ntilde;": "ñ" })[e.toLowerCase()] ?? " ");
+    const d = /(?:[a-zé]{3,4}\.\s+)?(\d{1,2}\s+[a-z]{3,4}\.?\s+\d{4})(?:\s+-\s+(\d{1,2}:\d{2}))?/i.exec(text);
+    if (!d) continue;
+    const name = text.slice(0, d.index).replace(/\b(Agotado|Nuevo|Gratis)\b/gi, "").trim().replace(/\s+[a-záéíóú]{3,4}\.$/i, "").trim();
+    const startDate = spanishDate(d[1] + (d[2] ? ` ${d[2]}` : ""));
+    const key = m[1] + startDate;
+    if (!name || !startDate || seen.has(key)) continue;
+    seen.add(key);
+    nodes.push({
+      "@type": "Event",
+      name,
+      startDate,
+      url: new URL(m[1], url).href,
+      location: { name: "Teatro Metropolitano", address: { addressLocality: "Medellín", addressCountry: "CO" } },
+    });
+  }
+  return nodes;
+}
 
 /** Gran Teatro Nacional (Lima): Drupal cards with h3 title link and printed "14 Oct 2026". */
 function granTeatroNacional(html: string, url: string): Node[] {
