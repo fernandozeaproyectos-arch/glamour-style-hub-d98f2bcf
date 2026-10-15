@@ -8,9 +8,16 @@ export function officialImageCandidates(html: string, pageUrl: string, eventName
   const expected = fold(eventName);
   if (!expected) return [];
   const urls: string[] = [];
+  // Honor <base href> (e.g. auditorio.com.mx serves "assets/..." relative to the site root).
+  let base = pageUrl;
+  try {
+    const href = /<base\b[^>]*>/i.exec(html)?.[0];
+    if (href && attribute(href, "href")) base = new URL(attribute(href, "href"), pageUrl).href;
+  } catch { /* Keep page URL. */ }
   const add = (raw: string) => {
     try {
-      const url = new URL(decode(raw), pageUrl);
+      if (!raw || raw === "#") return;
+      const url = new URL(decode(raw), base);
       if (url.protocol === "https:" && !url.username && !url.password && !url.port && !/logo|favicon|placeholder|(?:^|\/)default(?:[._-]|$)|mapa|\/icons\//i.test(url.pathname)) urls.push(url.href);
     } catch { /* Not an image URL. */ }
   };
