@@ -11,7 +11,7 @@ export function officialImageCandidates(html: string, pageUrl: string, eventName
   const add = (raw: string) => {
     try {
       const url = new URL(decode(raw), pageUrl);
-      if (url.protocol === "https:" && !url.username && !url.password && !url.port && !/logo|favicon|placeholder|default|mapa|\/icons\//i.test(url.pathname)) urls.push(url.href);
+      if (url.protocol === "https:" && !url.username && !url.password && !url.port && !/logo|favicon|placeholder|(?:^|\/)default(?:[._-]|$)|mapa|\/icons\//i.test(url.pathname)) urls.push(url.href);
     } catch { /* Not an image URL. */ }
   };
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
