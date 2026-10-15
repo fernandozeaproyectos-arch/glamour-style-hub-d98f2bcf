@@ -13,3 +13,6 @@ test("archive or unrelated image is never chosen to avoid duplication", () => {
 test("Medellin slide associates its image only with the exact heading", () => {
   expect(officialImageCandidates(`<div class="slide"><img src="https://api2.teatrometropolitano.com/storage/2106/photo.jpg"><h2 class="slide__title">Festival Reina de Corazones</h2></div>`, "https://teatrometropolitano.com/", "Festival Reina de Corazones")).toEqual(["https://api2.teatrometropolitano.com/storage/2106/photo.jpg"]);
 });
+test("Lima tries the official original before the styled thumbnail", () => {
+  expect(officialImageCandidates(`<img alt="PERUJAZZ" src="/sites/default/files/styles/370x305/public/ImagenesEvento/perujazz.jpg?itok=abc">`, "https://granteatronacional.pe/eventos", "PERUJAZZ")[0]).toBe("https://granteatronacional.pe/sites/default/files/ImagenesEvento/perujazz.jpg");
+});

@@ -16,7 +16,13 @@ export function officialImageCandidates(html: string, pageUrl: string, eventName
   };
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
     const tag = match[0];
-    if (fold(attribute(tag, "alt")) === expected) add(attribute(tag, "data-src") || attribute(tag, "src"));
+    if (fold(attribute(tag, "alt")) === expected) {
+      const src = attribute(tag, "data-src") || attribute(tag, "src");
+      if (new URL(pageUrl).hostname === "granteatronacional.pe" && /\/styles\/[^/]+\/public\//.test(src)) {
+        add(src.replace(/\/styles\/[^/]+\/public\//, "/").split("?")[0]);
+      }
+      add(src);
+    }
   }
   if (new URL(pageUrl).hostname === "teatrometropolitano.com") {
     for (const block of html.split(/<div\b[^>]*class=["']slide["'][^>]*>/i).slice(1)) {
