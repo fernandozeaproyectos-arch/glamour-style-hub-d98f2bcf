@@ -150,14 +150,19 @@ export async function repairCovers(db: CoverDb, limit = 24) {
             try {
               // Free public converter normalizes WebP/AVIF press images to JPEG for storage and sharing.
               const jpeg = `https://wsrv.nl/?url=${encodeURIComponent(press.image)}&output=jpg&w=1280&h=1280&fit=inside&q=85`;
-              prepared = await prepareCover(db, jpeg, {
+              const proof: CoverEvidence = {
                 alt: `${event.name}: imagen oficial de difusión del evento.`,
                 sourceUrl: event.source_url,
                 credit: `Cortesía de ${press.host}`,
                 license: "Imagen oficial de prensa del evento",
                 permission: `Material de difusión publicado por el recinto o promotor en ${event.source_url}; uso editorial para anunciar el evento.`,
-                pressHost: "wsrv.nl",
-              });
+                pressHost: new URL(press.image).hostname,
+              };
+              try {
+                prepared = await prepareCover(db, press.image, proof);
+              } catch {
+                prepared = await prepareCover(db, jpeg, { ...proof, pressHost: "wsrv.nl" });
+              }
               raw = prepared.url;
               evidence.alt = `${event.name}: imagen oficial de difusión del evento.`;
               break;
