@@ -4,6 +4,55 @@ import { findCommonsPhoto } from "../editorial/sources/commons-photo.server";
 import { articlePhotoSubjects } from "./subjects";
 import type { CoverEvidence } from "./prepare.server";
 
+async function officialPressImage(pageUrl: string, eventName = "") {
+  try {
+    const page = new URL(pageUrl);
+    if (page.protocol !== "https:") return null;
+    const res = await fetch(page.href, {
+      headers: { "User-Agent": "GlamourYEstiloCovers/1.0", Accept: "text/html" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return null;
+    const html = (await res.text()).slice(0, 600_000);
+    const pick = (re: RegExp) => re.exec(html)?.[1];
+    const found =
+      pick(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)/i) ??
+      pick(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image/i) ??
+      pick(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)/i);
+    let chosen = found && !/logo|favicon|default|placeholder/i.test(found) ? found : undefined;
+    if (!chosen) {
+      // Listing pages: the poster whose file name or alt text names this event.
+      const words = eventName
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((w) => w.length >= 5);
+      for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+        const tag = m[0];
+        const src = /(?:data-src|src)=["']([^"']+\.(?:jpe?g|png|webp)[^"']*)/i.exec(tag)?.[1];
+        if (!src || /logo|icon|favicon|mapa|banner-app/i.test(src)) continue;
+        const hay = (src + " " + (/alt=["']([^"']*)/i.exec(tag)?.[1] ?? ""))
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "");
+        if (words.length && words.some((w) => hay.includes(w))) {
+          chosen = src;
+          break;
+        }
+      }
+    }
+    if (!chosen) return null;
+    const image = new URL(chosen.replace(/&amp;/g, "&"), page);
+    if (image.protocol !== "https:" || /logo|favicon|default|placeholder/i.test(image.pathname))
+      return null;
+    return { image: image.href, host: page.hostname.replace(/^www\./, "") };
+  } catch {
+    return null;
+  }
+}
+
 /** Small durable batches: failures are visible and do not block the rest of the queue. */
 export async function repairCovers(db: CoverDb, limit = 24) {
   const deadline = Date.now() + 75_000;
@@ -114,6 +163,28 @@ export async function repairCovers(db: CoverDb, limit = 24) {
           licenseUrl: event.image_license_url ?? undefined,
           permission: event.image_permission ?? undefined,
         };
+        if (!raw || /\/api\/public\/editorial-cover|^data:image\/svg/i.test(raw)) {
+          // Owner-authorized: official press image published by the venue/promoter for this event.
+          const press = await officialPressImage(event.source_url, event.name);
+          if (press) {
+            try {
+              // Free public converter normalizes WebP/AVIF press images to JPEG for storage and sharing.
+              const jpeg = `https://wsrv.nl/?url=${encodeURIComponent(press.image)}&output=jpg&w=1600&q=85`;
+              prepared = await prepareCover(db, jpeg, {
+                alt: `${event.name}: imagen oficial de difusión del evento.`,
+                sourceUrl: event.source_url,
+                credit: `Cortesía de ${press.host}`,
+                license: "Imagen oficial de prensa del evento",
+                permission: `Material de difusión publicado por el recinto o promotor en ${event.source_url}; uso editorial para anunciar el evento.`,
+                pressHost: "wsrv.nl",
+              });
+              raw = prepared.url;
+              evidence.alt = `${event.name}: imagen oficial de difusión del evento.`;
+            } catch (e) {
+              console.error("[covers] press image failed", event.id, e);
+            }
+          }
+        }
         if (!raw || /\/api\/public\/editorial-cover|^data:image\/svg/i.test(raw)) {
           // Do not interpret a show title (e.g. Macbeth) as the name of a real performer.
           const subjects = event.artists.length

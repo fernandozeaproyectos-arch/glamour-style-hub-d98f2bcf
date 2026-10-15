@@ -18,6 +18,8 @@ export type CoverEvidence = {
   license?: string;
   licenseUrl?: string;
   permission?: string;
+  /** Extra host allowed for this one download (official venue/promoter press image). */
+  pressHost?: string;
 };
 const env = (name: string) => {
   const runtime = globalThis as typeof globalThis & {
@@ -222,7 +224,7 @@ export async function prepareCover(
     resolved.url,
     project,
     request,
-    env("COVER_IMAGE_ALLOWED_HOSTS") ?? "",
+    [env("COVER_IMAGE_ALLOWED_HOSTS") ?? "", evidence.pressHost ?? ""].join(","),
   );
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", file.bytes as BufferSource));
   const id = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
