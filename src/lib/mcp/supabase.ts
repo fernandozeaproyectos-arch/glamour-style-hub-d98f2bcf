@@ -1,3 +1,4 @@
+import { readRetryFetch } from "./read-recovery";
 import { createClient } from "@supabase/supabase-js";
 import type { ToolContext } from "@lovable.dev/mcp-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -54,7 +55,7 @@ export function supabaseForUser(ctx: ToolContext) {
   const token = ctx.getToken();
   if (!token) throw new Error("supabaseForUser requiere un token OAuth verificado");
   return createClient<Database>(supabaseProjectUrl(), supabasePublishableKey(), {
-    global: { headers: { Authorization: `Bearer ${token}` } },
+    global: { headers: { Authorization: `Bearer ${token}` }, fetch: readRetryFetch() },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

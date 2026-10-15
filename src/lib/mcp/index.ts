@@ -16,7 +16,7 @@ const projectRef = import.meta.env["VITE_SUPABASE_PROJECT_ID"] ?? "project-ref-u
 export default defineMcp({
   name: "glamour-estilo",
   title: "Glamour & Estilo",
-  version: "0.3.0",
+  version: "0.3.1",
   instructions:
     "Herramientas editoriales de Glamour & Estilo, medio digital de moda, belleza, certámenes y entretenimiento LATAM. Llama primero a get_brand_guidelines para conocer el tono, la estructura y las reglas de imágenes; usa list_recent_articles para evitar duplicados; get_agenda_directory y upsert_agenda_catalog gestionan recintos y fuentes verificadas; list_agenda y upsert_agenda_event gestionan fichas y funciones, independientes de noticias; publish_article y update_article gestionan el contenido del sitio; publish_to_instagram publica en @glamouryestilo.official.",
   auth: auth.oauth.issuer({

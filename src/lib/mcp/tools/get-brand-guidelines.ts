@@ -7,7 +7,7 @@ Medio de entretenimiento para México, la comunidad latina en Estados Unidos y L
 
 ## Autorización y operación
 El propietario autoriza redacción asistida por IA y publicación mediante el MCP desde tareas programadas. Esto sustituye la prohibición anterior. No añadir llamadas de IA al motor determinista de recopilación del servidor.
-Ediciones cada hora, según la tarea configurada, America/Bogota. Máximo cinco noticias por ejecución y 50 por día; nunca completar una cuota con contenido insuficiente. Las fichas de agenda no cuentan como noticias y tendrán un sistema separado.
+Ediciones cada hora, según la tarea configurada, America/Bogota. Máximo cinco noticias por categoría en cada ejecución y 50 en total por día; nunca completar una cuota con contenido insuficiente. Las fichas de agenda no cuentan como noticias y tendrán un sistema separado.
 Consultar list_recent_articles por protagonista/tema y paginar antecedentes; get_article devuelve el contenido completo. Una búsqueda limitada a registros recientes no demuestra ausencia de duplicados. Usar story_key estable: protagonista|fecha o edición|hecho concreto. No cambiar la clave ni reescribir titulares para publicar otra versión del mismo hecho. source_url registra la fuente primaria.
 
 ## Prioridades
@@ -26,7 +26,7 @@ Alt descriptivo, 4–160 caracteres. No cambiar parámetros de una misma fotogra
 ## Publicación
 Título 8–200 caracteres; bajada 20–300 sin Markdown; HTML con párrafos y subtítulos útiles; mínimo 400 caracteres de texto real. Autor: Redacción Glamour & Estilo. Hasta seis etiquetas.
 Categorías: certamenes, moda, belleza, celebridades, glamour, turismo, gastronomia. article_type: external para noticias, guide para guías; profile, ranking o special cuando corresponda.
-No publicar pruebas, no alterar contenidos existentes ni usar Instagram sin autorización específica. Confirmar el resultado estructurado de cada llamada. No desactivar tareas ante un fallo. Conservar errores sin eludir controles ni repetir una petición rechazada sin una corrección justificada.
+No publicar pruebas, no alterar contenidos existentes ni usar Instagram sin autorización específica. Confirmar el resultado estructurado de cada llamada. No desactivar tareas ante un fallo. Ante errores transitorios de lectura, reintentar hasta tres veces con una pausa breve; no repetir errores 401/403 sin renovar la conexión autorizada. Un fallo persistente se registra con el identificador x-editorial-request-id; nunca afirmar que hubo publicación sin confirmación. Conservar errores sin eludir controles ni repetir una petición rechazada sin una corrección justificada.
 
 ## Diseño
 Conservar identidad, navegación y secciones actuales. La futura Agenda de Espectáculos se desarrollará como sección propia, no mediante noticias de relleno.`;
@@ -40,6 +40,6 @@ export default defineTool({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: () => ({
     content: [{ type: "text", text: GUIDELINES }],
-    structuredContent: { guidelines: GUIDELINES },
+    structuredContent: { guidelines: GUIDELINES, runtime_version: "0.3.1" },
   }),
 });
