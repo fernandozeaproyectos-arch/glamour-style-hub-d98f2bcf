@@ -126,7 +126,7 @@ test("repairs legacy article URLs and preserves publication status and content",
   );
 });
 test("unresolved photo does not stop the rest of the queue or replace another event", async () => {
-  const first = { id: "event-1", is_published: true, image_url: null, artists: [] };
+  const first = { id: "event-1", is_published: true, image_url: null, artists: [], source_url: "https://official.example/event", name: "No licensed image" };
   const fixture = database(
     [
       { id: "job-1", kind: "agenda", entity_id: "event-1", attempts: 1 },
@@ -151,7 +151,7 @@ test("unresolved photo does not stop the rest of the queue or replace another ev
       const result = await repairCovers(fixture.db);
       expect(result.results.map((r) => r.status)).toEqual(["needs_review", "ready"]);
       expect(first.image_url).toBeNull();
-      expect(result.results[0].reason).toBe("cover-no-verified-photo");
+      expect(result.results[0].reason).toBe("cover-press-no-exact-image");
     },
     (async (url: unknown) =>
       String(url).includes("/w/api.php")
