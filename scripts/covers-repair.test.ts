@@ -151,7 +151,8 @@ test("unresolved photo does not stop the rest of the queue or replace another ev
       const result = await repairCovers(fixture.db);
       expect(result.results.map((r) => r.status)).toEqual(["needs_review", "ready"]);
       expect(first.image_url).toBeNull();
-      expect(result.results[0].reason).toBe("cover-press-no-exact-image");
+      // Venue archive fallback also found nothing verifiable: stays honestly unresolved.
+      expect(result.results[0].reason).toBe("cover-no-verified-photo");
     },
     (async (url: unknown) =>
       String(url).includes("/w/api.php")

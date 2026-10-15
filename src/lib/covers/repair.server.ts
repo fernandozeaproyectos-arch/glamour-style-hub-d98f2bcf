@@ -45,7 +45,7 @@ export async function repairCovers(db: CoverDb, limit = 24) {
     try {
       let raw: string | null = null;
       let prepared: Awaited<ReturnType<typeof prepareCover>> | undefined;
-      const replacePhoto = async (subjects: string[], kind: "person" | "music") => {
+      const replacePhoto = async (subjects: string[], kind: "person" | "music" | "place") => {
         for (const subject of [...new Set(subjects)].slice(0, 2)) {
           if (Date.now() >= deadline) return false;
           const key = `${kind}:${subject}`;
@@ -171,7 +171,6 @@ export async function repairCovers(db: CoverDb, limit = 24) {
               console.error("[covers] press image failed", event.id, e);
             }
           }
-          if (!prepared && !event.artists.length && event.category !== "concert") throw new Error(pressFailure);
         }
         if (!raw || /\/api\/public\/editorial-cover|^data:image\/svg/i.test(raw)) {
           // Do not interpret a show title (e.g. Macbeth) as the name of a real performer.
@@ -180,7 +179,18 @@ export async function repairCovers(db: CoverDb, limit = 24) {
             : event.category === "concert"
               ? [event.name]
               : [];
-          await replacePhoto(subjects, event.artists.length ? "person" : "music");
+          if (subjects.length) await replacePhoto(subjects, event.artists.length ? "person" : "music");
+        }
+        if (!raw || /\/api\/public\/editorial-cover|^data:image\/svg/i.test(raw)) {
+          // Last real-photo fallback: licensed archive photo of the venue, labeled as archive.
+          const venue = await db.from("agenda_venues").select("name,city_id").eq("id", event.venue_id).maybeSingle();
+          const v = venue.data as { name?: string; city_id?: string } | null;
+          if (v?.name) await replacePhoto([v.name], "place");
+          if ((!raw || /\/api\/public\/editorial-cover|^data:image\/svg/i.test(raw)) && v?.city_id) {
+            const city = await db.from("agenda_cities").select("name").eq("id", v.city_id).maybeSingle();
+            const name = (city.data as { name?: string } | null)?.name;
+            if (name) await replacePhoto([name], "place");
+          }
         }
       }
       if (!raw && article)
