@@ -16,3 +16,9 @@ test("Medellin slide associates its image only with the exact heading", () => {
 test("Lima tries the official original before the styled thumbnail", () => {
   expect(officialImageCandidates(`<img alt="PERUJAZZ" src="/sites/default/files/styles/370x305/public/ImagenesEvento/perujazz.jpg?itok=abc">`, "https://granteatronacional.pe/eventos", "PERUJAZZ")[0]).toBe("https://granteatronacional.pe/sites/default/files/ImagenesEvento/perujazz.jpg");
 });
+import { test as baseTest, expect as baseExpect } from "bun:test";
+import { officialImageCandidates as baseCandidates } from "../src/lib/covers/press-images";
+baseTest("resolves relative images against <base href>", () => {
+  const html = '<base href="https://www.auditorio.com.mx/" ><img class="imgResp" src="assets/images/cartelera/2026/JesseyJoy/Banner-JyJ.jpg" alt="Jesse y Joy">';
+  baseExpect(baseCandidates(html, "https://www.auditorio.com.mx/cartelera/2026/febrero/jesse-y-joy.html", "Jesse y Joy")[0]).toBe("https://www.auditorio.com.mx/assets/images/cartelera/2026/JesseyJoy/Banner-JyJ.jpg");
+});
