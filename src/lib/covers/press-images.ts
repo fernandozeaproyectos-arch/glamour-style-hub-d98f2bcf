@@ -18,6 +18,14 @@ export function officialImageCandidates(html: string, pageUrl: string, eventName
     const tag = match[0];
     if (fold(attribute(tag, "alt")) === expected) add(attribute(tag, "data-src") || attribute(tag, "src"));
   }
+  if (new URL(pageUrl).hostname === "teatrometropolitano.com") {
+    for (const block of html.split(/<div\b[^>]*class=["']slide["'][^>]*>/i).slice(1)) {
+      const title = /<h2\b[^>]*class=["']slide__title["'][^>]*>([\s\S]*?)<\/h2>/i.exec(block)?.[1];
+      if (fold(title ?? "") !== expected) continue;
+      const image = /<img\b[^>]*>/i.exec(block)?.[0];
+      if (image) add(attribute(image, "src"));
+    }
+  }
   const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1];
   const meta = [...html.matchAll(/<meta\b[^>]*>/gi)].map(m => m[0]);
   const title = meta.find(tag => attribute(tag, "property") === "og:title");

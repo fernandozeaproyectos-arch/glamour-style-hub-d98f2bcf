@@ -10,3 +10,6 @@ test("Santander exact event title identifies its background photograph", () => {
 test("archive or unrelated image is never chosen to avoid duplication", () => {
   expect(officialImageCandidates(`<img src="/other.jpg" alt="Other artist"><img src="/logo.png" alt="Tini">`, "https://www.kaseyacenter.com/events", "Tini")).toEqual([]);
 });
+test("Medellin slide associates its image only with the exact heading", () => {
+  expect(officialImageCandidates(`<div class="slide"><img src="https://api2.teatrometropolitano.com/storage/2106/photo.jpg"><h2 class="slide__title">Festival Reina de Corazones</h2></div>`, "https://teatrometropolitano.com/", "Festival Reina de Corazones")).toEqual(["https://api2.teatrometropolitano.com/storage/2106/photo.jpg"]);
+});
