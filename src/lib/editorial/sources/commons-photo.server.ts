@@ -220,11 +220,18 @@ async function jsonRequest(
   return JSON.parse(new TextDecoder().decode(body));
 }
 
+/** Reviewed Wikidata identities for names that are otherwise ambiguous (discographies, homonyms). */
+const PINNED_IDS: Record<string, string> = {
+  nickelback: "Q483802", "olivia rodrigo": "Q63243883", travis: "Q160103",
+  "t-mobile arena": "Q3338973", medellin: "Q48278", lima: "Q2868",
+  guadalajara: "Q9022", "ciudad de mexico": "Q1489",
+};
+const pinFor = (s: string) => PINNED_IDS[s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()];
 export async function findCommonsPhoto(
   subject: string,
   report: (issue: string) => void,
   request: typeof fetch = fetch,
-  kind: "music" | "person" = "music",
+  kind: "music" | "person" | "place" = "music",
   accept: (photo: LicensedPhoto) => Promise<boolean> = async () => true,
   deadlineAt = Date.now() + 30_000,
 ): Promise<LicensedPhoto | undefined> {
@@ -254,6 +261,8 @@ export async function findCommonsPhoto(
           .filter((id: unknown) => typeof id === "string" && /^Q\d+$/.test(id)),
       ),
     ] as string[];
+    const pin = pinFor(subject);
+    if (pin && !ids.includes(pin)) ids.push(pin);
     if (!ids.length) {
       report(`photo-no-exact-identity:${subject}`);
       return;
@@ -268,9 +277,10 @@ export async function findCommonsPhoto(
       },
       request,
     )) as { entities?: Record<string, Entity> };
-    const identities = Object.values(details.entities ?? {}).filter(
+    const identities = pin ? [details.entities?.[pin]].filter((e): e is Entity => !!e) : Object.values(details.entities ?? {}).filter(
       (entity) =>
         musicalIdentity(entity, subject) ||
+        (kind === "place" && exactIdentity(entity, subject)) ||
         (kind === "person" &&
           exactIdentity(entity, subject) &&
           claimValues(entity, "P31").some((v) => (v as { id?: string } | null)?.id === "Q5")),
