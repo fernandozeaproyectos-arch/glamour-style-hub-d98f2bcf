@@ -1,0 +1,23 @@
+{
+  "batch_id": "d5609e76-1b24-45c4-b4d3-43d03b32f25f",
+  "kind": "guide",
+  "primary_sources_read": [
+    "UNESCO element 00400 HTTP 200",
+    "UNESCO decision 5.COM/6.30 HTTP 200"
+  ],
+  "source_independence": "Dos documentos del mismo organismo; no se afirma corroboración periodística independiente.",
+  "photo": {
+    "commons_file": "File:Pozole rojo.jpg",
+    "author": "Luisalvaz",
+    "license": "CC BY-SA 3.0",
+    "original_date": "2013-12-04",
+    "download_bytes": 1110287,
+    "download_sha256": "681588ffebdd686dc5576c2134c54eb5cc3a433796071a1cc7b2d7721e718bc5",
+    "visual_review": "Pozole rojo servido con tostadas y guarnición; foto de archivo, no acto de UNESCO."
+  },
+  "limitations": [
+    "No se consultaron borradores privados ni el historial completo del portal; la huella evita reimportar el mismo story_key, pero no sustituye la revisión de duplicados temáticos.",
+    "No se afirma creación en base de datos hasta respuesta del receptor."
+  ],
+  "expected_result": "Un borrador privado la primera vez y ninguno nuevo en una segunda pasada."
+}

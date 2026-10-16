@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "batch_id": "d5609e76-1b24-45c4-b4d3-43d03b32f25f",
+  "articles": [
+    {
+      "story_key": "cocina tradicional mexicana|unesco 2010|saberes comunitarios y paradigma de michoacan",
+      "title": "Cocina mexicana y UNESCO: el patrimonio que empieza antes de llegar a la mesa",
+      "excerpt": "El reconocimiento de 2010 abarca cultivos, técnicas y saberes compartidos. Michoacán ayuda a entender por qué esta tradición va mucho más allá de una receta.",
+      "paragraphs": [
+        "Una tortilla recién hecha cuenta una historia que empieza mucho antes del comal. Detrás están el cultivo del maíz, su preparación y los conocimientos que pasan de una cocina a otra. Esa relación entre tierra, alimento y comunidad está en el centro del reconocimiento que recibió la cocina tradicional mexicana en 2010, cuando fue inscrita en la Lista Representativa del Patrimonio Cultural Inmaterial de la Humanidad.",
+        "El nombre de la inscripción incluye una referencia que merece atención: el paradigma de Michoacán. La UNESCO describe una cultura comunitaria, ancestral y viva, y destaca el trabajo de las cocineras y de otros portadores de la tradición en ese estado y en el resto de México. El reconocimiento reúne prácticas que van de la siembra y la cosecha a la preparación de los alimentos y la mesa compartida.",
+        "El maíz, los frijoles y el chile forman la base de ese sistema. A su alrededor aparecen la milpa y la chinampa, así como técnicas que transforman los ingredientes. Entre ellas está la nixtamalización, el tratamiento del maíz con agua de cal que la ficha de la UNESCO relaciona con un aumento de su valor nutritivo. Los metates y los morteros de piedra también forman parte de este conjunto de conocimientos y utensilios.",
+        "La dimensión cultural se reconoce además en los alimentos que acompañan las celebraciones. La documentación del organismo menciona las tortillas y los tamales, presentes en la alimentación cotidiana y en las ofrendas del Día de Muertos. Prepararlos y compartirlos vincula la cocina con costumbres y formas de convivencia que se transmiten entre generaciones.",
+        "En su decisión de inscripción, el comité destacó que estos saberes son centrales para la identidad de las comunidades que los practican. También señaló medidas de salvaguardia como la investigación, las consultas y la formación práctica. Cuidar este patrimonio implica mantener vivos los conocimientos y las condiciones que permiten enseñarlos, además de conservar las recetas.",
+        "Para quien se acerca a la gastronomía mexicana desde un mercado, una fonda o una cocina tradicional, ese enfoque ofrece otra manera de mirar el plato: preguntar por sus ingredientes, por la técnica y por las personas que lo preparan. El sabor es la puerta de entrada a una historia colectiva. Esta guía explica un reconocimiento otorgado en 2010; no corresponde a una nueva inscripción.",
+        "La fotografía de portada muestra un pozole rojo servido en una cenaduría de Aguascalientes. Es una imagen de archivo de Luisalvaz, fechada el 4 de diciembre de 2013, utilizada como contexto gastronómico; no documenta una ceremonia de la UNESCO ni un acto reciente."
+      ],
+      "category_slug": "gastronomia",
+      "article_type": "guide",
+      "sources": [
+        {
+          "name": "UNESCO — ficha de la cocina tradicional mexicana, inscripción de 2010",
+          "url": "https://ich.unesco.org/es/RL/la-cocina-tradicional-mexicana-una-cultura-comunitaria-ancestral-y-viva-y-el-paradigma-de-michoacan-00400"
+        },
+        {
+          "name": "UNESCO — decisión de inscripción 5.COM 6.30",
+          "url": "https://ich.unesco.org/en/decisions/5.COM/6.30"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Pozole_rojo.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Pozole_rojo.jpg",
+        "alt": "Pozole rojo en una cenaduría de Aguascalientes. Fotografía de archivo de Luisalvaz, diciembre de 2013.",
+        "credit": "Luisalvaz / Wikimedia Commons. Archivo, 4 de diciembre de 2013.",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "tags": [
+        "cocina mexicana",
+        "patrimonio cultural",
+        "Michoacán",
+        "gastronomía"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    }
+  ]
+}
