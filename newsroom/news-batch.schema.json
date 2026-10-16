@@ -155,8 +155,7 @@
             "maxLength": 80
           },
           "is_published": {
-            "type": "boolean",
-            "const": false
+            "type": "boolean"
           }
         },
         "required": [

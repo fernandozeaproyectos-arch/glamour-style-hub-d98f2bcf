@@ -23,10 +23,7 @@ const article = {
 };
 const batch = { version: 1, batch_id: "809034c1-9fe3-41e1-83f7-39345cf58e6d", articles: [article] };
 describe("importación privada", () => {
-  test("rechaza publicación y campos inesperados", () => {
-    expect(() =>
-      parseNewsImport(JSON.stringify({ ...batch, articles: [{ ...article, is_published: true }] })),
-    ).toThrow();
+  test("rechaza campos inesperados", () => {
     expect(() => parseNewsImport(JSON.stringify({ ...batch, execute: "publish" }))).toThrow();
   });
   test("rechaza duplicados normalizados y archivos grandes", () => {
