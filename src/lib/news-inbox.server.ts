@@ -67,6 +67,48 @@ export async function newsInboxHook(request: Request) {
     }
   };
   let remaining = 5;
+  // Earlier drafts from the inbox are re-verified once (vigencia included) before publishing.
+  const { data: waiting } = await db
+    .from("articles")
+    .select("id, fingerprint, review_reason")
+    .eq("is_published", false)
+    .eq("review_status", "pending")
+    .like("review_reason", "Archivo %")
+    .not("review_reason", "like", "%Motivo:%")
+    .limit(10);
+  if (waiting?.length) {
+    const { importDraftRow } = await import("./news-import");
+    for (const path of Object.keys(inbox)) {
+      let batch;
+      try {
+        batch = parseNewsImport((await inbox[path]()) as string);
+      } catch {
+        continue;
+      }
+      for (const article of batch.articles) {
+        const row = await importDraftRow(article, batch.batch_id);
+        const hit = waiting.find((w) => w.fingerprint === row.fingerprint);
+        if (!hit) continue;
+        const check = await verify({ ...article, is_published: true });
+        const { data: upd, error } = await db
+          .from("articles")
+          .update(
+            check.ok
+              ? check.patch
+              : { review_reason: `${hit.review_reason} Motivo: ${check.reason}` },
+          )
+          .eq("id", hit.id)
+          .eq("is_published", false)
+          .select("id, slug, is_published")
+          .single();
+        reports.push({
+          recheck: article.title,
+          ...(error ? { error: error.message } : upd),
+          reason: check.ok ? undefined : check.reason,
+        });
+      }
+    }
+  }
   for (const path of Object.keys(inbox).sort().reverse().slice(0, 50)) {
     if (!remaining) break;
     try {
