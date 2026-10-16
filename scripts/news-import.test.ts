@@ -51,6 +51,12 @@ describe("importación privada", () => {
     );
     expect(row.fingerprint).toBe(again.fingerprint);
   });
+  test("GitHub intake stays private even when the producer requests publication", async () => {
+    const parsed = parseNewsImport(JSON.stringify({ ...batch, articles: [{ ...article, is_published: true }] }));
+    const row = await importDraftRow(parsed.articles[0], parsed.batch_id);
+    expect(row.is_published).toBe(false);
+    expect(row.publication_mode).toBe("review");
+  });
 });
 
 test("importación informa duplicados, fallos y guardados sin modificar existentes", async () => {
