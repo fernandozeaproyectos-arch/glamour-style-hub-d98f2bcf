@@ -23,10 +23,7 @@ const article = {
 };
 const batch = { version: 1, batch_id: "809034c1-9fe3-41e1-83f7-39345cf58e6d", articles: [article] };
 describe("importación privada", () => {
-  test("rechaza publicación y campos inesperados", () => {
-    expect(() =>
-      parseNewsImport(JSON.stringify({ ...batch, articles: [{ ...article, is_published: true }] })),
-    ).toThrow();
+  test("rechaza campos inesperados", () => {
     expect(() => parseNewsImport(JSON.stringify({ ...batch, execute: "publish" }))).toThrow();
   });
   test("rechaza duplicados normalizados y archivos grandes", () => {
@@ -94,4 +91,17 @@ test("importación informa duplicados, fallos y guardados sin modificar existent
   expect(results.map((r) => r.status)).toEqual(["duplicate", "error", "created"]);
   expect(rows).toHaveLength(1);
   expect((rows[0] as { is_published: boolean }).is_published).toBe(false);
+});
+
+test("vigencia, calidad y cupos de autopublicación", async () => {
+  const { storyIsCurrent, qualityOk, quotaLeft } = await import("../src/lib/news-autopublish");
+  const now = new Date("2026-10-16T12:00:00Z");
+  expect(storyIsCurrent("x|2026-10-15|hecho", now)).toBe(true);
+  expect(storyIsCurrent("x|2026-10-01|hecho", now)).toBe(false);
+  expect(storyIsCurrent("cocina|unesco 2010|hecho", now)).toBe(false);
+  expect(qualityOk(Array(7).fill("x".repeat(100)))).toBe(false);
+  expect(quotaLeft(0, 0)).toBe(5);
+  expect(quotaLeft(2, 0)).toBe(3);
+  expect(quotaLeft(0, 48)).toBe(2);
+  expect(quotaLeft(0, 50)).toBe(0);
 });

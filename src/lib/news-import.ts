@@ -32,7 +32,7 @@ export const newsImportArticle = z
       .strict(),
     tags: z.array(z.string().trim().min(2).max(40)).max(6).default([]),
     author: z.string().trim().min(2).max(80).default("Redacción Glamour & Estilo"),
-    is_published: z.literal(false),
+    is_published: z.boolean(),
   })
   .strict()
   .refine((a) => a.paragraphs.join(" ").length >= 400, "Texto insuficiente: mínimo 400 caracteres");
