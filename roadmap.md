@@ -1,5 +1,10 @@
 # Roadmap
 
+## Recepción de lotes GitHub (máximo autorizado: 9 créditos)
+- [ ] Conectar y comprobar lectura autorizada del repositorio privado.
+- [ ] Reutilizar importador con recepción privada, validación, deduplicación concurrente y registro recuperable por commit/lote.
+- [ ] Comprobar lote real sin nuevo despliegue, repetición, acceso rechazado y archivo inválido; entregar evidencia.
+
 - [x] Usar Quién solo como detector de temas, nunca como proveedor de contenido público.
 - [x] Mantener los temas de Quién en revisión hasta contar con una fuente utilizable.
 - [x] Sustituir “Public Statement” por el título informativo disponible en cada comunicado de Miss Universe.
