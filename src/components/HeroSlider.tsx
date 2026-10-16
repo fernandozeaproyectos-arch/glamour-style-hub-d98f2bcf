@@ -4,7 +4,7 @@ import Autoplay from "embla-carousel-autoplay";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
 import type { ArticleCardData } from "./ArticleCard";
-import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
+import { HeroPhoto } from "./HeroPhoto";
 
 const categoryLabels: Record<string, string> = {
   moda: "Fashion", belleza: "Beauty", celebridades: "Celebridades",
@@ -40,7 +40,6 @@ export function HeroSlider({ articles }: Props) {
 
           {articles.map((article, i) => {
             const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
-            const imgSrc = getRenderableArticleImage(article);
             return (
               <div key={article.slug} className="relative flex-[0_0_100%] min-w-0 h-full">
 
@@ -51,15 +50,7 @@ export function HeroSlider({ articles }: Props) {
                 >
                   {/* Imagen */}
                   <div className="relative w-full h-full editorial-img bg-ink">
-                    <img
-                      src={imgSrc}
-                      alt={article.cover_image_alt ?? article.title}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      onError={(event) => recoverArticleImage(event.currentTarget, article)}
-                      className="h-full w-full object-cover object-center sm:object-top"
-                      width={1920}
-                      height={1200}
-                    />
+                    <HeroPhoto article={article} eager={i === 0} />
                     <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/15" />
                     <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
                   </div>
