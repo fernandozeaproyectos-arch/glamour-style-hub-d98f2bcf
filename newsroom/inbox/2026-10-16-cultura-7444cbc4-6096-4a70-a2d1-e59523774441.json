@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "batch_id": "7444cbc4-6096-4a70-a2d1-e59523774441",
+  "articles": [
+    {
+      "story_key": "dia de muertos|guia cultural 2026|ofrendas y reconocimiento unesco 2008",
+      "title": "Día de Muertos: qué cuentan las ofrendas y por qué esta tradición es patrimonio cultural",
+      "excerpt": "Flores, velas y comida forman parte de una celebración que une memoria y comunidad. Su reconocimiento internacional tiene una historia que empezó antes de 2008.",
+      "paragraphs": [
+        "Las flores marcan el camino; las velas y la comida reservan un lugar para quienes ya no están. En las fiestas indígenas dedicadas a los muertos, cada preparación acompaña la idea del regreso temporal de los seres queridos. La celebración, que se extiende entre finales de octubre y principios de noviembre, encuentra en las ofrendas una forma de reunir recuerdos y mantener los vínculos familiares.",
+        "La descripción de la UNESCO sitúa esta tradición dentro de la vida de las comunidades indígenas de México. El recorrido entre la casa y el cementerio puede acompañarse de pétalos y velas, mientras los alimentos preferidos de la persona fallecida ocupan un lugar en el altar familiar o junto a la tumba. Flores y objetos de papel completan unos preparativos a los que las familias dedican especial cuidado.",
+        "Los alimentos también conectan la celebración con el territorio. La ficha del organismo señala que este periodo coincide con el final del ciclo anual del maíz, y describe la importancia de preparar los manjares favoritos de los difuntos. La ofrenda permite así leer una historia familiar a través de aquello que se cocina, se coloca y se comparte.",
+        "La UNESCO distingue además distintas categorías de difuntos y días de culto según las prácticas que documenta. Por eso conviene acercarse a las celebraciones con atención a sus particularidades: la descripción general no equivale a un calendario único para todas las familias o comunidades. El reconocimiento destaca precisamente el arraigo de estos ritos y su función en la convivencia y la identidad comunitaria.",
+        "Hay dos fechas importantes en su historia internacional. Las fiestas indígenas dedicadas a los muertos fueron proclamadas originalmente en 2003 e inscritas en la Lista Representativa del Patrimonio Cultural Inmaterial de la Humanidad en 2008. La decisión de ese año incorporó a la lista los elementos reconocidos anteriormente como obras maestras del patrimonio oral e inmaterial. Se trata de un reconocimiento histórico, no de una nueva declaratoria en 2026.",
+        "Mirar una ofrenda con ese contexto invita a detenerse en sus detalles: qué recuerdos conserva, qué alimentos reúne y quiénes participan en su preparación. La celebración toma forma en ese trabajo compartido y en la relación que una comunidad mantiene con sus antepasados. Esta pieza ofrece contexto cultural para la temporada; no anuncia desfiles, horarios ni actividades de un recinto concreto.",
+        "La imagen de portada muestra una ofrenda con flores de cempasúchil y calabazas en la Estela de Luz, en Ciudad de México. Fue tomada por Linkogecko el 2 de noviembre de 2012. Es una fotografía de archivo y no corresponde a una instalación de 2026."
+      ],
+      "category_slug": "turismo",
+      "article_type": "guide",
+      "sources": [
+        {
+          "name": "UNESCO — Las fiestas indígenas dedicadas a los muertos, expediente 00054",
+          "url": "https://ich.unesco.org/es/RL/las-fiestas-indigenas-dedicadas-a-los-muertos-00054"
+        },
+        {
+          "name": "UNESCO — Decisión 3.COM 1, incorporación de las proclamaciones anteriores a la Lista Representativa",
+          "url": "https://ich.unesco.org/en/decisions/3.COM/1"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Dia_de_Muertos_altar_at_Estela_de_Luz.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Dia_de_Muertos_altar_at_Estela_de_Luz.jpg",
+        "alt": "Ofrenda con cempasúchil y calabazas en la Estela de Luz, Ciudad de México. Archivo de Linkogecko, 2012.",
+        "credit": "Linkogecko / Wikimedia Commons. Archivo, 2 de noviembre de 2012.",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "tags": [
+        "Día de Muertos",
+        "patrimonio cultural",
+        "tradiciones mexicanas",
+        "turismo cultural"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    }
+  ]
+}
