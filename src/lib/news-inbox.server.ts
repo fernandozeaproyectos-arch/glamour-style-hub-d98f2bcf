@@ -9,6 +9,63 @@ export async function newsInboxHook(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const reports = [];
+  const { storyIsCurrent, qualityOk, quotaLeft } = await import("./news-autopublish");
+  const { prepareCover } = await import("./covers/prepare.server");
+  const { bogotaDayRange } = await import("./mcp/editorial-policy");
+  const count = async (since: string) =>
+    (
+      await db
+        .from("articles")
+        .select("id", { count: "exact", head: true })
+        .eq("is_published", true)
+        .gte("published_at", since)
+    ).count ?? 99;
+  let quota = quotaLeft(
+    await count(new Date(Date.now() - 3_600_000).toISOString()),
+    await count(bogotaDayRange().start),
+  );
+  const sourceOk = async (url: string) => {
+    try {
+      const r = await fetch(url, {
+        headers: { "User-Agent": "GlamourYEstiloBot/1.0 (+https://glamouryestilo.com)" },
+        signal: AbortSignal.timeout(8000),
+      });
+      await r.body?.cancel();
+      return r.status < 400;
+    } catch {
+      return false;
+    }
+  };
+  const verify: import("./news-import.server").Verifier = async (a) => {
+    if (quota <= 0) return { ok: false, reason: "cupo horario/diario agotado" };
+    if (!storyIsCurrent(a.story_key)) return { ok: false, reason: "sin fecha vigente" };
+    if (!qualityOk(a.paragraphs)) return { ok: false, reason: "calidad: 3-6 párrafos" };
+    const live = (await Promise.all(a.sources.map((s) => sourceOk(s.url)))).filter(Boolean);
+    if (live.length < 2) return { ok: false, reason: "fuentes no comprobadas (mínimo 2)" };
+    try {
+      const cover = await prepareCover(db as never, a.cover.url, {
+        alt: a.cover.alt,
+        sourceUrl: a.cover.source_url,
+        credit: a.cover.credit,
+        license: a.cover.license,
+        licenseUrl: a.cover.license_url,
+      });
+      quota--;
+      return {
+        ok: true,
+        patch: {
+          is_published: true,
+          publication_mode: "original",
+          review_status: "published",
+          review_reason: null,
+          cover_image_url: cover.url,
+          published_at: new Date().toISOString(),
+        },
+      };
+    } catch (e) {
+      return { ok: false, reason: `foto sin derechos comprobados (${e instanceof Error ? e.message : "error"})` };
+    }
+  };
   let remaining = 5;
   for (const path of Object.keys(inbox).sort().reverse().slice(0, 50)) {
     if (!remaining) break;
@@ -30,7 +87,7 @@ export async function newsInboxHook(request: Request) {
       }
       if (!pending.length) continue;
       remaining -= pending.length;
-      const results = await saveImportDrafts(db, { ...batch, articles: pending });
+      const results = await saveImportDrafts(db, { ...batch, articles: pending }, verify);
       reports.push({ batch_id: batch.batch_id, results });
     } catch (error) {
       reports.push({
@@ -40,7 +97,7 @@ export async function newsInboxHook(request: Request) {
     }
   }
   return Response.json(
-    { mode: "drafts_only", reports },
+    { mode: "verified_autopublish", reports },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
