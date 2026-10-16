@@ -93,9 +93,9 @@ export async function newsInboxHook(request: Request) {
         const { data: upd, error } = await db
           .from("articles")
           .update(
-            check.ok
+            (check.ok
               ? check.patch
-              : { review_reason: `${hit.review_reason} Motivo: ${check.reason}` },
+              : { review_reason: `${hit.review_reason} Motivo: ${check.reason}` }) as never,
           )
           .eq("id", hit.id)
           .eq("is_published", false)
