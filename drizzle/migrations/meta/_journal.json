@@ -64,6 +64,13 @@
       "when": 1791997775050,
       "tag": "0008_covers_priority",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792135375892,
+      "tag": "0009_github_news_receipts",
+      "breakpoints": true
     }
   ]
 }

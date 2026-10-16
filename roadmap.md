@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Recepción de lotes GitHub (máximo autorizado: 9 créditos)
-- [ ] Conectar y comprobar lectura autorizada del repositorio privado.
-- [ ] Reutilizar importador con recepción privada, validación, deduplicación concurrente y registro recuperable por commit/lote.
-- [ ] Comprobar lote real sin nuevo despliegue, repetición, acceso rechazado y archivo inválido; entregar evidencia.
+- [x] Conectar y comprobar lectura autorizada del repositorio privado.
+- [x] Reutilizar importador con recepción privada, validación, deduplicación concurrente y registro recuperable por commit/lote.
+- [ ] Confirmar que producción sirve la corrección de redirecciones ya solicitada para publicar: todavía responde con el error de la versión anterior.
+- [ ] Comprobar creación de borrador real sin nuevo despliegue: se necesita un lote editorial nuevo autorizado; los 3 disponibles son duplicados (7 noticias). Rechazo 401 probado; archivo inválido probado en tests, no en GitHub real.
 
 - [x] Usar Quién solo como detector de temas, nunca como proveedor de contenido público.
 - [x] Mantener los temas de Quién en revisión hasta contar con una fuente utilizable.

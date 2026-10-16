@@ -653,6 +653,54 @@ export type Database = {
         }
         Relationships: []
       }
+      github_news_receipts: {
+        Row: {
+          attempts: number
+          batch_id: string | null
+          blob_sha: string
+          commit_sha: string
+          error: string | null
+          file_path: string
+          id: string
+          lease_token: string | null
+          lease_until: string | null
+          received_at: string
+          results: Json
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          batch_id?: string | null
+          blob_sha: string
+          commit_sha: string
+          error?: string | null
+          file_path: string
+          id?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          received_at?: string
+          results?: Json
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          batch_id?: string | null
+          blob_sha?: string
+          commit_sha?: string
+          error?: string | null
+          file_path?: string
+          id?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          received_at?: string
+          results?: Json
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ingestion_logs: {
         Row: {
           error_message: string | null
@@ -1186,6 +1234,15 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      claim_github_news_receipt: {
+        Args: {
+          p_blob: string
+          p_commit: string
+          p_path: string
+          p_token: string
+        }
+        Returns: string
       }
       cover_is_published: { Args: { asset_id: string }; Returns: boolean }
       has_role: {

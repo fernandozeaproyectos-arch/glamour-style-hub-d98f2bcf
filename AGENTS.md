@@ -1,5 +1,7 @@
 # Project rules
 
+- News inbox receives GitHub files at an immutable branch commit through the server-only official connector; receipt leases and the existing unique story fingerprint protect retries/concurrency. Intake never invokes publication or updates existing articles, and persistent receipts stop failed files after three attempts.
+
 - Home slide photos reuse the browser-local subject-focus detector with overflow-aware crop coordinates; keep original images and other image placements untouched.
 
 - Keep the editorial engine deterministic and free of AI calls; source trust, topic priority, attribution, and cover selection are rule-based so publishing remains auditable.
