@@ -14,7 +14,7 @@ export async function githubRead(path: string, raw = false): Promise<string> {
     headers: {
       Authorization: `Bearer ${appKey}`, "X-Connection-Api-Key": githubKey,
       Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
-    }, signal: AbortSignal.timeout(15000), redirect: "error",
+    }, signal: AbortSignal.timeout(15000), redirect: "manual",
   });
   if (!response.ok) {
     // GitHub error messages only: never log bodies containing private download tokens.
