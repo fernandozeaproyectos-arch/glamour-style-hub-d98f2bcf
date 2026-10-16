@@ -24,6 +24,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { LogOut, Trash2, ExternalLink, Pencil, X } from "lucide-react";
+import { NewsFileImport } from "@/components/NewsFileImport";
 import { RichTextEditor } from "@/components/RichTextEditor";
 
 export const Route = createFileRoute("/_authenticated/admin/noticias")({
@@ -256,6 +257,7 @@ function AdminNoticias() {
         </div>
       </header>
 
+      <NewsFileImport onImported={() => { void listQ.refetch(); }} />
       <main className="max-w-6xl mx-auto px-4 py-10 grid lg:grid-cols-[1fr_400px] gap-10">
         <form onSubmit={onSubmit} noValidate className="space-y-5 bg-card border border-border p-6">
           {reviewReason && (

@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "batch_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "articles": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "story_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 240
+          },
+          "title": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200
+          },
+          "excerpt": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 300
+          },
+          "paragraphs": {
+            "minItems": 3,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 10000
+            }
+          },
+          "category_slug": {
+            "type": "string",
+            "enum": [
+              "certamenes",
+              "moda",
+              "belleza",
+              "celebridades",
+              "glamour",
+              "turismo",
+              "gastronomia"
+            ]
+          },
+          "article_type": {
+            "type": "string",
+            "enum": [
+              "external",
+              "profile",
+              "ranking",
+              "guide",
+              "special"
+            ]
+          },
+          "sources": {
+            "minItems": 2,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "format": "uri",
+                  "pattern": "^https:\\/\\/.*"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "url",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cover": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri",
+                "pattern": "^https:\\/\\/.*"
+              },
+              "source_url": {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri",
+                "pattern": "^https:\\/\\/.*"
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 160
+              },
+              "credit": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 300
+              },
+              "license": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 200
+              },
+              "license_url": {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri",
+                "pattern": "^https:\\/\\/.*"
+              }
+            },
+            "required": [
+              "url",
+              "source_url",
+              "alt",
+              "credit",
+              "license",
+              "license_url"
+            ],
+            "additionalProperties": false
+          },
+          "tags": {
+            "default": [],
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40
+            }
+          },
+          "author": {
+            "default": "Redacción Glamour & Estilo",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "is_published": {
+            "type": "boolean",
+            "const": false
+          }
+        },
+        "required": [
+          "story_key",
+          "title",
+          "excerpt",
+          "paragraphs",
+          "category_slug",
+          "article_type",
+          "sources",
+          "cover",
+          "tags",
+          "author",
+          "is_published"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "batch_id",
+    "articles"
+  ],
+  "additionalProperties": false
+}
