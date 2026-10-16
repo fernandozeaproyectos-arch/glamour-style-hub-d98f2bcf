@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "batch_id": "8065ffcd-ae13-4ee1-ac0c-34d76239b429",
+  "articles": [
+    {
+      "story_key": "norm-macdonald|2026-10-16|estreno-documental-netflix-judd-apatow",
+      "title": "Norm Macdonald regresa a la pantalla en un documental de Netflix dirigido por Judd Apatow",
+      "excerpt": "La película estrenada el 16 de octubre reconstruye la trayectoria del comediante de Saturday Night Live con archivos, fotografías y videos personales.",
+      "paragraphs": [
+        "Netflix estrenó este 16 de octubre de 2026 Norm: The Tale of Norm Macdonald, un documental dirigido por Judd Apatow que recupera la voz y el humor del comediante canadiense fallecido en 2021. La plataforma confirmó la fecha de lanzamiento en su programación de documentales de comedia para octubre.",
+        "El largometraje recorre su trayectoria en la comedia en vivo y en la televisión estadounidense, especialmente su paso por Saturday Night Live, donde fue presentador del segmento Weekend Update. La propuesta no se limita a una recopilación de actuaciones: utiliza grabaciones de archivo, fotografías personales y videos domésticos aportados por personas cercanas y admiradores.",
+        "De acuerdo con la presentación oficial de Netflix, ese material permite que el propio Macdonald sea el hilo conductor de buena parte del relato. Apatow también figura como productor, junto con Amanda Rohlke y Ross M. Dinerstein. La película se suma a una programación de octubre dedicada a figuras de la comedia como Martin Mull y Maria Bamford.",
+        "La publicación estadounidense People recordó, con motivo del estreno, que Macdonald murió en septiembre de 2021 y que su hijo Dylan recibió en 2022 un reconocimiento póstumo relacionado con el especial Nothing Special. El nuevo documental invita a revisar el estilo de un humorista conocido por su ritmo pausado, sus remates impredecibles y su capacidad de incomodar las convenciones de la televisión sin abandonar el humor."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Netflix Tudum — programación oficial de documentales de comedia (24 de septiembre de 2026)",
+          "url": "https://www.netflix.com/tudum/articles/new-comedy-documentaries-2026"
+        },
+        {
+          "name": "People — contexto sobre Norm Macdonald y estreno (16 de octubre de 2026)",
+          "url": "https://people.com/all-about-norm-macdonald-ex-wife-son-12166573"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Norm_Macdonald_%28headshot%29.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Norm_Macdonald_(headshot).jpg",
+        "alt": "Norm Macdonald en una fotografía de archivo tomada después de una actuación en 2009; no es una imagen del documental",
+        "credit": "playerx / Wikimedia Commons; fotografía de archivo de 2009, recortada de la imagen original",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "tags": [
+        "norm macdonald",
+        "judd apatow",
+        "netflix",
+        "documentales",
+        "comedia"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    },
+    {
+      "story_key": "banana-ball|2026-10-16|disney-anuncia-documental-musical-2027",
+      "title": "Disney+ prepara un documental musical sobre Banana Ball para 2027",
+      "excerpt": "La plataforma anunció una producción sobre el espectáculo de los Savannah Bananas y un torneo especial de cuatro días en Walt Disney World.",
+      "paragraphs": [
+        "Disney anunció el 16 de octubre de 2026 que prepara un documental musical sobre Banana Ball, el formato de béisbol convertido en espectáculo por los Savannah Bananas. La producción llegará a Disney+ y Hulu durante el otoño de 2027, según el comunicado de la compañía. Por ahora no se ha informado una fecha exacta de estreno.",
+        "El proyecto forma parte de una ampliación de la colaboración entre Disney y la organización, conocida por incorporar coreografías, actuaciones y situaciones cómicas a los partidos. El anuncio también incluye el Banana Ball Open, una experiencia de cuatro días que tendrá lugar del 15 al 18 de abril de 2027 en el complejo ESPN Wide World of Sports, cerca de Orlando.",
+        "La compañía detalló que el encuentro reunirá a las seis escuadras de Banana Ball, con cuatro equipos disputando enfrentamientos en el complejo deportivo. La inscripción a la lista de sorteo para boletos permanecerá abierta hasta el 31 de octubre de 2026. La película, en cambio, será una producción para streaming, no la retransmisión del torneo.",
+        "La agencia Associated Press informó por separado que el calendario de Banana Ball de 2027 también contempla presentaciones internacionales, incluidas ciudades de México y Canadá. Con este movimiento, el proyecto refuerza su perfil como entretenimiento familiar que mezcla deporte, música y puesta en escena, mientras Disney busca trasladar esa experiencia a una historia documental."
+      ],
+      "category_slug": "glamour",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Disney+ Press — documental y Banana Ball Open (16 de octubre de 2026)",
+          "url": "https://press.disneyplus.com/news/banana-ball-open"
+        },
+        {
+          "name": "Associated Press — expansión internacional de Savannah Bananas (16 de octubre de 2026)",
+          "url": "https://apnews.com/article/0fa28dfb6ccbd68ec87dd46f69b7e605"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Savannah_Bananas_mascot.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Savannah_Bananas_mascot.jpg",
+        "alt": "La mascota Split de los Savannah Bananas durante un partido de 2021; imagen de archivo, no del documental anunciado",
+        "credit": "baseballmapper / Wikimedia Commons; fotografía de archivo de 2021",
+        "license": "CC0 1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "tags": [
+        "disney plus",
+        "banana ball",
+        "savannah bananas",
+        "documentales",
+        "entretenimiento"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    }
+  ]
+}
