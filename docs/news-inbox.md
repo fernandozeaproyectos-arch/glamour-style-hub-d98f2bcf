@@ -4,7 +4,7 @@ Implementado: bandeja privada `newsroom/inbox/*.json`, receptor POST autenticado
 
 El receptor usa `EDITORIAL_CRON_SECRET` existente y la misma entrada Vault `editorial_cron_secret`. No se requiere un secreto nuevo. Valida todo el archivo antes de insertar; máximo 2 MB, 50 noticias por archivo y 5 intentos nuevos por pasada automática. Los errores se devuelven en el informe sin convertirlos en éxitos. El contenido se recibe como párrafos de texto, escapados para impedir HTML ejecutable. Las fuentes y derechos fotográficos declarados requieren comprobación humana antes de publicar. No se descarga ni se valida automáticamente la foto durante esta importación.
 
-Siempre crea `is_published:false`, `review_status:pending`, `publication_mode:review`. No actualiza registros existentes ni Instagram. Usa la misma huella `mcp-story:story_key` que MCP para detectar el mismo hecho incluso si cambia el titular. La restricción única de fingerprint protege también importaciones simultáneas. Los borradores quedan en la lista de revisión existente del panel.
+Con `is_published:true` publica solo si pasa: fecha vigente en story_key (−3/+30 días), 3–6 párrafos, ≥2 fuentes que responden, foto con licencia comprobada y copiada (prepareCover), sin duplicado, y cupo libre (5/hora, 50/día America/Bogota). Si falla algo queda `pending` con el motivo. `is_published:false` crea borrador. No actualiza registros existentes ni Instagram. Usa la misma huella `mcp-story:story_key` que MCP para detectar el mismo hecho incluso si cambia el titular. La restricción única de fingerprint protege también importaciones simultáneas. Los borradores quedan en la lista de revisión existente del panel.
 
 ## Instalación en Lovable (una sola vez)
 
@@ -27,7 +27,7 @@ Objeto con `version:1`, `batch_id` UUID y `articles` (1–50). Cada artículo ll
 - `article_type`: external, profile, ranking, guide o special.
 - `sources`: al menos dos objetos `{name,url}` HTTPS.
 - `cover`: `{url,source_url,alt,credit,license,license_url}`; URLs HTTPS, fotografía real pertinente, permisos documentados, archivo identificado como tal.
-- `is_published:false` obligatorio. No admite true ni campos extra para ejecutar acciones.
+- `is_published`: true solicita publicación verificada; false deja borrador. No admite campos extra.
 - `author` opcional, por defecto Redacción Glamour & Estilo; `tags` opcional, máximo seis.
 
 No colocar artículos de demostración en la bandeja: el cron los importaría como borradores.
