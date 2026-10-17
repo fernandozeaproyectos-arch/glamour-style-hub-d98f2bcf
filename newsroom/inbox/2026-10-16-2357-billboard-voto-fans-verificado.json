@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "batch_id": "2e1f49b6-82a0-449d-9df0-581cbfbad8a1",
+  "articles": [
+    {
+      "story_key": "premios-billboard-latinos|2026-10-22|primera-categoria-artista-de-los-fans-votacion",
+      "title": "Premios Billboard Latinos 2026: Karol G y Peso Pluma compiten por un premio elegido por los fans",
+      "excerpt": "La gala del 22 de octubre estrenará la categoría Artista de los Fans. Conoce quiénes compiten, cómo votar y las restricciones de participación.",
+      "paragraphs": [
+        "Los Premios Billboard de la Música Latina 2026 incorporan una novedad para su ceremonia del jueves 22 de octubre: por primera vez, el público elegirá al ganador de una categoría llamada Artista de los Fans. Los cinco finalistas son Karol G, Peso Pluma, Tito Double P, Fuerza Regida y Prince Royce, de acuerdo con el anuncio oficial de Telemundo publicado el 15 de octubre.",
+        "El nuevo reconocimiento convive con los premios que se determinan por el desempeño de la música en las listas de Billboard. Peso Pluma llega a la gala con 17 menciones como finalista, seguido de Tito Double P con 15, Fuerza Regida con 12, Karol G con nueve y Prince Royce con ocho. Estas cifras corresponden a las candidaturas anunciadas, no a premios ya obtenidos.",
+        "La votación es gratuita y se realiza en Telemundo.com/vota. Según las reglas difundidas por la cadena, cada persona elegible puede emitir hasta 10 votos diarios con una cuenta de Google y otros 10 con un perfil de NBCUniversal. La participación está restringida a residentes de Estados Unidos, el Distrito de Columbia y Puerto Rico que tengan al menos 13 años. El cierre está previsto para el 22 de octubre aproximadamente a las 7:00 p. m. del este de Estados Unidos, sujeto al reglamento oficial.",
+        "El ganador se anunciará durante la ceremonia en el James L. Knight Center de Miami, conducida por Carmen Villalobos y Javier Poza. La transmisión comenzará a las 8:00 p. m. del este de Estados Unidos, equivalentes a las 7:00 p. m. de Bogotá, por Telemundo y Peacock; Telemundo Internacional ofrecerá cobertura para Latinoamérica y el Caribe. La revista Billboard Brasil corroboró la nueva categoría y sus condiciones de votación en una publicación del 16 de octubre."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "NBCUniversal / Telemundo — comunicado oficial del 15 de octubre de 2026 sobre Artista de los Fans y condiciones de votación",
+          "url": "https://nbcuniversalnewsgroup.com/telemundo/es/2026/10/15/los-fans-votaran-por-primera-vez-en-los-premios-billboard-de-la-musica-latina-2026-con-el-premio-artista-de-los-fans/"
+        },
+        {
+          "name": "Billboard Brasil — cobertura independiente del 16 de octubre de 2026 sobre la nueva categoría y cómo votar",
+          "url": "https://billboard.com.br/billboard-latin-music-awards-2026-favorito-fas/"
+        },
+        {
+          "name": "LOS40 — análisis de finalistas de los Billboard Latinos 2026, 16 de octubre",
+          "url": "https://los40.com/2026/10/16/billboard-latinos-2026-quienes-tienen-mas-opciones-de-ganar-con-peso-pluma-bad-bunny-rosalia-y-karol-g-entre-los-protagonistas/"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/2023-11-16_Gala_de_los_Latin_Grammy%2C_15_%28cropped%29.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:2023-11-16_Gala_de_los_Latin_Grammy,_15_(cropped).jpg",
+        "alt": "Karol G en los Latin Grammy de Sevilla en 2023; fotografía de archivo, no de los Premios Billboard 2026",
+        "credit": "Junta de Andalucía / Wikimedia Commons; fotografía de archivo del 16 de noviembre de 2023, recortada por Minerva97",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "tags": [
+        "premios billboard",
+        "karol g",
+        "peso pluma",
+        "fuerza regida",
+        "música latina",
+        "premiaciones"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    }
+  ]
+}
