@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "batch_id": "e9b76f1a-4db1-4c59-b6d4-1c4d1a6d208a",
+  "articles": [
+    {
+      "story_key": "juego-de-villanos|2026-10-20|estreno-telemundo-facundo-elenco-dinamica",
+      "title": "Juego de Villanos llega el 20 de octubre: Facundo reúne a Alicia Machado, Sergio Mayer y Yina Calderón",
+      "excerpt": "El nuevo reality de Telemundo reunirá a 18 famosos en Villa Villana. Habrá eliminaciones por voto entre concursantes y un premio de 200.000 dólares.",
+      "paragraphs": [
+        "El estreno de «Juego de Villanos» está previsto para el martes 20 de octubre de 2026 por Telemundo, con Facundo como conductor. La producción reunirá a 18 personalidades del entretenimiento en Villa Villana, una casa donde tendrán que superar pruebas y negociar alianzas para seguir en competencia. El premio anunciado es de 200.000 dólares en efectivo. La cadena presentó el formato y detalló su funcionamiento en un comunicado del 14 de octubre.",
+        "Entre los participantes confirmados figuran Alicia Machado, Sergio Mayer, Yina Calderón, Aleska Génesis, Salvador Zerboni, Lis Vega, Sandra Itzel, Plutarco Haza y Luca Onestini. El elenco también incluye a Álex Caniggia, Nahomi Mejía, Julia Argüelles, Álex Ghita, Yam Yam Arocho, Arleth Terán, David Ponce, Awilda Herrera y Miguelito. La presencia de figuras de distintos países y trayectorias televisivas es parte de la apuesta de la producción.",
+        "Una diferencia importante respecto de otros concursos es que los propios participantes votarán para decidir quién abandona la casa. Telemundo anticipó dos eliminaciones semanales y visitas dominicales de invitados relacionados con personajes de villanos. La competencia es una adaptación en español del formato «House of Villains» y está producida por Banijay Colombia. Las rivalidades que se anuncian son parte de la mecánica del programa: antes del estreno no hay resultados ni expulsados confirmados.",
+        "La emisión inicial está anunciada para las 7 p. m. del Este de Estados Unidos / 6 p. m. del Centro estadounidense, y la programación continuará de lunes a viernes y los domingos. En Estados Unidos podrá seguirse por Telemundo y, al día siguiente, en Peacock; para Latinoamérica se anunció Telemundo Internacional y disponibilidad posterior en Universal+. Conviene comprobar los horarios locales con cada operador. La fotografía de Facundo que acompaña esta nota es de archivo, tomada en un evento del Tecnológico de Monterrey, campus Ciudad de México, en 2010; no pertenece a la producción del reality."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "NBCUniversal Telemundo — mecánica, participantes y estreno, comunicado del 14 de octubre de 2026",
+          "url": "https://nbcuniversalnewsgroup.com/telemundo/2026/10/14/who-are-the-villains-and-how-will-they-play-inside-telemundos-juego-de-villanos-premiering-october-20-at-7pm-6c/"
+        },
+        {
+          "name": "Telemundo — ficha oficial y elenco completo de Juego de Villanos",
+          "url": "https://www.telemundo.com/shows/juego-de-villanos"
+        },
+        {
+          "name": "El Financiero — cobertura independiente de los participantes y la fecha de estreno, 30 de septiembre de 2026",
+          "url": "https://www.elfinanciero.com.mx/entretenimiento/2026/09/30/sergio-mayer-es-confirmado-como-participante-de-juego-de-villanos-tras-pedir-licencia/"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/CCMDonation33.cropped.JPG",
+        "source_url": "https://commons.wikimedia.org/wiki/File:CCMDonation33.cropped.JPG",
+        "alt": "Facundo durante un evento en el campus Ciudad de México del Tec de Monterrey, fotografía de archivo de 2010",
+        "credit": "Angélica Martínez / Wikimedia Commons. Facundo en un evento del Tec de Monterrey, campus Ciudad de México, 30 de marzo de 2010. Fotografía de archivo.",
+        "license": "CC BY-SA 2.5",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.5/"
+      },
+      "tags": [
+        "juego de villanos",
+        "facundo",
+        "alicia machado",
+        "sergio mayer",
+        "yina calderón",
+        "realities"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    }
+  ]
+}
