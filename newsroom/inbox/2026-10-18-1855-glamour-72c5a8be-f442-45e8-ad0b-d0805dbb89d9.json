@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "batch_id": "72c5a8be-f442-45e8-ad0b-d0805dbb89d9",
+  "articles": [
+    {
+      "story_key": "ellen-burstyn|2026-10-18|masajista-compartido-marilyn-monroe",
+      "title": "Ellen Burstyn revela el vínculo inesperado que la unía a Marilyn Monroe antes de interpretarla",
+      "excerpt": "La actriz de 93 años contó que compartió masajista con Marilyn Monroe y que durante años escuchó sus historias. Hoy interpreta una versión imaginaria de la estrella en Flesh Impact.",
+      "paragraphs": [
+        "Ellen Burstyn compartió un detalle desconocido de su relación indirecta con Marilyn Monroe: ambas acudieron, en distintos momentos, al mismo masajista. En una entrevista publicada por Entertainment Weekly este 18 de octubre, la actriz recordó que el profesional había sido cercano a Monroe y que, cuando comenzó a atenderla a ella, la estrella de Hollywood ya había fallecido.",
+        "Según explicó Burstyn, durante años escuchó anécdotas sobre Monroe mientras recibía sus sesiones. Ese conocimiento personal adquirió un significado especial décadas después, cuando Maggie Gyllenhaal la invitó a encarnar una versión imaginaria de Marilyn que llega a cumplir 100 años en el cortometraje Flesh Impact. La intérprete reconoció que nunca habría imaginado asumir ese papel.",
+        "La película, presentada fuera de competencia en el Festival de Venecia en septiembre de 2026, reúne a Burstyn con Dakota Johnson, quien representa a Monroe en su etapa de mayor fama. El programa oficial de la Bienal confirma que Gyllenhaal escribió y dirigió la obra de 22 minutos, concebida en el año del centenario del nacimiento de la actriz, ocurrido el 1 de junio de 1926.",
+        "En lugar de reconstruir literalmente su biografía, Flesh Impact propone una mirada sobre lo que habría significado para Monroe seguir envejeciendo y trabajando como artista. La nueva entrevista aporta una conexión humana a esa interpretación: Burstyn conoció parte de la historia de la actriz a través de alguien de su círculo cercano, mucho antes de que el cine las reuniera simbólicamente."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Entertainment Weekly — entrevista con Ellen Burstyn, 18 de octubre de 2026",
+          "url": "https://ew.com/ellen-burstyn-marilyn-monroe-surprising-connection-12180527"
+        },
+        {
+          "name": "La Biennale di Venezia — ficha oficial de Flesh Impact",
+          "url": "https://www.labiennale.org/en/cinema/2026/venice-open-out-competition/flesh-impact"
+        },
+        {
+          "name": "EFE vía Diario Libre — crónica del estreno en Venecia, 7 de septiembre de 2026",
+          "url": "https://www.diariolibre.com/amp/revista/cine/2026/09/07/marilyn-monroe-resucita-en-corto-de-maggie-gyllenhaal-en-venecia/3651774"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Ellen_Burstyn_2009_%28cropped%29.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Ellen_Burstyn_2009_(cropped).jpg",
+        "alt": "Ellen Burstyn en los premios Emmy de 2009; fotografía de archivo, no del rodaje de Flesh Impact.",
+        "credit": "Greg Hernandez (Greg in Hollywood) / Wikimedia Commons; fotografía de archivo de los Emmy 2009, recortada por Cinemaniac86.",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "tags": [
+        "ellen burstyn",
+        "marilyn monroe",
+        "flesh impact",
+        "maggie gyllenhaal",
+        "cine",
+        "entrevistas"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    }
+  ]
+}
