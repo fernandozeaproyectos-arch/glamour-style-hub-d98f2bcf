@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "batch_id": "e51b180f-5dd1-4d71-aecd-70f4eaa21466",
+  "articles": [
+    {
+      "story_key": "charlize-theron|2026-10-17|academy-museum-gala-icon-award-sigourney-weaver",
+      "title": "Charlize Theron recibe el Icon Award de manos de Sigourney Weaver en la gala del Museo de la Academia",
+      "excerpt": "La actriz fue homenajeada el 17 de octubre en Los Ángeles. Sigourney Weaver le entregó el Icon Award durante una gala que reunió a figuras del cine y la música.",
+      "paragraphs": [
+        "Charlize Theron fue una de las protagonistas de la sexta gala anual del Museo de la Academia, celebrada el sábado 17 de octubre de 2026 en Los Ángeles. La actriz recibió el Icon Award, un reconocimiento a su impacto en el cine. Sigourney Weaver fue la encargada de entregarle la distinción durante la ceremonia, según la crónica de Vanity Fair sobre la velada.",
+        "El museo había anunciado previamente que el Icon Award distingue a artistas cuya trayectoria ha tenido una influencia global. La misma gala reconoció al cineasta John Carpenter con el Luminary Award y al actor Colman Domingo con el Vantage Award. Robert Rodriguez entregó el premio de Carpenter, mientras Tom Ford presentó el reconocimiento a Domingo.",
+        "Theron también llamó la atención en la alfombra roja con un vestido negro de Tom Ford de inspiración art déco, con aplicaciones brillantes y transparencias geométricas. La revista InStyle destacó además su peinado corto con flequillo lateral y las joyas de Boucheron elegidas para la ocasión. Estos detalles corresponden a la cobertura de moda del evento, no a declaraciones de la actriz.",
+        "La celebración recaudó más de 14 millones de dólares para las exposiciones, actividades educativas y programación del Museo de la Academia, de acuerdo con Vanity Fair. Taylor Swift cerró la noche con una actuación musical. La fotografía que acompaña esta nota es de archivo: muestra a Theron en el festival SXSW de 2019 y no corresponde a la gala de 2026."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Academy Museum — anuncio oficial de homenajeados y premios, 13 de agosto de 2026",
+          "url": "https://www.academymuseum.org/press-release/academy-museum-gala-2026-honorees"
+        },
+        {
+          "name": "Vanity Fair — crónica de la gala y entrega del Icon Award, 18 de octubre de 2026",
+          "url": "https://www.vanityfair.com/photos/academy-museum-gala-2026-exclusive-photos"
+        },
+        {
+          "name": "InStyle — vestuario y peinado de Charlize Theron en la gala, 18 de octubre de 2026",
+          "url": "https://www.instyle.com/charlize-theron-naked-dress-edgy-twist-microbangs-12180384"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Charlize_Theron_%282019%29_%28cropped%29.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Charlize_Theron_(2019)_(cropped).jpg",
+        "alt": "Charlize Theron en el festival SXSW de 2019, fotografía de archivo",
+        "credit": "Daniel Benavides / Wikimedia Commons. Retrato tomado en SXSW el 9 de marzo de 2019; recorte de una fotografía original. Imagen de archivo, no corresponde a la gala de 2026.",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "tags": [
+        "charlize theron",
+        "academy museum gala",
+        "sigourney weaver",
+        "premios",
+        "cine",
+        "alfombra roja"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    }
+  ]
+}
