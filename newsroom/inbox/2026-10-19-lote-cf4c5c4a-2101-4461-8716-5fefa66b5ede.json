@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "batch_id": "cf4c5c4a-2101-4461-8716-5fefa66b5ede",
+  "articles": [
+    {
+      "story_key": "wisin-ivy-queen|premios-billboard-latinos-2026-10-22|confirmacion-actuacion-conjunta-2026-10-19",
+      "title": "Wisin e Ivy Queen cantarán juntos en los Premios Billboard de la Música Latina 2026",
+      "excerpt": "Telemundo confirmó el 19 de octubre que los artistas puertorriqueños compartirán escenario en la gala del jueves 22 en Miami.",
+      "paragraphs": [
+        "Wisin e Ivy Queen se sumaron este lunes 19 de octubre al programa musical de los Premios Billboard de la Música Latina 2026. Telemundo confirmó que los dos referentes del reguetón puertorriqueño compartirán una actuación durante la ceremonia del jueves 22 de octubre en Miami. La presentación está anunciada, pero aún no se ha realizado.",
+        "La organización incluyó a la dupla entre los números que tendrán su primera presentación en televisión durante la gala. El anuncio no especifica qué canción interpretarán, por lo que todavía no es posible adelantar un repertorio. También están previstas actuaciones de Ozuna, Xavi, Tito Double P, Manuel Turizo y otros artistas de la escena latina.",
+        "La ceremonia se celebrará en el James L. Knight Center y estará conducida por Carmen Villalobos y Javier Poza. Comenzará a las 8:00 p. m. de la costa este de Estados Unidos, equivalentes a las 7:00 p. m. de Colombia y las 6:00 p. m. del centro de México. Telemundo y Peacock transmitirán el espectáculo, con cobertura previa de alfombra azul.",
+        "La edición también prepara un homenaje a Juan Gabriel con Carlos Rivera, Jessi Uribe, Pablo Alborán, Paola Jara y Yahritza y Su Esencia. Billboard Colombia había confirmado previamente la fecha, sede y parte de la programación musical; la incorporación específica de Wisin e Ivy Queen fue anunciada ahora por la televisora. La fotografía que acompaña esta nota muestra a Ivy Queen en una sesión de 2010 y es una imagen de archivo, no de la gala de 2026."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "NBCUniversal / Telemundo — anuncio oficial, 19 de octubre de 2026",
+          "url": "https://nbcuniversalnewsgroup.com/telemundo/es/2026/10/19/premios-billboard-de-la-musica-latina-2026-quienes-se-presentaran-y-que-esperar-de-la-ceremonia/"
+        },
+        {
+          "name": "Billboard Colombia — programación y sede de la ceremonia, octubre de 2026",
+          "url": "https://billboard.com.co/premios-billboard-de-la-musica-latina-2026-como-ver-la-ceremonia-quienes-actuaran-y-mas/"
+        },
+        {
+          "name": "Telemundo Hoy Día — incorporación de Ivy Queen y Wisin, 19 de octubre de 2026",
+          "url": "https://www.telemundo.com/shows/hoy-dia/musica/video/ivy-queen-y-wisin-se-suman-a-los-premios-billboard-de-la-musica-latina-2026-tmvo13235117"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Ivy_Queen.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Ivy_Queen.jpg",
+        "alt": "Ivy Queen en una sesión fotográfica de 2010; imagen de archivo, no de los Billboard 2026",
+        "credit": "Lunchbox LP / Wikimedia Commons. Fotografía de archivo de Ivy Queen, 15 de julio de 2010; archivo recortado en Commons.",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "tags": [
+        "ivy queen",
+        "wisin",
+        "premios billboard",
+        "reguetón",
+        "miami",
+        "música latina"
+      ],
+      "author": "Redacción Glamour & Estilo",
+      "is_published": false
+    }
+  ]
+}
