@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "batch_id": "db783ee2-c6e4-4d4f-922e-8fd9eb1c1f11",
+  "articles": [
+    {
+      "story_key": "rob-lowe|2026-10-21|documental-the-outsider-netflix-24-noviembre",
+      "title": "Rob Lowe repasará sus éxitos y tropiezos en The Outsider, el documental que estrenará Netflix",
+      "excerpt": "Netflix confirmó que Rob Lowe: The Outsider llegará el 24 de noviembre. La película reunirá nuevas entrevistas para recorrer cuatro décadas de carrera del actor.",
+      "paragraphs": [
+        "La trayectoria de Rob Lowe tendrá una nueva mirada documental en Netflix. La plataforma anunció que Rob Lowe: The Outsider se estrenará el 24 de noviembre de 2026 y reconstruirá las distintas etapas de la carrera del actor, desde sus primeros éxitos en el cine hasta sus trabajos televisivos más conocidos.",
+        "El recorrido incluirá sus participaciones en The Outsiders y St. Elmo’s Fire, así como su paso por The West Wing, serie por la que obtuvo una nominación al Emmy. La propuesta no se limitará a enumerar sus papeles: también abordará los momentos personales y profesionales que influyeron en su permanencia en Hollywood.",
+        "Chris Smith, responsable de documentales como Fyre y Tiger King, dirige la película. Según la información oficial, el proyecto incorpora nuevas entrevistas con Lowe y personas cercanas a él. La producción está a cargo de Chris Smith, Sydney Schwartz y Stacy Smith, de Library Films.",
+        "La llegada del documental coincide con otros proyectos del intérprete en la plataforma: la comedia navideña In a Holidaze está anunciada para el 2 de diciembre, mientras que la versión en video de su pódcast Literally! With Rob Lowe comenzará el 3 de diciembre. Estas fechas corresponden a los estrenos comunicados por Netflix; no implican que el documental ya esté disponible."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Netflix Tudum — anuncio oficial, 21 de octubre de 2026",
+          "url": "https://www.netflix.com/tudum/pt-br/artigos/rob-lowe-the-outsider-documentario-data-de-estreia-noticias"
+        },
+        {
+          "name": "Variety — confirmación de fecha y proyectos",
+          "url": "https://au.variety.com/2026/tv/news/netflix-rob-lowe-documentary-release-date-41624/"
+        },
+        {
+          "name": "TheWrap — cobertura independiente, 20 de octubre de 2026",
+          "url": "https://www.thewrap.com/media-platforms/streaming/netflix-rob-lowe-documentary-podcast/"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Rob_Lowe_2012_Shankbone.JPG",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Rob_Lowe_2012_Shankbone.JPG",
+        "alt": "Rob Lowe en el Festival de Cine de Tribeca de 2012; fotografía de archivo, ajena al documental.",
+        "credit": "David Shankbone / Wikimedia Commons. Fotografía de archivo: Tribeca, 25 de abril de 2012.",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/"
+      },
+      "is_published": false,
+      "author": "Redacción Glamour & Estilo",
+      "tags": [
+        "rob lowe",
+        "netflix",
+        "documentales",
+        "televisión"
+      ]
+    },
+    {
+      "story_key": "the-prestige|2026-10-20|reestreno-imax-70mm-29-enero-2027",
+      "title": "The Prestige regresará al cine en IMAX y 70 mm por su aniversario: fecha confirmada",
+      "excerpt": "Disney anunció el reestreno de The Prestige para el 29 de enero de 2027 en Estados Unidos. La película de Christopher Nolan llegará por primera vez a pantallas IMAX.",
+      "paragraphs": [
+        "The Prestige, el thriller de Christopher Nolan protagonizado por Christian Bale y Hugh Jackman, volverá a las salas de cine el 29 de enero de 2027 para celebrar veinte años desde su estreno original. Disney presentó un nuevo avance y confirmó exhibiciones en IMAX y en copias de 70 milímetros.",
+        "Estrenada en octubre de 2006, la película sigue la rivalidad de dos ilusionistas cuyas ambiciones convierten la magia en una competencia cada vez más peligrosa. El reparto incluye también a Scarlett Johansson, Michael Caine, Rebecca Hall y David Bowie, quien interpretó al inventor Nikola Tesla.",
+        "La nueva exhibición permitirá ver la obra en formatos que no estuvieron disponibles durante su lanzamiento original. Nolan destacó la oportunidad de llevarla por primera vez a IMAX y de presentarla en 70 milímetros. También se anunciaron funciones en 35 milímetros y proyección digital 2D.",
+        "El anuncio corresponde a la distribución estadounidense de Disney. Por ahora, la fecha del 29 de enero no debe interpretarse como un estreno confirmado para México o el resto de Latinoamérica, donde los calendarios pueden variar. La fotografía que acompaña esta nota es de archivo y no pertenece a la película ni al nuevo material promocional."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Walt Disney Studios — avance oficial del reestreno",
+          "url": "https://www.youtube.com/watch?v=IK4ExT-KZUM"
+        },
+        {
+          "name": "Variety — anuncio de exhibiciones IMAX y 70 mm",
+          "url": "https://au.variety.com/2026/film/news/christopher-nolan-the-prestige-imax-70-mm-release-date-41619/"
+        },
+        {
+          "name": "ABC Audio — comunicado sobre el 20 aniversario",
+          "url": "https://cenlabroadcasting.com/entertainment/f2d14fb40829a10896d41c0a3ca3e70b"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Christian_Bale-7838.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Christian_Bale-7838.jpg",
+        "alt": "Christian Bale en la Berlinale de 2019; fotografía de archivo, no una imagen de The Prestige.",
+        "credit": "Harald Krichel / Wikimedia Commons. Fotografía de archivo: Berlinale, 11 de febrero de 2019.",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "is_published": false,
+      "author": "Redacción Glamour & Estilo",
+      "tags": [
+        "the prestige",
+        "christopher nolan",
+        "christian bale",
+        "cine"
+      ]
+    }
+  ]
+}
