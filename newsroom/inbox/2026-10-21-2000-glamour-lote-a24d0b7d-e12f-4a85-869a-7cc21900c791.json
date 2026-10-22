@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "batch_id": "a24d0b7d-e12f-4a85-869a-7cc21900c791",
+  "articles": [
+    {
+      "story_key": "inma-cuesta|2026-10-21|inicio-rodaje-el-susurro-del-fuego-netflix",
+      "title": "Inma Cuesta encabeza El susurro del fuego: Netflix inicia el rodaje de la nueva adaptación de Javier Castillo",
+      "excerpt": "Netflix anunció el 21 de octubre el inicio del rodaje de El susurro del fuego, una miniserie de cuatro episodios protagonizada por Inma Cuesta.",
+      "paragraphs": [
+        "Netflix anunció el 21 de octubre de 2026 el inicio del rodaje de El susurro del fuego, adaptación de la novela homónima de Javier Castillo. La nueva producción tendrá cuatro episodios y estará encabezada por Inma Cuesta, Alejandro García, Iván Pellicer, Zoe Bonafonte y Alicia Armenteros. La plataforma no comunicó una fecha de estreno.",
+        "La trama sigue el misterio de Laura, una joven astrofísica cuyo cuerpo aparece en el Parque Nacional del Teide, en Tenerife. Su hermano mellizo, Mario, y la sargento de la Guardia Civil Candela Oramas emprenden investigaciones por separado para esclarecer lo sucedido. La sinopsis difundida por la plataforma sitúa la historia entre la investigación policial y los secretos familiares.",
+        "Laura Alvea y José Ortuño dirigen la miniserie, escrita por Jesús Mesas Silva y Javier Andrés Roig. El reparto también incluye a Guillermo Bedward, Nico Romero y Jaime Zataraín. Según la información oficial, el rodaje se desarrollará en distintas localizaciones de Tenerife y Madrid, con Atípica Producciones a cargo de la producción.",
+        "Se trata de la cuarta adaptación de una obra de Javier Castillo anunciada por Netflix, después de La chica de nieve, El juego del alma y El cuco de cristal. La noticia del comienzo de la filmación también fue recogida el 21 de octubre por LOS40. La imagen de Inma Cuesta que acompaña esta nota es una fotografía de archivo tomada en Zaragoza en diciembre de 2015, no una imagen del rodaje."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Netflix — comunicado oficial del inicio de rodaje, 21 de octubre de 2026",
+          "url": "https://about.netflix.com/es_es/news/netflix-announces-the-start-of-filming-for-the-adaptation-of-javier-castillos-bestseller-the-whisper-of-fire"
+        },
+        {
+          "name": "LOS40 — cobertura independiente del inicio de rodaje, 21 de octubre de 2026",
+          "url": "https://los40.com/2026/10/21/netflix-comienza-el-rodaje-de-el-susurro-del-fuego-adaptacion-de-la-novela-de-javier-castillo/"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Inma_Cuesta.JPG",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Inma_Cuesta.JPG",
+        "alt": "Inma Cuesta en Zaragoza en diciembre de 2015; fotografía de archivo, ajena al rodaje de El susurro del fuego.",
+        "credit": "Campeones 2008 / Wikimedia Commons. Fotografía de archivo tomada el 10 de diciembre de 2015.",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "is_published": false,
+      "author": "Redacción Glamour & Estilo",
+      "tags": [
+        "inma cuesta",
+        "javier castillo",
+        "netflix",
+        "el susurro del fuego",
+        "series"
+      ]
+    },
+    {
+      "story_key": "daisy-ridley|2026-10-21|protagonizara-voyage-to-the-bottom-of-the-sea-paramount-plus",
+      "title": "Daisy Ridley encabezará la nueva serie Voyage to the Bottom of the Sea para Paramount+",
+      "excerpt": "La actriz de Star Wars protagonizará una reinterpretación televisiva de ciencia ficción que prepara Paramount+; el proyecto aún no tiene fecha de estreno.",
+      "paragraphs": [
+        "Daisy Ridley encabezará una nueva versión de Voyage to the Bottom of the Sea, proyecto televisivo en desarrollo para Paramount+. El fichaje fue dado a conocer el 21 de octubre de 2026 por Deadline y también fue recogido por The A.V. Club. La serie, prevista con ocho episodios, retoma el universo de ciencia ficción creado por Irwin Allen, pero con una nueva protagonista.",
+        "Ridley interpretará a Lee Crane, una científica oceánica reclutada para un programa gubernamental secreto después de una expedición al Ártico en la que muere su hermana melliza. La historia gira en torno al submarino Seaview, hallado bajo el hielo y vinculado a fenómenos que desafían la historia conocida. Esta descripción corresponde a la premisa anunciada del proyecto, no a escenas ya estrenadas.",
+        "Matt Shakman está vinculado como director y productor ejecutivo, mientras que Akiva Goldsman participará como guionista y productor ejecutivo. Ridley también tendrá funciones de producción ejecutiva. Legendary Television y los representantes del legado de Irwin Allen figuran entre las entidades que impulsan la nueva adaptación.",
+        "La historia original llegó al cine en 1961 y tuvo una versión televisiva estrenada en 1964. La reinterpretación anunciada se encuentra en desarrollo y no se ha comunicado fecha de estreno ni calendario de rodaje. La fotografía utilizada muestra a Daisy Ridley en la Comic-Con de San Diego de julio de 2015: es una imagen de archivo y no corresponde a esta producción."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Deadline — información original del fichaje, 21 de octubre de 2026",
+          "url": "https://deadline.com/2026/10/daisy-ridley-voyage-to-the-bottom-of-the-sea-tv-series-1237169669/"
+        },
+        {
+          "name": "The A.V. Club — cobertura independiente, 21 de octubre de 2026",
+          "url": "https://www.avclub.com/daisy-ridley-voyage-to-the-bottom-of-the-sea-tv-show"
+        },
+        {
+          "name": "JoBlo — cobertura adicional del proyecto, 21 de octubre de 2026",
+          "url": "https://www.joblo.com/daisy-ridley-voyage-to-the-bottom-of-the-sea/"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Daisy_Ridley_by_Gage_Skidmore.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Daisy_Ridley_by_Gage_Skidmore.jpg",
+        "alt": "Daisy Ridley durante la Comic-Con de San Diego en julio de 2015; fotografía de archivo, no del nuevo proyecto.",
+        "credit": "Gage Skidmore / Wikimedia Commons. Fotografía de archivo del 10 de julio de 2015.",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "is_published": false,
+      "author": "Redacción Glamour & Estilo",
+      "tags": [
+        "daisy ridley",
+        "paramount plus",
+        "voyage to the bottom of the sea",
+        "series",
+        "televisión"
+      ]
+    }
+  ]
+}
