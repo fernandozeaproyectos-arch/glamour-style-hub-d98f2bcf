@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "batch_id": "bb7194fb-b679-4695-89b9-d88e5d279e44",
+  "articles": [
+    {
+      "story_key": "ty-burrell|2026-10-21|desarrollo-reinicio-coach-nbc",
+      "title": "Ty Burrell prepara una nueva versión de Coach para NBC, todavía en desarrollo",
+      "excerpt": "El actor de Modern Family participa como productor ejecutivo en el regreso de la comedia deportiva. Su posible papel protagónico aún no está confirmado.",
+      "paragraphs": [
+        "La comedia deportiva Coach podría regresar a la televisión estadounidense con una nueva versión impulsada por Ty Burrell. Según informaron Deadline, Entertainment Weekly y Variety entre el 21 y el 22 de octubre de 2026, Universal Television desarrolla el proyecto para NBC, con el actor de Modern Family vinculado oficialmente como productor ejecutivo. Todavía no existe una orden de serie ni fecha de estreno.",
+        "Matthew Libman y Daniel Libman, responsables de Mr. Throwback, escribirán esta nueva adaptación y también ejercerán como productores ejecutivos. La premisa anunciada sigue a un entrenador reconocido que regresa a Minnesota para reconstruir el programa de baloncesto de su antigua universidad y recuperar su vínculo con la comunidad. La historia cambiaría así el fútbol americano de la serie original por el baloncesto.",
+        "Aunque el proyecto se concibe como un posible vehículo protagónico para Burrell, su participación delante de las cámaras depende de que la serie avance. La versión clásica de Coach se emitió entre 1989 y 1997 con Craig T. Nelson al frente. NBC ya había intentado recuperar la franquicia en 2015, pero aquella propuesta no llegó a estrenarse. Por ahora, la nueva producción continúa en fase de desarrollo."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Deadline — información original del desarrollo, 21 de octubre de 2026",
+          "url": "https://deadline.com/2026/10/coach-reboot-ty-burrell-nbc-1237166235/"
+        },
+        {
+          "name": "Entertainment Weekly — confirmación editorial, 21 de octubre de 2026",
+          "url": "https://ew.com/ty-burrell-coach-reboot-nbc-12187031"
+        },
+        {
+          "name": "Variety — detalles del proyecto, 22 de octubre de 2026",
+          "url": "https://au.variety.com/2026/tv/news/nbc-coach-series-modern-family-ty-burrell-41716/"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ty_Burrell.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Ty_Burrell.jpg",
+        "alt": "Ty Burrell en el Festival de Televisión de Nueva York en 2009; fotografía de archivo, no corresponde al nuevo proyecto Coach.",
+        "credit": "Martyna Borkowski / Rubenstein, vía Wikimedia Commons (fotografía de archivo, 21 de septiembre de 2009)",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "is_published": false,
+      "author": "Redacción Glamour & Estilo",
+      "tags": [
+        "ty burrell",
+        "coach",
+        "nbc",
+        "series",
+        "modern family"
+      ]
+    },
+    {
+      "story_key": "kid-cudi|2026-10-22|anuncia-pelicula-jean-basquiat-rodaje-2027",
+      "title": "Kid Cudi interpretará a Jean-Michel Basquiat en una película escrita y dirigida por él",
+      "excerpt": "El músico anunció Jean, una producción inspirada en el artista neoyorquino que prevé comenzar a rodar en 2027. Aún no se conoce su fecha de estreno.",
+      "paragraphs": [
+        "Kid Cudi, cuyo nombre es Scott Mescudi, anunció un nuevo proyecto cinematográfico: interpretará al artista Jean-Michel Basquiat en Jean, una película cuyo guion escribió y que también planea dirigir. Rolling Stone y Variety recogieron el anuncio entre el 21 y el 22 de octubre de 2026. El músico señaló que su intención es iniciar el rodaje en 2027, aunque no ha comunicado una fecha de estreno ni un reparto completo.",
+        "El cantante explicó que durante años escuchó propuestas para encarnar a Basquiat sin que ninguna llegara a concretarse, por lo que decidió desarrollar su propia versión. Para preparar la historia, aseguró haber investigado en libros y conversado con personas que conocieron al pintor. Presentó el proyecto como un homenaje a la figura de Basquiat, al Nueva York de los años ochenta y a la influencia del artista en su propia carrera.",
+        "Basquiat nació en Brooklyn en 1960 y se convirtió en una figura decisiva del arte contemporáneo antes de morir en 1988, a los 27 años. Cudi ya ha participado como actor en producciones como X y MaXXXine, y también trabaja en otros proyectos detrás de las cámaras. Jean se encuentra en una etapa anunciada de preparación: las fechas definitivas de producción y distribución siguen pendientes de confirmación."
+      ],
+      "category_slug": "celebridades",
+      "article_type": "external",
+      "sources": [
+        {
+          "name": "Rolling Stone — declaraciones del artista y antecedentes, 22 de octubre de 2026",
+          "url": "https://au.rollingstone.com/movies/movie-news/kid-cudi-jean-michel-basquiat-biopic-102514/"
+        },
+        {
+          "name": "Variety — corroboración independiente del proyecto, 22 de octubre de 2026",
+          "url": "https://au.variety.com/2026/film/news/kid-cudi-to-star-jean-michel-basquiat-film-41724/"
+        },
+        {
+          "name": "People — cobertura independiente del anuncio, 22 de octubre de 2026",
+          "url": "https://people.com/kid-cudi-to-star-as-jean-michel-basquiat-in-biopic-jean-12186741"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Kid_Cudi_2010_1.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Kid_Cudi_2010_1.jpg",
+        "alt": "Kid Cudi fotografiado en Nueva York en abril de 2010; imagen de archivo, no pertenece a la película Jean.",
+        "credit": "brinsknaps, vía Wikimedia Commons (fotografía de archivo, 4 de abril de 2010)",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      },
+      "is_published": false,
+      "author": "Redacción Glamour & Estilo",
+      "tags": [
+        "kid cudi",
+        "jean-michel basquiat",
+        "cine",
+        "biografías",
+        "jean"
+      ]
+    }
+  ]
+}
