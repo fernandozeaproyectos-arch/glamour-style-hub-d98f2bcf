@@ -29,6 +29,8 @@ export function sentencesOf(text: string): string[] {
     .join(" ")
     .split(/(?<=[.!?])\s+(?=[¿¡"“A-ZÁÉÍÓÚÑ])/)
     .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter((s) => !/^[¿¡].*\?$/.test(s))
+    .map((s) => s.replace(/(\p{Ll}{3,}) (s|es)\b/gu, "$1$2"))
     .filter((s) => s.length >= 40 && s.length <= 420 && /[.!?"”]$/.test(s) && !JUNK_LINE.test(s))
     .filter((s) => {
       const key = s.toLowerCase().slice(0, 60);
@@ -110,10 +112,10 @@ export function vary(sentence: string, seed: number): string {
   return out;
 }
 
+// Only common function words are lowercased after a lead-in; names keep their capitals.
+const COMMON = /^(El|La|Los|Las|Un|Una|Unos|Unas|Este|Esta|Estos|Estas|Ese|Esa|En|Con|Según|Tras|Durante|Desde|Para|Por|Al|Del|Aunque|Además|Así|Sin|Ya|Hoy|Ahora|Ambientada|Ambientado|Dirigida|Dirigido|Lejos|Cada)\s/;
 const lowerFirst = (s: string, prefix: string) =>
-  prefix && !/^[A-ZÁÉÍÓÚÑ]{2}|^[«"“¿¡]/.test(s) && !/^\p{Lu}\p{Ll}+\s\p{Lu}/u.test(s)
-    ? s[0].toLowerCase() + s.slice(1)
-    : s;
+  prefix && COMMON.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
 const lead = (prefix: string, s: string) => (prefix ? prefix + lowerFirst(s, prefix) : s);
 
 export function cleanTitle(title: string): string {
