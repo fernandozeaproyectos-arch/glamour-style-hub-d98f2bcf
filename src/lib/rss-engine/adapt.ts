@@ -30,7 +30,7 @@ export function sentencesOf(text: string): string[] {
     .split(/(?<=[.!?])\s+(?=[¿¡"“A-ZÁÉÍÓÚÑ])/)
     .map((s) => s.replace(/\s+/g, " ").trim())
     .filter((s) => !/^[¿¡].*\?$/.test(s))
-    .map((s) => s.replace(/(\p{Ll}{3,}) (s|es)\b/gu, "$1$2"))
+    .map((s) => s.replace(/(\p{Ll}{3,}) s(?![\p{L}])/gu, "$1s"))
     .filter((s) => s.length >= 40 && s.length <= 420 && /[.!?"”]$/.test(s) && !JUNK_LINE.test(s))
     .filter((s) => {
       const key = s.toLowerCase().slice(0, 60);
