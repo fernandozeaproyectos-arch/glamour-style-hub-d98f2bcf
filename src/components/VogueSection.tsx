@@ -60,7 +60,6 @@ export function VogueCard({
   showAuthor = true,
 }: VogueCardProps) {
   const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
-  const imgSrc = getRenderableArticleImage(article);
   const titleSize =
     size === "lg"
       ? "text-2xl sm:text-[26px]"
