@@ -437,10 +437,7 @@
     position: relative;
     overflow: hidden;
     background: var(--cream);
-    aspect-ratio: 3 / 2;
-  }
-  @media (min-width: 640px) {
-    .vogue-card .vogue-card-img { aspect-ratio: 4 / 3; }
+    aspect-ratio: 16 / 9;
   }
   .vogue-card .vogue-card-img img {
     width: 100%;

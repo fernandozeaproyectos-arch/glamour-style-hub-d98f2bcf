@@ -32,6 +32,9 @@ export function HeroPhoto({ article, eager }: { article: ArticleCardData; eager:
     return Math.max(0, Math.min(100, (source * scale * point - viewport * target) / overflow * 100));
   };
 
+  // In tall photos cropped to a wide frame, keep heads in view: faces sit in the upper part.
+  const portrait = size.naturalHeight > size.naturalWidth * 1.05;
+  const focusY = portrait ? Math.min(focus.y, 0.3) : focus.y;
   return (
     <img
       ref={imageRef}
@@ -50,7 +53,7 @@ export function HeroPhoto({ article, eager }: { article: ArticleCardData; eager:
         }).catch(() => { /* Keep the upper-center fallback if analysis is unavailable. */ });
       }}
       className="h-full w-full object-cover"
-      style={{ objectPosition: `${position(size.naturalWidth, size.width, focus.x, 0.5)}% ${position(size.naturalHeight, size.height, focus.y, 0.38)}%` }}
+      style={{ objectPosition: `${position(size.naturalWidth, size.width, focus.x, 0.5)}% ${position(size.naturalHeight, size.height, focusY, portrait ? 0.3 : 0.38)}%` }}
       width={1920}
       height={1200}
     />
