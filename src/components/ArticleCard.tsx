@@ -66,15 +66,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
       >
         <div className="aspect-video editorial-img bg-cream overflow-hidden">
           {imgOk ? (
-            <img
-              src={imgSrc}
-              alt={article.cover_image_alt ?? article.title}
-              loading={priority ? "eager" : "lazy"}
-              onError={(event) => recoverArticleImage(event.currentTarget, article)}
-              className="img-zoom h-full w-full object-contain object-center"
-              width={1200}
-              height={1500}
-            />
+            <HeroPhoto article={article} eager={!!priority} />
           ) : (
             <NoImageSurface catLabel={catLabel} title={article.title} ratio="h-full" />
           )}
