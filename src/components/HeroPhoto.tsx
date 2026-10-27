@@ -32,9 +32,10 @@ export function HeroPhoto({ article, eager }: { article: ArticleCardData; eager:
     return Math.max(0, Math.min(100, (source * scale * point - viewport * target) / overflow * 100));
   };
 
-  // In tall photos cropped to a wide frame, keep heads in view: faces sit in the upper part.
-  const portrait = size.naturalHeight > size.naturalWidth * 1.05;
-  const focusY = portrait ? Math.min(focus.y, 0.16) : focus.y;
+  // Use the detected face point as-is and place it near the frame centre (slight headroom),
+  // so faces are never pushed out of the top or bottom of the 16:9 crop.
+  const portrait = false;
+  const focusY = focus.y;
   return (
     <img
       ref={imageRef}
