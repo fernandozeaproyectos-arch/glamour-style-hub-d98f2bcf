@@ -9,7 +9,7 @@ async function sha1(input: string) {
 }
 
 /** Pure-scraping RSS engine: adapts recent Spanish items and publishes them with the source's photo. */
-export async function runRssEngine(db: typeof supabaseAdmin, maxPublish = 3) {
+export async function runRssEngine(db: typeof supabaseAdmin, maxPublish = 5) {
   const { fetchRss } = await import("@/lib/editorial/sources/rss.server");
   const { scrapeOgImage } = await import("@/lib/editorial/sources/og-image.server");
   const { prepareCover } = await import("@/lib/covers/prepare.server");
