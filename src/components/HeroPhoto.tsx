@@ -34,7 +34,7 @@ export function HeroPhoto({ article, eager }: { article: ArticleCardData; eager:
 
   // In tall photos cropped to a wide frame, keep heads in view: faces sit in the upper part.
   const portrait = size.naturalHeight > size.naturalWidth * 1.05;
-  const focusY = portrait ? Math.min(focus.y, 0.3) : focus.y;
+  const focusY = portrait ? Math.min(focus.y, 0.16) : focus.y;
   return (
     <img
       ref={imageRef}
