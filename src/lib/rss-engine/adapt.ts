@@ -23,7 +23,9 @@ export function sentencesOf(text: string): string[] {
   const seen = new Set<string>();
   return cleanFeedText(text)
     .split(/\n+/)
-    .filter((line) => !JUNK_LINE.test(line))
+    // Headings and captions (no closing punctuation) are dropped, never merged into prose.
+    .map((line) => line.trim())
+    .filter((line) => !JUNK_LINE.test(line) && /[.!?"”»]$/.test(line))
     .join(" ")
     .split(/(?<=[.!?])\s+(?=[¿¡"“A-ZÁÉÍÓÚÑ])/)
     .map((s) => s.replace(/\s+/g, " ").trim())
@@ -60,11 +62,9 @@ export const GLOSSARY: string[][] = [
 ];
 
 const OPENERS = [
-  "En el mundo del espectáculo, ",
-  "Entre las noticias que marcan la conversación, ",
-  "La atención del público se centra en un nuevo tema: ",
+  "Entre las noticias del día, ",
   "Una noticia que no pasó desapercibida: ",
-  "En la agenda del entretenimiento destaca que ",
+  "En las últimas horas se conoció que ",
   "",
   "",
 ];
@@ -134,7 +134,7 @@ export function adaptItem(item: { title: string; description: string; link: stri
   );
   if (title.length < 20 || sentences.length < 3 || !isSpanish(sentences.join(" "))) return null;
   const seed = seedOf(item.link);
-  const v = sentences.slice(0, 8).map((s, i) => vary(s, seed + i));
+  const v = sentences.slice(0, 6).map((s, i) => vary(s, seed + i));
   const p1 = lead(pick(OPENERS, seed, 1), v[0]) + (v[1] && v.length > 4 ? ` ${v[1]}` : "");
   const restStart = v.length > 4 ? 2 : 1;
   const rest = v.slice(restStart);
