@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { HeroPhoto } from "./HeroPhoto";
 import type { ArticleCardData } from "./ArticleCard";
 import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 
@@ -59,7 +60,6 @@ export function VogueCard({
   showAuthor = true,
 }: VogueCardProps) {
   const catLabel = categoryLabels[article.category_slug] ?? article.category_slug;
-  const imgSrc = getRenderableArticleImage(article);
   const titleSize =
     size === "lg"
       ? "text-2xl sm:text-[26px]"
@@ -74,12 +74,7 @@ export function VogueCard({
       className="vogue-card group"
     >
       <div className="vogue-card-img">
-        <img
-          src={imgSrc}
-          alt={article.cover_image_alt ?? article.title}
-          loading="lazy"
-          onError={(event) => recoverArticleImage(event.currentTarget, article)}
-        />
+        <HeroPhoto article={article} eager={false} />
       </div>
       <div className="pt-5">
         <span className="vogue-eyebrow">{catLabel}</span>

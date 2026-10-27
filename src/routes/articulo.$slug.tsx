@@ -1,4 +1,5 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { HeroPhoto } from "@/components/HeroPhoto";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getArticleBySlug } from "@/lib/articles.functions";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -148,14 +149,8 @@ function ArticlePage() {
 
           {coverImage && (
             <div className="mx-auto max-w-5xl px-4">
-              <div className="w-full bg-ink overflow-hidden shadow-[var(--shadow-luxe)] aspect-[4/3] sm:aspect-[3/2] lg:aspect-[3/2] max-h-[90vh]">
-                <img
-                  src={coverImage}
-                  alt={a.cover_image_alt ?? a.title}
-                  onError={(event) => recoverArticleImage(event.currentTarget, a)}
-                  className="w-full h-full object-contain object-center"
-                  width={1920} height={1280}
-                />
+              <div className="w-full bg-ink overflow-hidden shadow-[var(--shadow-luxe)] aspect-video">
+                <HeroPhoto article={{ ...a, cover_image_url: coverImage }} eager />
               </div>
             </div>
           )}
