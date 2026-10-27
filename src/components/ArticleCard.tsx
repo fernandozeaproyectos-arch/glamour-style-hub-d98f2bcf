@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { HeroPhoto } from "./HeroPhoto";
 import { getRenderableArticleImage, recoverArticleImage } from "@/lib/article-images";
 
 export interface ArticleCardData {
@@ -63,7 +64,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
         params={{ slug: article.slug }}
         className="group relative block overflow-hidden bg-ink rounded-[20px] card-luxe"
       >
-        <div className="aspect-[4/3] sm:aspect-[3/2] editorial-img bg-cream overflow-hidden">
+        <div className="aspect-video editorial-img bg-cream overflow-hidden">
           {imgOk ? (
             <img
               src={imgSrc}
@@ -115,17 +116,9 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
         params={{ slug: article.slug }}
         className="group grid sm:grid-cols-2 gap-8 items-center card-luxe p-0 sm:p-0"
       >
-        <div className="aspect-[4/3] editorial-img rounded-l-[20px] overflow-hidden">
+        <div className="aspect-video editorial-img rounded-l-[20px] overflow-hidden">
           {imgOk ? (
-            <img
-              src={imgSrc}
-              alt={article.cover_image_alt ?? article.title}
-              loading="lazy"
-              onError={(event) => recoverArticleImage(event.currentTarget, article)}
-              className="img-zoom h-full w-full object-contain object-center"
-              width={800}
-              height={600}
-            />
+            <HeroPhoto article={article} eager={false} />
           ) : (
             <NoImageSurface catLabel={catLabel} title={article.title} ratio="h-full" />
           )}
@@ -155,15 +148,7 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
       >
         <div className="w-28 h-32 shrink-0 editorial-img rounded-[14px] overflow-hidden">
           {imgOk ? (
-            <img
-              src={imgSrc}
-              alt={article.cover_image_alt ?? article.title}
-              loading="lazy"
-              onError={(event) => recoverArticleImage(event.currentTarget, article)}
-              className="img-zoom h-full w-full object-contain object-center"
-              width={240}
-              height={280}
-            />
+            <HeroPhoto article={article} eager={false} />
           ) : (
             <div className="h-full w-full bg-[linear-gradient(135deg,#f7f1e6,#efe6d3)] flex items-center justify-center">
               <span className="font-display italic text-gold-deep text-2xl">G&amp;E</span>
@@ -212,17 +197,9 @@ export function ArticleCard({ article, variant = "default", priority }: Props) {
       params={{ slug: article.slug }}
       className="group flex flex-col card-luxe"
     >
-      <div className="aspect-[4/3] sm:aspect-[3/2] editorial-img bg-cream overflow-hidden">
+      <div className="aspect-video editorial-img bg-cream overflow-hidden">
         {imgOk ? (
-          <img
-            src={imgSrc}
-            alt={article.cover_image_alt ?? article.title}
-            loading="lazy"
-            onError={(event) => recoverArticleImage(event.currentTarget, article)}
-            className="img-zoom h-full w-full object-contain object-center"
-            width={800}
-            height={1000}
-          />
+          <HeroPhoto article={article} eager={false} />
         ) : (
           <NoImageSurface catLabel={catLabel} title={article.title} ratio="h-full" />
         )}
