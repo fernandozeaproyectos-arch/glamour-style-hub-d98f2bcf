@@ -7,21 +7,13 @@
    - Registra la corrida en ingest_runs para auditoría.
    Objetivo diario: 50 noticias (cron 4-6 veces/día).
    ============================================================ */
-import Parser from 'rss-parser';
-import { db, normRows } from '@/lib/db';
-import { stripHtml, slugify, hashSeed } from '@/lib/ingest/text';
-import { rewriteItem, finalizeSlug, type FeedItem, type DraftArticle } from '@/lib/ingest/rewriter';
-import type { Feed } from '@/lib/types';
+import { dbWrite } from '@/lib/v2/db.server';
+import { fetchFeed, type RawFeedItem } from '@/lib/v2/ingest/rss';
+import { stripHtml, slugify, hashSeed } from '@/lib/v2/ingest/text';
+import { rewriteItem, finalizeSlug, type FeedItem, type DraftArticle } from '@/lib/v2/ingest/rewriter';
+import type { Feed } from '@/lib/v2/types';
 
-type Parsed = { [key: string]: unknown } & {
-  title?: string;
-  link?: string;
-  pubDate?: string;
-  isoDate?: string;
-  content?: string;
-  contentSnippet?: string;
-  'content:encoded'?: string;
-};
+type Parsed = RawFeedItem;
 
 const MAX_ITEM_AGE_H = 48;
 const MAX_ARTICLES_PER_RUN = 60;
@@ -376,37 +368,31 @@ export function bodyCharCount(body: Array<{ type: string; text?: string; items?:
 }
 
 export async function runIngestion(): Promise<IngestResult> {
-  const sql = db();
-  const parser: Parser = new Parser({
-    timeout: 15000,
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
-      'Accept': 'application/rss+xml, application/xml, text/xml, */*',
-    },
-  });
+  const db = await dbWrite();
 
   const result: IngestResult = { itemsSeen: 0, generated: 0, skippedDupes: 0, skippedOld: 0, skippedNoImage: 0, skippedNoBody: 0, errors: [] };
 
   // 1) Feeds activos + mapa de categorías
-  const feeds = normRows((await sql`select * from feeds where active = true`) as unknown as Feed[]);
-  const cats = normRows((await sql`select id, slug from categories`) as unknown as Array<{ id: string; slug: string }>);
+  const { data: feedsRaw } = await db.from('ge_feeds').select('*').eq('active', true);
+  const feeds = (feedsRaw ?? []) as unknown as Feed[];
+  const { data: catsRaw } = await db.from('ge_categories').select('id, slug');
+  const cats = (catsRaw ?? []) as unknown as Array<{ id: string; slug: string }>;
   const catBySlug = new Map<string, string>(cats.map((c) => [c.slug, c.id]));
 
   // 2) URLs ya publicadas (dedupe histórico)
-  const existingUrls = (await sql`select source_url from articles order by created_at desc limit 2000`) as unknown as Array<{ source_url: string | null }>;
-  const seenUrls = new Set<string>(existingUrls.flatMap((r) => (r.source_url ? [r.source_url] : [])));
+  const { data: existingUrls } = await db.from('ge_articles').select('source_url').order('created_at', { ascending: false }).limit(2000);
+  const seenUrls = new Set<string>((existingUrls ?? []).flatMap((r) => (r.source_url ? [r.source_url] : [])));
 
   // Titulares recientes para dedupe difuso por título (48 h)
-  const since48h = new Date(Date.now() - MAX_ITEM_AGE_H * 3600000);
-  const recent = (await sql`select title from articles where created_at >= ${since48h} limit 500`) as unknown as Array<{ title: string }>;
-  const recentTitles = new Set<string>(recent.map((r) => normTitle(r.title)));
+  const since48h = new Date(Date.now() - MAX_ITEM_AGE_H * 3600000).toISOString();
+  const { data: recent } = await db.from('ge_articles').select('title').gte('created_at', since48h).limit(500);
+  const recentTitles = new Set<string>((recent ?? []).map((r) => normTitle(r.title)));
 
   // Dedupe agresivo anti-repetición: arranques de lead ya publicados (48 h).
   // Dos notas distintas que abran igual se consideran la misma historia.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recentLeadRows = (await sql`select lead from articles where created_at >= ${since48h} limit 700`) as unknown as Array<{ lead: string | null }>;
+  const { data: recentLeadRows } = await db.from('ge_articles').select('lead').gte('created_at', since48h).limit(700);
   const recentLeads = new Set<string>(
-    recentLeadRows.flatMap((r) => {
+    (recentLeadRows ?? []).flatMap((r) => {
       const nk = normTitle(String(r.lead ?? '')).slice(0, 70);
       return nk.length >= 20 ? [nk] : [];
     }),
@@ -422,12 +408,11 @@ export async function runIngestion(): Promise<IngestResult> {
       if (isBing) await new Promise((r) => setTimeout(r, 1200));
 
       // Reintento único si Bing responde con su muro anti-robot.
-      const parsed = await parser
-        .parseURL(feed.url)
+      const parsed = await fetchFeed(feed.url, UA)
         .catch(async (err: unknown) => {
           if (!isBing) throw err;
           await new Promise((r) => setTimeout(r, 2500));
-          return parser.parseURL(feed.url);
+          return fetchFeed(feed.url, UA);
         });
       const items = (parsed.items ?? []) as Parsed[];
       result.itemsSeen += items.length;
@@ -515,16 +500,16 @@ export async function runIngestion(): Promise<IngestResult> {
         // dedupe de slug (muy raro colisión por sufijo hash, pero por si acaso)
         const slug = finalizeSlug(draft.slug, link);
         const publishedAt = new Date(Math.min(Number.isNaN(ts) ? Date.now() : ts, Date.now()));
-        const insRows = await sql`
-          insert into articles (slug, title, lead, body, image_url, category_id, status, is_headline, impact, source_name, source_url, published_at)
-          values (
-            ${slug}, ${draft.title}, ${draft.lead}, ${sql.json(draft.body)},
-            ${coverImage},
-            ${categoryId}, 'published', ${impact >= 4}, ${impact},
-            ${sourceName}, ${link}, ${publishedAt}
-          )
-          on conflict do nothing`;
-        if (insRows.count === 0) { result.skippedDupes++; continue; } // slug o URL duplicados
+        const { data: insRows } = await db
+          .from('ge_articles')
+          .upsert({
+            slug, title: draft.title, lead: draft.lead, body: draft.body,
+            image_url: coverImage,
+            category_id: categoryId, status: 'published', is_headline: impact >= 4, impact,
+            source_name: sourceName, source_url: link, published_at: publishedAt.toISOString(),
+          }, { ignoreDuplicates: true })
+          .select('id');
+        if (!insRows || insRows.length === 0) { result.skippedDupes++; continue; } // slug o URL duplicados
 
         seenUrls.add(link);
         recentTitles.add(nTitle);
@@ -532,19 +517,20 @@ export async function runIngestion(): Promise<IngestResult> {
         result.generated++;
       }
 
-      await sql`update feeds set last_fetched_at = ${new Date()}, last_error = null where id = ${feed.id}::uuid`;
+      await db.from('ge_feeds').update({ last_fetched_at: new Date().toISOString(), last_error: null }).eq('id', feed.id);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       result.errors.push(`${feed.name}: ${msg}`);
-      await sql`update feeds set last_fetched_at = ${new Date()}, last_error = ${msg.slice(0, 500)} where id = ${feed.id}::uuid`;
+      await db.from('ge_feeds').update({ last_fetched_at: new Date().toISOString(), last_error: msg.slice(0, 500) }).eq('id', feed.id);
     }
   }
 
   // 3) Auditoría de la corrida
-  await sql`
-    insert into ingest_runs (items_seen, generated, skipped_dupes, skipped_old, skipped_no_image, skipped_no_body, errors, target)
-    values (${result.itemsSeen}, ${result.generated}, ${result.skippedDupes}, ${result.skippedOld},
-            ${result.skippedNoImage}, ${result.skippedNoBody}, ${sql.array(result.errors)}::text[], 50)`;
+  await db.from('ge_ingest_runs').insert({
+    items_seen: result.itemsSeen, generated: result.generated, skipped_dupes: result.skippedDupes,
+    skipped_old: result.skippedOld, skipped_no_image: result.skippedNoImage,
+    skipped_no_body: result.skippedNoBody, errors: result.errors, target: 50,
+  });
 
   return result;
 }

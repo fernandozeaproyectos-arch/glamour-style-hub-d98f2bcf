@@ -1,5 +1,10 @@
-import { db, normRows } from '@/lib/db';
-import type { BodyBlock } from '@/lib/types';
+import { dbRead, dbWrite } from '@/lib/v2/db.server';
+import type { BodyBlock } from '@/lib/v2/types';
+
+interface MagazineDbRow {
+  id: string; edition: number; period_start: string; period_end: string;
+  pages: unknown; created_at: string;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    REVISTA Glamour & Estilo — edición quincenal (cada 15 días)
@@ -84,17 +89,17 @@ interface Selected {
 /** Devuelve el último número si es reciente; si no, genera el siguiente. */
 export async function ensureLatestMagazine(): Promise<MagazineRow | null> {
   try {
-    const rows = (await db()`
-      select id, edition, period_start::text, period_end::text, pages::text, created_at::text
-      from magazines order by edition desc limit 1`) as unknown as Array<{
-      id: string; edition: number; period_start: string; period_end: string; pages: string; created_at: string;
-    }>;
-    const latest = normRows(rows)[0];
+    const { data: rows } = await dbRead()
+      .from('ge_magazines')
+      .select('id, edition, period_start, period_end, pages, created_at')
+      .order('edition', { ascending: false })
+      .limit(1);
+    const latest = (rows?.[0] ?? null) as MagazineDbRow | null;
     if (latest) {
       const age = Date.now() - new Date(latest.created_at).getTime();
       // Reutiliza el número vigente hasta ~13 días después de crearse.
       if (age < (PERIODO_DIAS - 2) * DIA) {
-        return { ...latest, pages: asPages(latest.pages) };
+        return { ...latest, pages: asPages(latest.pages) } as MagazineRow;
       }
     }
   } catch {
@@ -152,9 +157,10 @@ function cutAt(text: string, max: number): { head: string; tail: string } {
   return { head, tail };
 }
 
-function asPages(text: string): MagPage[] {
-  // Tolerante: si la columna quedó doblemente serializada, re-parse.
-  const first: unknown = JSON.parse(text);
+function asPages(raw: unknown): MagPage[] {
+  // Tolerante: la columna jsonb puede venir ya parseada o como texto.
+  if (Array.isArray(raw)) return raw as MagPage[];
+  const first: unknown = JSON.parse(String(raw));
   return (typeof first === 'string' ? JSON.parse(first as string) : first) as MagPage[];
 }
 
@@ -177,19 +183,28 @@ function pageUsed(blocks: MagBlock[]): number {
 
 async function buildMagazine(): Promise<MagazineRow | null> {
   // 1) Candidatas de la quincena, las mejores primero.
-  const raws = (await db()`
-    select a.id, a.slug, a.title, a.lead, a.body::text as body, a.image_url, a.impact,
-           a.is_headline, a.created_at::text as created_at, c.name as cat_name
-    from articles a join categories c on c.id = a.category_id
-    where a.status = 'published' and a.created_at >= now() - interval '15 days'
-    order by a.impact desc, a.image_url is null asc, a.is_headline desc, a.created_at desc
-    limit 30`) as unknown as RawArticle[];
+  const since = new Date(Date.now() - PERIODO_DIAS * DIA).toISOString();
+  const { data: raws } = await dbRead()
+    .from('ge_articles')
+    .select('id, slug, title, lead, body, image_url, impact, is_headline, created_at, ge_categories(name)')
+    .eq('status', 'published')
+    .gte('created_at', since)
+    .order('impact', { ascending: false })
+    .order('is_headline', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(30);
 
-  const items = normRows(raws);
-  const totalRows = (await db()`
-    select count(*)::int as n from articles
-    where status = 'published' and created_at >= now() - interval '15 days'`) as unknown as Array<{ n: number }>;
-  const totalPeriodo = totalRows[0]?.n ?? 0;
+  const items: RawArticle[] = ((raws ?? []) as unknown as Array<Record<string, unknown>>).map((r) => ({
+    ...(r as unknown as RawArticle),
+    cat_name: (r.ge_categories as { name?: string } | null)?.name ?? null,
+    body: typeof r.body === 'string' ? r.body : JSON.stringify(r.body ?? []),
+  }));
+  const { count } = await dbRead()
+    .from('ge_articles')
+    .select('*', { count: 'exact', head: true })
+    .eq('status', 'published')
+    .gte('created_at', since);
+  const totalPeriodo = count ?? 0;
 
   if (items.length === 0) return null;
 
@@ -513,8 +528,9 @@ async function buildMagazine(): Promise<MagazineRow | null> {
   });
 
   // 4) Edición correlativa + carta de la redacción (llena la página de índice).
-  const edRows = (await db()`select coalesce(max(edition), 0)::int as n from magazines`) as unknown as Array<{ n: number }>;
-  const edition = (edRows[0]?.n ?? 0) + 1;
+  const { data: edRows } = await dbRead()
+    .from('ge_magazines').select('edition').order('edition', { ascending: false }).limit(1);
+  const edition = ((edRows?.[0]?.edition as number | undefined) ?? 0) + 1;
 
   const entries: MagEntry[] = starts.map((s) => ({
     kicker: s.art.kicker,
@@ -539,25 +555,22 @@ async function buildMagazine(): Promise<MagazineRow | null> {
   const pages: MagPage[] = [cover, contents, ...interiorPages];
 
   // 5) Persistir el número.
-  const sql = db();
+  const db = await dbWrite();
   const periodStartSql = periodStart.toISOString().slice(0, 10);
   const periodEndSql = periodEnd.toISOString().slice(0, 10);
-  const inserted = (await sql`
-    insert into magazines (edition, period_start, period_end, pages)
-    values (${edition}, ${periodStartSql}, ${periodEndSql}, ${sql.json(pages as never)})
-    on conflict (edition) do nothing
-    returning id, edition, period_start::text, period_end::text, pages::text, created_at::text`) as unknown as Array<{
-    id: string; edition: number; period_start: string; period_end: string; pages: string; created_at: string;
-  }>;
-  const row = normRows(inserted)[0];
-  if (row) return { ...row, pages: asPages(row.pages) };
+  const { data: inserted } = await db
+    .from('ge_magazines')
+    .upsert({ edition, period_start: periodStartSql, period_end: periodEndSql, pages: pages as never }, { onConflict: 'edition', ignoreDuplicates: true })
+    .select('id, edition, period_start, period_end, pages, created_at');
+  const row = (inserted?.[0] ?? null) as MagazineDbRow | null;
+  if (row) return { ...row, pages: asPages(row.pages) } as MagazineRow;
 
   // Carrera improbable con otra visita: devolver el que se guardó igual.
-  const again = (await db()`
-    select id, edition, period_start::text, period_end::text, pages::text, created_at::text
-    from magazines where edition = ${edition} limit 1`) as unknown as Array<{
-    id: string; edition: number; period_start: string; period_end: string; pages: string; created_at: string;
-  }>;
-  const row2 = normRows(again)[0];
-  return row2 ? { ...row2, pages: asPages(row2.pages) } : null;
+  const { data: again } = await dbRead()
+    .from('ge_magazines')
+    .select('id, edition, period_start, period_end, pages, created_at')
+    .eq('edition', edition)
+    .limit(1);
+  const row2 = (again?.[0] ?? null) as MagazineDbRow | null;
+  return row2 ? ({ ...row2, pages: asPages(row2.pages) } as MagazineRow) : null;
 }

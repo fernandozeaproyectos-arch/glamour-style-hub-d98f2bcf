@@ -109,7 +109,7 @@ function ArticlePage() {
 
       <nav className="text-[11px] tracking-[0.2em] uppercase text-faint mb-7">
         <Link to="/" className="hover:text-gold">Portada</Link>
-        {cat && <> <span className="mx-2 text-gold/50">◆</span> <Link to={`/categorias/${cat.slug}`} className="hover:text-gold">{cat.name}</Link></>}
+        {cat && <> <span className="mx-2 text-gold/50">◆</span> <Link to="/categorias/$slug" params={{ slug: cat.slug }} className="hover:text-gold">{cat.name}</Link></>}
       </nav>
 
       <span className="text-gold text-[11px] tracking-[0.24em] uppercase font-bold">◆ {cat?.name}</span>
@@ -161,7 +161,7 @@ function ArticlePage() {
           <h2 className="text-[13px] tracking-[0.28em] uppercase text-muted font-bold mb-5">Más de <i className="text-gold not-italic">{cat?.name}</i></h2>
           <div className="flex flex-col gap-px bg-line border border-line rounded-[14px] overflow-hidden">
             {related.map((a) => (
-              <Link key={a.id} to={`/noticias/${a.slug}`} className="bg-card p-6 hover:bg-card-2 transition">
+              <Link key={a.id} to="/noticias/$slug" params={{ slug: a.slug }} className="bg-card p-6 hover:bg-card-2 transition">
                 <h3 className="serif text-[21px] font-semibold leading-[1.2]">{a.title}</h3>
                 <time className="text-[10px] text-faint tracking-[0.18em] uppercase mt-2 block">
                   {a.published_at ? new Date(a.published_at).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : ''}

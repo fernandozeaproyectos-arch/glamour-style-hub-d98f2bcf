@@ -19,10 +19,14 @@ export default function ScrollReveal() {
     const scan = () => {
       document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach((el) => io.observe(el));
     };
-    scan();
+    // Espera a que termine la hidratación de React antes de tocar clases:
+    // si el observer dispara antes, el HTML del servidor y el del cliente
+    // difieren (aviso de hydration mismatch).
+    const t = window.setTimeout(scan, 400);
     const mo = new MutationObserver(() => scan());
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
+      window.clearTimeout(t);
       io.disconnect();
       mo.disconnect();
     };

@@ -19,9 +19,9 @@
      palabras clave del título (varias notas del mismo evento no
      generan filas repetidas).
    ============================================================ */
-import { db, normRows } from '@/lib/db';
-import { stripHtml } from '@/lib/ingest/text';
-import { fetchPageData, resolveImage } from '@/lib/ingest/engine';
+import { dbRead, dbWrite } from '@/lib/v2/db.server';
+import { stripHtml } from '@/lib/v2/ingest/text';
+import { fetchPageData, resolveImage } from '@/lib/v2/ingest/engine';
 
 export interface AgendaResult {
   articlesScanned: number;
@@ -37,24 +37,31 @@ export interface AgendaResult {
 
 /** Todas las portadas ya usadas por eventos vigentes. */
 async function portadasUsadas(): Promise<Set<string>> {
-  const sql = db();
-  const rows = (await sql`select image_url from events where image_url is not null and image_url <> ''`) as unknown as Array<{ image_url: string | null }>;
+  const { data: rows } = await dbRead().from('ge_events').select('image_url').not('image_url', 'is', null).neq('image_url', '');
   const set = new Set<string>();
-  for (const r of rows) if (r.image_url) set.add(r.image_url.split('#')[0]);
+  for (const r of rows ?? []) if (r.image_url) set.add(r.image_url.split('#')[0]);
   return set;
 }
 
 /** Fotos VERIFICADAS de las noticias ligadas a un evento (por keywords). */
 async function imagenesDeArticulosLigados(kws: string[]): Promise<string[]> {
   if (kws.length === 0) return [];
-  const sql = db();
-  const pat = sql.array(kws);
-  const rows = (await sql`
-    select image_url from articles
-    where status = 'published' and image_url is not null
-      and (title ilike any(${pat}::text[]) or lead ilike any(${pat}::text[]))
-    order by published_at desc limit 8`) as unknown as Array<{ image_url: string | null }>;
-  return rows.map((r) => r.image_url).filter((u): u is string => !!u);
+  const orFilter = kws
+    .slice(0, 8)
+    .flatMap((k) => {
+      const safe = k.replace(/[%,()]/g, ' ').trim();
+      return [`title.ilike.%${safe}%`, `lead.ilike.%${safe}%`];
+    })
+    .join(',');
+  const { data: rows } = await dbRead()
+    .from('ge_articles')
+    .select('image_url')
+    .eq('status', 'published')
+    .not('image_url', 'is', null)
+    .or(orFilter)
+    .order('published_at', { ascending: false })
+    .limit(8);
+  return (rows ?? []).map((r) => r.image_url).filter((u): u is string => !!u);
 }
 
 /** Elige una portada VERIFICADA que NINGÚN otro evento esté usando:
@@ -239,7 +246,6 @@ function keywordsEvento(titulo: string): string[] {
 
 /** Escanea las notas recientes y crea/actualiza eventos con portada verificada. */
 export async function ejecutarAgenda(opts: { dias?: number } = {}): Promise<AgendaResult> {
-  const sql = db();
   const dias = opts.dias ?? 3;
   const since = new Date(Date.now() - dias * 86400000);
   const now = new Date();
@@ -250,20 +256,24 @@ export async function ejecutarAgenda(opts: { dias?: number } = {}): Promise<Agen
   // ANY evento vigente — la nueva foto se elige FUERA de este conjunto.
   const usadas = await portadasUsadas();
 
-  const rows = (await sql`
-    select slug, title, lead, image_url, source_name, source_url, published_at
-    from articles
-    where status = 'published' and source_url is not null
-      and published_at >= ${since} and published_at <= ${now}
-    order by published_at desc
-    limit 300`) as unknown as Array<{
+  const { data: rowsRaw } = await dbRead()
+    .from('ge_articles')
+    .select('slug, title, lead, image_url, source_name, source_url, published_at')
+    .eq('status', 'published')
+    .not('source_url', 'is', null)
+    .gte('published_at', since.toISOString())
+    .lte('published_at', now.toISOString())
+    .order('published_at', { ascending: false })
+    .limit(300);
+  const rows = (rowsRaw ?? []) as unknown as Array<{
     slug: string; title: string; lead: string | null; image_url: string | null;
     source_name: string | null; source_url: string | null; published_at: string | null;
   }>;
   res.articlesScanned = rows.length;
 
   // Eventos vigentes: para dedupe por solapamiento de título.
-  const evRows = (await sql`select id, title, starts_at, slug from events`) as unknown as Array<{ id: string; title: string; starts_at: string | null; slug: string }>;
+  const { data: evRowsRaw } = await dbRead().from('ge_events').select('id, title, starts_at, slug');
+  const evRows = (evRowsRaw ?? []) as unknown as Array<{ id: string; title: string; starts_at: string | null; slug: string }>;
   const evClaves = new Set<string>(evRows.map((e) => claveTitulo(e.title)));
 
   for (const a of rows) {
@@ -320,27 +330,33 @@ export async function ejecutarAgenda(opts: { dias?: number } = {}): Promise<Agen
     // Insert (o refresco si la URL ya estaba — nunca rompe ediciones admin).
     // Cualquier choque (p. ej. slug repetido) NO tumba la corrida: se salta.
     try {
-      const inserted = await sql`
-        insert into events (slug, title, description, starts_at, country, city, venue, category, source_name, source_url, image_url, keywords)
-        values (
-          ${a.slug}, ${titulo}, ${descripcion}, ${startsAt.toISOString()},
-          ${country}, ${city}, ${sede}, ${cat}, ${a.source_name}, ${a.source_url},
-          ${foto}, ${sql.array(kws)}::text[]
-        )
-        on conflict (source_url) do update set
-          image_url = coalesce(events.image_url, excluded.image_url),
-          starts_at = coalesce(events.starts_at, excluded.starts_at),
-          venue = coalesce(events.venue, excluded.venue),
-          city = coalesce(events.city, excluded.city),
-          country = coalesce(events.country, excluded.country),
-          description = coalesce(events.description, excluded.description),
-          keywords = coalesce(events.keywords, excluded.keywords)
-        returning id, slug, title, (xmax = 0) as es_nuevo`;
-
-      const r = normRows(inserted)[0] as unknown as { id: string; es_nuevo: boolean } | undefined;
-      if (r) {
-        res.created += r.es_nuevo ? 1 : 0;
-        res.updated += r.es_nuevo ? 0 : 1;
+      const db = await dbWrite();
+      // ¿Ya existe un evento con esta URL de fuente? → refresco suave.
+      const { data: existing } = await db.from('ge_events').select('id').eq('source_url', a.source_url ?? '').limit(1);
+      if (existing && existing.length > 0) {
+        const cur = existing[0];
+        const { data: full } = await db.from('ge_events').select('image_url, starts_at, venue, city, country, description, keywords').eq('id', cur.id).single();
+        const patch: Record<string, unknown> = {};
+        if (!full?.image_url) patch.image_url = foto;
+        if (!full?.starts_at) patch.starts_at = startsAt.toISOString();
+        if (!full?.venue && sede) patch.venue = sede;
+        if (!full?.city && city) patch.city = city;
+        if (!full?.country && country) patch.country = country;
+        if (!full?.description && descripcion) patch.description = descripcion;
+        if (!full?.keywords && kws.length) patch.keywords = kws;
+        if (Object.keys(patch).length > 0) {
+          await db.from('ge_events').update(patch as never).eq('id', cur.id);
+          res.updated++;
+        }
+        evClaves.add(clave);
+      } else {
+        const { error } = await db.from('ge_events').insert({
+          slug: a.slug, title: titulo, description: descripcion, starts_at: startsAt.toISOString(),
+          country, city, venue: sede, category: cat, source_name: a.source_name, source_url: a.source_url,
+          image_url: foto, keywords: kws,
+        });
+        if (error) throw error;
+        res.created++;
         evClaves.add(clave);
       }
     } catch {
@@ -361,15 +377,16 @@ export async function ejecutarAgenda(opts: { dias?: number } = {}): Promise<Agen
 /** Si dos o más eventos comparten la MISMA portada, quita la foto a los
  *  más recientes (deja la del más antiguo) para que re-resuelvan. */
 export async function limpiarPortadasRepetidas(): Promise<number> {
-  const sql = db();
-  const rows = (await sql`select id, image_url from events where image_url is not null and image_url <> '' order by created_at asc`) as unknown as Array<{ id: string; image_url: string | null }>;
+  const { data: rowsRaw } = await dbRead().from('ge_events').select('id, image_url').not('image_url', 'is', null).neq('image_url', '').order('created_at', { ascending: true });
+  const rows = (rowsRaw ?? []) as unknown as Array<{ id: string; image_url: string | null }>;
   const vistas = new Set<string>();
+  const db = await dbWrite();
   let n = 0;
   for (const r of rows) {
     if (!r.image_url) continue;
     const key = r.image_url.split('#')[0];
     if (vistas.has(key)) {
-      await sql`update events set image_url = null where id = ${r.id}::uuid`;
+      await db.from('ge_events').update({ image_url: null }).eq('id', r.id);
       n++;
     } else {
       vistas.add(key);
@@ -382,13 +399,12 @@ export async function limpiarPortadasRepetidas(): Promise<number> {
  *  og:image de su propia fuente y portadas de sus noticias ligadas,
  *  SIEMPRE descartando las fotos ya usadas por otro evento. */
 export async function rellenarImagenesEventos(): Promise<number> {
-  const sql = db();
   const usadas = await portadasUsadas();
-  const sinFoto = (await sql`
-    select id, title, source_url, keywords from events
-    where image_url is null or image_url = ''`) as unknown as Array<{
+  const { data: sinFotoRaw } = await dbRead().from('ge_events').select('id, title, source_url, keywords').or('image_url.is.null,image_url.eq.');
+  const sinFoto = (sinFotoRaw ?? []) as unknown as Array<{
     id: string; title: string; source_url: string | null; keywords: string[] | null;
   }>;
+  const db = await dbWrite();
   let n = 0;
   for (const ev of sinFoto) {
     let og: string | null = null;
@@ -401,7 +417,7 @@ export async function rellenarImagenesEventos(): Promise<number> {
     const ligadas = await imagenesDeArticulosLigados(ev.keywords ?? []);
     const foto = await fotoDistinta([og, ...ligadas], usadas);
     if (foto) {
-      await sql`update events set image_url = ${foto} where id = ${ev.id}::uuid`;
+      await db.from('ge_events').update({ image_url: foto }).eq('id', ev.id);
       n++;
     }
   }

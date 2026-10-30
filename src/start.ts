@@ -1,7 +1,6 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   try {
@@ -11,9 +10,7 @@ const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
       throw error;
     }
     console.error(error);
-    // Las llamadas a server functions vienen del panel admin: devolver la
-    // página HTML de error hacía que el cliente mostrara "Internal server
-    // error" y se perdiera el motivo real (foto no descargable, JSON inválido…).
+    // Las llamadas a server functions devuelven JSON con el motivo real.
     const url = new URL(request.url);
     if (url.searchParams.has("_serverFnId") || url.pathname.includes("/_serverFn")) {
       const message = error instanceof Error ? error.message : "Error desconocido en el servidor.";
@@ -30,6 +27,5 @@ const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
 });
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
   requestMiddleware: [errorMiddleware],
 }));

@@ -67,7 +67,7 @@ function CategoryPage() {
 
       <div className="mt-14 flex flex-wrap gap-3 justify-center">
         {categories.filter((c) => c.id !== cat.id).map((c) => (
-          <Link key={c.id} to={`/categorias/${c.slug}`} className="border border-line text-muted text-[12px] tracking-[0.12em] uppercase px-4 py-2 rounded-full hover:border-line-gold hover:text-gold-hi transition">
+          <Link key={c.id} to="/categorias/$slug" params={{ slug: c.slug }} className="border border-line text-muted text-[12px] tracking-[0.12em] uppercase px-4 py-2 rounded-full hover:border-line-gold hover:text-gold-hi transition">
             {c.name} →
           </Link>
         ))}

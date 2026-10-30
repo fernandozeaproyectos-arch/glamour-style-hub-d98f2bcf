@@ -5,7 +5,7 @@
    (schema.org/Event, crítico para búsquedas de eventos),
    certámenes, tips de belleza y moda.
    ============================================================ */
-import type { EventRow } from '@/lib/types';
+import type { EventRow } from '@/lib/v2/types';
 
 export const SITE_NAME = 'Glamour & Estilo';
 export const SITE_LANG = 'es';

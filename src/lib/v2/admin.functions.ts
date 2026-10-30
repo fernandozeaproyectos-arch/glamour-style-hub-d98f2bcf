@@ -68,7 +68,7 @@ export const setArticleStatus = createServerFn({ method: 'POST' })
     const db = await dbWrite();
     const patch: Record<string, unknown> = { status };
     if (status === 'published') patch.published_at = new Date().toISOString();
-    const { error } = await db.from('ge_articles').update(patch).eq('id', id);
+    const { error } = await db.from('ge_articles').update(patch as never).eq('id', id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -118,7 +118,7 @@ export const updateArticle = createServerFn({ method: 'POST' })
     if (rawBody.trim()) patch.body = parseBody(rawBody);
 
     const db = await dbWrite();
-    const { error } = await db.from('ge_articles').update(patch).eq('id', id);
+    const { error } = await db.from('ge_articles').update(patch as never).eq('id', id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -164,7 +164,7 @@ export const updateEvent = createServerFn({ method: 'POST' })
     const p = eventPayload(formData);
     const db = await dbWrite();
     const { slug: _slug, ...patch } = p;
-    const { error } = await db.from('ge_events').update(patch).eq('id', id);
+    const { error } = await db.from('ge_events').update(patch as never).eq('id', id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

@@ -10,15 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminEventosRouteImport } from './routes/admin.eventos'
+import { Route as AdminFuentesRouteImport } from './routes/admin.fuentes'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
 import { Route as CategoriasSlugRouteImport } from './routes/categorias.$slug'
 import { Route as NoticiasSlugRouteImport } from './routes/noticias.$slug'
+import { Route as RevistaIndexRouteImport } from './routes/revista.index'
+import { Route as RevistaImprimirRouteImport } from './routes/revista.imprimir'
+import { Route as AdminNoticiasIndexRouteImport } from './routes/admin.noticias.index'
+import { Route as AdminNoticiasIdRouteImport } from './routes/admin.noticias.$id'
+import { Route as ApiPublicAdminLoginRouteImport } from './routes/api/public/admin-login'
+import { Route as ApiPublicAdminLogoutRouteImport } from './routes/api/public/admin-logout'
+import { Route as ApiPublicNewsletterRouteImport } from './routes/api/public/newsletter'
+import { Route as ApiPublicHooksAgendaRouteImport } from './routes/api/public/hooks/agenda'
+import { Route as ApiPublicHooksFixContentRouteImport } from './routes/api/public/hooks/fix-content'
+import { Route as ApiPublicHooksIngestRouteImport } from './routes/api/public/hooks/ingest'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
+  id: '/feed.xml',
+  path: '/feed.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEventosRoute = AdminEventosRouteImport.update({
+  id: '/eventos',
+  path: '/eventos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFuentesRoute = AdminFuentesRouteImport.update({
+  id: '/fuentes',
+  path: '/fuentes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AgendaIndexRoute = AgendaIndexRouteImport.update({
   id: '/agenda/',
@@ -40,51 +98,228 @@ const NoticiasSlugRoute = NoticiasSlugRouteImport.update({
   path: '/noticias/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RevistaIndexRoute = RevistaIndexRouteImport.update({
+  id: '/revista/',
+  path: '/revista/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevistaImprimirRoute = RevistaImprimirRouteImport.update({
+  id: '/revista/imprimir',
+  path: '/revista/imprimir',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminNoticiasIndexRoute = AdminNoticiasIndexRouteImport.update({
+  id: '/noticias/',
+  path: '/noticias/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNoticiasIdRoute = AdminNoticiasIdRouteImport.update({
+  id: '/noticias/$id',
+  path: '/noticias/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiPublicAdminLoginRoute = ApiPublicAdminLoginRouteImport.update({
+  id: '/api/public/admin-login',
+  path: '/api/public/admin-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAdminLogoutRoute = ApiPublicAdminLogoutRouteImport.update({
+  id: '/api/public/admin-logout',
+  path: '/api/public/admin-logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNewsletterRoute = ApiPublicNewsletterRouteImport.update({
+  id: '/api/public/newsletter',
+  path: '/api/public/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksAgendaRoute = ApiPublicHooksAgendaRouteImport.update({
+  id: '/api/public/hooks/agenda',
+  path: '/api/public/hooks/agenda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksFixContentRoute =
+  ApiPublicHooksFixContentRouteImport.update({
+    id: '/api/public/hooks/fix-content',
+    path: '/api/public/hooks/fix-content',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksIngestRoute = ApiPublicHooksIngestRouteImport.update({
+  id: '/api/public/hooks/ingest',
+  path: '/api/public/hooks/ingest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/feed.xml': typeof FeedDotxmlRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/eventos': typeof AdminEventosRoute
+  '/admin/fuentes': typeof AdminFuentesRoute
+  '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
+  '/revista/imprimir': typeof RevistaImprimirRoute
+  '/admin/': typeof AdminIndexRoute
   '/agenda/': typeof AgendaIndexRoute
+  '/revista/': typeof RevistaIndexRoute
+  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
+  '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
+  '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/newsletter': typeof ApiPublicNewsletterRoute
+  '/admin/noticias/': typeof AdminNoticiasIndexRoute
+  '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
+  '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/feed.xml': typeof FeedDotxmlRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/eventos': typeof AdminEventosRoute
+  '/admin/fuentes': typeof AdminFuentesRoute
+  '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
+  '/revista/imprimir': typeof RevistaImprimirRoute
+  '/admin': typeof AdminIndexRoute
   '/agenda': typeof AgendaIndexRoute
+  '/revista': typeof RevistaIndexRoute
+  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
+  '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
+  '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/newsletter': typeof ApiPublicNewsletterRoute
+  '/admin/noticias': typeof AdminNoticiasIndexRoute
+  '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
+  '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/feed.xml': typeof FeedDotxmlRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/eventos': typeof AdminEventosRoute
+  '/admin/fuentes': typeof AdminFuentesRoute
+  '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
+  '/revista/imprimir': typeof RevistaImprimirRoute
+  '/admin/': typeof AdminIndexRoute
   '/agenda/': typeof AgendaIndexRoute
+  '/revista/': typeof RevistaIndexRoute
+  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
+  '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
+  '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/newsletter': typeof ApiPublicNewsletterRoute
+  '/admin/noticias/': typeof AdminNoticiasIndexRoute
+  '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
+  '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/agenda/$slug' | '/categorias/$slug' | '/noticias/$slug' | '/agenda/'
-  fileRoutesByTo: FileRoutesByTo
-  to:
-    '/' | '/agenda/$slug' | '/categorias/$slug' | '/noticias/$slug' | '/agenda'
-  id:
-    | '__root__'
     | '/'
+    | '/admin'
+    | '/feed.xml'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/admin/eventos'
+    | '/admin/fuentes'
+    | '/admin/login'
     | '/agenda/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
+    | '/revista/imprimir'
+    | '/admin/'
     | '/agenda/'
+    | '/revista/'
+    | '/admin/noticias/$id'
+    | '/api/public/admin-login'
+    | '/api/public/admin-logout'
+    | '/api/public/newsletter'
+    | '/admin/noticias/'
+    | '/api/public/hooks/agenda'
+    | '/api/public/hooks/fix-content'
+    | '/api/public/hooks/ingest'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/feed.xml'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/admin/eventos'
+    | '/admin/fuentes'
+    | '/admin/login'
+    | '/agenda/$slug'
+    | '/categorias/$slug'
+    | '/noticias/$slug'
+    | '/revista/imprimir'
+    | '/admin'
+    | '/agenda'
+    | '/revista'
+    | '/admin/noticias/$id'
+    | '/api/public/admin-login'
+    | '/api/public/admin-logout'
+    | '/api/public/newsletter'
+    | '/admin/noticias'
+    | '/api/public/hooks/agenda'
+    | '/api/public/hooks/fix-content'
+    | '/api/public/hooks/ingest'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/feed.xml'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/admin/eventos'
+    | '/admin/fuentes'
+    | '/admin/login'
+    | '/agenda/$slug'
+    | '/categorias/$slug'
+    | '/noticias/$slug'
+    | '/revista/imprimir'
+    | '/admin/'
+    | '/agenda/'
+    | '/revista/'
+    | '/admin/noticias/$id'
+    | '/api/public/admin-login'
+    | '/api/public/admin-logout'
+    | '/api/public/newsletter'
+    | '/admin/noticias/'
+    | '/api/public/hooks/agenda'
+    | '/api/public/hooks/fix-content'
+    | '/api/public/hooks/ingest'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  FeedDotxmlRoute: typeof FeedDotxmlRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AgendaSlugRoute: typeof AgendaSlugRoute
   CategoriasSlugRoute: typeof CategoriasSlugRoute
   NoticiasSlugRoute: typeof NoticiasSlugRoute
+  RevistaImprimirRoute: typeof RevistaImprimirRoute
   AgendaIndexRoute: typeof AgendaIndexRoute
+  RevistaIndexRoute: typeof RevistaIndexRoute
+  ApiPublicAdminLoginRoute: typeof ApiPublicAdminLoginRoute
+  ApiPublicAdminLogoutRoute: typeof ApiPublicAdminLogoutRoute
+  ApiPublicNewsletterRoute: typeof ApiPublicNewsletterRoute
+  ApiPublicHooksAgendaRoute: typeof ApiPublicHooksAgendaRoute
+  ApiPublicHooksFixContentRoute: typeof ApiPublicHooksFixContentRoute
+  ApiPublicHooksIngestRoute: typeof ApiPublicHooksIngestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -95,6 +330,62 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed.xml': {
+      id: '/feed.xml'
+      path: '/feed.xml'
+      fullPath: '/feed.xml'
+      preLoaderRoute: typeof FeedDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/eventos': {
+      id: '/admin/eventos'
+      path: '/eventos'
+      fullPath: '/admin/eventos'
+      preLoaderRoute: typeof AdminEventosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fuentes': {
+      id: '/admin/fuentes'
+      path: '/fuentes'
+      fullPath: '/admin/fuentes'
+      preLoaderRoute: typeof AdminFuentesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/agenda/': {
       id: '/agenda/'
@@ -124,15 +415,117 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NoticiasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/revista/': {
+      id: '/revista/'
+      path: '/revista'
+      fullPath: '/revista/'
+      preLoaderRoute: typeof RevistaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revista/imprimir': {
+      id: '/revista/imprimir'
+      path: '/revista/imprimir'
+      fullPath: '/revista/imprimir'
+      preLoaderRoute: typeof RevistaImprimirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/noticias/': {
+      id: '/admin/noticias/'
+      path: '/noticias'
+      fullPath: '/admin/noticias/'
+      preLoaderRoute: typeof AdminNoticiasIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/noticias/$id': {
+      id: '/admin/noticias/$id'
+      path: '/noticias/$id'
+      fullPath: '/admin/noticias/$id'
+      preLoaderRoute: typeof AdminNoticiasIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/public/admin-login': {
+      id: '/api/public/admin-login'
+      path: '/api/public/admin-login'
+      fullPath: '/api/public/admin-login'
+      preLoaderRoute: typeof ApiPublicAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/admin-logout': {
+      id: '/api/public/admin-logout'
+      path: '/api/public/admin-logout'
+      fullPath: '/api/public/admin-logout'
+      preLoaderRoute: typeof ApiPublicAdminLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/newsletter': {
+      id: '/api/public/newsletter'
+      path: '/api/public/newsletter'
+      fullPath: '/api/public/newsletter'
+      preLoaderRoute: typeof ApiPublicNewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/agenda': {
+      id: '/api/public/hooks/agenda'
+      path: '/api/public/hooks/agenda'
+      fullPath: '/api/public/hooks/agenda'
+      preLoaderRoute: typeof ApiPublicHooksAgendaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/fix-content': {
+      id: '/api/public/hooks/fix-content'
+      path: '/api/public/hooks/fix-content'
+      fullPath: '/api/public/hooks/fix-content'
+      preLoaderRoute: typeof ApiPublicHooksFixContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/ingest': {
+      id: '/api/public/hooks/ingest'
+      path: '/api/public/hooks/ingest'
+      fullPath: '/api/public/hooks/ingest'
+      preLoaderRoute: typeof ApiPublicHooksIngestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminEventosRoute: typeof AdminEventosRoute
+  AdminFuentesRoute: typeof AdminFuentesRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminNoticiasIdRoute: typeof AdminNoticiasIdRoute
+  AdminNoticiasIndexRoute: typeof AdminNoticiasIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminEventosRoute: AdminEventosRoute,
+  AdminFuentesRoute: AdminFuentesRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminNoticiasIdRoute: AdminNoticiasIdRoute,
+  AdminNoticiasIndexRoute: AdminNoticiasIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  FeedDotxmlRoute: FeedDotxmlRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   AgendaSlugRoute: AgendaSlugRoute,
   CategoriasSlugRoute: CategoriasSlugRoute,
   NoticiasSlugRoute: NoticiasSlugRoute,
+  RevistaImprimirRoute: RevistaImprimirRoute,
   AgendaIndexRoute: AgendaIndexRoute,
+  RevistaIndexRoute: RevistaIndexRoute,
+  ApiPublicAdminLoginRoute: ApiPublicAdminLoginRoute,
+  ApiPublicAdminLogoutRoute: ApiPublicAdminLogoutRoute,
+  ApiPublicNewsletterRoute: ApiPublicNewsletterRoute,
+  ApiPublicHooksAgendaRoute: ApiPublicHooksAgendaRoute,
+  ApiPublicHooksFixContentRoute: ApiPublicHooksFixContentRoute,
+  ApiPublicHooksIngestRoute: ApiPublicHooksIngestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
