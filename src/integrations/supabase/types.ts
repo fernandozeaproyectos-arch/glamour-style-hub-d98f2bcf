@@ -745,6 +745,24 @@ export type Database = {
         }
         Relationships: []
       }
+      ge_config: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       ge_events: {
         Row: {
           category: string | null
