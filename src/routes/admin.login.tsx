@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { SITE_NAME } from '@/lib/v2/seo';
 
 export const Route = createFileRoute('/admin/login')({
@@ -14,7 +15,11 @@ export const Route = createFileRoute('/admin/login')({
 });
 
 function AdminLoginPage() {
-  const { e } = Route.useSearch();
+  // Lectura directa del parámetro en cliente (el SSR no lo necesita).
+  const [e, setE] = useState('');
+  useEffect(() => {
+    setE(new URLSearchParams(window.location.search).get('e') ?? '');
+  }, []);
   return (
     <main className="min-h-[70svh] grid place-items-center px-4">
       <form action="/api/public/admin-login" method="post" className="card p-10 w-full max-w-sm text-center">
