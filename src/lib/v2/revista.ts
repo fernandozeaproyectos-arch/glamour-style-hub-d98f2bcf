@@ -1,5 +1,10 @@
-import { db, normRows } from '@/lib/db';
-import type { BodyBlock } from '@/lib/types';
+import { dbRead, dbWrite } from '@/lib/v2/db.server';
+import type { BodyBlock } from '@/lib/v2/types';
+
+interface MagazineDbRow {
+  id: string; edition: number; period_start: string; period_end: string;
+  pages: unknown; created_at: string;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    REVISTA Glamour & Estilo — edición quincenal (cada 15 días)
@@ -84,17 +89,17 @@ interface Selected {
 /** Devuelve el último número si es reciente; si no, genera el siguiente. */
 export async function ensureLatestMagazine(): Promise<MagazineRow | null> {
   try {
-    const rows = (await db()`
-      select id, edition, period_start::text, period_end::text, pages::text, created_at::text
-      from magazines order by edition desc limit 1`) as unknown as Array<{
-      id: string; edition: number; period_start: string; period_end: string; pages: string; created_at: string;
-    }>;
-    const latest = normRows(rows)[0];
+    const { data: rows } = await dbRead()
+      .from('ge_magazines')
+      .select('id, edition, period_start, period_end, pages, created_at')
+      .order('edition', { ascending: false })
+      .limit(1);
+    const latest = (rows?.[0] ?? null) as MagazineDbRow | null;
     if (latest) {
       const age = Date.now() - new Date(latest.created_at).getTime();
       // Reutiliza el número vigente hasta ~13 días después de crearse.
       if (age < (PERIODO_DIAS - 2) * DIA) {
-        return { ...latest, pages: asPages(latest.pages) };
+        return { ...latest, pages: asPages(latest.pages) } as MagazineRow;
       }
     }
   } catch {
