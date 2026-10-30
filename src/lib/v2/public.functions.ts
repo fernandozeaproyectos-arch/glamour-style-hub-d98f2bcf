@@ -59,8 +59,29 @@ export const getEventPage = createServerFn({ method: 'GET' })
   .handler(async ({ data: slug }) => {
     const event = await getEventBySlug(slug);
     if (!event) return null;
-    const more = await getUpcomingEvents({ limit: 4, country: event.country ?? undefined });
-    return { event, more: more.filter((e) => e.slug !== slug).slice(0, 3) };
+    // Noticias ligadas al evento por los patrones de events.keywords.
+    const kws = Array.isArray(event.keywords)
+      ? event.keywords.filter((k): k is string => typeof k === 'string' && k.trim().length > 2)
+      : [];
+    let related: Array<{ slug: string; title: string; lead: string | null; image_url: string | null; published_at: string | null }> = [];
+    if (kws.length > 0) {
+      const orFilter = kws
+        .slice(0, 8)
+        .flatMap((k) => {
+          const safe = k.replace(/[%,()]/g, ' ').trim();
+          return [`title.ilike.%${safe}%`, `lead.ilike.%${safe}%`];
+        })
+        .join(',');
+      const { data } = await dbRead()
+        .from('ge_articles')
+        .select('slug, title, lead, image_url, published_at')
+        .eq('status', 'published')
+        .or(orFilter)
+        .order('published_at', { ascending: false })
+        .limit(6);
+      related = (data ?? []) as typeof related;
+    }
+    return { event, related };
   });
 
 export const getRevistaData = createServerFn({ method: 'GET' }).handler(async () => {
