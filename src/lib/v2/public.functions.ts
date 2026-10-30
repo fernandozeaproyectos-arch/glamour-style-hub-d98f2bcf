@@ -2,6 +2,7 @@
    Funciones de servidor públicas 2.0 — datos para loaders.
    ============================================================ */
 import { createServerFn } from '@tanstack/react-start';
+import { dbRead } from '@/lib/v2/db.server';
 import {
   getCategories, getCategoryBySlug, getHeadline, getLatest,
   getArticleBySlug, getUpcomingEvents, getEventBySlug,
