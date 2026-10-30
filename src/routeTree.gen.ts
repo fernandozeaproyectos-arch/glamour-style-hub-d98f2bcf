@@ -25,7 +25,9 @@ import { Route as AdminNoticiasIndexRouteImport } from './routes/admin.noticias.
 import { Route as AdminNoticiasIdRouteImport } from './routes/admin.noticias.$id'
 import { Route as ApiPublicAdminLoginRouteImport } from './routes/api/public/admin-login'
 import { Route as ApiPublicAdminLogoutRouteImport } from './routes/api/public/admin-logout'
+import { Route as ApiPublicNewsletterRouteImport } from './routes/api/public/newsletter'
 import { Route as ApiPublicHooksAgendaRouteImport } from './routes/api/public/hooks/agenda'
+import { Route as ApiPublicHooksFixContentRouteImport } from './routes/api/public/hooks/fix-content'
 import { Route as ApiPublicHooksIngestRouteImport } from './routes/api/public/hooks/ingest'
 
 const IndexRoute = IndexRouteImport.update({
@@ -108,11 +110,22 @@ const ApiPublicAdminLogoutRoute = ApiPublicAdminLogoutRouteImport.update({
   path: '/api/public/admin-logout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicNewsletterRoute = ApiPublicNewsletterRouteImport.update({
+  id: '/api/public/newsletter',
+  path: '/api/public/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksAgendaRoute = ApiPublicHooksAgendaRouteImport.update({
   id: '/api/public/hooks/agenda',
   path: '/api/public/hooks/agenda',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksFixContentRoute =
+  ApiPublicHooksFixContentRouteImport.update({
+    id: '/api/public/hooks/fix-content',
+    path: '/api/public/hooks/fix-content',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksIngestRoute = ApiPublicHooksIngestRouteImport.update({
   id: '/api/public/hooks/ingest',
   path: '/api/public/hooks/ingest',
@@ -135,8 +148,10 @@ export interface FileRoutesByFullPath {
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
   '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRoutesByTo {
@@ -154,8 +169,10 @@ export interface FileRoutesByTo {
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
   '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRoutesById {
@@ -175,8 +192,10 @@ export interface FileRoutesById {
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
   '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRouteTypes {
@@ -197,8 +216,10 @@ export interface FileRouteTypes {
     | '/admin/noticias/$id'
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
+    | '/api/public/newsletter'
     | '/admin/noticias/'
     | '/api/public/hooks/agenda'
+    | '/api/public/hooks/fix-content'
     | '/api/public/hooks/ingest'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -216,8 +237,10 @@ export interface FileRouteTypes {
     | '/admin/noticias/$id'
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
+    | '/api/public/newsletter'
     | '/admin/noticias'
     | '/api/public/hooks/agenda'
+    | '/api/public/hooks/fix-content'
     | '/api/public/hooks/ingest'
   id:
     | '__root__'
@@ -236,8 +259,10 @@ export interface FileRouteTypes {
     | '/admin/noticias/$id'
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
+    | '/api/public/newsletter'
     | '/admin/noticias/'
     | '/api/public/hooks/agenda'
+    | '/api/public/hooks/fix-content'
     | '/api/public/hooks/ingest'
   fileRoutesById: FileRoutesById
 }
@@ -252,7 +277,9 @@ export interface RootRouteChildren {
   RevistaIndexRoute: typeof RevistaIndexRoute
   ApiPublicAdminLoginRoute: typeof ApiPublicAdminLoginRoute
   ApiPublicAdminLogoutRoute: typeof ApiPublicAdminLogoutRoute
+  ApiPublicNewsletterRoute: typeof ApiPublicNewsletterRoute
   ApiPublicHooksAgendaRoute: typeof ApiPublicHooksAgendaRoute
+  ApiPublicHooksFixContentRoute: typeof ApiPublicHooksFixContentRoute
   ApiPublicHooksIngestRoute: typeof ApiPublicHooksIngestRoute
 }
 
@@ -370,11 +397,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAdminLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/newsletter': {
+      id: '/api/public/newsletter'
+      path: '/api/public/newsletter'
+      fullPath: '/api/public/newsletter'
+      preLoaderRoute: typeof ApiPublicNewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/agenda': {
       id: '/api/public/hooks/agenda'
       path: '/api/public/hooks/agenda'
       fullPath: '/api/public/hooks/agenda'
       preLoaderRoute: typeof ApiPublicHooksAgendaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/fix-content': {
+      id: '/api/public/hooks/fix-content'
+      path: '/api/public/hooks/fix-content'
+      fullPath: '/api/public/hooks/fix-content'
+      preLoaderRoute: typeof ApiPublicHooksFixContentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/ingest': {
@@ -418,7 +459,9 @@ const rootRouteChildren: RootRouteChildren = {
   RevistaIndexRoute: RevistaIndexRoute,
   ApiPublicAdminLoginRoute: ApiPublicAdminLoginRoute,
   ApiPublicAdminLogoutRoute: ApiPublicAdminLogoutRoute,
+  ApiPublicNewsletterRoute: ApiPublicNewsletterRoute,
   ApiPublicHooksAgendaRoute: ApiPublicHooksAgendaRoute,
+  ApiPublicHooksFixContentRoute: ApiPublicHooksFixContentRoute,
   ApiPublicHooksIngestRoute: ApiPublicHooksIngestRoute,
 }
 export const routeTree = rootRouteImport
