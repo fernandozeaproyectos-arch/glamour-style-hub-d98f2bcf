@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
 import { Route as CategoriasSlugRouteImport } from './routes/categorias.$slug'
@@ -19,6 +21,16 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AgendaIndexRoute = AgendaIndexRouteImport.update({
   id: '/agenda/',
@@ -43,6 +55,8 @@ const NoticiasSlugRoute = NoticiasSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
@@ -50,6 +64,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
@@ -58,6 +74,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
@@ -66,13 +84,27 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/agenda/$slug' | '/categorias/$slug' | '/noticias/$slug' | '/agenda/'
+    | '/'
+    | '/admin'
+    | '/admin/login'
+    | '/agenda/$slug'
+    | '/categorias/$slug'
+    | '/noticias/$slug'
+    | '/agenda/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/agenda/$slug' | '/categorias/$slug' | '/noticias/$slug' | '/agenda'
+    | '/'
+    | '/admin'
+    | '/admin/login'
+    | '/agenda/$slug'
+    | '/categorias/$slug'
+    | '/noticias/$slug'
+    | '/agenda'
   id:
     | '__root__'
     | '/'
+    | '/admin'
+    | '/admin/login'
     | '/agenda/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
@@ -81,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AgendaSlugRoute: typeof AgendaSlugRoute
   CategoriasSlugRoute: typeof CategoriasSlugRoute
   NoticiasSlugRoute: typeof NoticiasSlugRoute
@@ -95,6 +128,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/agenda/': {
       id: '/agenda/'
@@ -127,8 +174,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminLoginRoute: typeof AdminLoginRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminLoginRoute: AdminLoginRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   AgendaSlugRoute: AgendaSlugRoute,
   CategoriasSlugRoute: CategoriasSlugRoute,
   NoticiasSlugRoute: NoticiasSlugRoute,
