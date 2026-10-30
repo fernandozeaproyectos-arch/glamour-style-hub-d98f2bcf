@@ -43,13 +43,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   const { categories } = Route.useLoaderData();
+  const { queryClient } = Route.useRouteContext();
   return (
     <html lang="es">
       <head>
         <HeadContent />
       </head>
       <body>
-        <QueryClientProvider client={new QueryClient()}>
+        <QueryClientProvider client={queryClient}>
           <SiteHeader categories={categories} />
           <div className="page-enter">
             <Outlet />
