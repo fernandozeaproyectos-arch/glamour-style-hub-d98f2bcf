@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { cronAuthorized } from '@/lib/v2/cron-auth.server';
 import { runIngestion } from '@/lib/v2/ingest/engine';
 import { ejecutarAgenda } from '@/lib/v2/ingest/agenda';
 import { ensureLatestMagazine } from '@/lib/v2/revista';
@@ -10,16 +11,10 @@ import { ensureLatestMagazine } from '@/lib/v2/revista';
  * Al terminar alimenta la AGENDA con lo captado y garantiza el ciclo
  * quincenal de la revista.
  */
-function authorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const header = req.headers.get('x-cron-secret');
-  const url = new URL(req.url);
-  return header === secret || url.searchParams.get('secret') === secret;
-}
+
 
 async function handle(req: Request): Promise<Response> {
-  if (!authorized(req)) return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+  if (!(await cronAuthorized(req))) return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   const result = await runIngestion();
   // Agenda: extrae los eventos anunciables de lo que RSS capturó, cada uno
   // con su portada verificada. Tolerante a fallos: la ingesta manda y la

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { cronAuthorized } from '@/lib/v2/cron-auth.server';
 import { dbWrite } from '@/lib/v2/db.server';
 import type { BodyBlock } from '@/lib/v2/types';
 import type { FeedItem } from '@/lib/v2/ingest/rewriter';
@@ -13,13 +14,7 @@ import { fetchPageData, bodyCharCount } from '@/lib/v2/ingest/engine';
  *   3) si no hay material de donde, la baja a BORRADOR (no sale vacía).
  * Protegido por CRON_SECRET. Idempotente.
  */
-function authorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const header = req.headers.get('x-cron-secret');
-  const url = new URL(req.url);
-  return header === secret || url.searchParams.get('secret') === secret;
-}
+
 
 interface Row {
   id: string;
@@ -41,7 +36,7 @@ function isBroken(body: unknown): boolean {
 }
 
 async function handle(req: Request): Promise<Response> {
-  if (!authorized(req)) return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+  if (!(await cronAuthorized(req))) return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
   const db = await dbWrite();
 
   const { data } = await db
