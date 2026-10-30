@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminEventosRouteImport } from './routes/admin.eventos'
+import { Route as AdminFuentesRouteImport } from './routes/admin.fuentes'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
@@ -33,6 +35,16 @@ const AdminRoute = AdminRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEventosRoute = AdminEventosRouteImport.update({
+  id: '/eventos',
+  path: '/eventos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFuentesRoute = AdminFuentesRouteImport.update({
+  id: '/fuentes',
+  path: '/fuentes',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -74,6 +86,8 @@ const AdminNoticiasIdRoute = AdminNoticiasIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin/eventos': typeof AdminEventosRoute
+  '/admin/fuentes': typeof AdminFuentesRoute
   '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
@@ -85,6 +99,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/eventos': typeof AdminEventosRoute
+  '/admin/fuentes': typeof AdminFuentesRoute
   '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
@@ -98,6 +114,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin/eventos': typeof AdminEventosRoute
+  '/admin/fuentes': typeof AdminFuentesRoute
   '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
@@ -112,6 +130,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin/eventos'
+    | '/admin/fuentes'
     | '/admin/login'
     | '/agenda/$slug'
     | '/categorias/$slug'
@@ -123,6 +143,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin/eventos'
+    | '/admin/fuentes'
     | '/admin/login'
     | '/agenda/$slug'
     | '/categorias/$slug'
@@ -135,6 +157,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin/eventos'
+    | '/admin/fuentes'
     | '/admin/login'
     | '/agenda/$slug'
     | '/categorias/$slug'
@@ -175,6 +199,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/eventos': {
+      id: '/admin/eventos'
+      path: '/eventos'
+      fullPath: '/admin/eventos'
+      preLoaderRoute: typeof AdminEventosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fuentes': {
+      id: '/admin/fuentes'
+      path: '/fuentes'
+      fullPath: '/admin/fuentes'
+      preLoaderRoute: typeof AdminFuentesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/login': {
@@ -230,6 +268,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminEventosRoute: typeof AdminEventosRoute
+  AdminFuentesRoute: typeof AdminFuentesRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminNoticiasIdRoute: typeof AdminNoticiasIdRoute
@@ -237,6 +277,8 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminEventosRoute: AdminEventosRoute,
+  AdminFuentesRoute: AdminFuentesRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminNoticiasIdRoute: AdminNoticiasIdRoute,
