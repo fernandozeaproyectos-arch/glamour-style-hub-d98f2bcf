@@ -19,6 +19,8 @@ import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
 import { Route as CategoriasSlugRouteImport } from './routes/categorias.$slug'
 import { Route as NoticiasSlugRouteImport } from './routes/noticias.$slug'
+import { Route as RevistaIndexRouteImport } from './routes/revista.index'
+import { Route as RevistaImprimirRouteImport } from './routes/revista.imprimir'
 import { Route as AdminNoticiasIndexRouteImport } from './routes/admin.noticias.index'
 import { Route as AdminNoticiasIdRouteImport } from './routes/admin.noticias.$id'
 
@@ -72,6 +74,16 @@ const NoticiasSlugRoute = NoticiasSlugRouteImport.update({
   path: '/noticias/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RevistaIndexRoute = RevistaIndexRouteImport.update({
+  id: '/revista/',
+  path: '/revista/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevistaImprimirRoute = RevistaImprimirRouteImport.update({
+  id: '/revista/imprimir',
+  path: '/revista/imprimir',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminNoticiasIndexRoute = AdminNoticiasIndexRouteImport.update({
   id: '/noticias/',
   path: '/noticias/',
@@ -92,8 +104,10 @@ export interface FileRoutesByFullPath {
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
+  '/revista/imprimir': typeof RevistaImprimirRoute
   '/admin/': typeof AdminIndexRoute
   '/agenda/': typeof AgendaIndexRoute
+  '/revista/': typeof RevistaIndexRoute
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
 }
@@ -105,8 +119,10 @@ export interface FileRoutesByTo {
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
+  '/revista/imprimir': typeof RevistaImprimirRoute
   '/admin': typeof AdminIndexRoute
   '/agenda': typeof AgendaIndexRoute
+  '/revista': typeof RevistaIndexRoute
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/admin/noticias': typeof AdminNoticiasIndexRoute
 }
@@ -120,8 +136,10 @@ export interface FileRoutesById {
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
+  '/revista/imprimir': typeof RevistaImprimirRoute
   '/admin/': typeof AdminIndexRoute
   '/agenda/': typeof AgendaIndexRoute
+  '/revista/': typeof RevistaIndexRoute
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
 }
@@ -136,8 +154,10 @@ export interface FileRouteTypes {
     | '/agenda/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
+    | '/revista/imprimir'
     | '/admin/'
     | '/agenda/'
+    | '/revista/'
     | '/admin/noticias/$id'
     | '/admin/noticias/'
   fileRoutesByTo: FileRoutesByTo
@@ -149,8 +169,10 @@ export interface FileRouteTypes {
     | '/agenda/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
+    | '/revista/imprimir'
     | '/admin'
     | '/agenda'
+    | '/revista'
     | '/admin/noticias/$id'
     | '/admin/noticias'
   id:
@@ -163,8 +185,10 @@ export interface FileRouteTypes {
     | '/agenda/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
+    | '/revista/imprimir'
     | '/admin/'
     | '/agenda/'
+    | '/revista/'
     | '/admin/noticias/$id'
     | '/admin/noticias/'
   fileRoutesById: FileRoutesById
@@ -175,7 +199,9 @@ export interface RootRouteChildren {
   AgendaSlugRoute: typeof AgendaSlugRoute
   CategoriasSlugRoute: typeof CategoriasSlugRoute
   NoticiasSlugRoute: typeof NoticiasSlugRoute
+  RevistaImprimirRoute: typeof RevistaImprimirRoute
   AgendaIndexRoute: typeof AgendaIndexRoute
+  RevistaIndexRoute: typeof RevistaIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -250,6 +276,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NoticiasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/revista/': {
+      id: '/revista/'
+      path: '/revista'
+      fullPath: '/revista/'
+      preLoaderRoute: typeof RevistaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revista/imprimir': {
+      id: '/revista/imprimir'
+      path: '/revista/imprimir'
+      fullPath: '/revista/imprimir'
+      preLoaderRoute: typeof RevistaImprimirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/noticias/': {
       id: '/admin/noticias/'
       path: '/noticias'
@@ -293,7 +333,9 @@ const rootRouteChildren: RootRouteChildren = {
   AgendaSlugRoute: AgendaSlugRoute,
   CategoriasSlugRoute: CategoriasSlugRoute,
   NoticiasSlugRoute: NoticiasSlugRoute,
+  RevistaImprimirRoute: RevistaImprimirRoute,
   AgendaIndexRoute: AgendaIndexRoute,
+  RevistaIndexRoute: RevistaIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
