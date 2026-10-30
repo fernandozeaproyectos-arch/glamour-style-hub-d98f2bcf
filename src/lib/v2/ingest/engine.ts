@@ -392,7 +392,7 @@ export async function runIngestion(): Promise<IngestResult> {
   // Dos notas distintas que abran igual se consideran la misma historia.
   const { data: recentLeadRows } = await db.from('ge_articles').select('lead').gte('created_at', since48h).limit(700);
   const recentLeads = new Set<string>(
-    recentLeadRows.flatMap((r) => {
+    (recentLeadRows ?? []).flatMap((r) => {
       const nk = normTitle(String(r.lead ?? '')).slice(0, 70);
       return nk.length >= 20 ? [nk] : [];
     }),
