@@ -1,24 +1,24 @@
-# Roadmap
+# Roadmap — Reemplazo total por Glamour & Estilo 2.0
 
-## Sustitución independiente Glamour & Estilo 2.0 (máximo global autorizado: 26 créditos)
-- [x] Inspeccionar el ZIP sin ejecutar su código ni importar datos.
-- [x] Crear etiqueta GitHub `backup-pre-v2-2026-10-30-c2adbb3` sobre el commit actual y preparar ZIP de código con integridad comprobada.
-- [x] Consultar inventario actual de tareas, almacenamiento, políticas, conexiones y dominio sin cambios operativos.
-- [ ] Completar exportación oficial de base y cuentas y descarga de archivos: requiere acciones del propietario en More → Database y More → Storage.
-- [ ] Verificar recuperación integral aislada: requiere exportación, archivos y un destino de restauración independiente disponible.
-- [ ] Reemplazar exclusivamente desde ZIP, proteger administración y configurar datos independientes: bloqueado hasta respaldos integrales verificados.
-- [ ] Desactivar tareas antiguas antes del cambio y comprobar versión 2.0 completa sin publicar: bloqueado hasta preparación y recuperación verificadas.
+Autorización: máximo 26 créditos (consumo estimado acumulado: ~5). Respaldo verificado antes de tocar nada.
 
-## Recepción de lotes GitHub (máximo autorizado: 9 créditos)
-- [x] Conectar y comprobar lectura autorizada del repositorio privado.
-- [x] Reutilizar importador con recepción privada, validación, deduplicación concurrente y registro recuperable por commit/lote.
-- [ ] Confirmar que producción sirve la corrección de redirecciones ya solicitada para publicar: todavía responde con el error de la versión anterior.
-- [ ] Comprobar creación de borrador real sin nuevo despliegue: se necesita un lote editorial nuevo autorizado; los 3 disponibles son duplicados (7 noticias). Rechazo 401 probado; archivo inválido probado en tests, no en GitHub real.
+## Hecho
+- [x] Respaldo de código: etiqueta `backup-pre-v2-2026-10-30-c2adbb3` + ZIP entregado
+- [x] Respaldo de BD: `glamouryestiloof_261030.backup` verificado con restauración real de prueba (1.234 artículos, 309 eventos, usuarios incluidos)
+- [x] Decisión del usuario: REEMPLAZO TOTAL (datos y motor de la 2.0; automatizaciones actuales se detienen)
 
-- [x] Usar Quién solo como detector de temas, nunca como proveedor de contenido público.
-- [x] Mantener los temas de Quién en revisión hasta contar con una fuente utilizable.
-- [x] Sustituir “Public Statement” por el título informativo disponible en cada comunicado de Miss Universe.
-- [ ] Verificar pruebas y vista previa sin publicar.
-# Tareas abiertas
-- [ ] Completar 31 fotografías de agenda pendientes: fichas sin asociación exacta o imágenes oficiales con HTTP 404; corregidas 97 adicionales y verificadas fotos de Diana, Santander y Lima. Evitar repeticiones de fotos oficiales compartidas sigue pendiente.
-- Verificar pasada automática agenda-cycle 01:00 UTC (cron + HTTP), eventos guardados y visibles en /agenda; diagnosticar no-structured-events del Auditorio Nacional con código corregido desplegado. Sin inventar datos.
+## Pendiente
+- [ ] Migración BD: eliminar tablas antiguas que chocan (articles, categories), crear esquema 2.0 (articles, categories, events, feeds, ingest_runs, magazines) con GRANTs + RLS
+- [ ] Importar datos del volcado 2.0 (1.115 artículos, 6 categorías, 13 eventos, 35 fuentes, 1 revista)
+- [ ] Desactivar tareas automáticas antiguas (news-inbox, rss-engine, agenda-cycle, cover-cycle, instagram-scheduler, newsletter-weekly, publish-edition, editorial-cycle, backfill-covers)
+- [ ] Programar nueva tarea de ingesta 2.0 (cada 30 min, clave existente)
+- [ ] Portar código: Next.js → TanStack Start (portada, noticia, categoría, agenda, revista flipbook, admin, feed.xml, sitemap, robots)
+- [ ] Capa de datos: postgres.js → cliente Lovable Cloud (lecturas públicas / escrituras admin)
+- [ ] Motor de ingesta RSS determinista (sin IA) adaptado a workerd (sin rss-parser; parser XML propio)
+- [ ] Secreto ADMIN_PASSWORD (pedir al usuario por formulario seguro)
+- [ ] Verificación: build, portada, noticia, agenda, admin, ingesta real
+- [ ] NO publicar: el usuario revisa la vista previa primero
+
+## Notas
+- Fotos de la 2.0 son URLs externas (no archivos); el diseño usa `referrer: no-referrer` y recorte `object-position: 50% 22%`.
+- Tablas antiguas no conflictivas (instagram_token, newsletter, talento, etc.) se conservan sin uso, marcadas como obsoletas.
