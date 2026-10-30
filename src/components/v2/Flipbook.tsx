@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { MagPage } from '@/lib/revista';
-import MagSheet from '@/components/MagSheet';
+import type { MagPage } from '@/lib/v2/revista';
+import MagSheet from '@/components/v2/MagSheet';
 
 /* Flipbook propio sin dependencias:
    Desktop: dos páginas (como libro); móvil: una página.

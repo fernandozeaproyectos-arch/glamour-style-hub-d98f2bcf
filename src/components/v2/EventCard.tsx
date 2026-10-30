@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import type { EventRow } from '@/lib/types';
-import { COUNTRY_NAMES, formatEventDate } from '@/lib/format';
+import type { EventRow } from '@/lib/v2/types';
+import { COUNTRY_NAMES, formatEventDate } from '@/lib/v2/format';
 
 export default function EventCard({ ev }: { ev: EventRow }) {
   const { d, my } = formatEventDate(ev.starts_at);

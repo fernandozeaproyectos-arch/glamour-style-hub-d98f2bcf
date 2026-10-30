@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import type { Article } from '@/lib/types';
-import { categoryColor } from '@/lib/format';
+import type { Article } from '@/lib/v2/types';
+import { categoryColor } from '@/lib/v2/format';
 
 export function CategoryBadge({ name, color }: { name: string; color?: string | null }) {
   return (

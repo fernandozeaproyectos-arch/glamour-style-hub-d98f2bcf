@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { MagBlock, MagPage } from '@/lib/revista';
+import type { MagBlock, MagPage } from '@/lib/v2/revista';
 
 /* Hoja de la revista: se usa tanto en el flipbook (~500 px) como en
    la versión imprimible A4 (794 px). 'variant' ajusta la escala tipográfica. */
