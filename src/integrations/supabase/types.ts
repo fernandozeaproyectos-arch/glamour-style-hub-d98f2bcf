@@ -653,6 +653,268 @@ export type Database = {
         }
         Relationships: []
       }
+      ge_articles: {
+        Row: {
+          body: Json
+          category_id: string | null
+          created_at: string
+          id: string
+          image_url: string | null
+          impact: number
+          is_headline: boolean
+          lead: string | null
+          published_at: string | null
+          slug: string
+          source_name: string | null
+          source_url: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: Json
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          impact?: number
+          is_headline?: boolean
+          lead?: string | null
+          published_at?: string | null
+          slug: string
+          source_name?: string | null
+          source_url?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: Json
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          impact?: number
+          is_headline?: boolean
+          lead?: string | null
+          published_at?: string | null
+          slug?: string
+          source_name?: string | null
+          source_url?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ge_articles_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "ge_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ge_categories: {
+        Row: {
+          color: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      ge_events: {
+        Row: {
+          category: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          id: string
+          image_url: string | null
+          is_featured: boolean
+          keywords: string[] | null
+          slug: string
+          source_name: string | null
+          source_url: string | null
+          starts_at: string | null
+          ticket_url: string | null
+          title: string
+          venue: string | null
+        }
+        Insert: {
+          category?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          image_url?: string | null
+          is_featured?: boolean
+          keywords?: string[] | null
+          slug: string
+          source_name?: string | null
+          source_url?: string | null
+          starts_at?: string | null
+          ticket_url?: string | null
+          title: string
+          venue?: string | null
+        }
+        Update: {
+          category?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          image_url?: string | null
+          is_featured?: boolean
+          keywords?: string[] | null
+          slug?: string
+          source_name?: string | null
+          source_url?: string | null
+          starts_at?: string | null
+          ticket_url?: string | null
+          title?: string
+          venue?: string | null
+        }
+        Relationships: []
+      }
+      ge_feeds: {
+        Row: {
+          active: boolean
+          category_id: string | null
+          country: string | null
+          created_at: string
+          id: string
+          last_error: string | null
+          last_fetched_at: string | null
+          name: string
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          category_id?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_fetched_at?: string | null
+          name: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          category_id?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_fetched_at?: string | null
+          name?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ge_feeds_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "ge_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ge_ingest_runs: {
+        Row: {
+          errors: string[] | null
+          generated: number
+          id: string
+          items_seen: number
+          ran_at: string
+          skipped_dupes: number
+          skipped_no_body: number
+          skipped_no_image: number
+          skipped_old: number
+          target: number
+        }
+        Insert: {
+          errors?: string[] | null
+          generated?: number
+          id?: string
+          items_seen?: number
+          ran_at?: string
+          skipped_dupes?: number
+          skipped_no_body?: number
+          skipped_no_image?: number
+          skipped_old?: number
+          target?: number
+        }
+        Update: {
+          errors?: string[] | null
+          generated?: number
+          id?: string
+          items_seen?: number
+          ran_at?: string
+          skipped_dupes?: number
+          skipped_no_body?: number
+          skipped_no_image?: number
+          skipped_old?: number
+          target?: number
+        }
+        Relationships: []
+      }
+      ge_magazines: {
+        Row: {
+          created_at: string
+          edition: number
+          id: string
+          pages: Json
+          period_end: string
+          period_start: string
+        }
+        Insert: {
+          created_at?: string
+          edition: number
+          id?: string
+          pages: Json
+          period_end: string
+          period_start: string
+        }
+        Update: {
+          created_at?: string
+          edition?: number
+          id?: string
+          pages?: Json
+          period_end?: string
+          period_start?: string
+        }
+        Relationships: []
+      }
       github_news_receipts: {
         Row: {
           attempts: number

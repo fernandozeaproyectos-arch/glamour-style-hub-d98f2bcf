@@ -71,6 +71,13 @@
       "when": 1792135375892,
       "tag": "0009_github_news_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793395054435,
+      "tag": "0010_v2_schema_ge_tables",
+      "breakpoints": true
     }
   ]
 }
