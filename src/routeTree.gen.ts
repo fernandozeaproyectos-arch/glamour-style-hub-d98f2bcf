@@ -18,6 +18,7 @@ import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
 import { Route as CategoriasSlugRouteImport } from './routes/categorias.$slug'
 import { Route as NoticiasSlugRouteImport } from './routes/noticias.$slug'
 import { Route as AdminNoticiasIndexRouteImport } from './routes/admin.noticias.index'
+import { Route as AdminNoticiasIdRouteImport } from './routes/admin.noticias.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const AdminNoticiasIndexRoute = AdminNoticiasIndexRouteImport.update({
   path: '/noticias/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminNoticiasIdRoute = AdminNoticiasIdRouteImport.update({
+  id: '/noticias/$id',
+  path: '/noticias/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/agenda/': typeof AgendaIndexRoute
+  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
 }
 export interface FileRoutesByTo {
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/admin': typeof AdminIndexRoute
   '/agenda': typeof AgendaIndexRoute
+  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/admin/noticias': typeof AdminNoticiasIndexRoute
 }
 export interface FileRoutesById {
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/agenda/': typeof AgendaIndexRoute
+  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
 }
 export interface FileRouteTypes {
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/noticias/$slug'
     | '/admin/'
     | '/agenda/'
+    | '/admin/noticias/$id'
     | '/admin/noticias/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/noticias/$slug'
     | '/admin'
     | '/agenda'
+    | '/admin/noticias/$id'
     | '/admin/noticias'
   id:
     | '__root__'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/noticias/$slug'
     | '/admin/'
     | '/agenda/'
+    | '/admin/noticias/$id'
     | '/admin/noticias/'
   fileRoutesById: FileRoutesById
 }
@@ -207,18 +219,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNoticiasIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/noticias/$id': {
+      id: '/admin/noticias/$id'
+      path: '/noticias/$id'
+      fullPath: '/admin/noticias/$id'
+      preLoaderRoute: typeof AdminNoticiasIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminNoticiasIdRoute: typeof AdminNoticiasIdRoute
   AdminNoticiasIndexRoute: typeof AdminNoticiasIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminNoticiasIdRoute: AdminNoticiasIdRoute,
   AdminNoticiasIndexRoute: AdminNoticiasIndexRoute,
 }
 
