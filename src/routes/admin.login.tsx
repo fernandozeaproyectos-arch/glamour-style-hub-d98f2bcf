@@ -2,9 +2,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { SITE_NAME } from '@/lib/v2/seo';
 
 export const Route = createFileRoute('/admin/login')({
-  validateSearch: (search: Record<string, unknown>) => ({
-    e: typeof search.e === 'string' ? search.e : '',
-  }),
+  validateSearch: (search: Record<string, unknown>) =>
+    typeof search.e === 'string' && search.e !== '' ? { e: search.e } : {},
   head: () => ({
     meta: [
       { title: `Admin — ${SITE_NAME}` },

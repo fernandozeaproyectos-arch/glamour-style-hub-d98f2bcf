@@ -4,9 +4,9 @@ import { SITE_NAME } from '@/lib/v2/seo';
 
 export const Route = createFileRoute('/admin')({
   beforeLoad: async ({ location }) => {
-    if (location.pathname === '/admin/login') return;
+    if (location.pathname.startsWith('/admin/login')) return;
     const { ok } = await checkAdminSession();
-    if (!ok) throw redirect({ to: '/admin/login', search: { e: '' } });
+    if (!ok) throw redirect({ to: '/admin/login' });
   },
   head: () => ({
     meta: [
