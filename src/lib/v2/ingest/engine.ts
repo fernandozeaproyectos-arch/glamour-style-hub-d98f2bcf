@@ -152,9 +152,16 @@ function extractImage(it: Parsed, contentRaw: string | null): string | null {
   return u ? decodeEntities(u) : null;
 }
 
+/* Dominios que responden 200 a crawlers pero bloquean a navegadores
+ *  reales (hotlink protection): sus fotos se verían rotas en la web. */
+const HOTLINK_BLOCKED_DOMAINS = ['assets.soycarmin.com'];
+
 /** Verifica que una URL sirva de verdad una imagen (código 200 + content-type
  *  image/*: evita portadas rotas por hotlink-blocked, borradas o redirects). */
 async function checkImage(u: string): Promise<boolean> {
+  try {
+    if (HOTLINK_BLOCKED_DOMAINS.includes(new URL(u).hostname)) return false;
+  } catch { return false; }
   const controller = new AbortController();
   try {
     const res = await fetch(u, {

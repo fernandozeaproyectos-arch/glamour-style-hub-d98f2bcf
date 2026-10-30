@@ -1,13 +1,19 @@
 # Project rules
 
-- News inbox receives GitHub files at an immutable branch commit through the server-only official connector; receipt leases and the existing unique story fingerprint protect retries/concurrency. Intake never invokes publication or updates existing articles, and persistent receipts stop failed files after three attempts.
+## Arquitectura vigente (2.0, desde 2026-10-30)
 
-- Home slide photos reuse the browser-local subject-focus detector with overflow-aware crop coordinates; keep original images and other image placements untouched.
+- La web es la versión 2.0 (ZIP del usuario) portada de Next.js a TanStack Start. Todo el código vive en `src/lib/v2/`, `src/components/v2/` y `src/routes/`; los datos viven en tablas `ge_*` (ge_articles, ge_categories, ge_events, ge_feeds, ge_ingest_runs, ge_magazines, ge_config). Las tablas antiguas (articles, agenda_*, cover_*, etc.) están retiradas pero conservadas intactas como respaldo en vivo: no usarlas ni borrarlas.
+- Respaldo de la versión anterior: etiqueta git `backup-pre-v2-2026-10-30-c2adbb3` + volcado `glamouryestiloof_261030.backup` (verificado con restauración de prueba).
+- Capa de datos: `src/lib/v2/db.server.ts` (dbRead = publishable, dbWrite = service role vía import dinámico). Nunca postgres.js ni DATABASE_URL.
+- Motor editorial determinista sin IA en `src/lib/v2/ingest/` (parser RSS/Atom propio en `rss.ts`, redacción por plantillas en `rewriter.ts` + `glosario.ts`). Nada de rss-parser ni llamadas de IA.
+- Admin: cookie firmada HMAC con ADMIN_PASSWORD (`src/lib/v2/auth.server.ts`); las escrituras pasan por server functions con `requireAdmin()`. La cookie `ge_admin=1` de la versión Next era insegura y no debe volver.
+- Cron: una sola tarea `v2-ingest` (cada 4 h, minuto 17) llama a `/api/public/hooks/ingest` con el secreto de la tabla privada `ge_config` (el cron de la base no conoce variables de entorno). Los hooks aceptan ese secreto o CRON_SECRET (`src/lib/v2/cron-auth.server.ts`).
+- Portadas: toda noticia y evento publicado exige imagen verificada (HTTP 200 + content-type imagen); `assets.soycarmin.com` está bloqueado por hotlink-protection contra navegadores reales (HOTLINK_BLOCKED_DOMAINS en engine.ts). Recorte estándar `object-position: 50% 22%` (rostros en el tercio superior).
+- Revista quincenal: `src/lib/v2/revista.ts` genera el número desde ge_articles y lo persiste en ge_magazines; flipbook propio sin dependencias.
+
+## Reglas heredadas que siguen vigentes
 
 - Keep the editorial engine deterministic and free of AI calls; source trust, topic priority, attribution, and cover selection are rule-based so publishing remains auditable.
-- The owner now authorizes AI-assisted original writing and autonomous publication through authenticated MCP scheduled tasks. Keep the server collection engine deterministic and its drafts private; the legacy EDITORIAL_PUBLISH_VERIFIED switch must not bypass that separation. Publish at most 50 articles daily in America/Bogota, with no filler or fabricated facts. The owner also authorized the international entertainment agenda; its entries remain separate from news quotas and can be published only with verified venues, source evidence and confirmed local dates.
-- Use relevant real photographs with documented open licenses, credit, source links, and honest archive captions. The owner permits clearly labeled neutral editorial covers when no licensed photo exists; a typographic card must never be presented as a news photograph. Never imply a future event was photographed or attended.
-- Agenda press-image selection requires exact event associations in image alt text or event-detail headings; generic listing sharing images are excluded to prevent unrelated or repeated covers.
-
-- RSS engine (src/lib/rss-engine) publishes hourly with no AI: adapts only facts present in Spanish feed items via a phrase glossary, strips links/handles/boilerplate, dedupes by link fingerprint and title similarity, and publishes only when the source photo is stored as a stable managed copy (so covers never break). Shares the 5/hour and 50/day quota with the GitHub inbox.
-- News covers render 16:9 through HeroPhoto (subject-focus crop, portrait photos biased to heads); originals stay untouched.
+- Publish at most 50 articles daily; no filler or fabricated facts. Agenda entries can be published only with verified venues, source evidence and confirmed local dates.
+- Use relevant real photographs with honest captions; a typographic card must never be presented as a news photograph. Never imply a future event was photographed or attended.
+- Agenda press-image selection requires exact event associations; generic listing sharing images are excluded to prevent unrelated or repeated covers.
