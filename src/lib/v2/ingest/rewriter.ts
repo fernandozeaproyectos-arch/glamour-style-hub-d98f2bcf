@@ -9,12 +9,12 @@
    4. La variación estilística es determinista (hash del enlace):
       el mismo contenido produce siempre el mismo texto.
    ============================================================ */
-import type { BodyBlock } from '@/lib/types';
+import type { BodyBlock } from '@/lib/v2/types';
 import {
   extractEntities, hashSeed, pick, smartTruncate,
   slugify, splitSentences, stripHtml,
-} from '@/lib/ingest/text';
-import { parafrasearOracion } from '@/lib/ingest/glosario';
+} from '@/lib/v2/ingest/text';
+import { parafrasearOracion } from '@/lib/v2/ingest/glosario';
 
 export interface FeedItem {
   title: string;

@@ -19,9 +19,9 @@
      palabras clave del título (varias notas del mismo evento no
      generan filas repetidas).
    ============================================================ */
-import { db, normRows } from '@/lib/db';
-import { stripHtml } from '@/lib/ingest/text';
-import { fetchPageData, resolveImage } from '@/lib/ingest/engine';
+import { dbRead, dbWrite } from '@/lib/v2/db.server';
+import { stripHtml } from '@/lib/v2/ingest/text';
+import { fetchPageData, resolveImage } from '@/lib/v2/ingest/engine';
 
 export interface AgendaResult {
   articlesScanned: number;
