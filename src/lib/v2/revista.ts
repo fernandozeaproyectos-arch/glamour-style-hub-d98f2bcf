@@ -182,19 +182,28 @@ function pageUsed(blocks: MagBlock[]): number {
 
 async function buildMagazine(): Promise<MagazineRow | null> {
   // 1) Candidatas de la quincena, las mejores primero.
-  const raws = (await db()`
-    select a.id, a.slug, a.title, a.lead, a.body::text as body, a.image_url, a.impact,
-           a.is_headline, a.created_at::text as created_at, c.name as cat_name
-    from articles a join categories c on c.id = a.category_id
-    where a.status = 'published' and a.created_at >= now() - interval '15 days'
-    order by a.impact desc, a.image_url is null asc, a.is_headline desc, a.created_at desc
-    limit 30`) as unknown as RawArticle[];
+  const since = new Date(Date.now() - PERIODO_DIAS * DIA).toISOString();
+  const { data: raws } = await dbRead()
+    .from('ge_articles')
+    .select('id, slug, title, lead, body, image_url, impact, is_headline, created_at, ge_categories(name)')
+    .eq('status', 'published')
+    .gte('created_at', since)
+    .order('impact', { ascending: false })
+    .order('is_headline', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(30);
 
-  const items = normRows(raws);
-  const totalRows = (await db()`
-    select count(*)::int as n from articles
-    where status = 'published' and created_at >= now() - interval '15 days'`) as unknown as Array<{ n: number }>;
-  const totalPeriodo = totalRows[0]?.n ?? 0;
+  const items: RawArticle[] = ((raws ?? []) as unknown as Array<Record<string, unknown>>).map((r) => ({
+    ...(r as unknown as RawArticle),
+    cat_name: (r.ge_categories as { name?: string } | null)?.name ?? null,
+    body: typeof r.body === 'string' ? r.body : JSON.stringify(r.body ?? []),
+  }));
+  const { count } = await dbRead()
+    .from('ge_articles')
+    .select('*', { count: 'exact', head: true })
+    .eq('status', 'published')
+    .gte('created_at', since);
+  const totalPeriodo = count ?? 0;
 
   if (items.length === 0) return null;
 
