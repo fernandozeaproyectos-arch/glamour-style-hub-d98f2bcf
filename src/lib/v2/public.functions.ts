@@ -1,0 +1,91 @@
+/* ============================================================
+   Funciones de servidor públicas 2.0 — datos para loaders.
+   ============================================================ */
+import { createServerFn } from '@tanstack/react-start';
+import { dbRead } from '@/lib/v2/db.server';
+import {
+  getCategories, getCategoryBySlug, getHeadline, getLatest,
+  getArticleBySlug, getUpcomingEvents, getEventBySlug,
+} from '@/lib/v2/data';
+import { ensureLatestMagazine } from '@/lib/v2/revista';
+
+export const getLayoutData = createServerFn({ method: 'GET' }).handler(async () => {
+  try {
+    return { categories: await getCategories() };
+  } catch {
+    return { categories: [] };
+  }
+});
+
+export const getHomeData = createServerFn({ method: 'GET' }).handler(async () => {
+  const [categories, headline, latest, events] = await Promise.all([
+    getCategories(),
+    getHeadline(),
+    getLatest({ limit: 20 }),
+    getUpcomingEvents({ limit: 4, country: 'MX' }),
+  ]);
+  return { categories, headline, latest, events };
+});
+
+export const getArticlePage = createServerFn({ method: 'GET' })
+  .inputValidator((slug: string) => slug)
+  .handler(async ({ data: slug }) => {
+    const article = await getArticleBySlug(slug);
+    if (!article) return null;
+    const [categories, related] = await Promise.all([
+      getCategories(),
+      getLatest({ limit: 4, categoryId: article.category_id }),
+    ]);
+    return { article, categories, related: related.filter((a) => a.slug !== slug).slice(0, 3) };
+  });
+
+export const getCategoryPage = createServerFn({ method: 'GET' })
+  .inputValidator((slug: string) => slug)
+  .handler(async ({ data: slug }) => {
+    const category = await getCategoryBySlug(slug);
+    if (!category) return null;
+    const articles = await getLatest({ limit: 30, categoryId: category.id });
+    return { category, articles };
+  });
+
+export const getAgendaPage = createServerFn({ method: 'GET' })
+  .inputValidator((country?: string) => country)
+  .handler(async ({ data: country }) => {
+    const events = await getUpcomingEvents({ limit: 60, country: country || undefined });
+    return { events };
+  });
+
+export const getEventPage = createServerFn({ method: 'GET' })
+  .inputValidator((slug: string) => slug)
+  .handler(async ({ data: slug }) => {
+    const event = await getEventBySlug(slug);
+    if (!event) return null;
+    // Noticias ligadas al evento por los patrones de events.keywords.
+    const kws = Array.isArray(event.keywords)
+      ? event.keywords.filter((k): k is string => typeof k === 'string' && k.trim().length > 2)
+      : [];
+    let related: Array<{ slug: string; title: string; lead: string | null; image_url: string | null; published_at: string | null }> = [];
+    if (kws.length > 0) {
+      const orFilter = kws
+        .slice(0, 8)
+        .flatMap((k) => {
+          const safe = k.replace(/[%,()]/g, ' ').trim();
+          return [`title.ilike.%${safe}%`, `lead.ilike.%${safe}%`];
+        })
+        .join(',');
+      const { data } = await dbRead()
+        .from('ge_articles')
+        .select('slug, title, lead, image_url, published_at')
+        .eq('status', 'published')
+        .or(orFilter)
+        .order('published_at', { ascending: false })
+        .limit(6);
+      related = (data ?? []) as typeof related;
+    }
+    return { event, related };
+  });
+
+export const getRevistaData = createServerFn({ method: 'GET' }).handler(async () => {
+  const magazine = await ensureLatestMagazine();
+  return { magazine };
+});

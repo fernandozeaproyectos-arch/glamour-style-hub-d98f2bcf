@@ -1,478 +1,150 @@
-@import "tailwindcss" source(none);
-@source "../src";
-@import "tw-animate-css";
+@import "tailwindcss";
 
-/* Tipografía editorial — cargada vía <link> en __root.tsx */
-
-@custom-variant dark (&:is(.dark *));
-
-/*
- * Glamour & Estilo — Revista digital premium.
- * Inspirado en Vogue, Harper's Bazaar, Elle.
- * Negro #090909 · Marfil #FAF8F6 · Dorado #C7A76B
- * Playfair Display (titulares) · Manrope (cuerpo).
- */
-
-@theme inline {
-  --font-display: 'Playfair Display', 'Bodoni Moda', Georgia, serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Manrope', 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 20px;
-  --radius-2xl: 28px;
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-gold: var(--gold);
-  --color-gold-soft: var(--gold-soft);
-  --color-gold-deep: var(--gold-deep);
-  --color-gold-bright: var(--gold-bright);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-ivory: var(--ivory);
-  --color-cream: var(--cream);
+/* ══════════════════════════════════════════════════
+   GLAMOUR & ESTILO · Monte Carlo (negro + dorado)
+   ══════════════════════════════════════════════════ */
+@theme {
+  --color-ink: #0b0a08;
+  --color-card: #12100c;
+  --color-card-2: #17140e;
+  --color-gold: #d4af37;
+  --color-gold-hi: #f3df96;
+  --color-gold-lo: #7a5c14;
+  --color-cream: #f4efe3;
+  --color-muted: rgba(244, 239, 227, 0.6);
+  --color-faint: rgba(244, 239, 227, 0.34);
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-gold: rgba(212, 175, 55, 0.3);
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
 }
 
-:root {
-  /* Paleta firmada */
-  --ivory: #FAF8F6;
-  --cream: #F3EFE9;
-  --ink: #090909;
-  --ink-soft: #1a1a1a;
-
-  --background: var(--ivory);
-  --foreground: #0d0d0d;
-
-  --card: #ffffff;
-  --card-foreground: #0d0d0d;
-  --popover: #ffffff;
-  --popover-foreground: #0d0d0d;
-
-  --primary: #090909;
-  --primary-foreground: #FAF8F6;
-
-  --secondary: #F3EFE9;
-  --secondary-foreground: #0d0d0d;
-
-  --muted: #F3EFE9;
-  --muted-foreground: #6b6660;
-
-  /* Dorado real */
-  --gold: #C7A76B;
-  --gold-bright: #E0C58A;
-  --gold-soft: #E8D9B7;
-  --gold-deep: #9a7e44;
-
-  --accent: var(--gold);
-  --accent-foreground: #0d0d0d;
-
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: #FAF8F6;
-
-  --border: #ece7df;
-  --input: #ece7df;
-  --ring: var(--gold);
-
-  --shadow-soft: 0 8px 30px -12px rgba(9, 9, 9, 0.10);
-  --shadow-card: 0 18px 40px -22px rgba(9, 9, 9, 0.18), 0 2px 6px -2px rgba(9, 9, 9, 0.06);
-  --shadow-luxe: 0 40px 80px -30px rgba(9, 9, 9, 0.35);
-  --shadow-gold: 0 20px 60px -25px rgba(199, 167, 107, 0.5);
-
-  --gradient-gold: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, var(--gold-deep) 100%);
-  --gradient-gold-shine: linear-gradient(110deg, var(--gold-deep) 0%, var(--gold) 25%, var(--gold-bright) 50%, var(--gold) 75%, var(--gold-deep) 100%);
-  --gradient-ink: linear-gradient(180deg, transparent 0%, rgba(9,9,9,0.85) 80%, var(--ink) 100%);
-  --gradient-noir: linear-gradient(180deg, var(--ink) 0%, var(--ink-soft) 100%);
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #f7f5f1;
-  --card: #131313;
-  --card-foreground: #f7f5f1;
-  --popover: #131313;
-  --popover-foreground: #f7f5f1;
-  --primary: #f7f5f1;
-  --primary-foreground: #0a0a0a;
-  --secondary: #1a1a1a;
-  --secondary-foreground: #f7f5f1;
-  --muted: #1a1a1a;
-  --muted-foreground: #a3a098;
-  --accent: var(--gold);
-  --accent-foreground: #0a0a0a;
-  --border: #262626;
-  --input: #262626;
-  --ring: var(--gold);
+body {
+  background:
+    radial-gradient(1000px 500px at 85% -10%, rgba(212, 175, 55, 0.07), transparent 60%),
+    var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-@layer base {
-  * { border-color: var(--color-border); }
+a { color: inherit; text-decoration: none; }
 
-  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scroll-behavior: smooth; }
-  html, body { overflow-x: clip; }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11", "kern", "liga";
-  }
-
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.018em;
-    color: var(--color-foreground);
-    font-optical-sizing: auto;
-  }
-
-  ::selection { background: var(--gold); color: var(--ink); }
+.gold-text {
+  background: linear-gradient(100deg, #f6e9b6, #ecc95f 40%, #c79a2a 70%, #efdc9e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-@layer components {
-  .font-display { font-family: var(--font-display); font-optical-sizing: auto; }
-  .font-serif-editorial { font-family: var(--font-display); font-style: italic; }
-  .font-sans { font-family: var(--font-sans); }
-  .font-mono { font-family: var(--font-mono); }
-
-  .text-gold { color: var(--gold); }
-  .text-gold-bright { color: var(--gold-bright); }
-  .text-gold-deep { color: var(--gold-deep); }
-  .bg-gold { background-color: var(--gold); }
-  .bg-ink { background-color: var(--ink); }
-  .bg-ivory { background-color: var(--ivory); }
-  .bg-cream { background-color: var(--cream); }
-  .text-ink { color: var(--ink); }
-  .border-gold { border-color: var(--gold); }
-
-  .bg-noir { background: var(--gradient-noir); }
-
-  .gradient-gold-text {
-    background: var(--gradient-gold-shine);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: gold-shine 6s linear infinite;
-  }
-
-  @keyframes gold-shine {
-    to { background-position: 200% center; }
-  }
-
-  /* Eyebrow / kicker */
-  .eyebrow {
-    font-family: var(--font-sans);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--gold-deep);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .eyebrow::before {
-    content: "";
-    width: 28px;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.7;
-  }
-  .eyebrow.eyebrow-bare::before { display: none; }
-
-  /* Divider dorado con punto central */
-  .divider-gold {
-    position: relative;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 80%, transparent), transparent);
-  }
-  .divider-gold::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 6px;
-    height: 6px;
-    background: var(--gold);
-    transform: translate(-50%, -50%) rotate(45deg);
-  }
-
-  /* Hover underline dorado */
-  .hover-underline {
-    background-image: linear-gradient(var(--gold), var(--gold));
-    background-size: 0 1px;
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    transition: background-size 0.5s cubic-bezier(.2,.7,.2,1);
-  }
-  .hover-underline:hover { background-size: 100% 1px; }
-
-  /* Ornamento de sección */
-  .ornament {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.85rem;
-    color: var(--gold);
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 0.95rem;
-    letter-spacing: 0.05em;
-  }
-  .ornament::before, .ornament::after {
-    content: "";
-    width: 40px;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.6;
-  }
-
-  /* Botón premium con borde dorado y fill on hover */
-  .btn-luxe {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.95rem 2rem;
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    border: 1px solid var(--gold);
-    color: var(--gold-deep);
-    background: transparent;
-    overflow: hidden;
-    border-radius: 999px;
-    transition: color 0.45s ease;
-    isolation: isolate;
-  }
-  .btn-luxe::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--gradient-gold);
-    transform: translateY(101%);
-    transition: transform 0.5s cubic-bezier(.2,.7,.2,1);
-    z-index: -1;
-  }
-  .btn-luxe:hover { color: var(--ink); }
-  .btn-luxe:hover::before { transform: translateY(0); }
-
-  .btn-solid {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.95rem 2rem;
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    background: var(--ink);
-    color: var(--ivory);
-    border-radius: 999px;
-    transition: all 0.4s ease;
-  }
-  .btn-solid:hover { background: var(--gold); color: var(--ink); }
-
-  /* Tarjeta editorial premium — bordes redondeados, sombra suave */
-  .card-luxe {
-    border-radius: var(--radius-xl);
-    background: var(--card);
-    overflow: hidden;
-    box-shadow: var(--shadow-soft);
-    transition: transform 0.5s cubic-bezier(.2,.7,.2,1), box-shadow 0.5s ease;
-  }
-  .card-luxe:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card);
-  }
-
-  /* Imagen con tratamiento editorial */
-  .editorial-img {
-    position: relative;
-    overflow: hidden;
-    background: var(--ink);
-  }
-  .editorial-img::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(120% 80% at 50% 40%, transparent 55%, rgba(9,9,9,0.22) 100%);
-    pointer-events: none;
-  }
-
-  /* Zoom elegante en hover */
-  .img-zoom { transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
-  .group:hover .img-zoom { transform: scale(1.08); }
-
-  /* Article prose — dropcap dorado */
-  .article-prose {
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    line-height: 1.8;
-    color: #2a2722;
-  }
-  .article-prose p { margin-bottom: 1.4rem; }
-  .article-prose p:first-of-type::first-letter {
-    font-family: var(--font-display);
-    float: left;
-    font-size: 5.5rem;
-    line-height: 0.88;
-    padding: 0.55rem 0.85rem 0 0;
-    color: var(--gold);
-    font-weight: 600;
-    font-style: italic;
-  }
-  .article-prose a { color: var(--gold-deep); text-decoration: underline; text-underline-offset: 4px; }
-  .article-prose h2 {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 500;
-    margin: 2.75rem 0 1rem;
-  }
-  .article-prose blockquote {
-    border-left: 2px solid var(--gold);
-    padding-left: 1.5rem;
-    margin: 2.5rem 0;
-    font-style: italic;
-    font-size: 1.55rem;
-    line-height: 1.4;
-    font-family: var(--font-display);
-  }
-
-  /* Ken-burns para hero */
-  @keyframes ken-burns {
-    0% { transform: scale(1.02) translate(0,0); }
-    100% { transform: scale(1.14) translate(-1%, -1%); }
-  }
-  .ken-burns { animation: ken-burns 16s ease-out forwards; }
-
-  /* Reveal fade-up */
-  @keyframes reveal-up {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .reveal-up { animation: reveal-up 0.9s cubic-bezier(.2,.7,.2,1) both; }
-  .reveal-up-2 { animation: reveal-up 0.9s 0.12s cubic-bezier(.2,.7,.2,1) both; }
-  .reveal-up-3 { animation: reveal-up 0.9s 0.24s cubic-bezier(.2,.7,.2,1) both; }
-
-  /* Marquee para Trending */
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  .marquee-track { display: inline-flex; gap: 3rem; animation: marquee 42s linear infinite; }
-  .marquee-track:hover { animation-play-state: paused; }
-
-  /* ============================================================
-   * VOGUE-INSPIRED EDITORIAL PATTERNS
-   * Section divider + flush-left ALL-CAPS section title +
-   * image-on-top text-below cards. No dark overlays. Minimal radius.
-   * ============================================================ */
-
-  .vogue-section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
-  @media (min-width: 768px) { .vogue-section { padding-top: 5rem; padding-bottom: 5rem; } }
-
-  .vogue-rule {
-    height: 1px;
-    background: var(--ink);
-    opacity: 0.85;
-    width: 100%;
-    margin-bottom: 1.75rem;
-  }
-
-  .vogue-section-title {
-    font-family: var(--font-sans);
-    font-weight: 700;
-    font-size: 1.05rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--ink);
-    line-height: 1;
-    display: inline-block;
-  }
-  @media (min-width: 768px) {
-    .vogue-section-title { font-size: 1.15rem; }
-  }
-
-  .vogue-section-link {
-    font-family: var(--font-sans);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    color: var(--ink);
-    border-bottom: 1px solid var(--ink);
-    padding-bottom: 2px;
-    transition: color 0.3s, border-color 0.3s;
-  }
-  .vogue-section-link:hover { color: var(--gold-deep); border-color: var(--gold-deep); }
-
-  /* Tarjeta editorial estilo Vogue: imagen arriba, sin overlay, texto debajo */
-  .vogue-card { display: block; }
-  .vogue-card .vogue-card-img {
-    position: relative;
-    overflow: hidden;
-    background: var(--cream);
-    aspect-ratio: 16 / 9;
-  }
-  .vogue-card .vogue-card-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
-  }
-  .vogue-card:hover .vogue-card-img img { transform: scale(1.04); }
-
-  .vogue-eyebrow {
-    font-family: var(--font-sans);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-
-  .vogue-card-title {
-    font-family: var(--font-display);
-    font-weight: 500;
-    line-height: 1.18;
-    letter-spacing: -0.005em;
-    color: var(--ink);
-    transition: color 0.3s;
-  }
-  .vogue-card:hover .vogue-card-title { color: var(--gold-deep); }
-
-  .vogue-meta {
-    font-family: var(--font-sans);
-    font-size: 0.66rem;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-  }
+.gold-line {
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.55), transparent);
+  height: 1px;
 }
 
+.serif { font-family: var(--font-serif); }
+
+.tiny-caps {
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  transition: border-color 0.25s, transform 0.25s;
+}
+.card:hover {
+  border-color: var(--color-line-gold);
+  transform: translateY(-3px);
+}
+
+.img-placeholder {
+  background:
+    radial-gradient(90% 80% at 75% 15%, rgba(212, 175, 55, 0.4), transparent 55%),
+    radial-gradient(70% 70% at 20% 85%, rgba(140, 105, 20, 0.3), transparent 60%),
+    linear-gradient(170deg, #221a09, #0d0c0a 60%, #080808);
+}
+
+/* Imagen de portada estándar: mismo formato en todo el portal, encuadre
+   centrado con sesgo al tercio superior (donde suelen estar los rostros). */
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+::selection { background: rgba(212, 175, 55, 0.35); }
+
+/* ══════════════ Animaciones premium ══════════════ */
+@keyframes ge-fade-up {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ge-kenburns {
+  0% { transform: scale(1.02) translate(0, 0); }
+  100% { transform: scale(1.14) translate(-1.5%, -2%); }
+}
+@keyframes ge-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes ge-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes ge-gold-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* Transición de páginas */
+.page-enter { animation: ge-fade-up 0.65s cubic-bezier(0.2, 0.65, 0.2, 1) both; }
+
+/* Aparición al hacer scroll */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.65, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.65, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal].is-revealed { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .kenburns { animation: none !important; }
+}
+
+/* Zoom suave continuo (Ken Burns) para imágenes de portada */
+.kenburns { animation: ge-kenburns 20s ease-in-out infinite alternate; }
+
+/* Destello dorado al pasar el cursor */
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 248, 220, 0.30) 50%, transparent 64%);
+  background-size: 220% 100%;
+  background-position: -200% 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+  z-index: 2;
+}
+.group:hover .shine::after,
+.shine:hover::after {
+  opacity: 1;
+  animation: ge-shimmer 1.6s ease-out;
+}
+
+/* Pulsito dorado */
+.gold-pulse { animation: ge-gold-pulse 2.4s ease-in-out infinite; }
