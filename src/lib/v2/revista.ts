@@ -157,9 +157,10 @@ function cutAt(text: string, max: number): { head: string; tail: string } {
   return { head, tail };
 }
 
-function asPages(text: string): MagPage[] {
-  // Tolerante: si la columna quedó doblemente serializada, re-parse.
-  const first: unknown = JSON.parse(text);
+function asPages(raw: unknown): MagPage[] {
+  // Tolerante: la columna jsonb puede venir ya parseada o como texto.
+  if (Array.isArray(raw)) return raw as MagPage[];
+  const first: unknown = JSON.parse(String(raw));
   return (typeof first === 'string' ? JSON.parse(first as string) : first) as MagPage[];
 }
 
