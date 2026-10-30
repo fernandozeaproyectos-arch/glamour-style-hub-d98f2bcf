@@ -25,9 +25,9 @@ export default function SiteFooter({ categories = [] }: { categories?: Category[
         <div>
           <div className="tiny-caps text-gold font-bold mb-4">Agenda</div>
           <ul className="space-y-2">
-            <li><Link to="/agenda?pais=MX" className="text-muted text-[13px] hover:text-gold-hi">México</Link></li>
-            <li><Link to="/agenda?pais=US" className="text-muted text-[13px] hover:text-gold-hi">Estados Unidos</Link></li>
-            <li><Link to="/agenda?pais=CO" className="text-muted text-[13px] hover:text-gold-hi">Colombia</Link></li>
+            <li><Link to="/agenda" search={{ pais: 'MX' }} className="text-muted text-[13px] hover:text-gold-hi">México</Link></li>
+            <li><Link to="/agenda" search={{ pais: 'US' }} className="text-muted text-[13px] hover:text-gold-hi">Estados Unidos</Link></li>
+            <li><Link to="/agenda" search={{ pais: 'CO' }} className="text-muted text-[13px] hover:text-gold-hi">Colombia</Link></li>
             <li><Link to="/agenda" search={{ pais: '' }} className="text-muted text-[13px] hover:text-gold-hi">Internacional</Link></li>
           </ul>
         </div>
