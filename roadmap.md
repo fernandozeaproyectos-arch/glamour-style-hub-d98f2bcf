@@ -1,5 +1,14 @@
 # Roadmap
 
+## Sustitución independiente Glamour & Estilo 2.0 (máximo global autorizado: 26 créditos)
+- [x] Inspeccionar el ZIP sin ejecutar su código ni importar datos.
+- [x] Crear etiqueta GitHub `backup-pre-v2-2026-10-30-c2adbb3` sobre el commit actual y preparar ZIP de código con integridad comprobada.
+- [x] Consultar inventario actual de tareas, almacenamiento, políticas, conexiones y dominio sin cambios operativos.
+- [ ] Completar exportación oficial de base y cuentas y descarga de archivos: requiere acciones del propietario en More → Database y More → Storage.
+- [ ] Verificar recuperación integral aislada: requiere exportación, archivos y un destino de restauración independiente disponible.
+- [ ] Reemplazar exclusivamente desde ZIP, proteger administración y configurar datos independientes: bloqueado hasta respaldos integrales verificados.
+- [ ] Desactivar tareas antiguas antes del cambio y comprobar versión 2.0 completa sin publicar: bloqueado hasta preparación y recuperación verificadas.
+
 ## Recepción de lotes GitHub (máximo autorizado: 9 créditos)
 - [x] Conectar y comprobar lectura autorizada del repositorio privado.
 - [x] Reutilizar importador con recepción privada, validación, deduplicación concurrente y registro recuperable por commit/lote.
