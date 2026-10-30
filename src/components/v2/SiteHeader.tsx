@@ -51,6 +51,7 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
         <div className="flex items-center gap-3">
           <Link
             to="/agenda"
+            search={{ pais: '' }}
             className="bg-[linear-gradient(100deg,#f6e9b6,#ecc95f_40%,#c79a2a_70%,#efdc9e)] text-[#151004] font-extrabold text-[11px] uppercase tracking-[0.1em] px-4 py-2.5 rounded-full hover:brightness-110 transition"
           >
             Agenda · eventos
