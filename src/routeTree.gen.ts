@@ -23,6 +23,10 @@ import { Route as RevistaIndexRouteImport } from './routes/revista.index'
 import { Route as RevistaImprimirRouteImport } from './routes/revista.imprimir'
 import { Route as AdminNoticiasIndexRouteImport } from './routes/admin.noticias.index'
 import { Route as AdminNoticiasIdRouteImport } from './routes/admin.noticias.$id'
+import { Route as ApiPublicAdminLoginRouteImport } from './routes/api/public/admin-login'
+import { Route as ApiPublicAdminLogoutRouteImport } from './routes/api/public/admin-logout'
+import { Route as ApiPublicHooksAgendaRouteImport } from './routes/api/public/hooks/agenda'
+import { Route as ApiPublicHooksIngestRouteImport } from './routes/api/public/hooks/ingest'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +98,26 @@ const AdminNoticiasIdRoute = AdminNoticiasIdRouteImport.update({
   path: '/noticias/$id',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiPublicAdminLoginRoute = ApiPublicAdminLoginRouteImport.update({
+  id: '/api/public/admin-login',
+  path: '/api/public/admin-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAdminLogoutRoute = ApiPublicAdminLogoutRouteImport.update({
+  id: '/api/public/admin-logout',
+  path: '/api/public/admin-logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksAgendaRoute = ApiPublicHooksAgendaRouteImport.update({
+  id: '/api/public/hooks/agenda',
+  path: '/api/public/hooks/agenda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksIngestRoute = ApiPublicHooksIngestRouteImport.update({
+  id: '/api/public/hooks/ingest',
+  path: '/api/public/hooks/ingest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -109,7 +133,11 @@ export interface FileRoutesByFullPath {
   '/agenda/': typeof AgendaIndexRoute
   '/revista/': typeof RevistaIndexRoute
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
+  '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
+  '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
+  '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -124,7 +152,11 @@ export interface FileRoutesByTo {
   '/agenda': typeof AgendaIndexRoute
   '/revista': typeof RevistaIndexRoute
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
+  '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
+  '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/admin/noticias': typeof AdminNoticiasIndexRoute
+  '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -141,7 +173,11 @@ export interface FileRoutesById {
   '/agenda/': typeof AgendaIndexRoute
   '/revista/': typeof RevistaIndexRoute
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
+  '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
+  '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
+  '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
+  '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -159,7 +195,11 @@ export interface FileRouteTypes {
     | '/agenda/'
     | '/revista/'
     | '/admin/noticias/$id'
+    | '/api/public/admin-login'
+    | '/api/public/admin-logout'
     | '/admin/noticias/'
+    | '/api/public/hooks/agenda'
+    | '/api/public/hooks/ingest'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -174,7 +214,11 @@ export interface FileRouteTypes {
     | '/agenda'
     | '/revista'
     | '/admin/noticias/$id'
+    | '/api/public/admin-login'
+    | '/api/public/admin-logout'
     | '/admin/noticias'
+    | '/api/public/hooks/agenda'
+    | '/api/public/hooks/ingest'
   id:
     | '__root__'
     | '/'
@@ -190,7 +234,11 @@ export interface FileRouteTypes {
     | '/agenda/'
     | '/revista/'
     | '/admin/noticias/$id'
+    | '/api/public/admin-login'
+    | '/api/public/admin-logout'
     | '/admin/noticias/'
+    | '/api/public/hooks/agenda'
+    | '/api/public/hooks/ingest'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -202,6 +250,10 @@ export interface RootRouteChildren {
   RevistaImprimirRoute: typeof RevistaImprimirRoute
   AgendaIndexRoute: typeof AgendaIndexRoute
   RevistaIndexRoute: typeof RevistaIndexRoute
+  ApiPublicAdminLoginRoute: typeof ApiPublicAdminLoginRoute
+  ApiPublicAdminLogoutRoute: typeof ApiPublicAdminLogoutRoute
+  ApiPublicHooksAgendaRoute: typeof ApiPublicHooksAgendaRoute
+  ApiPublicHooksIngestRoute: typeof ApiPublicHooksIngestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -304,6 +356,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNoticiasIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/public/admin-login': {
+      id: '/api/public/admin-login'
+      path: '/api/public/admin-login'
+      fullPath: '/api/public/admin-login'
+      preLoaderRoute: typeof ApiPublicAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/admin-logout': {
+      id: '/api/public/admin-logout'
+      path: '/api/public/admin-logout'
+      fullPath: '/api/public/admin-logout'
+      preLoaderRoute: typeof ApiPublicAdminLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/agenda': {
+      id: '/api/public/hooks/agenda'
+      path: '/api/public/hooks/agenda'
+      fullPath: '/api/public/hooks/agenda'
+      preLoaderRoute: typeof ApiPublicHooksAgendaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/ingest': {
+      id: '/api/public/hooks/ingest'
+      path: '/api/public/hooks/ingest'
+      fullPath: '/api/public/hooks/ingest'
+      preLoaderRoute: typeof ApiPublicHooksIngestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -336,6 +416,10 @@ const rootRouteChildren: RootRouteChildren = {
   RevistaImprimirRoute: RevistaImprimirRoute,
   AgendaIndexRoute: AgendaIndexRoute,
   RevistaIndexRoute: RevistaIndexRoute,
+  ApiPublicAdminLoginRoute: ApiPublicAdminLoginRoute,
+  ApiPublicAdminLogoutRoute: ApiPublicAdminLogoutRoute,
+  ApiPublicHooksAgendaRoute: ApiPublicHooksAgendaRoute,
+  ApiPublicHooksIngestRoute: ApiPublicHooksIngestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
