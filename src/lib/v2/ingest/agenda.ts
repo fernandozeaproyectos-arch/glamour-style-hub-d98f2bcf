@@ -345,7 +345,7 @@ export async function ejecutarAgenda(opts: { dias?: number } = {}): Promise<Agen
         if (!full?.description && descripcion) patch.description = descripcion;
         if (!full?.keywords && kws.length) patch.keywords = kws;
         if (Object.keys(patch).length > 0) {
-          await db.from('ge_events').update(patch).eq('id', cur.id);
+          await db.from('ge_events').update(patch as never).eq('id', cur.id);
           res.updated++;
         }
         evClaves.add(clave);

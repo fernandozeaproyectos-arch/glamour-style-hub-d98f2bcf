@@ -6,7 +6,7 @@ export const Route = createFileRoute('/admin')({
   beforeLoad: async ({ location }) => {
     if (location.pathname === '/admin/login') return;
     const { ok } = await checkAdminSession();
-    if (!ok) throw redirect({ to: '/admin/login' });
+    if (!ok) throw redirect({ to: '/admin/login', search: { e: '' } });
   },
   head: () => ({
     meta: [
@@ -29,7 +29,7 @@ function AdminLayout() {
             <Link to="/admin" className="flex-none">
               <img src="/logo-glamour-estilo.png" alt="Glamour & Estilo" className="h-8 w-auto" />
             </Link>
-            <Link to="/admin/noticias" className="text-[13px] text-muted hover:text-gold-hi">Noticias</Link>
+            <Link to="/admin/noticias" search={{ estado: 'published' }} className="text-[13px] text-muted hover:text-gold-hi">Noticias</Link>
             <Link to="/admin/eventos" className="text-[13px] text-muted hover:text-gold-hi">Eventos</Link>
             <Link to="/admin/fuentes" className="text-[13px] text-muted hover:text-gold-hi">Fuentes RSS</Link>
           </div>

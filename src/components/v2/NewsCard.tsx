@@ -20,7 +20,7 @@ export default function NewsCard({ article, categoryName, categoryColor: color }
   categoryColor?: string | null;
 }) {
   return (
-    <Link to={`/noticias/${article.slug}`} className="card group p-0 overflow-hidden flex flex-col h-full transition-all duration-500 hover:-translate-y-1.5 hover:border-line-gold hover:shadow-[0_18px_40px_-16px_rgba(212,175,55,0.28)]">
+    <Link to="/noticias/$slug" params={{ slug: article.slug }} className="card group p-0 overflow-hidden flex flex-col h-full transition-all duration-500 hover:-translate-y-1.5 hover:border-line-gold hover:shadow-[0_18px_40px_-16px_rgba(212,175,55,0.28)]">
       <div className="relative aspect-[16/9] overflow-hidden bg-[linear-gradient(140deg,#161208,#241a06_55%,#0b0a08)]">
         {article.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element

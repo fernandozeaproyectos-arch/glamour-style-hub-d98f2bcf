@@ -46,7 +46,7 @@ function ArticleEditorPage() {
 
   return (
     <main className="mx-auto w-[93%] max-w-[900px] py-10">
-      <Link to="/admin/noticias" className="text-[12px] text-faint hover:text-gold">← Volver a noticias</Link>
+      <Link to="/admin/noticias" search={{ estado: 'published' }} className="text-[12px] text-faint hover:text-gold">← Volver a noticias</Link>
       <h1 className="serif text-[30px] font-semibold mt-3 mb-8">{article ? 'Editar noticia' : 'Redactar manualmente'}</h1>
 
       <form

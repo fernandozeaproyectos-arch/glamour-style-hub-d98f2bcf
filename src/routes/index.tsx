@@ -50,7 +50,7 @@ function HomePage() {
           {/* IZQUIERDA: noticia principal + segunda noticia (2 filas) */}
           <div className="flex flex-col gap-[18px] min-h-0">
             {headline ? (
-              <Link to={`/noticias/${headline.slug}`} className="card group overflow-hidden flex flex-col flex-[1.55] min-h-0 hover:!transform-none">
+              <Link to="/noticias/$slug" params={{ slug: headline.slug }} className="card group overflow-hidden flex flex-col flex-[1.55] min-h-0 hover:!transform-none">
                 <div className="flex-1 min-h-[220px] md:min-h-0 img-placeholder relative overflow-hidden">
                   {headline.image_url && (
                     <img src={headline.image_url} alt={headline.title} referrerPolicy="no-referrer" className="kenburns cover-img" />
@@ -81,7 +81,7 @@ function HomePage() {
             {heroLeft && (
               <Link
                 key={heroLeft.id}
-                to={`/noticias/${heroLeft.slug}`}
+                to="/noticias/$slug" params={{ slug: heroLeft.slug }}
                 data-reveal
                 className="card group overflow-hidden flex flex-col flex-1 min-h-0 hover:!transform-none"
               >
@@ -106,7 +106,7 @@ function HomePage() {
             {heroRight.map((a, i) => (
               <Link
                 key={a.id}
-                to={`/noticias/${a.slug}`}
+                to="/noticias/$slug" params={{ slug: a.slug }}
                 data-reveal
                 style={{ '--reveal-delay': `${(i + 1) * 90}ms` } as React.CSSProperties}
                 className="card group overflow-hidden flex flex-col flex-1 min-h-0 hover:!transform-none"
@@ -139,7 +139,7 @@ function HomePage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-line border border-line rounded-[14px] overflow-hidden">
             {edicion.map((a) => (
-              <Link key={a.id} to={`/noticias/${a.slug}`} data-reveal className="bg-card group p-5 hover:bg-card-2 transition flex gap-4">
+              <Link key={a.id} to="/noticias/$slug" params={{ slug: a.slug }} data-reveal className="bg-card group p-5 hover:bg-card-2 transition flex gap-4">
                 <div className="flex-none w-32 aspect-[16/9] rounded-[10px] overflow-hidden relative bg-[#161208]">
                   {a.image_url ? (
                     <img src={a.image_url} alt={a.title} loading="lazy" referrerPolicy="no-referrer" className="cover-img transition-transform duration-700 group-hover:scale-110" />
@@ -162,11 +162,11 @@ function HomePage() {
           <div className="card p-6" data-reveal>
             <div className="flex justify-between items-center mb-4">
               <b className="text-[12px] tracking-[0.26em] uppercase text-gold">◆ Próximos eventos</b>
-              <Link to="/agenda" className="text-[11px] text-muted hover:text-gold-hi">Ver todos</Link>
+              <Link to="/agenda" search={{ pais: '' }} className="text-[11px] text-muted hover:text-gold-hi">Ver todos</Link>
             </div>
             <div className="flex flex-col">
               {events.slice(0, 4).map((ev) => (
-                <Link key={ev.id} to={`/agenda/${ev.slug}`} className="flex gap-3.5 py-3.5 border-t border-line first:border-t-0 first:pt-0">
+                <Link key={ev.id} to="/agenda/$slug" params={{ slug: ev.slug }} className="flex gap-3.5 py-3.5 border-t border-line first:border-t-0 first:pt-0">
                   <span className="flex-none w-11 h-[52px] border border-line-gold rounded-[10px] bg-gold/5 grid place-items-center place-content-center text-center">
                     <span className="serif text-[20px] font-bold text-gold-hi leading-none">
                       {ev.starts_at ? new Date(ev.starts_at).getDate() : '—'}
@@ -191,7 +191,7 @@ function HomePage() {
             </div>
             <div className="flex flex-col">
               {categories.map((c) => (
-                <Link key={c.id} to={`/categorias/${c.slug}`} className="flex justify-between items-center py-3 border-t border-line first:border-t-0 text-[13px] hover:text-gold-hi transition">
+                <Link key={c.id} to="/categorias/$slug" params={{ slug: c.slug }} className="flex justify-between items-center py-3 border-t border-line first:border-t-0 text-[13px] hover:text-gold-hi transition">
                   <b className="font-bold">{c.name}</b>
                   <span className="text-[11px] text-faint">ver →</span>
                 </Link>
@@ -219,7 +219,7 @@ function HomePage() {
           <h2 className="serif text-[34px] font-semibold">
             Agenda: lo que <i className="italic text-gold">viene</i>
           </h2>
-          <Link to="/agenda" className="text-[12px] tracking-[0.14em] uppercase text-gold hover:text-gold-hi">Agenda completa →</Link>
+          <Link to="/agenda" search={{ pais: '' }} className="text-[12px] tracking-[0.14em] uppercase text-gold hover:text-gold-hi">Agenda completa →</Link>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" data-reveal>
           {events.slice(0, 3).map((ev) => <EventCard key={ev.id} ev={ev} />)}

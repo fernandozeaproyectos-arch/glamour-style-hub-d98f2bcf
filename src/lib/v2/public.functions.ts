@@ -34,7 +34,7 @@ export const getArticlePage = createServerFn({ method: 'GET' })
     if (!article) return null;
     const [categories, related] = await Promise.all([
       getCategories(),
-      getLatest({ limit: 4, categoryId: article.category_id }),
+      getLatest({ limit: 4, categoryId: article.category_id ?? undefined }),
     ]);
     return { article, categories, related: related.filter((a) => a.slug !== slug).slice(0, 3) };
   });

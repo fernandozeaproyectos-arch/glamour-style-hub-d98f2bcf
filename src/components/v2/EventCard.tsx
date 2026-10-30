@@ -5,7 +5,7 @@ import { COUNTRY_NAMES, formatEventDate } from '@/lib/v2/format';
 export default function EventCard({ ev }: { ev: EventRow }) {
   const { d, my } = formatEventDate(ev.starts_at);
   return (
-    <Link to={`/agenda/${ev.slug}`} className="card p-7 relative overflow-hidden block">
+    <Link to="/agenda/$slug" params={{ slug: ev.slug }} className="card p-7 relative overflow-hidden block">
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0"

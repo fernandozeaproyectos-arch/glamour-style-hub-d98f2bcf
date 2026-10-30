@@ -70,7 +70,7 @@ function AdminDashboard() {
         <Link to="/admin/eventos" className="border border-line text-muted text-[12px] tracking-[0.12em] uppercase px-5 py-3 rounded-full hover:border-line-gold transition">
           Agenda de eventos
         </Link>
-        <Link to="/admin/noticias" className="border border-line text-muted text-[12px] tracking-[0.12em] uppercase px-5 py-3 rounded-full hover:border-line-gold transition">
+        <Link to="/admin/noticias" search={{ estado: 'published' }} className="border border-line text-muted text-[12px] tracking-[0.12em] uppercase px-5 py-3 rounded-full hover:border-line-gold transition">
           Noticias
         </Link>
       </div>

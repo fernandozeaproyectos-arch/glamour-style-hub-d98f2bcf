@@ -18,7 +18,7 @@ export default function SiteFooter({ categories = [] }: { categories?: Category[
           <div className="tiny-caps text-gold font-bold mb-4">Secciones</div>
           <ul className="space-y-2">
             {categories.map((c) => (
-              <li key={c.id}><Link to={`/categorias/${c.slug}`} className="text-muted text-[13px] hover:text-gold-hi">{c.name}</Link></li>
+              <li key={c.id}><Link to="/categorias/$slug" params={{ slug: c.slug }} className="text-muted text-[13px] hover:text-gold-hi">{c.name}</Link></li>
             ))}
           </ul>
         </div>
@@ -28,13 +28,13 @@ export default function SiteFooter({ categories = [] }: { categories?: Category[
             <li><Link to="/agenda?pais=MX" className="text-muted text-[13px] hover:text-gold-hi">México</Link></li>
             <li><Link to="/agenda?pais=US" className="text-muted text-[13px] hover:text-gold-hi">Estados Unidos</Link></li>
             <li><Link to="/agenda?pais=CO" className="text-muted text-[13px] hover:text-gold-hi">Colombia</Link></li>
-            <li><Link to="/agenda" className="text-muted text-[13px] hover:text-gold-hi">Internacional</Link></li>
+            <li><Link to="/agenda" search={{ pais: '' }} className="text-muted text-[13px] hover:text-gold-hi">Internacional</Link></li>
           </ul>
         </div>
         <div>
           <div className="tiny-caps text-gold font-bold mb-4">Portal</div>
           <ul className="space-y-2">
-            <li><Link to="/agenda" className="text-muted text-[13px] hover:text-gold-hi">Eventos</Link></li>
+            <li><Link to="/agenda" search={{ pais: '' }} className="text-muted text-[13px] hover:text-gold-hi">Eventos</Link></li>
             <li><a href="/admin" className="text-muted text-[13px] hover:text-gold-hi">Admin</a></li>
           </ul>
         </div>

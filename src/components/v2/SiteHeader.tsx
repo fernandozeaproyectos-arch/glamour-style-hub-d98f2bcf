@@ -25,7 +25,7 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
           {categories
             .filter((c) => !MAS_SLUGS.has(c.slug))
             .map((c) => (
-              <Link key={c.id} to={`/categorias/${c.slug}`} className="text-[13px] font-semibold text-muted px-3.5 py-2 rounded-full hover:text-cream hover:bg-white/5 transition">
+              <Link key={c.id} to="/categorias/$slug" params={{ slug: c.slug }} className="text-[13px] font-semibold text-muted px-3.5 py-2 rounded-full hover:text-cream hover:bg-white/5 transition">
                 {c.name}
               </Link>
             ))}
@@ -37,7 +37,7 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
                 {mascats.map((c) => (
                   <Link
                     key={c.id}
-                    to={`/categorias/${c.slug}`}
+                    to="/categorias/$slug" params={{ slug: c.slug }}
                     className="block text-[13px] font-semibold text-muted hover:text-cream hover:bg-white/5 transition px-4 py-2.5 rounded-sm"
                   >
                     {c.name}

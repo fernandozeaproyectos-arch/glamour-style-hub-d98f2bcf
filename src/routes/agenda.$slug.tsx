@@ -54,7 +54,7 @@ function EventDetailPage() {
       <nav className="text-[11px] tracking-[0.2em] uppercase text-faint mb-7">
         <Link to="/" className="hover:text-gold">Portada</Link>
         <span className="mx-2 text-gold/50">◆</span>
-        <Link to="/agenda" className="hover:text-gold">Agenda</Link>
+        <Link to="/agenda" search={{ pais: '' }} className="hover:text-gold">Agenda</Link>
       </nav>
 
       <span className="text-gold text-[11px] tracking-[0.26em] uppercase font-bold">◆ {ev.category ?? 'Evento'}</span>
@@ -111,7 +111,7 @@ function EventDetailPage() {
             {related.map((n) => (
               <Link
                 key={n.slug}
-                to={`/noticias/${n.slug}`}
+                to="/noticias/$slug" params={{ slug: n.slug }}
                 className="card group flex items-center gap-4 p-4 hover:border-gold/60 transition-colors"
               >
                 {n.image_url && (
