@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import AdminForm from '@/components/v2/AdminForm';
-import { getAdminArticles, getLayoutData } from '@/lib/v2/public.functions';
+import { getLayoutData } from '@/lib/v2/public.functions';
 import { getAdminArticles as fetchArticles } from '@/lib/v2/admin-data.functions';
 import { deleteArticle, setArticleStatus, toggleHeadline } from '@/lib/v2/admin.functions';
 
