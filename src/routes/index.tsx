@@ -2,7 +2,6 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import NewsCard from '@/components/v2/NewsCard';
 import EventCard from '@/components/v2/EventCard';
 import { getHomeData } from '@/lib/v2/public.functions';
-import { categoryColor } from '@/lib/v2/format';
 import { abs, SITE_NAME } from '@/lib/v2/seo';
 
 export const Route = createFileRoute('/')({
@@ -230,4 +229,3 @@ function HomePage() {
   );
 }
 
-export { categoryColor, NewsCard };
