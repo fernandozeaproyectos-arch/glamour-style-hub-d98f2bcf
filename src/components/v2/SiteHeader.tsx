@@ -1,17 +1,10 @@
 import { Link } from '@tanstack/react-router';
-import { getCategories } from '@/lib/data';
+import type { Category } from '@/lib/v2/types';
 
 /** Categorías que viven DENTRO del desplegable «Más» (menú top). */
 const MAS_SLUGS = new Set(['gastronomia', 'turismo']);
 
-export default async function SiteHeader() {
-  let categories: Awaited<ReturnType<typeof getCategories>> = [];
-  try {
-    categories = await getCategories();
-  } catch {
-    // Sin base de datos configurada: el header degrada a portada + agenda.
-  }
-
+export default function SiteHeader({ categories = [] }: { categories?: Category[] }) {
   const mascats = categories.filter((c) => MAS_SLUGS.has(c.slug));
 
   return (

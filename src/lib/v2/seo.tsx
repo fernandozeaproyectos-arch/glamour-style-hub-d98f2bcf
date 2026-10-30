@@ -11,8 +11,7 @@ export const SITE_NAME = 'Glamour & Estilo';
 export const SITE_LANG = 'es';
 
 export function siteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-  return raw.replace(/\/+$/, '');
+  return 'https://glamouryestilo.com';
 }
 
 /** URL absoluta (metadataBase) a partir de una ruta. */

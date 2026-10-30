@@ -1,14 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import { getCategories } from '@/lib/data';
+import type { Category } from '@/lib/v2/types';
 
-export default async function SiteFooter() {
-  let categories: Awaited<ReturnType<typeof getCategories>> = [];
-  try {
-    categories = await getCategories();
-  } catch {
-    // Sin Supabase configurado aún
-  }
-
+export default function SiteFooter({ categories = [] }: { categories?: Category[] }) {
   return (
     <footer className={`print:hidden border-t border-line pt-14 bg-[linear-gradient(180deg,transparent,rgba(212,175,55,0.04))]`}>
       <div className="mx-auto w-[92%] max-w-[1240px] grid md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-10 pb-12">
