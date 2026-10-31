@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import * as Popover from "@radix-ui/react-popover";
+import { Menu, X, ArrowUpRight, Search } from "lucide-react";
 import SearchForm from "@/components/v2/SearchForm";
 import type { Category } from "@/lib/v2/types";
 
@@ -10,19 +11,27 @@ const MAS_SLUGS = new Set(["gastronomia", "turismo"]);
 
 export default function SiteHeader({ categories = [] }: { categories?: Category[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
   const rawQuery = (location.search as { q?: unknown }).q;
   const query = typeof rawQuery === "string" ? rawQuery.slice(0, 100) : "";
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1280px)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) setMenuOpen(false);
+    const desktopNavigation = window.matchMedia("(min-width: 1280px)");
+    const desktopSearch = window.matchMedia("(min-width: 1024px)");
+    const closeOnResize = () => {
+      if (desktopNavigation.matches) setMenuOpen(false);
+      if (!desktopSearch.matches) setSearchOpen(false);
     };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
+    desktopNavigation.addEventListener("change", closeOnResize);
+    desktopSearch.addEventListener("change", closeOnResize);
+    return () => {
+      desktopNavigation.removeEventListener("change", closeOnResize);
+      desktopSearch.removeEventListener("change", closeOnResize);
+    };
   }, []);
   useEffect(() => {
     setMenuOpen(false);
+    setSearchOpen(false);
   }, [location.href]);
   const mascats = categories.filter((c) => MAS_SLUGS.has(c.slug));
 
@@ -90,6 +99,29 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <Popover.Root open={searchOpen} onOpenChange={setSearchOpen}>
+            <Popover.Trigger asChild>
+              <button
+                type="button"
+                aria-label={searchOpen ? "Cerrar búsqueda" : "Abrir búsqueda"}
+                title="Buscar"
+                className="hidden lg:grid h-11 w-11 place-items-center rounded-full border border-line-gold text-gold hover:bg-white/5 data-[state=open]:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              >
+                <Search size={21} aria-hidden="true" />
+              </button>
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                align="end"
+                sideOffset={12}
+                collisionPadding={16}
+                aria-label="Buscar en Glamour & Estilo"
+                className="z-[70] w-[min(90vw,420px)] rounded-2xl border border-line-gold bg-ink p-4 shadow-2xl outline-none"
+              >
+                <SearchForm defaultQuery={query} onSearch={() => setSearchOpen(false)} />
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
           <Link
             to="/agenda"
             search={{ pais: "" }}
@@ -166,7 +198,7 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
           </Dialog.Root>
         </div>
       </div>
-      <div className="mx-auto w-[93%] max-w-[680px] pb-3">
+      <div className="mx-auto w-[93%] max-w-[680px] pb-3 lg:hidden">
         <SearchForm defaultQuery={query} />
       </div>
     </header>
