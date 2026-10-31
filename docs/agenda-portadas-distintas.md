@@ -23,3 +23,7 @@ Petición del propietario: cada evento tiene una fotografía distinta, aunque co
 Esta sesión no dispone de escritura en la base de producción ni de despliegue directo: los resultados anteriores pertenecen a lecturas reales y pruebas aisladas, no a una reparación ya aplicada en la web.
 
 Pruebas: `scripts/v2-agenda.test.ts`, `scripts/v2-agenda-distinct-photos.test.ts`, `scripts/v2-agenda-worker.test.ts`, `scripts/v2-agenda-covers-database-test.mjs`, `scripts/v2-agenda-covers-backfill-test.mjs`. Los scripts SQL usan una instancia aislada de PGlite y no credenciales de producción.
+
+## Recuperación de una instalación incompleta
+
+Si aparece `42P01: relation public.ge_agenda_cover_reviews does not exist`, ejecutar completo `scripts/v2-agenda-covers-prerequisites.sql` y después repetir el instalador completo. El bloque auxiliar crea las dos tablas con RLS y permisos privados y solicita recargar el esquema de PostgREST; no modifica ninguna fotografía. Probado reproduciendo la ausencia de la tabla y recuperando la cola sin cambiar eventos.
