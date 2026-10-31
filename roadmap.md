@@ -15,6 +15,7 @@ Autorización: máximo 26 créditos (consumo estimado acumulado: ~9). Respaldo v
 - [x] Sesión de admin segura: cookie firmada HMAC (reemplaza `ge_admin=1`); ADMIN_PASSWORD guardado por el usuario
 - [x] Verificación: build OK; portada, noticia, categoría, agenda y revista 200; ingesta real 60 noticias + 1 evento; login protege y muestra error; 0 fotos rotas en agenda
 - [x] Dominio con hotlink-block (soycarmin) excluido del motor; portada rota del evento Miss Universo reemplazada y verificada en navegador real
+- [x] Favicon oficial: monograma dorado "G" sobre negro en `/favicon.png` (64), `/favicon.ico` (16/32/48/64) y `/apple-touch-icon.png` (180); el `.ico` ya no es el logo de Next.js
 
 ## Pendiente
 - [ ] Publicar: el usuario revisa la vista previa primero (NO publicar sin su orden)
