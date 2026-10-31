@@ -25,3 +25,10 @@
 - La agenda tiene su propio cron y reservas de fuentes; no depende del cupo ni del ciclo de noticias. Los reintentos deben ser idempotentes. Las filas manuales se conservan y cada fuente solo actualiza las suyas.
 - Para nuevas portadas del colector: licencia abierta y crédito comprobados, identidad exacta del artista o fotografía arquitectónica del recinto claramente etiquetada. No usar el concierto de otra banda como foto del recinto. No borrar portadas existentes solo por repetirse en funciones del mismo artista.
 - Verificar el despliegue, el SQL y una ejecución automática por separado. El panel debe mostrar los errores y el cron real sin exponer secretos.
+
+## Instagram 2.0
+
+- Publicación autorizada únicamente en @glamouryestilo.official mediante OAuth oficial de Instagram; no usar contraseñas de Instagram ni tokens en el cliente.
+- Una noticia cada dos horas, post JPEG 1080×1350 y Story 1080×1920. Foto completa sin recortar; título grande Cormorant Garamond dorado sobre negro degradado y glamouryestilo.com debajo. Hashtags deterministas relacionados con el tema.
+- Cola y reservas privadas en ge_instagram_*, configuración privada en ge_config. Conservar IDs y resultados inciertos para conciliarlos sin duplicar. No publicar noticias retiradas ni modificar el contenido del portal.
+- Comprobar instalación, OAuth, cron y publicación real por separado. El código o las pruebas simuladas no demuestran conexión efectiva con la cuenta.

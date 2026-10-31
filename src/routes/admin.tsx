@@ -22,7 +22,7 @@ function AdminLayout() {
     <div className="min-h-svh">
       <div className="border-b border-line bg-card/60">
         <div className="mx-auto w-[93%] max-w-[1240px] h-14 flex items-center justify-between">
-          <div className="flex items-center gap-6">
+          <div className="flex min-w-0 items-center gap-4 overflow-x-auto">
             <Link to="/admin" className="flex-none">
               <img src="/logo-glamour-estilo.png" alt="Glamour & Estilo" className="h-8 w-auto" />
             </Link>
@@ -38,6 +38,13 @@ function AdminLayout() {
             </Link>
             <Link to="/admin/fuentes" className="text-[13px] text-muted hover:text-gold-hi">
               Fuentes RSS
+            </Link>
+            <Link
+              to="/admin/instagram"
+              search={{ e: undefined, connected: undefined }}
+              className="text-[13px] text-muted hover:text-gold-hi"
+            >
+              Instagram
             </Link>
           </div>
           <form action="/api/public/admin-logout" method="post">

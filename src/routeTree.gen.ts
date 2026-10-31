@@ -19,6 +19,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminEventosRouteImport } from './routes/admin.eventos'
 import { Route as AdminFuentesRouteImport } from './routes/admin.fuentes'
+import { Route as AdminInstagramRouteImport } from './routes/admin.instagram'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
@@ -34,6 +35,9 @@ import { Route as ApiPublicNewsletterRouteImport } from './routes/api/public/new
 import { Route as ApiPublicHooksAgendaRouteImport } from './routes/api/public/hooks/agenda'
 import { Route as ApiPublicHooksFixContentRouteImport } from './routes/api/public/hooks/fix-content'
 import { Route as ApiPublicHooksIngestRouteImport } from './routes/api/public/hooks/ingest'
+import { Route as ApiPublicHooksInstagramRouteImport } from './routes/api/public/hooks/instagram'
+import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
+import { Route as ApiPublicInstagramConnectRouteImport } from './routes/api/public/instagram/connect'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -83,6 +87,11 @@ const AdminEventosRoute = AdminEventosRouteImport.update({
 const AdminFuentesRoute = AdminFuentesRouteImport.update({
   id: '/fuentes',
   path: '/fuentes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInstagramRoute = AdminInstagramRouteImport.update({
+  id: '/instagram',
+  path: '/instagram',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -161,6 +170,23 @@ const ApiPublicHooksIngestRoute = ApiPublicHooksIngestRouteImport.update({
   path: '/api/public/hooks/ingest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksInstagramRoute = ApiPublicHooksInstagramRouteImport.update({
+  id: '/api/public/hooks/instagram',
+  path: '/api/public/hooks/instagram',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicInstagramCallbackRoute =
+  ApiPublicInstagramCallbackRouteImport.update({
+    id: '/api/public/instagram/callback',
+    path: '/api/public/instagram/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicInstagramConnectRoute =
+  ApiPublicInstagramConnectRouteImport.update({
+    id: '/api/public/instagram/connect',
+    path: '/api/public/instagram/connect',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -172,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/eventos': typeof AdminEventosRoute
   '/admin/fuentes': typeof AdminFuentesRoute
+  '/admin/instagram': typeof AdminInstagramRoute
   '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
@@ -188,6 +215,9 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
   '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
   '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
+  '/api/public/hooks/instagram': typeof ApiPublicHooksInstagramRoute
+  '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
+  '/api/public/instagram/connect': typeof ApiPublicInstagramConnectRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -198,6 +228,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/eventos': typeof AdminEventosRoute
   '/admin/fuentes': typeof AdminFuentesRoute
+  '/admin/instagram': typeof AdminInstagramRoute
   '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
@@ -214,6 +245,9 @@ export interface FileRoutesByTo {
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
   '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
   '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
+  '/api/public/hooks/instagram': typeof ApiPublicHooksInstagramRoute
+  '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
+  '/api/public/instagram/connect': typeof ApiPublicInstagramConnectRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -226,6 +260,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/eventos': typeof AdminEventosRoute
   '/admin/fuentes': typeof AdminFuentesRoute
+  '/admin/instagram': typeof AdminInstagramRoute
   '/admin/login': typeof AdminLoginRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
@@ -242,6 +277,9 @@ export interface FileRoutesById {
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
   '/api/public/hooks/fix-content': typeof ApiPublicHooksFixContentRoute
   '/api/public/hooks/ingest': typeof ApiPublicHooksIngestRoute
+  '/api/public/hooks/instagram': typeof ApiPublicHooksInstagramRoute
+  '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
+  '/api/public/instagram/connect': typeof ApiPublicInstagramConnectRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -255,6 +293,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/eventos'
     | '/admin/fuentes'
+    | '/admin/instagram'
     | '/admin/login'
     | '/agenda/$slug'
     | '/categorias/$slug'
@@ -271,6 +310,9 @@ export interface FileRouteTypes {
     | '/api/public/hooks/agenda'
     | '/api/public/hooks/fix-content'
     | '/api/public/hooks/ingest'
+    | '/api/public/hooks/instagram'
+    | '/api/public/instagram/callback'
+    | '/api/public/instagram/connect'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -281,6 +323,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/eventos'
     | '/admin/fuentes'
+    | '/admin/instagram'
     | '/admin/login'
     | '/agenda/$slug'
     | '/categorias/$slug'
@@ -297,6 +340,9 @@ export interface FileRouteTypes {
     | '/api/public/hooks/agenda'
     | '/api/public/hooks/fix-content'
     | '/api/public/hooks/ingest'
+    | '/api/public/hooks/instagram'
+    | '/api/public/instagram/callback'
+    | '/api/public/instagram/connect'
   id:
     | '__root__'
     | '/'
@@ -308,6 +354,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin/eventos'
     | '/admin/fuentes'
+    | '/admin/instagram'
     | '/admin/login'
     | '/agenda/$slug'
     | '/categorias/$slug'
@@ -324,6 +371,9 @@ export interface FileRouteTypes {
     | '/api/public/hooks/agenda'
     | '/api/public/hooks/fix-content'
     | '/api/public/hooks/ingest'
+    | '/api/public/hooks/instagram'
+    | '/api/public/instagram/callback'
+    | '/api/public/instagram/connect'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -346,6 +396,9 @@ export interface RootRouteChildren {
   ApiPublicHooksAgendaRoute: typeof ApiPublicHooksAgendaRoute
   ApiPublicHooksFixContentRoute: typeof ApiPublicHooksFixContentRoute
   ApiPublicHooksIngestRoute: typeof ApiPublicHooksIngestRoute
+  ApiPublicHooksInstagramRoute: typeof ApiPublicHooksInstagramRoute
+  ApiPublicInstagramCallbackRoute: typeof ApiPublicInstagramCallbackRoute
+  ApiPublicInstagramConnectRoute: typeof ApiPublicInstagramConnectRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -418,6 +471,13 @@ declare module '@tanstack/react-router' {
       path: '/fuentes'
       fullPath: '/admin/fuentes'
       preLoaderRoute: typeof AdminFuentesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/instagram': {
+      id: '/admin/instagram'
+      path: '/instagram'
+      fullPath: '/admin/instagram'
+      preLoaderRoute: typeof AdminInstagramRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/login': {
@@ -525,12 +585,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksIngestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/instagram': {
+      id: '/api/public/hooks/instagram'
+      path: '/api/public/hooks/instagram'
+      fullPath: '/api/public/hooks/instagram'
+      preLoaderRoute: typeof ApiPublicHooksInstagramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/instagram/callback': {
+      id: '/api/public/instagram/callback'
+      path: '/api/public/instagram/callback'
+      fullPath: '/api/public/instagram/callback'
+      preLoaderRoute: typeof ApiPublicInstagramCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/instagram/connect': {
+      id: '/api/public/instagram/connect'
+      path: '/api/public/instagram/connect'
+      fullPath: '/api/public/instagram/connect'
+      preLoaderRoute: typeof ApiPublicInstagramConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AdminRouteChildren {
   AdminEventosRoute: typeof AdminEventosRoute
   AdminFuentesRoute: typeof AdminFuentesRoute
+  AdminInstagramRoute: typeof AdminInstagramRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminNoticiasIdRoute: typeof AdminNoticiasIdRoute
@@ -540,6 +622,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminEventosRoute: AdminEventosRoute,
   AdminFuentesRoute: AdminFuentesRoute,
+  AdminInstagramRoute: AdminInstagramRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminNoticiasIdRoute: AdminNoticiasIdRoute,
@@ -568,6 +651,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksAgendaRoute: ApiPublicHooksAgendaRoute,
   ApiPublicHooksFixContentRoute: ApiPublicHooksFixContentRoute,
   ApiPublicHooksIngestRoute: ApiPublicHooksIngestRoute,
+  ApiPublicHooksInstagramRoute: ApiPublicHooksInstagramRoute,
+  ApiPublicInstagramCallbackRoute: ApiPublicInstagramCallbackRoute,
+  ApiPublicInstagramConnectRoute: ApiPublicInstagramConnectRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
