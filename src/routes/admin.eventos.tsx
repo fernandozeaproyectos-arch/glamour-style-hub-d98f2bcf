@@ -1,36 +1,54 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import AdminForm from '@/components/v2/AdminForm';
-import { getAdminEvents } from '@/lib/v2/admin-data.functions';
-import { createEvent, deleteEvent } from '@/lib/v2/admin.functions';
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { COUNTRY_NAMES } from "@/lib/v2/format";
+import { getAgendaCoverage } from "@/lib/v2/agenda/admin.functions";
+import AgendaCoverage from "@/components/v2/AgendaCoverage";
+import AdminForm from "@/components/v2/AdminForm";
+import { getAdminEvents } from "@/lib/v2/admin-data.functions";
+import { createEvent, deleteEvent } from "@/lib/v2/admin.functions";
 
-const CATS = ['Gala', 'Pasarela', 'Certamen', 'Belleza', 'VIP', 'Fin de año', 'Otro'];
-const COUNTRIES = [
-  { code: 'MX', label: 'México' }, { code: 'US', label: 'EE. UU.' }, { code: 'CO', label: 'Colombia' },
-  { code: 'ES', label: 'España' }, { code: 'AR', label: 'Argentina' }, { code: 'CL', label: 'Chile' }, { code: 'PE', label: 'Perú' },
-];
+const CATS = ["Gala", "Pasarela", "Certamen", "Belleza", "VIP", "Fin de año", "Otro"];
+const COUNTRIES = Object.entries(COUNTRY_NAMES)
+  .sort((a, b) => a[1].localeCompare(b[1], "es"))
+  .map(([code, label]) => ({ code, label }));
 
-const inputCls = 'w-full bg-black/30 border border-line rounded-lg px-3 py-2.5 text-[13px] outline-none focus:border-gold transition';
+const inputCls =
+  "w-full bg-black/30 border border-line rounded-lg px-3 py-2.5 text-[13px] outline-none focus:border-gold transition";
 
-export const Route = createFileRoute('/admin/eventos')({
-  loader: () => getAdminEvents(),
+export const Route = createFileRoute("/admin/eventos")({
+  loader: async () => {
+    const [events, coverage] = await Promise.all([getAdminEvents(), getAgendaCoverage()]);
+    return { events, coverage };
+  },
   component: AdminEventsPage,
 });
 
 function AdminEventsPage() {
-  const events = Route.useLoaderData();
+  const { events, coverage } = Route.useLoaderData();
 
   return (
     <main className="mx-auto w-[93%] max-w-[1240px] py-10">
       <h1 className="serif text-[30px] font-semibold mb-8">Agenda de eventos</h1>
 
+      <AgendaCoverage data={coverage} />
+
       <AdminForm action={createEvent} className="card p-6 mb-10 grid sm:grid-cols-3 gap-4">
         <div className="sm:col-span-3">
           <label className="tiny-caps text-gold font-bold block mb-2">Título del evento</label>
-          <input name="title" required className={inputCls} placeholder="Ej.: Gala benéfica Oro de la Sierra" />
+          <input
+            name="title"
+            required
+            className={inputCls}
+            placeholder="Ej.: Gala benéfica Oro de la Sierra"
+          />
         </div>
         <div className="sm:col-span-3">
           <label className="tiny-caps text-gold font-bold block mb-2">Descripción</label>
-          <textarea name="description" rows={3} className={inputCls} placeholder="Detalles, invitados, programa..." />
+          <textarea
+            name="description"
+            rows={3}
+            className={inputCls}
+            placeholder="Detalles, invitados, programa..."
+          />
         </div>
         <div>
           <label className="tiny-caps text-gold font-bold block mb-2">Inicio</label>
@@ -43,13 +61,19 @@ function AdminEventsPage() {
         <div>
           <label className="tiny-caps text-gold font-bold block mb-2">Tipo</label>
           <select name="category" className={inputCls}>
-            {CATS.map((c) => <option key={c}>{c}</option>)}
+            {CATS.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </select>
         </div>
         <div>
           <label className="tiny-caps text-gold font-bold block mb-2">País</label>
           <select name="country" className={inputCls}>
-            {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+            {COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.label}
+              </option>
+            ))}
           </select>
         </div>
         <div>
@@ -61,7 +85,9 @@ function AdminEventsPage() {
           <input name="venue" className={inputCls} placeholder="Gran Salón Cancún" />
         </div>
         <div>
-          <label className="tiny-caps text-gold font-bold block mb-2">URL entradas (opcional)</label>
+          <label className="tiny-caps text-gold font-bold block mb-2">
+            URL entradas (opcional)
+          </label>
           <input name="ticket_url" className={inputCls} placeholder="https://..." />
         </div>
         <label className="flex items-center gap-2.5 text-[12px] text-muted sm:col-span-2 self-end pb-2">
@@ -74,29 +100,50 @@ function AdminEventsPage() {
 
       <div className="card overflow-hidden">
         {events.length === 0 ? (
-          <p className="text-muted text-center py-12">Aún no hay eventos. Crea el primero arriba.</p>
-        ) : events.map((ev) => (
-          <div key={ev.id} className="flex items-center gap-4 p-4 border-b border-line last:border-b-0">
-            <div className="flex-none w-12 text-center">
-              <b className="serif text-[20px] gold-text block leading-none">{ev.starts_at ? new Date(ev.starts_at).getDate() : '—'}</b>
-              <span className="text-[8px] tracking-[0.18em] uppercase text-faint">
-                {ev.starts_at ? new Date(ev.starts_at).toLocaleDateString('es-CO', { month: 'short' }) : ''}
-              </span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <Link to="/agenda/$slug" params={{ slug: ev.slug }} className="text-[14px] font-bold hover:text-gold-hi">{ev.title}</Link>
-              <div className="text-faint text-[11px]">
-                {ev.category} · {ev.city} · {ev.country} {ev.is_featured && '· destacado'}
+          <p className="text-muted text-center py-12">
+            Aún no hay eventos. Crea el primero arriba.
+          </p>
+        ) : (
+          events.map((ev) => (
+            <div
+              key={ev.id}
+              className="flex items-center gap-4 p-4 border-b border-line last:border-b-0"
+            >
+              <div className="flex-none w-12 text-center">
+                <b className="serif text-[20px] gold-text block leading-none">
+                  {ev.starts_at ? new Date(ev.starts_at).getDate() : "—"}
+                </b>
+                <span className="text-[8px] tracking-[0.18em] uppercase text-faint">
+                  {ev.starts_at
+                    ? new Date(ev.starts_at).toLocaleDateString("es-CO", { month: "short" })
+                    : ""}
+                </span>
               </div>
+              <div className="flex-1 min-w-0">
+                <Link
+                  to="/agenda/$slug"
+                  params={{ slug: ev.slug }}
+                  className="text-[14px] font-bold hover:text-gold-hi"
+                >
+                  {ev.title}
+                </Link>
+                <div className="text-faint text-[11px]">
+                  {ev.category} · {ev.city} · {ev.country} {ev.is_featured && "· destacado"}
+                </div>
+              </div>
+              <AdminForm
+                action={deleteEvent}
+                confirm={`¿Borrar el evento «${ev.title}»?`}
+                className="flex-none"
+              >
+                <input type="hidden" name="id" value={ev.id} />
+                <button className="text-[11px] uppercase tracking-wide border border-red-900/60 px-3 py-1.5 rounded-lg text-red-400/90 hover:bg-red-950/40 transition">
+                  Borrar
+                </button>
+              </AdminForm>
             </div>
-            <AdminForm action={deleteEvent} confirm={`¿Borrar el evento «${ev.title}»?`} className="flex-none">
-              <input type="hidden" name="id" value={ev.id} />
-              <button className="text-[11px] uppercase tracking-wide border border-red-900/60 px-3 py-1.5 rounded-lg text-red-400/90 hover:bg-red-950/40 transition">
-                Borrar
-              </button>
-            </AdminForm>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </main>
   );

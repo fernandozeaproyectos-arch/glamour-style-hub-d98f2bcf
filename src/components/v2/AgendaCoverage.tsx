@@ -1,0 +1,150 @@
+import AdminForm from "./AdminForm";
+import {
+  saveAgendaSource,
+  toggleAgendaSource,
+  getAgendaCoverage,
+} from "@/lib/v2/agenda/admin.functions";
+type Coverage = Awaited<ReturnType<typeof getAgendaCoverage>>;
+export default function AgendaCoverage({ data }: { data: Coverage }) {
+  if (!data.installed)
+    return (
+      <section className="card p-6 mb-8">
+        <h2 className="serif text-2xl">Cobertura internacional</h2>
+        <p className="text-muted mt-2">La actualización internacional todavía no está instalada.</p>
+      </section>
+    );
+  return (
+    <section className="card p-6 mb-8 overflow-hidden">
+      <h2 className="serif text-2xl">Cobertura internacional y fuentes RSS</h2>
+      <p className="text-muted text-sm mt-2">
+        {data.sources.filter((s) => s.enabled).length} fuentes habilitadas · {data.reviewCount}{" "}
+        eventos en revisión. Un recinto registrado todavía puede estar pendiente de verificación.
+      </p>
+      <p className="mt-3 text-sm text-gold">
+        Actualización programada:{" "}
+        {data.schedule.jobs === 1 &&
+        data.schedule.active &&
+        data.schedule.schedule === "*/30 * * * *"
+          ? "activa cada 30 minutos"
+          : data.schedule.jobs > 1
+            ? "hay tareas duplicadas: requiere revisión"
+            : "pendiente de activar o ajustar a 30 minutos"}
+      </p>
+      <div className="overflow-x-auto mt-5">
+        <table className="w-full text-sm text-left">
+          <thead>
+            <tr>
+              <th>País</th>
+              <th>Ciudades</th>
+              <th>Recintos</th>
+              <th>Verificados</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.countries.map((c) => (
+              <tr key={c.country} className="border-t border-line">
+                <td className="py-2">{c.name}</td>
+                <td>{c.cities}</td>
+                <td>{c.venues}</td>
+                <td>{c.verified}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-6 space-y-2">
+        {data.runs.map((r) => (
+          <p key={r.id} className="text-sm text-muted">
+            <time>
+              {new Date(r.started_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })}
+            </time>{" "}
+            · {r.status} · {r.report.created || 0} nuevos · {r.report.updated || 0} actualizados ·{" "}
+            {r.report.review || 0} en revisión
+            {r.report.errors?.length ? ` · ${r.report.errors.length} errores` : ""}
+          </p>
+        ))}
+      </div>
+      <details className="mt-6">
+        <summary className="cursor-pointer text-gold">Ver fuentes y última revisión</summary>
+        <div className="mt-4 space-y-4">
+          {data.sources.map((s) => (
+            <div key={s.id} className="border-t border-line pt-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <b>
+                  {s.name} · {s.country}
+                </b>
+                <AdminForm action={toggleAgendaSource}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <input type="hidden" name="enabled" value={s.enabled ? "false" : "true"} />
+                  <button className="text-gold underline">
+                    {s.enabled ? "Pausar" : "Habilitar"}
+                  </button>
+                </AdminForm>
+              </div>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="break-all text-faint"
+              >
+                {s.url}
+              </a>
+              <p className="text-muted">
+                Última consulta:{" "}
+                {s.last_checked_at
+                  ? new Date(s.last_checked_at).toLocaleString("es-CO", {
+                      timeZone: "America/Bogota",
+                    })
+                  : "pendiente"}{" "}
+                · candidatos: {s.last_candidates}
+              </p>
+              {s.last_error && <p className="text-amber-300 break-words">{s.last_error}</p>}
+            </div>
+          ))}
+        </div>
+      </details>
+      <details className="mt-6">
+        <summary className="cursor-pointer text-gold">Añadir otra cartelera o RSS oficial</summary>
+        <AdminForm action={saveAgendaSource} className="grid sm:grid-cols-2 gap-3 mt-4">
+          <input
+            name="name"
+            required
+            placeholder="Nombre de la fuente"
+            className="bg-transparent border border-line p-2 rounded"
+          />
+          <input
+            name="url"
+            type="url"
+            required
+            placeholder="https://sitio-oficial/rss"
+            className="bg-transparent border border-line p-2 rounded"
+          />
+          <input
+            name="country"
+            maxLength={2}
+            required
+            placeholder="País ISO: MX, US, CO…"
+            className="bg-transparent border border-line p-2 rounded"
+          />
+          <input
+            name="city"
+            placeholder="Ciudad (si es una fuente local)"
+            className="bg-transparent border border-line p-2 rounded"
+          />
+          <input
+            name="venue"
+            placeholder="Recinto (si la fuente cubre uno solo)"
+            className="bg-transparent border border-line p-2 rounded"
+          />
+          <input
+            name="timezone"
+            required
+            placeholder="Zona horaria: America/Mexico_City"
+            className="bg-transparent border border-line p-2 rounded"
+          />
+          <button className="text-gold text-left py-2">Guardar fuente oficial</button>
+        </AdminForm>
+      </details>
+    </section>
+  );
+}

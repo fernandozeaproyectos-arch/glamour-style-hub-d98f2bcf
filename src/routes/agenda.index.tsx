@@ -1,9 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import regions from "@/lib/v2/agenda/regions.json";
 import EventCard from "@/components/v2/EventCard";
 import { getAgendaPage } from "@/lib/v2/public.functions";
 import { COUNTRY_NAMES } from "@/lib/v2/format";
 import { LdJson, abs, collectionLd, SITE_NAME, pageSeo } from "@/lib/v2/seo";
 
+function agendaPath(country?: string, city?: string): string {
+  const q = new URLSearchParams();
+  if (country) q.set("pais", country);
+  if (city) q.set("ciudad", city);
+  return "/agenda" + (q.size ? "?" + q.toString() : "");
+}
 const COUNTRIES = [
   { code: "MX", label: "México" },
   { code: "US", label: "Estados Unidos" },
@@ -12,18 +19,24 @@ const COUNTRIES = [
 ];
 
 export const Route = createFileRoute("/agenda/")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { pais: string; ciudad?: string } => ({
     pais: typeof search.pais === "string" && /^[A-Z]{2}$/.test(search.pais) ? search.pais : "",
+    ciudad:
+      typeof search.ciudad === "string" && search.ciudad.trim()
+        ? search.ciudad.trim().slice(0, 120)
+        : undefined,
   }),
-  loaderDeps: ({ search }) => ({ pais: search.pais }),
-  loader: ({ deps }) => getAgendaPage({ data: deps.pais || undefined }),
+  loaderDeps: ({ search }) => ({ pais: search.pais, ciudad: search.ciudad }),
+  loader: ({ deps }) =>
+    getAgendaPage({ data: { country: deps.pais || undefined, city: deps.ciudad } }),
   head: ({ loaderData, match }) => {
     const country = match.loaderDeps.pais;
-    const label = COUNTRY_NAMES[country] || country;
+    const city = match.loaderDeps.ciudad;
+    const label = city || COUNTRY_NAMES[country] || country;
     return pageSeo({
       title: `Agenda de eventos${label ? ` en ${label}` : ""}: conciertos y certámenes — ${SITE_NAME}`,
       description: `Consulta próximos conciertos, galas, certámenes y eventos${label ? ` en ${label}` : " en México y el mundo"}, con fechas, recintos y enlaces oficiales.`,
-      path: country ? `/agenda?pais=${country}` : "/agenda",
+      path: agendaPath(country, city),
       noindex: !loaderData?.events.length,
     });
   },
@@ -32,12 +45,12 @@ export const Route = createFileRoute("/agenda/")({
 
 function AgendaPage() {
   const { events } = Route.useLoaderData();
-  const { pais } = Route.useSearch();
+  const { pais, ciudad } = Route.useSearch();
   const country = pais && pais !== "" ? pais : undefined;
 
   const agendaLd = collectionLd(
     "Agenda de eventos del glamour",
-    "/agenda",
+    agendaPath(pais, ciudad),
     events.map((e) => ({ name: e.title, url: abs(`/agenda/${e.slug}`) })),
   );
 
@@ -80,6 +93,49 @@ function AgendaPage() {
           );
         })}
       </div>
+
+      <form action="/agenda" method="get" className="flex flex-wrap gap-3 mb-8">
+        <label className="text-sm text-muted">
+          País
+          <select
+            name="pais"
+            defaultValue={pais}
+            className="block mt-1 bg-card border border-line rounded-lg px-3 py-2 text-cream"
+          >
+            <option value="">Todos los países</option>
+            {Object.entries(COUNTRY_NAMES)
+              .sort((a, b) => a[1].localeCompare(b[1], "es"))
+              .map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="text-sm text-muted">
+          Ciudad
+          <input
+            name="ciudad"
+            defaultValue={ciudad || ""}
+            list="agenda-cities"
+            placeholder="Todas las ciudades"
+            className="block mt-1 bg-card border border-line rounded-lg px-3 py-2 text-cream"
+          />
+          <datalist id="agenda-cities">
+            {regions
+              .filter((r) => !pais || r.country === pais)
+              .map((r) => (
+                <option key={r.country + r.city} value={r.city} />
+              ))}
+          </datalist>
+        </label>
+        <button
+          type="submit"
+          className="self-end rounded-lg px-5 py-2 border border-line-gold text-gold"
+        >
+          Buscar eventos
+        </button>
+      </form>
 
       {events.length === 0 ? (
         <p className="text-muted py-14 text-center">

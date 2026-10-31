@@ -146,7 +146,10 @@ export function eventLd(ev: EventRow): object {
     const d = v instanceof Date ? v : new Date(v);
     return isNaN(d.getTime()) ? undefined : d.toISOString();
   };
-  const startDate = iso(ev.starts_at);
+  const startDate =
+    ev.agenda_date_precision === "date" && ev.agenda_starts_on
+      ? ev.agenda_starts_on
+      : iso(ev.starts_at);
   const endDate = iso(ev.ends_at);
   return {
     "@context": "https://schema.org",
@@ -154,7 +157,12 @@ export function eventLd(ev: EventRow): object {
     name: ev.title,
     ...(startDate ? { startDate } : {}),
     ...(endDate ? { endDate } : {}),
-    eventStatus: "https://schema.org/EventScheduled",
+    eventStatus:
+      ev.agenda_status === "cancelled"
+        ? "https://schema.org/EventCancelled"
+        : ev.agenda_status === "postponed"
+          ? "https://schema.org/EventPostponed"
+          : "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     ...(ev.image_url ? { image: [ev.image_url] } : {}),
     ...(ev.description ? { description: ev.description } : {}),

@@ -62,9 +62,12 @@ export const getCategoryPage = createServerFn({ method: "GET" })
   });
 
 export const getAgendaPage = createServerFn({ method: "GET" })
-  .inputValidator((country?: string) => country)
-  .handler(async ({ data: country }) => {
-    const events = await getUpcomingEvents({ limit: 60, country: country || undefined });
+  .inputValidator((input: { country?: string; city?: string }) => ({
+    country: /^[A-Z]{2}$/.test(input.country || "") ? input.country : undefined,
+    city: input.city?.trim().slice(0, 120) || undefined,
+  }))
+  .handler(async ({ data: { country, city } }) => {
+    const events = await getUpcomingEvents({ limit: 60, country, city });
     return { events };
   });
 

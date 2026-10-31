@@ -1,0 +1,126 @@
+import {
+  candidateFromFacts,
+  discoverLinks,
+  icalFacts,
+  jsonLdFacts,
+  rssFacts,
+  type EventCandidate,
+} from "./parse";
+import { officialFacts } from "./official-adapters";
+import {
+  boundedText,
+  fetchPublic,
+  robotsAllows,
+  sameOrigin,
+  sourceRobots,
+} from "./transport.server";
+import type { AgendaSource } from "./catalog";
+import { norm } from "./catalog";
+export interface SourceCollection {
+  candidates: EventCandidate[];
+  discovered: string[];
+  checked: number;
+  issues: string[];
+  cursor: number;
+}
+export async function collectAgendaSource(
+  source: AgendaSource,
+  deadline = Date.now() + 60000,
+): Promise<SourceCollection> {
+  const result: SourceCollection = {
+    candidates: [],
+    discovered: [],
+    checked: 0,
+    issues: [],
+    cursor: source.cursor,
+  };
+  const robots = await sourceRobots(source.url);
+  const seen = new Set<string>();
+  async function read(url: string): Promise<void> {
+    if (Date.now() >= deadline || seen.has(url)) return;
+    seen.add(url);
+    const path = new URL(url).pathname + new URL(url).search;
+    if (!robotsAllows(robots, path)) {
+      result.issues.push(`robots-disallowed: ${path}`);
+      return;
+    }
+    const response = await fetchPublic(url, source.url);
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`source-http-${response.status}`);
+    }
+    const text = await boundedText(response);
+    result.checked++;
+    const type = response.headers.get("content-type") || "";
+    let facts: unknown[] = [];
+    if (/BEGIN:VCALENDAR/.test(text.slice(0, 500)) || type.includes("text/calendar"))
+      facts = icalFacts(text, source);
+    else if (/<(?:rss|feed|rdf:RDF)\b/i.test(text.slice(0, 2000))) {
+      const parsed = rssFacts(text, source);
+      facts = parsed.facts;
+      result.discovered.push(...parsed.links);
+    } else if (/html/i.test(type) || /<html\b/i.test(text.slice(0, 2000))) {
+      facts = [...jsonLdFacts(text), ...officialFacts(text, url)];
+      const links = discoverLinks(text, url);
+      result.discovered.push(...links.feeds, ...links.details);
+      // A detail image is accepted only when its visible H1 identifies this event.
+      const heading = text
+        .match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
+        ?.replace(/<[^>]+>/g, " ")
+        .trim();
+      const image =
+        text.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+        text.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1];
+      for (const fact of facts) {
+        const f = fact as Record<string, unknown>;
+        if (
+          !f.image &&
+          image &&
+          heading &&
+          typeof f.name === "string" &&
+          norm(heading) === norm(f.name)
+        )
+          f.image = image;
+      }
+    } else throw new Error("source-not-rss-calendar-or-html");
+    for (const f of facts) {
+      const event = candidateFromFacts(f, source, url);
+      if (event) result.candidates.push(event);
+    }
+  }
+  await read(source.url);
+  // Bound each pass; persistent cursor walks the remainder on later cycles.
+  const discovered = [...new Set(result.discovered)]
+    .filter((u) => sameOrigin(u, source.url) && u !== source.url)
+    .slice(0, 200);
+  const start = discovered.length ? source.cursor % discovered.length : 0;
+  const ordered = [...discovered.slice(start), ...discovered.slice(0, start)].slice(0, 3);
+  for (const detail of ordered) {
+    try {
+      await read(detail);
+    } catch (e) {
+      result.issues.push(e instanceof Error ? e.message : "detail-error");
+    }
+  }
+  result.cursor = discovered.length ? (start + ordered.length) % discovered.length : 0;
+  result.discovered = discovered;
+  // Details can expose the same structured event as the RSS listing.
+  const preciseDays = new Set(
+    result.candidates
+      .filter((e) => e.datePrecision === "datetime")
+      .map((e) => [e.sourceUrl, norm(e.title), norm(e.venue), norm(e.city), e.startsOn].join("|")),
+  );
+  result.candidates = result.candidates.filter(
+    (e) =>
+      e.datePrecision !== "date" ||
+      !preciseDays.has(
+        [e.sourceUrl, norm(e.title), norm(e.venue), norm(e.city), e.startsOn].join("|"),
+      ),
+  );
+  result.candidates = [
+    ...new Map(
+      result.candidates.map((e) => [[norm(e.title), norm(e.venue), e.startsAt].join("|"), e]),
+    ).values(),
+  ];
+  return result;
+}

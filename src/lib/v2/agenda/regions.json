@@ -1,0 +1,302 @@
+[
+  {
+    "country": "AR",
+    "country_name": "Argentina",
+    "city": "Buenos Aires",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  {
+    "country": "AR",
+    "country_name": "Argentina",
+    "city": "Córdoba",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  {
+    "country": "AR",
+    "country_name": "Argentina",
+    "city": "Rosario",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  {
+    "country": "BO",
+    "country_name": "Bolivia",
+    "city": "La Paz",
+    "timezone": "America/La_Paz"
+  },
+  {
+    "country": "BO",
+    "country_name": "Bolivia",
+    "city": "Santa Cruz de la Sierra",
+    "timezone": "America/La_Paz"
+  },
+  {
+    "country": "BR",
+    "country_name": "Brasil",
+    "city": "São Paulo",
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "country": "BR",
+    "country_name": "Brasil",
+    "city": "Río de Janeiro",
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "country": "BR",
+    "country_name": "Brasil",
+    "city": "Belo Horizonte",
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "country": "BR",
+    "country_name": "Brasil",
+    "city": "Brasilia",
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "country": "CA",
+    "country_name": "Canadá",
+    "city": "Toronto",
+    "timezone": "America/Toronto"
+  },
+  {
+    "country": "CA",
+    "country_name": "Canadá",
+    "city": "Montreal",
+    "timezone": "America/Toronto"
+  },
+  {
+    "country": "CA",
+    "country_name": "Canadá",
+    "city": "Vancouver",
+    "timezone": "America/Vancouver"
+  },
+  {
+    "country": "CL",
+    "country_name": "Chile",
+    "city": "Santiago",
+    "timezone": "America/Santiago"
+  },
+  {
+    "country": "CL",
+    "country_name": "Chile",
+    "city": "Viña del Mar",
+    "timezone": "America/Santiago"
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Bogotá",
+    "timezone": "America/Bogota"
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Medellín",
+    "timezone": "America/Bogota"
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Cartagena de Indias",
+    "timezone": "America/Bogota"
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Cali",
+    "timezone": "America/Bogota"
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Barranquilla",
+    "timezone": "America/Bogota"
+  },
+  {
+    "country": "CR",
+    "country_name": "Costa Rica",
+    "city": "San José",
+    "timezone": "America/Costa_Rica"
+  },
+  {
+    "country": "EC",
+    "country_name": "Ecuador",
+    "city": "Quito",
+    "timezone": "America/Guayaquil"
+  },
+  {
+    "country": "EC",
+    "country_name": "Ecuador",
+    "city": "Guayaquil",
+    "timezone": "America/Guayaquil"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Nueva York",
+    "timezone": "America/New_York"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Las Vegas",
+    "timezone": "America/Los_Angeles"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Miami",
+    "timezone": "America/New_York"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Chicago",
+    "timezone": "America/Chicago"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Los Ángeles",
+    "timezone": "America/Los_Angeles"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Orlando",
+    "timezone": "America/New_York"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Atlanta",
+    "timezone": "America/New_York"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "San Francisco",
+    "timezone": "America/Los_Angeles"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Houston",
+    "timezone": "America/Chicago"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Dallas",
+    "timezone": "America/Chicago"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Boston",
+    "timezone": "America/New_York"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Washington D.C.",
+    "timezone": "America/New_York"
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Seattle",
+    "timezone": "America/Los_Angeles"
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Ciudad de México",
+    "timezone": "America/Mexico_City"
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Guadalajara",
+    "timezone": "America/Mexico_City"
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Monterrey",
+    "timezone": "America/Mexico_City"
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Cancún",
+    "timezone": "America/Cancun"
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Mérida",
+    "timezone": "America/Mexico_City"
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Puebla",
+    "timezone": "America/Mexico_City"
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Querétaro",
+    "timezone": "America/Mexico_City"
+  },
+  {
+    "country": "PA",
+    "country_name": "Panamá",
+    "city": "Ciudad de Panamá",
+    "timezone": "America/Panama"
+  },
+  {
+    "country": "PY",
+    "country_name": "Paraguay",
+    "city": "Asunción",
+    "timezone": "America/Asuncion"
+  },
+  {
+    "country": "PE",
+    "country_name": "Perú",
+    "city": "Lima",
+    "timezone": "America/Lima"
+  },
+  {
+    "country": "PR",
+    "country_name": "Puerto Rico",
+    "city": "San Juan",
+    "timezone": "America/Puerto_Rico"
+  },
+  {
+    "country": "DO",
+    "country_name": "República Dominicana",
+    "city": "Punta Cana",
+    "timezone": "America/Santo_Domingo"
+  },
+  {
+    "country": "DO",
+    "country_name": "República Dominicana",
+    "city": "Santo Domingo",
+    "timezone": "America/Santo_Domingo"
+  },
+  {
+    "country": "UY",
+    "country_name": "Uruguay",
+    "city": "Montevideo",
+    "timezone": "America/Montevideo"
+  },
+  {
+    "country": "VE",
+    "country_name": "Venezuela",
+    "city": "Caracas",
+    "timezone": "America/Caracas"
+  }
+]

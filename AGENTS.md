@@ -7,7 +7,7 @@
 - Capa de datos: `src/lib/v2/db.server.ts` (dbRead = publishable, dbWrite = service role vía import dinámico). Nunca postgres.js ni DATABASE_URL.
 - Motor editorial determinista sin IA en `src/lib/v2/ingest/` (parser RSS/Atom propio en `rss.ts`, redacción por plantillas en `rewriter.ts` + `glosario.ts`). Nada de rss-parser ni llamadas de IA.
 - Admin: cookie firmada HMAC con ADMIN_PASSWORD (`src/lib/v2/auth.server.ts`); las escrituras pasan por server functions con `requireAdmin()`. La cookie `ge_admin=1` de la versión Next era insegura y no debe volver.
-- Cron: una sola tarea `v2-ingest` (cada 4 h, minuto 17) llama a `/api/public/hooks/ingest` con el secreto de la tabla privada `ge_config` (el cron de la base no conoce variables de entorno). Los hooks aceptan ese secreto o CRON_SECRET (`src/lib/v2/cron-auth.server.ts`).
+- Cron: noticias y agenda tienen tareas independientes, `v2-ingest` y `v2-agenda`. El código prepara una revisión cada 30 minutos; la programación real se comprueba en la base, no se supone por el código. Ambas reutilizan el secreto privado de `ge_config` (o CRON_SECRET en el hook). No crear duplicados ni cambiar tareas retiradas por coincidencias parciales del endpoint.
 - Portadas: toda noticia y evento publicado exige imagen verificada (HTTP 200 + content-type imagen); `assets.soycarmin.com` está bloqueado por hotlink-protection contra navegadores reales (HOTLINK_BLOCKED_DOMAINS en engine.ts). Recorte estándar `object-position: 50% 22%` (rostros en el tercio superior).
 - Revista quincenal: `src/lib/v2/revista.ts` genera el número desde ge_articles y lo persiste en ge_magazines; flipbook propio sin dependencias.
 
@@ -17,3 +17,11 @@
 - Publish at most 50 articles daily; no filler or fabricated facts. Agenda entries can be published only with verified venues, source evidence and confirmed local dates.
 - Use relevant real photographs with honest captions; a typographic card must never be presented as a news photograph. Never imply a future event was photographed or attended.
 - Agenda press-image selection requires exact event associations; generic listing sharing images are excluded to prevent unrelated or repeated covers.
+
+## Agenda internacional 2.0
+
+- El módulo `src/lib/v2/agenda/` usa solo tablas `ge_*`, RSS/Atom, calendarios y hechos estructurados de carteleras. Nunca convertir `pubDate` de un RSS en la fecha de un evento. Las fechas sin hora no deben mostrar una hora inventada.
+- Conservar los 17 países, 50 ciudades y 304 recintos suministrados como inventario; candidato no significa verificado. Pueden descubrirse recintos adicionales. Las fuentes configuradas no se anuncian como cobertura comprobada hasta una lectura real y una publicación válida.
+- La agenda tiene su propio cron y reservas de fuentes; no depende del cupo ni del ciclo de noticias. Los reintentos deben ser idempotentes. Las filas manuales se conservan y cada fuente solo actualiza las suyas.
+- Para nuevas portadas del colector: licencia abierta y crédito comprobados, identidad exacta del artista o fotografía arquitectónica del recinto claramente etiquetada. No usar el concierto de otra banda como foto del recinto. No borrar portadas existentes solo por repetirse en funciones del mismo artista.
+- Verificar el despliegue, el SQL y una ejecución automática por separado. El panel debe mostrar los errores y el cron real sin exponer secretos.

@@ -364,12 +364,11 @@ export async function ejecutarAgenda(opts: { dias?: number } = {}): Promise<Agen
     }
   }
 
-  // CRÍTICO 2: corrige las portadas REPETIDAS que ya existieran (los
-  // eventos más antiguos conservan la foto; a los posteriores se les
-  // quita para re-resolverla desde su propia fuente / notas ligadas,
-  // excluyendo las usadas). Después, relleno retroactivo de las que
-  // quedaron sin portada.
-  res.portadasRepetidasCorregidas = await limpiarPortadasRepetidas();
+  // Mantenimiento complementario: conserva todas las portadas existentes.
+  // La agenda oficial tiene su propia cola y puede reutilizar una fotografía
+  // de archivo del mismo artista para sus distintas funciones.
+  // A verified artist image may legitimately accompany multiple performances.
+  // Never erase existing covers as a side effect of the news RSS cycle.
   res.imagesBackfilled = await rellenarImagenesEventos();
   return res;
 }

@@ -43,6 +43,17 @@ export interface Feed {
 }
 
 export interface EventRow {
+  agenda_timezone?: string | null;
+  agenda_image_credit?: string | null;
+  agenda_image_license?: string | null;
+  agenda_image_source?: string | null;
+  agenda_image_caption?: string | null;
+
+  agenda_date_precision?: "date" | "datetime" | null;
+  agenda_starts_on?: string | null;
+  agenda_status?: "scheduled" | "cancelled" | "postponed" | null;
+  agenda_visible_until?: string | null;
+
   id: string;
   slug: string;
   title: string;

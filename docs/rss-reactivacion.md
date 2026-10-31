@@ -1,6 +1,6 @@
 # Reactivación del RSS de noticias
 
-`v2-rss-reactivate.sql` crea la tarea `v2-ingest` si falta, la habilita si estaba pausada y fija su frecuencia a cada 30 minutos. Deshabilita duplicados del endpoint exacto sin borrar su historial; no modifica agenda ni tareas retiradas. Reutiliza el secreto existente de `ge_config` y encola una petición inmediata.
+`scripts/v2-rss-recovery.sql` instala los cupos atómicos de la migración 0012 y ejecuta `v2-rss-reactivate.sql`, que crea la tarea `v2-ingest` si falta, la habilita si estaba pausada y fija su frecuencia a cada 30 minutos. Deshabilita duplicados del endpoint exacto sin borrar su historial; no modifica agenda ni tareas retiradas. Reutiliza el secreto existente de `ge_config` y encola una petición inmediata.
 
 Ejecutar el archivo en el SQL Editor del proyecto. Codex no tiene acceso de escritura a esta base en la sesión actual, así que entregar el archivo no significa que la tarea se haya reactivado.
 

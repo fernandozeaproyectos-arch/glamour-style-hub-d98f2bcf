@@ -92,6 +92,13 @@
       "when": 1793407555905,
       "tag": "0012_v2_publication_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793410480677,
+      "tag": "0013_v2_international_agenda",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1668 @@
+[
+  {
+    "country": "AR",
+    "country_name": "Argentina",
+    "city": "Buenos Aires",
+    "key": "ar-buenos-aires",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "venues": [
+      {
+        "name": "Estadio Mâs Monumental (River Plate)",
+        "status": "candidate"
+      },
+      {
+        "name": "Movistar Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Colón",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Vélez Sarsfield",
+        "status": "candidate"
+      },
+      {
+        "name": "Luna Park",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio La Bombonera",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Gran Rex",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro Cultural Kirchner (CCK)",
+        "status": "candidate"
+      },
+      {
+        "name": "Predio Ferial La Rural",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "AR",
+    "country_name": "Argentina",
+    "city": "Córdoba",
+    "key": "ar-cordoba",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "venues": [
+      {
+        "name": "Estadio Mario Alberto Kempes",
+        "status": "candidate"
+      },
+      {
+        "name": "Plaza de la Música",
+        "status": "candidate"
+      },
+      {
+        "name": "Quality Espacio",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro del Libertador San Martín",
+        "status": "candidate"
+      },
+      {
+        "name": "Orfeo Superdomo (inactivo/conversión, reemplazado por Complejo Forja)",
+        "status": "inactive"
+      },
+      {
+        "name": "Complejo Forja",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "AR",
+    "country_name": "Argentina",
+    "city": "Rosario",
+    "key": "ar-rosario",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "venues": [
+      {
+        "name": "Estadio Marcelo Bielsa (Newell's)",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Gigante de Arroyito (Rosario Central)",
+        "status": "candidate"
+      },
+      {
+        "name": "Anfiteatro Municipal Humberto de Nito",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro El Círculo",
+        "status": "candidate"
+      },
+      {
+        "name": "Metropolitano Centro de Eventos",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "BO",
+    "country_name": "Bolivia",
+    "city": "La Paz",
+    "key": "bo-la-paz",
+    "timezone": "America/La_Paz",
+    "venues": [
+      {
+        "name": "Estadio Hernando Siles",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro al Aire Libre Jaime Laredo",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Municipal Alberto Saavedra Pérez",
+        "status": "candidate"
+      },
+      {
+        "name": "Campo Ferial Chuquiago Marka",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "BO",
+    "country_name": "Bolivia",
+    "city": "Santa Cruz de la Sierra",
+    "key": "bo-santa-cruz-de-la-sierra",
+    "timezone": "America/La_Paz",
+    "venues": [
+      {
+        "name": "Estadio Ramón Tahuichi Aguilera",
+        "status": "candidate"
+      },
+      {
+        "name": "Fextou (Fexpocruz)",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro René Moreno",
+        "status": "candidate"
+      },
+      {
+        "name": "Sonilum Arena",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "BR",
+    "country_name": "Brasil",
+    "city": "São Paulo",
+    "key": "br-sao-paulo",
+    "timezone": "America/Sao_Paulo",
+    "venues": [
+      {
+        "name": "Allianz Parque",
+        "status": "candidate"
+      },
+      {
+        "name": "Espaço Unimed",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio MorumBIS",
+        "status": "candidate"
+      },
+      {
+        "name": "Vibra São Paulo",
+        "status": "candidate"
+      },
+      {
+        "name": "Theatro Municipal de São Paulo",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Pacaembú (Mercado Livre Arena Pacaembú)",
+        "status": "candidate"
+      },
+      {
+        "name": "Interlagos (Autódromo)",
+        "status": "candidate"
+      },
+      {
+        "name": "Distrito Anhembi",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "BR",
+    "country_name": "Brasil",
+    "city": "Río de Janeiro",
+    "key": "br-rio-de-janeiro",
+    "timezone": "America/Sao_Paulo",
+    "venues": [
+      {
+        "name": "Estadio Maracaná",
+        "status": "candidate"
+      },
+      {
+        "name": "Farmasi Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Ciudad del Rock (Parque Olímpico)",
+        "status": "candidate"
+      },
+      {
+        "name": "Circo Voador",
+        "status": "candidate"
+      },
+      {
+        "name": "Theatro Municipal do Rio de Janeiro",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Nilton Santos (Engenhão)",
+        "status": "candidate"
+      },
+      {
+        "name": "Vivo Rio",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "BR",
+    "country_name": "Brasil",
+    "city": "Belo Horizonte",
+    "key": "br-belo-horizonte",
+    "timezone": "America/Sao_Paulo",
+    "venues": [
+      {
+        "name": "Estadio Mineirão",
+        "status": "candidate"
+      },
+      {
+        "name": "Arena Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "Palacio de las Artes",
+        "status": "candidate"
+      },
+      {
+        "name": "Arena MRV",
+        "status": "candidate"
+      },
+      {
+        "name": "BeFly Hall",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "BR",
+    "country_name": "Brasil",
+    "city": "Brasilia",
+    "key": "br-brasilia",
+    "timezone": "America/Sao_Paulo",
+    "venues": [
+      {
+        "name": "Estadio Nacional Mané Garrincha",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro de Convenciones Ulysses Guimarães",
+        "status": "candidate"
+      },
+      {
+        "name": "Arena BRB Nilson Nelson",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CA",
+    "country_name": "Canadá",
+    "city": "Toronto",
+    "key": "ca-toronto",
+    "timezone": "America/Toronto",
+    "venues": [
+      {
+        "name": "Rogers Centre",
+        "status": "candidate"
+      },
+      {
+        "name": "Scotiabank Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Budweiser Stage",
+        "status": "candidate"
+      },
+      {
+        "name": "Massey Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "Roy Thomson Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "History",
+        "status": "candidate"
+      },
+      {
+        "name": "Meridian Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "Exhibition Place",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CA",
+    "country_name": "Canadá",
+    "city": "Montreal",
+    "key": "ca-montreal",
+    "timezone": "America/Toronto",
+    "venues": [
+      {
+        "name": "Estadio Olímpico",
+        "status": "candidate"
+      },
+      {
+        "name": "Bell Centre",
+        "status": "candidate"
+      },
+      {
+        "name": "Place des Arts (Maison Symphonique)",
+        "status": "candidate"
+      },
+      {
+        "name": "MTELUS",
+        "status": "candidate"
+      },
+      {
+        "name": "Parc Jean-Drapeau",
+        "status": "candidate"
+      },
+      {
+        "name": "Beanfield Theatre",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CA",
+    "country_name": "Canadá",
+    "city": "Vancouver",
+    "key": "ca-vancouver",
+    "timezone": "America/Vancouver",
+    "venues": [
+      {
+        "name": "BC Place",
+        "status": "candidate"
+      },
+      {
+        "name": "Rogers Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Queen Elizabeth Theatre",
+        "status": "candidate"
+      },
+      {
+        "name": "Commodore Ballroom",
+        "status": "candidate"
+      },
+      {
+        "name": "PNE Amphitheatre",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CL",
+    "country_name": "Chile",
+    "city": "Santiago",
+    "key": "cl-santiago",
+    "timezone": "America/Santiago",
+    "venues": [
+      {
+        "name": "Estadio Nacional Julio Martínez Prádanos",
+        "status": "candidate"
+      },
+      {
+        "name": "Movistar Arena Santiago",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Caupolicán",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Municipal de Santiago",
+        "status": "candidate"
+      },
+      {
+        "name": "Espacio Riesco",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Bicentenario La Florida",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Nescafé de las Artes",
+        "status": "candidate"
+      },
+      {
+        "name": "Club Hípico de Santiago",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CL",
+    "country_name": "Chile",
+    "city": "Viña del Mar",
+    "key": "cl-vina-del-mar",
+    "timezone": "America/Santiago",
+    "venues": [
+      {
+        "name": "Anfiteatro de la Quinta Vergara",
+        "status": "candidate"
+      },
+      {
+        "name": "Casino de Viña del Mar",
+        "status": "candidate"
+      },
+      {
+        "name": "Valparaíso Sporting Club",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Bogotá",
+    "key": "co-bogota",
+    "timezone": "America/Bogota",
+    "venues": [
+      {
+        "name": "Estadio Nemesio Camacho El Campín",
+        "status": "candidate"
+      },
+      {
+        "name": "Coliseo MedPlus",
+        "status": "candidate"
+      },
+      {
+        "name": "Movistar Arena Bogotá",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Mayor Julio Mario Santo Domingo",
+        "status": "candidate"
+      },
+      {
+        "name": "Parque Simón Bolívar",
+        "status": "candidate"
+      },
+      {
+        "name": "Royal Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Jorge Eliécer Gaitán",
+        "status": "candidate"
+      },
+      {
+        "name": "Corferias",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Medellín",
+    "key": "co-medellin",
+    "timezone": "America/Bogota",
+    "venues": [
+      {
+        "name": "Estadio Atanasio Girardot",
+        "status": "candidate"
+      },
+      {
+        "name": "La Macarena (Centro de Espectáculos)",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Metropolitano de Medellín",
+        "status": "candidate"
+      },
+      {
+        "name": "Plaza Mayor",
+        "status": "candidate"
+      },
+      {
+        "name": "Parque Norte",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Universidad de Medellín",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Cartagena de Indias",
+    "key": "co-cartagena-de-indias",
+    "timezone": "America/Bogota",
+    "venues": [
+      {
+        "name": "Centro de Convenciones Julio César Turbay Ayala (Auditorio Getsemaní)",
+        "status": "candidate"
+      },
+      {
+        "name": "Plaza de Toros de Cartagena",
+        "status": "candidate"
+      },
+      {
+        "name": "Plaza de la Aduana",
+        "status": "candidate"
+      },
+      {
+        "name": "Baluarte de San Francisco Javier",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Cali",
+    "key": "co-cali",
+    "timezone": "America/Bogota",
+    "venues": [
+      {
+        "name": "Estadio Pascual Guerrero",
+        "status": "candidate"
+      },
+      {
+        "name": "Arena Cañaveralejo",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Municipal Enrique Buenaventura",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro de Eventos Valle del Pacífico",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Jorge Isaacs",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CO",
+    "country_name": "Colombia",
+    "city": "Barranquilla",
+    "key": "co-barranquilla",
+    "timezone": "America/Bogota",
+    "venues": [
+      {
+        "name": "Estadio Metropolitano Roberto Meléndez",
+        "status": "candidate"
+      },
+      {
+        "name": "Puerta de Oro (Centro de Eventos)",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Amira de la Rosa",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Romelio Martínez",
+        "status": "candidate"
+      },
+      {
+        "name": "Salón Jumbo del Country Club",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "CR",
+    "country_name": "Costa Rica",
+    "city": "San José",
+    "key": "cr-san-jose",
+    "timezone": "America/Costa_Rica",
+    "venues": [
+      {
+        "name": "Estadio Nacional de Costa Rica",
+        "status": "candidate"
+      },
+      {
+        "name": "Parque Viva (Anfiteatro Coca-Cola)",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Nacional de Costa Rica",
+        "status": "candidate"
+      },
+      {
+        "name": "Palacio de los Deportes",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro de Convenciones de Costa Rica",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "EC",
+    "country_name": "Ecuador",
+    "city": "Quito",
+    "key": "ec-quito",
+    "timezone": "America/Guayaquil",
+    "venues": [
+      {
+        "name": "Estadio Olímpico Atahualpa",
+        "status": "candidate"
+      },
+      {
+        "name": "Coliseo General Rumiñahui",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Nacional Sucre",
+        "status": "candidate"
+      },
+      {
+        "name": "Ágora de la Casa de la Cultura Ecuatoriana",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Rodrigo Paz Delgado (Casa Blanca)",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "EC",
+    "country_name": "Ecuador",
+    "city": "Guayaquil",
+    "key": "ec-guayaquil",
+    "timezone": "America/Guayaquil",
+    "venues": [
+      {
+        "name": "Estadio Modelo Alberto Spencer",
+        "status": "candidate"
+      },
+      {
+        "name": "Coliseo Voltaire Paladines Polo",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Centro de Arte",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Monumental Banco Pichincha",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Sánchez Aguilar (Samborondón)",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Nueva York",
+    "key": "us-nueva-york",
+    "timezone": "America/New_York",
+    "venues": [
+      {
+        "name": "Madison Square Garden",
+        "status": "candidate"
+      },
+      {
+        "name": "MetLife Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "Barclays Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Radio City Music Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "Carnegie Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "Lincoln Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Forest Hills Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "Beacon Theatre",
+        "status": "candidate"
+      },
+      {
+        "name": "Javits Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Brooklyn Paramount",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Las Vegas",
+    "key": "us-las-vegas",
+    "timezone": "America/Los_Angeles",
+    "venues": [
+      {
+        "name": "Allegiant Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "T-Mobile Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Sphere (La Esfera)",
+        "status": "candidate"
+      },
+      {
+        "name": "The Colosseum at Caesars Palace",
+        "status": "candidate"
+      },
+      {
+        "name": "Dolby Live at Park MGM",
+        "status": "candidate"
+      },
+      {
+        "name": "MGM Grand Garden Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Fontainebleau Las Vegas (BleauLive Theater)",
+        "status": "candidate"
+      },
+      {
+        "name": "Las Vegas Festival Grounds",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Miami",
+    "key": "us-miami",
+    "timezone": "America/New_York",
+    "venues": [
+      {
+        "name": "Hard Rock Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "Kaseya Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Adrienne Arsht Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Fillmore Miami Beach",
+        "status": "candidate"
+      },
+      {
+        "name": "FPL Solar Amphitheater en Bayfront Park",
+        "status": "candidate"
+      },
+      {
+        "name": "Miami Beach Convention Center",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Chicago",
+    "key": "us-chicago",
+    "timezone": "America/Chicago",
+    "venues": [
+      {
+        "name": "Soldier Field",
+        "status": "candidate"
+      },
+      {
+        "name": "United Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Huntington Bank Pavilion at Northerly Island",
+        "status": "candidate"
+      },
+      {
+        "name": "The Chicago Theatre",
+        "status": "candidate"
+      },
+      {
+        "name": "Aragon Ballroom",
+        "status": "candidate"
+      },
+      {
+        "name": "Wintrust Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Cadillac Palace Theatre",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Los Ángeles",
+    "key": "us-los-angeles",
+    "timezone": "America/Los_Angeles",
+    "venues": [
+      {
+        "name": "SoFi Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "Crypto.com Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Hollywood Bowl",
+        "status": "candidate"
+      },
+      {
+        "name": "The Kia Forum",
+        "status": "candidate"
+      },
+      {
+        "name": "Walt Disney Concert Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "Greek Theatre",
+        "status": "candidate"
+      },
+      {
+        "name": "BMO Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "Hollywood Palladium",
+        "status": "candidate"
+      },
+      {
+        "name": "Peacock Theater",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Orlando",
+    "key": "us-orlando",
+    "timezone": "America/New_York",
+    "venues": [
+      {
+        "name": "Camping World Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "Kia Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Dr. Phillips Center",
+        "status": "candidate"
+      },
+      {
+        "name": "House of Blues",
+        "status": "candidate"
+      },
+      {
+        "name": "Hard Rock Live Orlando",
+        "status": "candidate"
+      },
+      {
+        "name": "Orange County Convention Center",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Atlanta",
+    "key": "us-atlanta",
+    "timezone": "America/New_York",
+    "venues": [
+      {
+        "name": "Mercedes-Benz Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "State Farm Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Fox Theatre",
+        "status": "candidate"
+      },
+      {
+        "name": "Tabernacle",
+        "status": "candidate"
+      },
+      {
+        "name": "Cadence Bank Amphitheatre at Chastain Park",
+        "status": "candidate"
+      },
+      {
+        "name": "Coca-Cola Roxy",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "San Francisco",
+    "key": "us-san-francisco",
+    "timezone": "America/Los_Angeles",
+    "venues": [
+      {
+        "name": "Chase Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Oracle Park",
+        "status": "candidate"
+      },
+      {
+        "name": "The Fillmore",
+        "status": "candidate"
+      },
+      {
+        "name": "The Warfield",
+        "status": "candidate"
+      },
+      {
+        "name": "Bill Graham Civic Auditorium",
+        "status": "candidate"
+      },
+      {
+        "name": "SF Masonic Auditorium",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Houston",
+    "key": "us-houston",
+    "timezone": "America/Chicago",
+    "venues": [
+      {
+        "name": "NRG Stadium",
+        "status": "candidate"
+      },
+      {
+        "name": "Toyota Center",
+        "status": "candidate"
+      },
+      {
+        "name": "The Cynthia Woods Mitchell Pavilion (The Woodlands)",
+        "status": "candidate"
+      },
+      {
+        "name": "White Oak Music Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "713 Music Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "Bayou Music Center",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Dallas",
+    "key": "us-dallas",
+    "timezone": "America/Chicago",
+    "venues": [
+      {
+        "name": "AT&T Stadium (Arlington)",
+        "status": "candidate"
+      },
+      {
+        "name": "American Airlines Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Dos Equis Pavilion",
+        "status": "candidate"
+      },
+      {
+        "name": "Toyota Music Factory (Irving)",
+        "status": "candidate"
+      },
+      {
+        "name": "House of Blues Dallas",
+        "status": "candidate"
+      },
+      {
+        "name": "Majestic Theatre",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Boston",
+    "key": "us-boston",
+    "timezone": "America/New_York",
+    "venues": [
+      {
+        "name": "Gillette Stadium (Foxborough)",
+        "status": "candidate"
+      },
+      {
+        "name": "TD Garden",
+        "status": "candidate"
+      },
+      {
+        "name": "MGM Music Hall at Fenway",
+        "status": "candidate"
+      },
+      {
+        "name": "Symphony Hall",
+        "status": "candidate"
+      },
+      {
+        "name": "Leader Bank Pavilion",
+        "status": "candidate"
+      },
+      {
+        "name": "Citizens House of Blues",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Washington D.C.",
+    "key": "us-washington-d-c",
+    "timezone": "America/New_York",
+    "venues": [
+      {
+        "name": "Capital One Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "The Anthem",
+        "status": "candidate"
+      },
+      {
+        "name": "Kennedy Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Wolf Trap (Virginia)",
+        "status": "candidate"
+      },
+      {
+        "name": "Merriweather Post Pavilion (Maryland)",
+        "status": "candidate"
+      },
+      {
+        "name": "9:30 Club",
+        "status": "candidate"
+      },
+      {
+        "name": "Echostage",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "US",
+    "country_name": "Estados Unidos",
+    "city": "Seattle",
+    "key": "us-seattle",
+    "timezone": "America/Los_Angeles",
+    "venues": [
+      {
+        "name": "Lumen Field",
+        "status": "candidate"
+      },
+      {
+        "name": "Climate Pledge Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Paramount Theatre",
+        "status": "candidate"
+      },
+      {
+        "name": "Moore Theatre",
+        "status": "candidate"
+      },
+      {
+        "name": "WaMu Theater",
+        "status": "candidate"
+      },
+      {
+        "name": "Showbox SoDo",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Ciudad de México",
+    "key": "mx-ciudad-de-mexico",
+    "timezone": "America/Mexico_City",
+    "venues": [
+      {
+        "name": "Estadio GNP Seguros",
+        "status": "candidate"
+      },
+      {
+        "name": "Arena CDMX",
+        "status": "candidate"
+      },
+      {
+        "name": "Auditorio Nacional",
+        "status": "candidate"
+      },
+      {
+        "name": "Palacio de los Deportes",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Metropólitan",
+        "status": "candidate"
+      },
+      {
+        "name": "Palacio de Bellas Artes",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Azteca",
+        "status": "candidate"
+      },
+      {
+        "name": "Pepsi Center WTC",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro de la Ciudad Esperanza Iris",
+        "status": "candidate"
+      },
+      {
+        "name": "Auditorio BlackBerry",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Guadalajara",
+    "key": "mx-guadalajara",
+    "timezone": "America/Mexico_City",
+    "venues": [
+      {
+        "name": "Coliseo GNP Seguros (Estadio 3 de Marzo)",
+        "status": "candidate"
+      },
+      {
+        "name": "Arena Guadalajara",
+        "status": "candidate"
+      },
+      {
+        "name": "Auditorio Telmex",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Diana",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Degollado",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Akron",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Jalisco",
+        "status": "candidate"
+      },
+      {
+        "name": "C3 Stage",
+        "status": "candidate"
+      },
+      {
+        "name": "Conjunto Santander de las Artes Escénicas",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Monterrey",
+    "key": "mx-monterrey",
+    "timezone": "America/Mexico_City",
+    "venues": [
+      {
+        "name": "Estadio BBVA",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Universitario",
+        "status": "candidate"
+      },
+      {
+        "name": "Arena Monterrey",
+        "status": "candidate"
+      },
+      {
+        "name": "Auditorio Citibanamex",
+        "status": "candidate"
+      },
+      {
+        "name": "Parque Fundidora",
+        "status": "candidate"
+      },
+      {
+        "name": "Showcenter Complex",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro de la Ciudad",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Cancún",
+    "key": "mx-cancun",
+    "timezone": "America/Cancun",
+    "venues": [
+      {
+        "name": "Estadio Andrés Quintana Roo",
+        "status": "candidate"
+      },
+      {
+        "name": "Oasis Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro de Cancún",
+        "status": "candidate"
+      },
+      {
+        "name": "Plaza de Toros Cancún",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Beto Ávila",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Mérida",
+    "key": "mx-merida",
+    "timezone": "America/Mexico_City",
+    "venues": [
+      {
+        "name": "Foro GNP Seguros",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Peón Contreras",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro de Convenciones Yucatán Siglo XXI",
+        "status": "candidate"
+      },
+      {
+        "name": "Auditorio La Isla Mérida",
+        "status": "candidate"
+      },
+      {
+        "name": "Palacio de la Música",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Puebla",
+    "key": "mx-puebla",
+    "timezone": "America/Mexico_City",
+    "venues": [
+      {
+        "name": "Auditorio GNP Seguros",
+        "status": "candidate"
+      },
+      {
+        "name": "Auditorio Metropolitano Puebla",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Principal de Puebla",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro de Convenciones Puebla",
+        "status": "candidate"
+      },
+      {
+        "name": "Complejo Cultural Universitario (CCU BUAP)",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "MX",
+    "country_name": "México",
+    "city": "Querétaro",
+    "key": "mx-queretaro",
+    "timezone": "America/Mexico_City",
+    "venues": [
+      {
+        "name": "Estadio Corregidora",
+        "status": "candidate"
+      },
+      {
+        "name": "Auditorio Josefa Ortiz de Domínguez",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro de Congresos de Querétaro",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Metropolitano",
+        "status": "candidate"
+      },
+      {
+        "name": "Plaza de Toros Santa María",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "PA",
+    "country_name": "Panamá",
+    "city": "Ciudad de Panamá",
+    "key": "pa-ciudad-de-panama",
+    "timezone": "America/Panama",
+    "venues": [
+      {
+        "name": "Estadio Rommel Fernández",
+        "status": "candidate"
+      },
+      {
+        "name": "Figali Convention Center",
+        "status": "candidate"
+      },
+      {
+        "name": "Amador Convention Center (Panama Convention Center)",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Nacional de Panamá",
+        "status": "candidate"
+      },
+      {
+        "name": "Ateneo de Ciudad del Saber",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Anayansi (Centro de Convenciones ATLAPA)",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "PY",
+    "country_name": "Paraguay",
+    "city": "Asunción",
+    "key": "py-asuncion",
+    "timezone": "America/Asuncion",
+    "venues": [
+      {
+        "name": "Estadio General Pablo Rojas (\"La Nueva Olla\")",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Defensores del Chaco",
+        "status": "candidate"
+      },
+      {
+        "name": "SND Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Municipal Ignacio A. Pane",
+        "status": "candidate"
+      },
+      {
+        "name": "Espacio Idesa",
+        "status": "candidate"
+      },
+      {
+        "name": "Jockey Club del Paraguay",
+        "status": "candidate"
+      },
+      {
+        "name": "Gran Teatro del Banco Central",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "PE",
+    "country_name": "Perú",
+    "city": "Lima",
+    "key": "pe-lima",
+    "timezone": "America/Lima",
+    "venues": [
+      {
+        "name": "Estadio Nacional del Perú",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Monumental de la U",
+        "status": "candidate"
+      },
+      {
+        "name": "Arena 1 (Costa Verde)",
+        "status": "candidate"
+      },
+      {
+        "name": "Gran Teatro Nacional del Perú",
+        "status": "candidate"
+      },
+      {
+        "name": "Anfiteatro del Parque de la Exposición",
+        "status": "candidate"
+      },
+      {
+        "name": "C.C. Arena San Marcos",
+        "status": "candidate"
+      },
+      {
+        "name": "C.C. Javier Prado",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "PR",
+    "country_name": "Puerto Rico",
+    "city": "San Juan",
+    "key": "pr-san-juan",
+    "timezone": "America/Puerto_Rico",
+    "venues": [
+      {
+        "name": "Coliseo de Puerto Rico José Miguel Agrelot (\"El Choli\")",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Hiram Bithorn",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro de Bellas Artes Luis A. Ferré",
+        "status": "candidate"
+      },
+      {
+        "name": "Anfiteatro Tito Puente",
+        "status": "candidate"
+      },
+      {
+        "name": "Coca-Cola Music Hall (Distrito T-Mobile)",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "DO",
+    "country_name": "República Dominicana",
+    "city": "Punta Cana",
+    "key": "do-punta-cana",
+    "timezone": "America/Santo_Domingo",
+    "venues": [
+      {
+        "name": "Hard Rock Hotel & Casino Punta Cana (Explanada/Salones)",
+        "status": "candidate"
+      },
+      {
+        "name": "Anfiteatro de Altos de Chavón (La Romana)",
+        "status": "candidate"
+      },
+      {
+        "name": "Blue Mall Punta Cana (Área de eventos)",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "DO",
+    "country_name": "República Dominicana",
+    "city": "Santo Domingo",
+    "key": "do-santo-domingo",
+    "timezone": "America/Santo_Domingo",
+    "venues": [
+      {
+        "name": "Estadio Olímpico Félix Sánchez",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Nacional Eduardo Brito",
+        "status": "candidate"
+      },
+      {
+        "name": "Pabellón de Voleibol",
+        "status": "candidate"
+      },
+      {
+        "name": "Palacio de los Deportes Virgilio Travieso Soto",
+        "status": "candidate"
+      },
+      {
+        "name": "Hard Rock Live Santo Domingo",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "UY",
+    "country_name": "Uruguay",
+    "city": "Montevideo",
+    "key": "uy-montevideo",
+    "timezone": "America/Montevideo",
+    "venues": [
+      {
+        "name": "Estadio Centenario",
+        "status": "candidate"
+      },
+      {
+        "name": "Antel Arena",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Solís",
+        "status": "candidate"
+      },
+      {
+        "name": "Auditorio Nacional del Sodre Dra. Adela Reta",
+        "status": "candidate"
+      },
+      {
+        "name": "Velódromo Municipal",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro de Verano Ramón Collazo",
+        "status": "candidate"
+      }
+    ]
+  },
+  {
+    "country": "VE",
+    "country_name": "Venezuela",
+    "city": "Caracas",
+    "key": "ve-caracas",
+    "timezone": "America/Caracas",
+    "venues": [
+      {
+        "name": "Estadio Monumental de Caracas Simón Bolívar",
+        "status": "candidate"
+      },
+      {
+        "name": "Poliedro de Caracas",
+        "status": "candidate"
+      },
+      {
+        "name": "Teatro Teresa Carreño (Sala Ríos Reyna)",
+        "status": "candidate"
+      },
+      {
+        "name": "Concha Acústica de Bello Monte",
+        "status": "candidate"
+      },
+      {
+        "name": "Estadio Olímpico de la UCV",
+        "status": "candidate"
+      },
+      {
+        "name": "Centro Ciudad Comercial Tamanaco (Terras CCCT)",
+        "status": "candidate"
+      }
+    ]
+  }
+]

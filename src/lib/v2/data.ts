@@ -79,19 +79,35 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
 }
 
 export async function getUpcomingEvents(
-  opts: { limit?: number; country?: string } = {},
+  opts: { limit?: number; country?: string; city?: string } = {},
 ): Promise<EventRow[]> {
-  const { limit = 12, country } = opts;
-  let q = dbRead()
-    .from("ge_events")
-    .select(
-      "id,slug,title,description,starts_at,ends_at,country,city,venue,category,ticket_url,source_name,source_url,image_url,is_featured",
-    )
-    .gte("starts_at", new Date().toISOString())
-    .order("starts_at", { ascending: true })
-    .limit(limit);
-  if (country) q = q.eq("country", country);
-  const { data, error } = await q;
+  const { limit = 12, country, city } = opts;
+  const now = new Date().toISOString();
+  const baseCols =
+    "id,slug,title,description,starts_at,ends_at,country,city,venue,category,ticket_url,source_name,source_url,image_url,is_featured";
+  const query = (advanced: boolean) => {
+    let q = dbRead()
+      .from("ge_events")
+      .select(
+        advanced
+          ? baseCols +
+              ",agenda_timezone,agenda_date_precision,agenda_starts_on,agenda_visible_until,agenda_status,agenda_image_credit,agenda_image_license,agenda_image_source,agenda_image_caption"
+          : baseCols,
+      );
+    q = advanced
+      ? q
+          .or(
+            `agenda_visible_until.gte.${now},and(agenda_visible_until.is.null,starts_at.gte.${now})`,
+          )
+          .eq("agenda_status" as never, "scheduled")
+      : q.gte("starts_at", now);
+    if (country) q = q.eq("country", country);
+    if (city) q = q.ilike("city", city.replace(/[\\%_]/g, "\\$&"));
+    return q.order("starts_at", { ascending: true }).order("id", { ascending: true }).limit(limit);
+  };
+  let { data, error } = await query(true);
+  // The homepage remains available while the additive SQL installation is pending.
+  if (error && ["42703", "PGRST204"].includes(error.code)) ({ data, error } = await query(false));
   if (error) throw error;
   return (data ?? []) as unknown as EventRow[];
 }

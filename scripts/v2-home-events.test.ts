@@ -27,6 +27,10 @@ const db = {
       limit: () => q,
       range: () => q,
       lte: () => q,
+      or: (value: string) => {
+        if (table === "ge_events") filters.push(["visibility", value]);
+        return q;
+      },
       gte: (column: string, value: unknown) => {
         if (table === "ge_events") filters.push([column, value]);
         return q;
@@ -64,7 +68,7 @@ test("home includes upcoming international events and their original covers when
   expect(filters.some(([key]) => key === "country")).toBe(false);
   expect(
     filters.some(
-      ([key, value]) => key === "starts_at" && Number.isFinite(Date.parse(String(value))),
+      ([key, value]) => key === "visibility" && String(value).includes("agenda_visible_until.gte."),
     ),
   ).toBe(true);
 });

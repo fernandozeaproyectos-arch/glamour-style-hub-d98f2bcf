@@ -3,7 +3,11 @@ import type { EventRow } from "@/lib/v2/types";
 import { COUNTRY_NAMES, formatEventDate } from "@/lib/v2/format";
 
 export default function EventCard({ ev }: { ev: EventRow }) {
-  const { d, my } = formatEventDate(ev.starts_at);
+  const { d, my } = formatEventDate(
+    ev.agenda_date_precision === "date" ? ev.agenda_starts_on : ev.starts_at,
+    ev.agenda_date_precision === "date",
+    ev.agenda_timezone || undefined,
+  );
   return (
     <Link
       to="/agenda/$slug"
@@ -22,7 +26,7 @@ export default function EventCard({ ev }: { ev: EventRow }) {
         // Portada VERIFICADA del evento (crítico: todo evento la tiene).
         <img
           src={ev.image_url}
-          alt={ev.title}
+          alt={ev.agenda_image_caption || ev.title}
           referrerPolicy="no-referrer"
           className="w-full h-44 object-cover object-[50%_22%] rounded-sm mb-4 relative"
           loading="lazy"
@@ -42,8 +46,8 @@ export default function EventCard({ ev }: { ev: EventRow }) {
             {ev.country ? (COUNTRY_NAMES[ev.country] ?? ev.country) : "—"}
           </b>
           {[ev.venue, ev.city].filter(Boolean).join(" · ")}
-          {ev.starts_at
-            ? ` · ${new Date(ev.starts_at).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}`
+          {ev.starts_at && ev.agenda_date_precision !== "date"
+            ? ` · ${new Date(ev.starts_at).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", timeZone: ev.agenda_timezone || "UTC" })}`
             : ""}
         </p>
       )}

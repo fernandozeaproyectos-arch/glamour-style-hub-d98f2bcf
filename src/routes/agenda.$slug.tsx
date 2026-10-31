@@ -64,27 +64,74 @@ function EventDetailPage() {
         {ev.title}
       </h1>
 
+      {ev.agenda_status && ev.agenda_status !== "scheduled" && (
+        <p className="mt-5 text-amber-300 font-semibold">
+          {ev.agenda_status === "cancelled"
+            ? "Evento cancelado"
+            : "Evento aplazado: consulta la fuente oficial"}
+        </p>
+      )}
+
       {ev.image_url && (
         <img
           src={ev.image_url}
-          alt={ev.title}
+          alt={ev.agenda_image_caption || ev.title}
           referrerPolicy="no-referrer"
           className="w-full max-h-[460px] object-cover rounded-sm mt-7"
         />
+      )}
+
+      {ev.agenda_image_license && ev.agenda_image_source && (
+        <p className="mt-3 text-xs text-muted leading-relaxed">
+          {ev.agenda_image_caption} Foto: {ev.agenda_image_credit} ·{" "}
+          <a
+            href={ev.agenda_image_source}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Procedencia
+          </a>{" "}
+          ·{" "}
+          <a
+            href={ev.agenda_image_license}
+            target="_blank"
+            rel="license noopener noreferrer"
+            className="underline"
+          >
+            Licencia
+          </a>
+        </p>
       )}
 
       <div className="card p-7 mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>
           <div className="tiny-caps text-gold font-bold mb-1">Inicio</div>
           <span className="text-[15px]">
-            {formatDateEs(ev.starts_at, { dateStyle: "full", timeStyle: "short" })}
+            {ev.agenda_date_precision === "date" && ev.agenda_starts_on
+              ? new Date(ev.agenda_starts_on + "T12:00:00Z").toLocaleDateString("es-CO", {
+                  dateStyle: "full",
+                  timeZone: "UTC",
+                })
+              : formatDateEs(
+                  ev.starts_at,
+                  { dateStyle: "full", timeStyle: "short" },
+                  ev.agenda_timezone || undefined,
+                )}
+            {ev.agenda_date_precision === "date" && (
+              <span className="block text-sm text-muted">Horario por confirmar</span>
+            )}
           </span>
         </div>
         {ev.ends_at && (
           <div>
             <div className="tiny-caps text-gold font-bold mb-1">Fin</div>
             <span className="text-[15px]">
-              {formatDateEs(ev.ends_at, { dateStyle: "full", timeStyle: "short" })}
+              {formatDateEs(
+                ev.ends_at,
+                { dateStyle: "full", timeStyle: "short" },
+                ev.agenda_timezone || undefined,
+              )}
             </span>
           </div>
         )}

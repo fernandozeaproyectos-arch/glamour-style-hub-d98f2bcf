@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import NewsCard from "@/components/v2/NewsCard";
 import EventCard from "@/components/v2/EventCard";
 import { getHomeData } from "@/lib/v2/public.functions";
+import { formatEventDate } from "@/lib/v2/format";
 import { abs, SITE_NAME, pageSeo } from "@/lib/v2/seo";
 
 export const Route = createFileRoute("/")({
@@ -243,7 +244,7 @@ function HomePage() {
                   {ev.image_url && (
                     <img
                       src={ev.image_url}
-                      alt={ev.title}
+                      alt={ev.agenda_image_caption || ev.title}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
@@ -254,12 +255,22 @@ function HomePage() {
                   )}
                   <span className="flex-none w-11 h-[52px] border border-line-gold rounded-[10px] bg-gold/5 grid place-items-center place-content-center text-center">
                     <span className="serif text-[20px] font-bold text-gold-hi leading-none">
-                      {ev.starts_at ? new Date(ev.starts_at).getDate() : "—"}
+                      {
+                        formatEventDate(
+                          ev.agenda_date_precision === "date" ? ev.agenda_starts_on : ev.starts_at,
+                          ev.agenda_date_precision === "date",
+                          ev.agenda_timezone || undefined,
+                        ).d
+                      }
                     </span>
                     <span className="text-[8px] tracking-[0.2em] uppercase text-faint">
-                      {ev.starts_at
-                        ? new Date(ev.starts_at).toLocaleDateString("es-CO", { month: "short" })
-                        : ""}
+                      {
+                        formatEventDate(
+                          ev.agenda_date_precision === "date" ? ev.agenda_starts_on : ev.starts_at,
+                          ev.agenda_date_precision === "date",
+                          ev.agenda_timezone || undefined,
+                        ).my
+                      }
                     </span>
                   </span>
                   <span>
