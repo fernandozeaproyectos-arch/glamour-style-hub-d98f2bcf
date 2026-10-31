@@ -17,8 +17,12 @@ export function rotateSources<T>(sources: T[], now = Date.now()): T[] {
   const offset = Math.floor(now / (INGEST_INTERVAL_MINUTES * 60000)) % sources.length;
   return [...sources.slice(offset), ...sources.slice(0, offset)];
 }
-export function editionCapacity(publishedToday: number): number {
-  return Math.max(0, Math.min(MAX_NEWS_PER_RUN, MAX_NEWS_PER_DAY - publishedToday));
+/** Owner-authorized catch-up batch: 60 existed before the change; allow five more only on this Bogotá day. */
+export function dailyNewsLimit(now = new Date()): number {
+  return bogotaDayStart(now).slice(0, 10) === "2026-10-30" ? 65 : MAX_NEWS_PER_DAY;
+}
+export function editionCapacity(publishedToday: number, now = new Date()): number {
+  return Math.max(0, Math.min(MAX_NEWS_PER_RUN, dailyNewsLimit(now) - publishedToday));
 }
 
 /** Five distinct sections per edition; the omitted section rotates when there are six. */

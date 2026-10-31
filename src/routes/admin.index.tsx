@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { MAX_NEWS_PER_DAY } from "@/lib/v2/ingest/limits";
 import { toast } from "sonner";
 import { getAdminDashboard, runIngestNow } from "@/lib/v2/admin-data.functions";
 
@@ -10,11 +9,11 @@ export const Route = createFileRoute("/admin/")({
 });
 
 function AdminDashboard() {
-  const { total, today, feeds, lastRun } = Route.useLoaderData();
+  const { total, today, feeds, lastRun, dailyLimit } = Route.useLoaderData();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  const dailyTarget = MAX_NEWS_PER_DAY;
+  const dailyTarget = dailyLimit;
   const pct = Math.min(100, Math.round((today / dailyTarget) * 100));
 
   return (

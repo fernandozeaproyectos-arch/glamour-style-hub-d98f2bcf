@@ -99,6 +99,13 @@
       "when": 1793410480677,
       "tag": "0013_v2_international_agenda",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793419042815,
+      "tag": "0014_news_catchup_20261030",
+      "breakpoints": true
     }
   ]
 }

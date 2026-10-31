@@ -9,6 +9,7 @@
    ============================================================ */
 import {
   MAX_NEWS_PER_RUN,
+  dailyNewsLimit,
   bogotaDayStart,
   editionCapacity,
   editionCategories,
@@ -904,7 +905,7 @@ export async function runIngestion(): Promise<IngestResult> {
           .select("id");
         if (insertError?.code === "23514" && insertError.message.includes("GE_PUBLICATION_LIMIT")) {
           result.errors.push(
-            "Cupo de publicación alcanzado: máximo 5 cada 30 minutos y 50 al día.",
+            `Cupo de publicación alcanzado: máximo 5 cada 30 minutos y ${dailyNewsLimit()} al día.`,
           );
           break feedLoop;
         }
@@ -952,9 +953,9 @@ export async function runIngestion(): Promise<IngestResult> {
   return result;
 }
 
-/** Dimensiona cuántas corridas hacen falta para asegurar 50/día. */
+/** Capacity estimate, bounded by the current day's publication quota. */
 export function estimateDailyCapacity(feedCount: number, itemsPerFeedPerFetch: number): number {
-  return Math.min(50, feedCount * itemsPerFeedPerFetch * 48); // 48 revisiones/día; el cupo sigue siendo 50
+  return Math.min(dailyNewsLimit(), feedCount * itemsPerFeedPerFetch * 48); // 48 revisiones/día; limitado por el cupo efectivo
 }
 
 export function countryLabel(code: string | null | undefined): string | null {

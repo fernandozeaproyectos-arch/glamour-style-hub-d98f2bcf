@@ -14,7 +14,7 @@
 ## Reglas heredadas que siguen vigentes
 
 - Keep the editorial engine deterministic and free of AI calls; source trust, topic priority, attribution, and cover selection are rule-based so publishing remains auditable.
-- Publish at most 50 articles daily; no filler or fabricated facts. Agenda entries can be published only with verified venues, source evidence and confirmed local dates.
+- Publish at most 50 articles daily (owner-approved one-day exception: 65 on 2026-10-30 America/Bogota only, expiring automatically at midnight); no filler or fabricated facts. Agenda entries can be published only with verified venues, source evidence and confirmed local dates.
 - Use relevant real photographs with honest captions; a typographic card must never be presented as a news photograph. Never imply a future event was photographed or attended.
 - Agenda press-image selection requires exact event associations; generic listing sharing images are excluded to prevent unrelated or repeated covers.
 

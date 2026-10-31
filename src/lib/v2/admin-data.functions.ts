@@ -4,7 +4,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { dbWrite } from "@/lib/v2/db.server";
 import { requireAdmin, isAdminRequest } from "@/lib/v2/auth.server";
-import { bogotaDayStart } from "@/lib/v2/ingest/limits";
+import { bogotaDayStart, dailyNewsLimit } from "@/lib/v2/ingest/limits";
 import { runIngestion } from "@/lib/v2/ingest/engine";
 import type { Article, EventRow, Feed } from "@/lib/v2/types";
 
@@ -27,6 +27,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" }).handler(async
     db.from("ge_ingest_runs").select("*").order("ran_at", { ascending: false }).limit(1),
   ]);
   return {
+    dailyLimit: dailyNewsLimit(),
     total: total.count ?? 0,
     today: today.count ?? 0,
     feeds: feeds.count ?? 0,

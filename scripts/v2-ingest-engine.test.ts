@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, expect, mock, test } from "bun:test";
 let inserts: Array<Record<string, unknown>> = [];
 let audits: Array<Record<string, unknown>> = [];
+import { dailyNewsLimit } from "../src/lib/v2/ingest/limits";
 let publishedToday = 0;
 let insertError: { code: string; message: string } | null = null;
 let countError: { code: string } | null = null;
@@ -129,12 +130,12 @@ test("actual ingestion publishes at most five, with a different category for eac
   expect(audits[0].generated).toBe(5);
 });
 test("near the daily cap only remaining slots are used", async () => {
-  publishedToday = 48;
+  publishedToday = dailyNewsLimit() - 2;
   expect((await runIngestion()).generated).toBe(2);
   expect(inserts.length).toBe(2);
 });
 test("daily cap skips all source requests and records a zero-publication run", async () => {
-  publishedToday = 50;
+  publishedToday = dailyNewsLimit();
   expect((await runIngestion()).generated).toBe(0);
   expect(fetchCount).toBe(0);
   expect(audits[0].generated).toBe(0);
