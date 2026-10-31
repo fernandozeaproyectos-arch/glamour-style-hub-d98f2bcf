@@ -20,6 +20,8 @@ Se comprobaron, con lecturas públicas reales, 25 fuentes activas y noticias cre
 
 La migración instalada en el repositorio programaba `v2-ingest` con `17 */4 * * *`, cada cuatro horas; esto NO prueba que siga siendo la configuración actual del cron. Las ejecuciones y `cron.job` no están accesibles mediante la lectura pública disponible. No se han leído secretos ni disparado publicaciones en producción desde este entorno.
 
+También se confirmó una diferencia de fechas: el artículo que encabeza la portada figuraba a las 14:49 de Bogotá, aunque se insertó a las 18:31. El motor guardaba la fecha del RSS como fecha de publicación propia. Para las nuevas inserciones se usa la hora real de publicación en Glamour & Estilo; la fecha RSS continúa controlando el filtro de antigüedad de 48 horas. Los artículos existentes no se alteran.
+
 La corrección preparada:
 
 - Revisión cada 30 minutos, hasta cinco publicaciones de categorías distintas.

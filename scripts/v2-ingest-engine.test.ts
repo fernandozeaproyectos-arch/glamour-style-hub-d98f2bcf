@@ -26,7 +26,7 @@ const rss = `<rss><channel>${headlines
   .flatMap((title, i) =>
     [0, 1, 2].map((k) => {
       const n = i * 3 + k;
-      return `<item><title>${title} ${k}</title><link>https://fixture.example/story-${n}</link><pubDate>${new Date().toUTCString()}</pubDate><description><![CDATA[${material(n)}]]></description><enclosure url="https://fixture.example/photo.jpg" type="image/jpeg"/></item>`;
+      return `<item><title>${title} ${k}</title><link>https://fixture.example/story-${n}</link><pubDate>${new Date(Date.now() - 24 * 3600000).toUTCString()}</pubDate><description><![CDATA[${material(n)}]]></description><enclosure url="https://fixture.example/photo.jpg" type="image/jpeg"/></item>`;
     }),
   )
   .join("")}</channel></rss>`;
@@ -117,9 +117,14 @@ afterAll(() => {
   globalThis.fetch = originalFetch;
 });
 test("actual ingestion publishes at most five, with a different category for each", async () => {
+  const startedAt = Date.now();
   const result = await runIngestion();
   expect(result.generated).toBe(5);
   expect(inserts.length).toBe(5);
+  for (const article of inserts) {
+    expect(Date.parse(String(article.published_at))).toBeGreaterThanOrEqual(startedAt);
+    expect(Date.parse(String(article.published_at))).toBeLessThanOrEqual(Date.now());
+  }
   expect(new Set(inserts.map((a) => a.category_id)).size).toBe(5);
   expect(audits[0].generated).toBe(5);
 });

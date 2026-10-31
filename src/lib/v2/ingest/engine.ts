@@ -880,7 +880,8 @@ export async function runIngestion(): Promise<IngestResult> {
 
         // dedupe de slug (muy raro colisión por sufijo hash, pero por si acaso)
         const slug = finalizeSlug(draft.slug, link);
-        const publishedAt = new Date(Math.min(Number.isNaN(ts) ? Date.now() : ts, Date.now()));
+        // La antigüedad se valida con la fecha RSS; esta fecha pertenece a nuestra publicación.
+        const publishedAt = new Date();
         const { data: insRows, error: insertError } = await db
           .from("ge_articles")
           .upsert(
