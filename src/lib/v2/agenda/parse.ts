@@ -283,6 +283,11 @@ export function rssFacts(xml: string, source: AgendaSource): { facts: unknown[];
       url: officialLink ? link : source.url,
       offers: officialLink ? undefined : { url: link },
       startDate: date,
+      eventStatus: /(?:^|\s[-–—]\s)(?:cancelled|canceled|cancelad[oa])\s*$/i.test(item.title || "")
+        ? "https://schema.org/EventCancelled"
+        : /(?:^|\s[-–—]\s)(?:postponed|pospuest[oa])\s*$/i.test(item.title || "")
+          ? "https://schema.org/EventPostponed"
+          : undefined,
       image: media,
       location: {
         name: source.venue,
@@ -293,6 +298,17 @@ export function rssFacts(xml: string, source: AgendaSource): { facts: unknown[];
   return { facts, links };
 }
 export function discoverLinks(html: string, base: string): { feeds: string[]; details: string[] } {
+  // Some official sites use root-relative document bases with relative listing links.
+  // Honor only same-site HTTPS bases; an injected foreign <base> cannot change source authority.
+  const baseTag = html.match(/<base\b[^>]*href\s*=\s*(["'])(.*?)\1/i)?.[2];
+  if (baseTag) {
+    try {
+      const resolved = publicUrl(baseTag.replace(/&amp;/g, "&"), base).href;
+      if (sameOrigin(resolved, base)) base = resolved;
+    } catch {
+      /* Keep the original document URL. */
+    }
+  }
   const feeds: string[] = [],
     details: string[] = [];
   for (const m of html.matchAll(/<(link|a)\b([^>]+)>/gi)) {

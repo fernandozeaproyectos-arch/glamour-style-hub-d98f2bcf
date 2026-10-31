@@ -23,7 +23,7 @@
 - El módulo `src/lib/v2/agenda/` usa solo tablas `ge_*`, RSS/Atom, calendarios y hechos estructurados de carteleras. Nunca convertir `pubDate` de un RSS en la fecha de un evento. Las fechas sin hora no deben mostrar una hora inventada.
 - Conservar los 17 países, 50 ciudades y 304 recintos suministrados como inventario; candidato no significa verificado. Pueden descubrirse recintos adicionales. Las fuentes configuradas no se anuncian como cobertura comprobada hasta una lectura real y una publicación válida.
 - La agenda tiene su propio cron y reservas de fuentes; no depende del cupo ni del ciclo de noticias. Los reintentos deben ser idempotentes. Las filas manuales se conservan y cada fuente solo actualiza las suyas.
-- Para nuevas portadas del colector: licencia abierta y crédito comprobados, identidad exacta del artista o fotografía arquitectónica del recinto claramente etiquetada. No usar el concierto de otra banda como foto del recinto. No borrar portadas existentes solo por repetirse en funciones del mismo artista.
+- Para nuevas portadas del colector: licencia abierta y crédito comprobados, identidad exacta del artista o fotografía arquitectónica del recinto claramente etiquetada. No usar el concierto de otra banda como foto del recinto. El propietario exige una fotografía distinta por evento, incluso para funciones del mismo artista. Sustituir las repetidas solo cuando haya otra fotografía pertinente y verificada; nunca borrar la portada o fabricar variaciones para aparentar unicidad.
 - Verificar el despliegue, el SQL y una ejecución automática por separado. El panel debe mostrar los errores y el cron real sin exponer secretos.
 
 ## Instagram 2.0
@@ -32,3 +32,5 @@
 - Una noticia cada dos horas, post JPEG 1080×1350 y Story 1080×1920. Foto completa sin recortar; título grande Cormorant Garamond dorado sobre negro degradado y glamouryestilo.com debajo. Hashtags deterministas relacionados con el tema.
 - Cola y reservas privadas en ge_instagram_*, configuración privada en ge_config. Conservar IDs y resultados inciertos para conciliarlos sin duplicar. No publicar noticias retiradas ni modificar el contenido del portal.
 - Comprobar instalación, OAuth, cron y publicación real por separado. El código o las pruebas simuladas no demuestran conexión efectiva con la cuenta.
+
+- Reservar cada fotografía con ge_reserve_agenda_photo y su identidad de archivo original. Las miniaturas, parámetros de tamaño y variantes “cropped” del mismo archivo no cuentan como fotos distintas. El trigger de la migración 0016 impide nuevas repeticiones, conservando las anteriores hasta reparar cada una.

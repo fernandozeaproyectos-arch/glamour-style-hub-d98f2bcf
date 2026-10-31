@@ -266,3 +266,65 @@ test("an official RSS can provide dates and an external ticket link without trea
   expect(event.sourceUrl).toBe(source.url);
   expect(event.ticketUrl).toBe("https://tickets.example.org/123");
 });
+
+test("OCESA parses server data without browser globals and preserves explicit cancellation status", async () => {
+  const { officialFacts } = await import("../src/lib/v2/agenda/official-adapters");
+  const row = {
+    name: "Concierto de prueba",
+    eventDate: "2027-05-10T00:00:00Z",
+    isDeleted: false,
+    url: "/todos-los-eventos/prueba",
+    venue: { name: "Teatro Metropólitan", city: "Mexico City", country: "Mexico" },
+  };
+  const markup = (event: object) =>
+    "<script>self.__next_f.push(" +
+    JSON.stringify([1, JSON.stringify({ events: [event] })]) +
+    ")</script>";
+  const normal = officialFacts(markup(row), "https://www.ocesa.com.mx/");
+  expect(normal).toHaveLength(1);
+  expect((normal[0] as Record<string, unknown>).eventStatus).toBeUndefined();
+  const cancelled = officialFacts(
+    markup({ ...row, mainEventInformation: "Concierto cancelado" }),
+    "https://www.ocesa.com.mx/",
+  );
+  expect((cancelled[0] as Record<string, unknown>).eventStatus).toBe(
+    "https://schema.org/EventCancelled",
+  );
+});
+
+test("Auditorio-style HTML bases resolve detail URLs correctly but cannot authorize another host", () => {
+  const links = discoverLinks(
+    '<base href="https://www.auditorio.com.mx/"><a href="cartelera/2027/enero/prueba.html">Prueba</a>',
+    "https://www.auditorio.com.mx/cartelera/",
+  );
+  expect(links.details).toContain("https://www.auditorio.com.mx/cartelera/2027/enero/prueba.html");
+  const unsafe = discoverLinks(
+    '<base href="https://foreign.example.org/"><a href="eventos/a">Prueba</a>',
+    source.url,
+  );
+  expect(unsafe.details.every((url) => url.startsWith("https://arena.example.org/"))).toBe(true);
+});
+
+test("postponements announced explicitly in official RSS titles are not displayed as scheduled", () => {
+  const xml =
+    "<rss><channel><item><title>Karan Aujla - Postponed</title><link>https://arena.example.org/eventos/karan</link><ev:startdate>2027-01-10</ev:startdate></item></channel></rss>";
+  const facts = rssFacts(xml, source).facts;
+  expect(candidateFromFacts(facts[0], source, source.url, now)?.status).toBe("postponed");
+});
+
+test("large official RSS feeds are read within an explicit eight-megabyte limit", async () => {
+  let padding = 2_100_000;
+  globalThis.fetch = Object.assign(
+    async (input: RequestInfo | URL) => {
+      if (String(input).endsWith("robots.txt")) return new Response("User-agent: *\nAllow: /");
+      return new Response("<rss><channel><!--" + "x".repeat(padding) + "--></channel></rss>", {
+        headers: { "content-type": "application/rss+xml" },
+      });
+    },
+    { preconnect: originalFetch.preconnect },
+  ) as typeof fetch;
+  const accepted = await collectAgendaSource(source);
+  expect(accepted.checked).toBe(1);
+  padding = 8_100_000;
+  await expect(collectAgendaSource(source)).rejects.toThrow("source-too-large");
+});

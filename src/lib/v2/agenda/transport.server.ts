@@ -69,7 +69,8 @@ export async function fetchPublic(
 ): Promise<Response> {
   let url = publicUrl(raw);
   for (let hop = 0; hop < 4; hop++) {
-    if (origin && !sameOrigin(url.href, origin)) throw new Error("cross-origin-redirect");
+    if (origin && !sameOrigin(url.href, origin))
+      throw new Error(`cross-origin-redirect: ${url.origin}`);
     const response = await fetch(url, {
       headers: {
         "user-agent": UA,

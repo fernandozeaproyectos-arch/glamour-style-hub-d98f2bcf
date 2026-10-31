@@ -60,6 +60,9 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
             </time>{" "}
             · {r.status} · {r.report.created || 0} nuevos · {r.report.updated || 0} actualizados ·{" "}
             {r.report.review || 0} en revisión
+            {r.report.covers
+              ? ` · portadas: ${r.report.covers.repaired} reparadas, ${r.report.covers.review} pendientes`
+              : ""}
             {r.report.errors?.length ? ` · ${r.report.errors.length} errores` : ""}
           </p>
         ))}

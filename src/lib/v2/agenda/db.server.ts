@@ -52,9 +52,20 @@ type Schema = Omit<Database["public"], "Tables" | "Functions"> & {
     ge_agenda_venues: Table<VenueRow>;
     ge_agenda_reviews: Table<ReviewRow>;
     ge_agenda_runs: Table<RunRow>;
+    ge_agenda_cover_reviews: Table<{
+      event_id: string;
+      reason: string;
+      retry_after: string;
+      updated_at: string;
+    }>;
     ge_agenda_photos: Table<{ subject_key: string; photo: unknown; expires_at: string }>;
   };
   Functions: Database["public"]["Functions"] & {
+    ge_reserve_agenda_photo: {
+      Args: { p_event_key: string; p_image_url: string; p_event_id: string | null };
+      Returns: boolean;
+    };
+    ge_agenda_cover_repair_queue: { Args: { p_limit: number }; Returns: Record<string, unknown>[] };
     ge_agenda_schedule_status: { Args: Record<string, never>; Returns: unknown };
     ge_claim_agenda_sources: { Args: { p_run_id: string; p_limit: number }; Returns: SourceRow[] };
   };

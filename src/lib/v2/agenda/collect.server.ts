@@ -49,7 +49,8 @@ export async function collectAgendaSource(
       await response.body?.cancel();
       throw new Error(`source-http-${response.status}`);
     }
-    const text = await boundedText(response);
+    const isFeed = source.format === "rss" || /\/(?:rss|feed)(?:[./?]|$)/i.test(url);
+    const text = await boundedText(response, isFeed ? 8_000_000 : 2_000_000);
     result.checked++;
     const type = response.headers.get("content-type") || "";
     let facts: unknown[] = [];

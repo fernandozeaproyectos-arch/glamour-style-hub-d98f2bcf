@@ -4,6 +4,7 @@ import { collectAgendaSource } from "./collect.server";
 import { norm } from "./catalog";
 import type { EventCandidate } from "./parse";
 import { chooseEventPhoto, type AgendaPhoto } from "./photos.server";
+import { reserveEventPhoto, repairRepeatedCovers } from "./distinct-covers.server";
 import { verifyImage } from "./transport.server";
 import { slugify } from "../ingest/text";
 export interface AgendaCycleReport {
@@ -16,6 +17,7 @@ export interface AgendaCycleReport {
   unchanged: number;
   review: number;
   errors: string[];
+  covers?: { checked: number; repaired: number; review: number; errors: string[] };
   publications: Array<{ id: string; url: string; title: string }>;
 }
 export async function eventFingerprint(e: EventCandidate): Promise<string> {
@@ -86,7 +88,14 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
   const sources = claim.data || [];
   result.sources = sources.length;
   const photos = new Map<string, Promise<boolean>>();
-  const licensedPhotos = new Map<string, Promise<AgendaPhoto | null>>();
+  const licensedPhotos = new Map<string, Promise<AgendaPhoto[]>>();
+  result.covers = await repairRepeatedCovers(
+    db,
+    Math.min(deadline, Date.now() + 60000),
+    licensedPhotos,
+  );
+  if (result.covers.errors.some((e) => e.startsWith("cover-repair-")))
+    result.errors.push(...result.covers.errors);
   async function processSource(source: SourceRow) {
     let attempted = false;
     let nextCursor = source.cursor,
@@ -164,7 +173,9 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
         }
         let selectedPhoto: AgendaPhoto | null = null;
         try {
-          selectedPhoto = await chooseEventPhoto(db, event, deadline, licensedPhotos);
+          selectedPhoto = await chooseEventPhoto(db, event, deadline, licensedPhotos, (photo) =>
+            reserveEventPhoto(db, key, photo, existing?.id || null),
+          );
         } catch (e) {
           const message = "photo-source-" + (e instanceof Error ? e.message : "unavailable");
           await review(db, source, key, event, message);
@@ -174,6 +185,20 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           continue;
         }
         const image = selectedPhoto?.url || existing?.image_url || null;
+        if (
+          image &&
+          !selectedPhoto &&
+          !(await reserveEventPhoto(
+            db,
+            key,
+            { url: image, credit: "", license: "", source: event.sourceUrl, caption: "" },
+            existing?.id || null,
+          ))
+        ) {
+          await review(db, source, key, event, "no-distinct-verified-photo");
+          result.review++;
+          continue;
+        }
         if (!image) {
           await review(db, source, key, event, "no-verified-open-license-photo");
           result.review++;

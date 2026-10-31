@@ -68,6 +68,7 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
         detected?: number;
         review?: number;
         errors?: string[];
+        covers?: { checked: number; repaired: number; review: number; errors: string[] };
       },
     })),
   };

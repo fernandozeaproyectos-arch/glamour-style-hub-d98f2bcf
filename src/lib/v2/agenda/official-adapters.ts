@@ -137,9 +137,14 @@ function ocesaFacts(html: string, url: string): unknown[] {
         continue;
       }
       if (!sameOrigin(eventUrl, url)) continue;
-      const update = /cancelad[oa]|pospuest[oa]|reprogramad[oa]/i.test(
-        `${event.name} ${event.mainEventInformation ?? ""}`,
-      );
+      const notice = label(`${event.name} ${event.mainEventInformation ?? ""}`);
+      const status = /\b(?:cancelad[oa]s?|cancelled|canceled)\b/i.test(notice)
+        ? "EventCancelled"
+        : /\b(?:pospuest[oa]s?|postponed)\b/i.test(notice)
+          ? "EventPostponed"
+          : /\b(?:reprogramad[oa]s?|rescheduled)\b/i.test(notice)
+            ? "EventRescheduled"
+            : null;
       events.push({
         "@type": "Event",
         name: event.name,

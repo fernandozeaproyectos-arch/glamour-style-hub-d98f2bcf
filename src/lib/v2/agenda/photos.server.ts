@@ -121,7 +121,7 @@ export function commonsPhoto(
     !credit ||
     credit.length > 500 ||
     /no machine.readable|unknown|assumed|autor desconocido|based on copyright/i.test(credit) ||
-    /\b(?:poster|logo|drawing|illustration|painting|album cover|cover art|screenshot|ai.generated|midjourney|cartel|dibujo|ilustraci[oó]n|pintura)\b/i.test(
+    /\b(?:poster|logo|drawing|illustration|painting|album cover|cover art|screenshot|wax figure|sculpture|statue|fan art|ai.generated|midjourney|cartel|dibujo|ilustraci[oó]n|pintura)\b/i.test(
       title + " " + description,
     ) ||
     !/^image\/(?:jpeg|png|webp)$/.test(String(info.mime))
@@ -153,12 +153,12 @@ export function commonsPhoto(
         : `Fotografía de archivo de ${subject}; imagen del recinto, no del espectáculo anunciado.`,
   };
 }
-export async function lookupCommonsPhoto(
+export async function lookupCommonsPhotos(
   subject: string,
   kind: "artist" | "venue",
   country: string,
   deadline = Date.now() + 35000,
-): Promise<AgendaPhoto | null> {
+): Promise<AgendaPhoto[]> {
   const search = await json(
     WIKIDATA +
       "?" +
@@ -173,7 +173,7 @@ export async function lookupCommonsPhoto(
   );
   const hits = Array.isArray(search.search) ? search.search.map(record) : [];
   const exact = hits.filter((h) => /^Q\d+$/.test(plain(h.id)));
-  if (!exact.length) return null;
+  if (!exact.length) return [];
   const details = await json(
     WIKIDATA +
       "?" +
@@ -191,9 +191,9 @@ export async function lookupCommonsPhoto(
     .filter((e) =>
       verifiedIdentity(e, subject, kind, country, plain(exact.find((h) => h.id === e.id)?.label)),
     );
-  if (candidates.length !== 1) return null;
+  if (candidates.length !== 1) return [];
   const file = values(candidates[0], "P18").find((v) => typeof v === "string");
-  async function fromQuery(params: Record<string, string>): Promise<AgendaPhoto | null> {
+  async function fromQuery(params: Record<string, string>): Promise<AgendaPhoto[]> {
     const data = await json(
       COMMONS +
         "?" +
@@ -208,6 +208,7 @@ export async function lookupCommonsPhoto(
       deadline,
     );
     const pages = Object.values(record(record(data.query).pages)).map(record);
+    const photos: AgendaPhoto[] = [];
     for (const page of pages) {
       const info = Array.isArray(page.imageinfo) ? record(page.imageinfo[0]) : {};
       if (params.generator) {
@@ -222,29 +223,132 @@ export async function lookupCommonsPhoto(
         "https://commons.wikimedia.org/wiki/" +
           encodeURIComponent(plain(page.title).replace(/ /g, "_")),
       );
-      if (photo) return photo;
+      if (photo) photos.push(photo);
     }
-    return null;
+    return photos;
   }
+  const photos: AgendaPhoto[] = [];
   if (typeof file === "string") {
-    const photo = await fromQuery({ titles: "File:" + file });
-    if (photo) return photo;
+    photos.push(...(await fromQuery({ titles: "File:" + file })));
   }
   const category = values(candidates[0], "P373").find((v) => typeof v === "string");
-  if (typeof category !== "string") return null;
+  if (typeof category !== "string") return photos;
   // The category comes from the verified Wikidata identity, never a guessed text search.
-  return fromQuery({
-    generator: "categorymembers",
-    gcmtitle: "Category:" + category,
-    gcmtype: "file",
-    gcmlimit: "10",
-  });
+  photos.push(
+    ...(await fromQuery({
+      generator: "categorymembers",
+      gcmtitle: "Category:" + category,
+      gcmtype: "file",
+      gcmlimit: "50",
+    })),
+  );
+  // Portraits are frequently organized by year or tour rather than in the root category.
+  // Descend only within this verified Commons category, with strict bounds and identity checks on every file.
+  async function subcategories(title: string) {
+    const data = await json(
+      COMMONS +
+        "?" +
+        new URLSearchParams({
+          action: "query",
+          list: "categorymembers",
+          cmtitle: title,
+          cmtype: "subcat",
+          cmlimit: "12",
+          format: "json",
+        }),
+      deadline,
+    );
+    const rows = record(data.query).categorymembers;
+    return (Array.isArray(rows) ? rows.map(record) : [])
+      .map((r) => plain(r.title))
+      .filter(
+        (t) =>
+          t.startsWith("Category:") &&
+          !/logos?|album covers?|audio|sound|signatures?|discography/i.test(t),
+      )
+      .sort(
+        (a, b) =>
+          Number(b.match(/20\d\d/)?.[0] || 0) - Number(a.match(/20\d\d/)?.[0] || 0) ||
+          a.localeCompare(b),
+      );
+  }
+  if (photos.length < 12 && Date.now() + 5000 < deadline) {
+    const queue = (await subcategories("Category:" + category)).map((title) => ({
+      title,
+      depth: 1,
+    }));
+    const seen = new Set<string>();
+    let visited = 0;
+    while (queue.length && visited < 8 && photos.length < 24 && Date.now() + 3000 < deadline) {
+      const next = queue.shift()!;
+      if (seen.has(next.title)) continue;
+      seen.add(next.title);
+      visited++;
+      const found = await fromQuery({
+        generator: "categorymembers",
+        gcmtitle: next.title,
+        gcmtype: "file",
+        gcmlimit: "50",
+      });
+      photos.push(...found);
+      if (found.length < 3 && next.depth < 2) {
+        const children = await subcategories(next.title);
+        queue.unshift(...children.slice(0, 6).map((title) => ({ title, depth: next.depth + 1 })));
+      }
+    }
+  }
+  return [...new Map(photos.map((photo) => [photoAssetKey(photo.url), photo])).values()];
 }
+/** Compatibility helper for callers that only need one licensed photo. */
+export async function lookupCommonsPhoto(
+  subject: string,
+  kind: "artist" | "venue",
+  country: string,
+  deadline = Date.now() + 35000,
+): Promise<AgendaPhoto | null> {
+  return (await lookupCommonsPhotos(subject, kind, country, deadline))[0] || null;
+}
+
+/** All thumbnails and encodings of one Commons file share the same identity. */
+export function photoAssetKey(raw: string): string {
+  try {
+    const u = new URL(raw),
+      match = u.pathname.match(
+        /^\/wikipedia\/commons\/(?:thumb\/)?[a-f0-9]\/[a-f0-9]{2}\/([^/]+)/i,
+      );
+    if (u.hostname.toLowerCase() === "upload.wikimedia.org" && match) {
+      let name = match[1];
+      try {
+        name = decodeURIComponent(name);
+      } catch {
+        /* Keep a malformed escape literal. */
+      }
+      return (
+        "commons:" +
+        name
+          .normalize("NFC")
+          .replace(/[ _-]*\(?cropped\)?(?=\.[^.]+$)/i, "")
+          .replace(/ /g, "_")
+          .toLowerCase()
+      );
+    }
+    u.hash = "";
+    for (const key of [...u.searchParams.keys()])
+      if (/^(?:utm_.*|fbclid|w|h|width|height|quality|q|fit|auto|format|fm|crop|dpr)$/i.test(key))
+        u.searchParams.delete(key);
+    u.searchParams.sort();
+    return "url:" + u.href;
+  } catch {
+    return "invalid:" + raw;
+  }
+}
+
 export async function chooseEventPhoto(
   db: AgendaDb,
   event: EventCandidate,
   deadline: number,
-  cache: Map<string, Promise<AgendaPhoto | null>>,
+  cache: Map<string, Promise<AgendaPhoto[]>>,
+  accept: (photo: AgendaPhoto) => Promise<boolean> = async () => true,
 ): Promise<AgendaPhoto | null> {
   if (
     event.image &&
@@ -253,13 +357,14 @@ export async function chooseEventPhoto(
     event.imageCredit &&
     event.imageCredit.length <= 500
   ) {
-    return {
+    const explicit: AgendaPhoto = {
       url: event.image,
       license: openImageLicense(event.imageLicense)!,
       credit: event.imageCredit,
       source: event.sourceUrl,
       caption: "Imagen proporcionada por la fuente del evento con licencia abierta.",
     };
+    if ((await verifyImage(explicit.url)) && (await accept(explicit))) return explicit;
   }
   const subjects: [string, "artist" | "venue"][] = [
     ...(event.performers || []).slice(0, 2).map((s) => [s, "artist"] as [string, "artist"]),
@@ -268,7 +373,9 @@ export async function chooseEventPhoto(
   ];
   for (const [name, kind] of subjects.slice(0, 4)) {
     if (Date.now() + 15000 >= deadline) return null;
-    const key = [kind, kind === "artist" ? "global" : event.country, norm(name)].join("|");
+    const key = ["gallery-v1", kind, kind === "artist" ? "global" : event.country, norm(name)].join(
+      "|",
+    );
     if (!cache.has(key))
       cache.set(
         key,
@@ -280,13 +387,15 @@ export async function chooseEventPhoto(
             .maybeSingle();
           if (stored.error) throw new Error(`photo-cache-${stored.error.code}`);
           if (stored.data && Date.parse(stored.data.expires_at) > Date.now())
-            return stored.data.photo as AgendaPhoto | null;
-          const photo = await lookupCommonsPhoto(name, kind, event.country, deadline);
+            return Array.isArray(stored.data.photo) ? (stored.data.photo as AgendaPhoto[]) : [];
+          const photo = await lookupCommonsPhotos(name, kind, event.country, deadline);
           const saved = await db.from("ge_agenda_photos").upsert(
             {
               subject_key: key,
               photo,
-              expires_at: new Date(Date.now() + (photo ? 7 * 86400000 : 6 * 3600000)).toISOString(),
+              expires_at: new Date(
+                Date.now() + (photo.length ? 7 * 86400000 : 6 * 3600000),
+              ).toISOString(),
             },
             { onConflict: "subject_key" },
           );
@@ -294,8 +403,11 @@ export async function chooseEventPhoto(
           return photo;
         })(),
       );
-    const photo = await cache.get(key);
-    if (photo && (await verifyImage(photo.url))) return photo;
+    const photos = (await cache.get(key)) || [];
+    for (const photo of photos) {
+      if (Date.now() + 1000 >= deadline) return null;
+      if ((await accept(photo)) && (await verifyImage(photo.url))) return photo;
+    }
   }
   return null;
 }

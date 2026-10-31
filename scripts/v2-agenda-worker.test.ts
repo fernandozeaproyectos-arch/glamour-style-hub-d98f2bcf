@@ -114,8 +114,8 @@ mock.module("../src/lib/v2/agenda/collect.server", () => ({
   },
 }));
 mock.module("../src/lib/v2/agenda/photos.server", () => ({
-  chooseEventPhoto: async () => ({
-    url: "https://upload.wikimedia.org/test.jpg",
+  chooseEventPhoto: async (_db: unknown, event: EventCandidate) => ({
+    url: "https://upload.wikimedia.org/" + encodeURIComponent(event.startsAt) + ".jpg",
     credit: "Autora",
     license: "https://creativecommons.org/licenses/by/4.0/",
     source: "https://commons.wikimedia.org/wiki/File:Test.jpg",
@@ -123,6 +123,10 @@ mock.module("../src/lib/v2/agenda/photos.server", () => ({
   }),
 }));
 mock.module("../src/lib/v2/agenda/transport.server", () => ({ verifyImage: async () => imageOk }));
+mock.module("../src/lib/v2/agenda/distinct-covers.server", () => ({
+  reserveEventPhoto: async () => true,
+  repairRepeatedCovers: async () => ({ checked: 0, repaired: 0, review: 0, errors: [] }),
+}));
 const { runAgendaCycle, eventFingerprint } = await import("../src/lib/v2/agenda/cycle.server");
 function event(day: number): EventCandidate {
   const d = new Date(Date.now() + day * 86400000).toISOString().slice(0, 10);
@@ -163,6 +167,7 @@ test("two performances on one official URL are stored with genuine confirmations
   expect(first.publications.every((p) => p.id && p.url.includes("/agenda/"))).toBe(true);
   expect(new Set(tables.ge_events.map((e) => e.source_url)).size).toBe(1);
   expect(new Set(tables.ge_events.map((e) => e.agenda_fingerprint)).size).toBe(2);
+  expect(new Set(tables.ge_events.map((e) => e.image_url)).size).toBe(2);
   const second = await runAgendaCycle();
   expect(second.created).toBe(0);
   expect(tables.ge_events).toHaveLength(2);
