@@ -1,9 +1,9 @@
 export type BodyBlock =
-  | { type: 'p'; text: string }
-  | { type: 'h2'; text: string }
-  | { type: 'quote'; text: string; author?: string }
-  | { type: 'facts'; items: string[] }
-  | { type: 'list'; items: string[] };
+  | { type: "p"; text: string }
+  | { type: "h2"; text: string }
+  | { type: "quote"; text: string; author?: string }
+  | { type: "facts"; items: string[] }
+  | { type: "list"; items: string[] };
 
 export interface Article {
   id: string;
@@ -13,13 +13,14 @@ export interface Article {
   body: BodyBlock[];
   image_url: string | null;
   category_id: string | null;
-  status: 'draft' | 'published' | 'archived';
+  status: "draft" | "published" | "archived";
   is_headline: boolean;
   impact: number;
   source_name: string | null;
   source_url: string | null;
   published_at: string | null;
   created_at: string;
+  updated_at?: string;
 }
 
 export interface Category {
@@ -35,7 +36,7 @@ export interface Feed {
   name: string;
   url: string;
   category_id: string | null;
-  country: 'MX' | 'US' | 'CO' | string | null;
+  country: "MX" | "US" | "CO" | string | null;
   active: boolean;
   last_fetched_at: string | null;
   last_error: string | null;
