@@ -148,3 +148,28 @@ a { color: inherit; text-decoration: none; }
 
 /* Pulsito dorado */
 .gold-pulse { animation: ge-gold-pulse 2.4s ease-in-out infinite; }
+
+/* Responsive off-canvas navigation. Radix handles focus, Escape and scroll locking. */
+.ge-menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ge-menu-link:hover, .ge-menu-link:focus-visible { color: var(--color-gold-hi); }
+.ge-menu-link:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+@keyframes ge-menu-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes ge-menu-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes ge-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ge-overlay-out { from { opacity: 1; } to { opacity: 0; } }
+.ge-menu-panel[data-state="open"] { animation: ge-menu-in 240ms ease-out; }
+.ge-menu-panel[data-state="closed"] { animation: ge-menu-out 180ms ease-in; }
+.ge-menu-overlay[data-state="open"] { animation: ge-overlay-in 200ms ease-out; }
+.ge-menu-overlay[data-state="closed"] { animation: ge-overlay-out 180ms ease-in; }
+@media (prefers-reduced-motion: reduce) {
+  .ge-menu-panel, .ge-menu-overlay { animation: none !important; }
+}

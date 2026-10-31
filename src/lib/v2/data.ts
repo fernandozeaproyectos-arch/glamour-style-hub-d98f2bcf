@@ -3,6 +3,7 @@
    functions). Portado de postgres.js a Lovable Cloud.
    ============================================================ */
 import { dbRead } from "@/lib/v2/db.server";
+import { searchFilter } from "@/lib/v2/search";
 import type { Article, Category, EventRow } from "@/lib/v2/types";
 
 const ARTICLE_COLS =
@@ -79,9 +80,9 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
 }
 
 export async function getUpcomingEvents(
-  opts: { limit?: number; country?: string; city?: string } = {},
+  opts: { limit?: number; offset?: number; country?: string; city?: string; search?: string } = {},
 ): Promise<EventRow[]> {
-  const { limit = 12, country, city } = opts;
+  const { limit = 12, offset = 0, country, city, search } = opts;
   const now = new Date().toISOString();
   const baseCols =
     "id,slug,title,description,starts_at,ends_at,country,city,venue,category,ticket_url,source_name,source_url,image_url,is_featured";
@@ -103,7 +104,14 @@ export async function getUpcomingEvents(
       : q.gte("starts_at", now);
     if (country) q = q.eq("country", country);
     if (city) q = q.ilike("city", city.replace(/[\\%_]/g, "\\$&"));
-    return q.order("starts_at", { ascending: true }).order("id", { ascending: true }).limit(limit);
+    if (search) {
+      const filter = searchFilter(search, ["title", "description", "city", "venue"]);
+      if (filter) q = q.or(filter);
+    }
+    return q
+      .order("starts_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(offset, offset + limit - 1);
   };
   let { data, error } = await query(true);
   // The homepage remains available while the additive SQL installation is pending.
@@ -121,4 +129,21 @@ export async function getEventBySlug(slug: string): Promise<EventRow | null> {
     .maybeSingle();
   if (error) throw error;
   return (data as unknown as EventRow) ?? null;
+}
+
+/** Public search is bounded, date-aware and uses the same RLS client as the public pages. */
+export async function searchArticles(q: string, offset: number, limit: number): Promise<Article[]> {
+  const filter = searchFilter(q, ["title", "lead"]);
+  if (!filter) return [];
+  const { data, error } = await dbRead()
+    .from("ge_articles")
+    .select(ARTICLE_COLS)
+    .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
+    .or(filter)
+    .order("published_at", { ascending: false })
+    .order("id", { ascending: true })
+    .range(offset, offset + limit - 1);
+  if (error) throw error;
+  return (data ?? []) as unknown as Article[];
 }

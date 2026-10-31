@@ -11,7 +11,9 @@ import {
   getArticleBySlug,
   getUpcomingEvents,
   getEventBySlug,
+  searchArticles,
 } from "@/lib/v2/data";
+import { normalizeSearch, searchFilter, SEARCH_PAGE_SIZE } from "@/lib/v2/search";
 import { ensureLatestMagazine } from "@/lib/v2/revista";
 
 export const getLayoutData = createServerFn({ method: "GET" }).handler(async () => {
@@ -112,3 +114,26 @@ export const getRevistaData = createServerFn({ method: "GET" }).handler(async ()
   const magazine = await ensureLatestMagazine();
   return { magazine };
 });
+
+export const getSearchPage = createServerFn({ method: "GET" })
+  .inputValidator((input: Record<string, unknown>) => normalizeSearch(input))
+  .handler(async ({ data: { q, tipo, pagina } }) => {
+    const valid = Boolean(searchFilter(q, ["title"]));
+    const offset = (pagina - 1) * SEARCH_PAGE_SIZE;
+    const [articles, events, categories] = await Promise.all([
+      valid && tipo !== "eventos"
+        ? searchArticles(q, offset, SEARCH_PAGE_SIZE + 1)
+        : Promise.resolve([]),
+      valid && tipo !== "noticias"
+        ? getUpcomingEvents({ search: q, offset, limit: SEARCH_PAGE_SIZE + 1 })
+        : Promise.resolve([]),
+      getCategories(),
+    ]);
+    return {
+      articles: articles.slice(0, SEARCH_PAGE_SIZE),
+      events: events.slice(0, SEARCH_PAGE_SIZE),
+      categories,
+      hasMore: articles.length > SEARCH_PAGE_SIZE || events.length > SEARCH_PAGE_SIZE,
+      valid,
+    };
+  });
