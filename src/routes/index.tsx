@@ -240,6 +240,18 @@ function HomePage() {
                   params={{ slug: ev.slug }}
                   className="flex gap-3.5 py-3.5 border-t border-line first:border-t-0 first:pt-0"
                 >
+                  {ev.image_url && (
+                    <img
+                      src={ev.image_url}
+                      alt={ev.title}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      width={80}
+                      height={64}
+                      className="flex-none w-20 h-16 object-cover object-[50%_22%] rounded-[10px]"
+                    />
+                  )}
                   <span className="flex-none w-11 h-[52px] border border-line-gold rounded-[10px] bg-gold/5 grid place-items-center place-content-center text-center">
                     <span className="serif text-[20px] font-bold text-gold-hi leading-none">
                       {ev.starts_at ? new Date(ev.starts_at).getDate() : "—"}
@@ -328,11 +340,17 @@ function HomePage() {
             Agenda completa →
           </Link>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" data-reveal>
-          {events.slice(0, 3).map((ev) => (
-            <EventCard key={ev.id} ev={ev} />
-          ))}
-        </div>
+        {events.length > 0 ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" data-reveal>
+            {events.slice(0, 3).map((ev) => (
+              <EventCard key={ev.id} ev={ev} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted py-6">
+            No hay próximos eventos disponibles. Consulta la agenda completa.
+          </p>
+        )}
       </section>
     </main>
   );

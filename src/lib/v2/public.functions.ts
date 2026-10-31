@@ -27,7 +27,7 @@ export const getHomeData = createServerFn({ method: "GET" }).handler(async () =>
     getCategories(),
     getHeadline(),
     getLatest({ limit: 20 }),
-    getUpcomingEvents({ limit: 4, country: "MX" }),
+    getUpcomingEvents({ limit: 4 }),
   ]);
   return { categories, headline, latest, events };
 });
