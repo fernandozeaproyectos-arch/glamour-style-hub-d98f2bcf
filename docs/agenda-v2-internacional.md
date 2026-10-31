@@ -35,6 +35,8 @@ El ciclo revisa hasta 40 fuentes pendientes con concurrencia máxima de cuatro y
 
 ## Activación
 
+Si también falta reactivar el RSS de noticias, **`scripts/v2-automation-activate.sql` reúne ambos instaladores en un solo archivo**, mantiene 50 noticias diarias y programa los dos procesos cada 30 minutos. Ejecutarlo después de publicar el código. No es necesario aplicar además los instaladores separados.
+
 1. Publicar este commit en Lovable desde la rama conectada `codex/editorial-verificado-20261008`.
 2. Ejecutar una vez **`scripts/v2-agenda-activate.sql`** en el SQL Editor del proyecto 2.0. Incluye la migración `0013`, inventario y programación. Reutiliza `ge_config.cron_secret`; no pide claves nuevas. Si encuentra varias tareas para el endpoint exacto, se detiene para no duplicarlas. No modifica el cron de noticias ni tareas retiradas cuyo endpoint termina en `agenda-cycle`.
 3. Abrir **Admin → Eventos** y confirmar una sola tarea activa cada 30 minutos. En la próxima pasada comprobar los contadores y, si hubo inserciones, los ID y URL reales guardados en el informe. Un éxito de `cron.job_run_details` solo prueba que se encoló una llamada HTTP, no que se publicaran eventos.

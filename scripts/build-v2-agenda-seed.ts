@@ -33,6 +33,19 @@ await writeFile(
     "\nCOMMIT;\n" +
     (await readFile("scripts/v2-agenda-schedule.sql", "utf8")),
 );
+const recovery =
+  "-- Instalación de cupos + reactivación + solicitud inmediata. No elimina noticias.\nBEGIN;\n" +
+  (await readFile("drizzle/migrations/0012_v2_publication_limits.sql", "utf8")) +
+  "\nCOMMIT;\n" +
+  (await readFile("scripts/v2-rss-reactivate.sql", "utf8"));
+await writeFile("scripts/v2-rss-recovery.sql", recovery);
+await writeFile(
+  "scripts/v2-automation-activate.sql",
+  "-- ACTIVACIÓN 2.0: agenda independiente + recuperación del RSS de noticias.\n-- Ejecutar después de publicar la versión actual en Lovable.\n-- Conserva máximo 50 noticias/día y usa los secretos existentes sin mostrarlos.\n\n" +
+    (await readFile("scripts/v2-agenda-activate.sql", "utf8")) +
+    "\n\n" +
+    recovery,
+);
 console.log(
   `Agenda: ${inventory.length} ciudades, ${venueRows.length} recintos y ${sources.length} fuentes configuradas.`,
 );
