@@ -107,6 +107,15 @@ const db = {
   },
 };
 mock.module("../src/lib/v2/agenda/db.server", () => ({ agendaDb: async () => db }));
+mock.module("../src/lib/v2/agenda/discover.server", () => ({
+  discoverAgendaSources: async () => ({
+    installed: true,
+    checked: 0,
+    linked: 0,
+    review: 0,
+    errors: [],
+  }),
+}));
 mock.module("../src/lib/v2/agenda/collect.server", () => ({
   collectAgendaSource: async () => {
     if (sourceError) throw new Error("source-http-403");

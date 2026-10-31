@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import type { AgendaSource } from "./catalog";
 import { dbWrite } from "../db.server";
 export interface SourceRow extends AgendaSource {
+  pending_urls?: string[];
   next_check_at: string;
   last_checked_at: string | null;
   last_success_at: string | null;
@@ -24,6 +25,18 @@ export interface VenueRow {
   verified_city: string | null;
   source_url: string | null;
   verified_at: string | null;
+}
+export interface DiscoveryVenue extends VenueRow {
+  discovery_state: string;
+  discovery_source_id: string | null;
+  discovery_attempts: number;
+  discovery_checked_at: string | null;
+  discovery_next_at: string;
+  discovery_error: string | null;
+  discovery_website: string | null;
+  discovery_evidence_url: string | null;
+  discovery_lease_id: string | null;
+  discovery_lease_until: string | null;
 }
 export interface ReviewRow {
   fingerprint: string;
@@ -49,7 +62,7 @@ type Table<R> = {
 type Schema = Omit<Database["public"], "Tables" | "Functions"> & {
   Tables: Database["public"]["Tables"] & {
     ge_agenda_sources: Table<SourceRow>;
-    ge_agenda_venues: Table<VenueRow>;
+    ge_agenda_venues: Table<DiscoveryVenue>;
     ge_agenda_reviews: Table<ReviewRow>;
     ge_agenda_runs: Table<RunRow>;
     ge_agenda_cover_reviews: Table<{
@@ -68,6 +81,11 @@ type Schema = Omit<Database["public"], "Tables" | "Functions"> & {
     ge_agenda_cover_repair_queue: { Args: { p_limit: number }; Returns: Record<string, unknown>[] };
     ge_agenda_schedule_status: { Args: Record<string, never>; Returns: unknown };
     ge_claim_agenda_sources: { Args: { p_run_id: string; p_limit: number }; Returns: SourceRow[] };
+    ge_claim_agenda_venues: {
+      Args: { p_run_id: string; p_limit: number };
+      Returns: DiscoveryVenue[];
+    };
+    ge_agenda_coverage_status: { Args: Record<string, never>; Returns: unknown };
   };
 };
 export type AgendaDb = SupabaseClient<{ public: Schema }>;

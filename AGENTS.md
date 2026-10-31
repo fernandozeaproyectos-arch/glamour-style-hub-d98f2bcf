@@ -34,3 +34,8 @@
 - Comprobar instalación, OAuth, cron y publicación real por separado. El código o las pruebas simuladas no demuestran conexión efectiva con la cuenta.
 
 - Reservar cada fotografía con ge_reserve_agenda_photo y su identidad de archivo original. Las miniaturas, parámetros de tamaño y variantes “cropped” del mismo archivo no cuentan como fotos distintas. El trigger de la migración 0016 impide nuevas repeticiones, conservando las anteriores hasta reparar cada una.
+
+## Cobertura y ubicación de agenda
+
+- La migración 0017 incorpora todos los recintos activos a la búsqueda de sitios oficiales/RSS, con reservas por ciudad. Enlazar un sitio mediante metadatos no demuestra cobertura real: el panel cuenta eventos futuros guardados por recinto. Respetar HTTP 429 y la espera indicada; no saturar proveedores.
+- Portada y agenda priorizan ubicación aproximada facilitada por la infraestructura (Request.cf/cabeceras geográficas), sin guardar IP. No inferir ciudad de Accept-Language. Conservar filtros manuales y alternativa internacional; respuestas personalizadas privadas sin caché compartida. La detección real del alojamiento se comprueba por separado de los fixtures.

@@ -7,6 +7,7 @@ import { chooseEventPhoto, type AgendaPhoto } from "./photos.server";
 import { reserveEventPhoto, repairRepeatedCovers } from "./distinct-covers.server";
 import { verifyImage } from "./transport.server";
 import { slugify } from "../ingest/text";
+import { discoverAgendaSources, type DiscoveryReport } from "./discover.server";
 export interface AgendaCycleReport {
   runId: string;
   sources: number;
@@ -18,6 +19,7 @@ export interface AgendaCycleReport {
   review: number;
   errors: string[];
   covers?: { checked: number; repaired: number; review: number; errors: string[] };
+  discovery?: DiscoveryReport;
   publications: Array<{ id: string; url: string; title: string }>;
 }
 export async function eventFingerprint(e: EventCandidate): Promise<string> {
@@ -72,6 +74,8 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
   };
   const run = await db.from("ge_agenda_runs").insert({ id: runId, status: "running", report: {} });
   if (run.error) throw new Error(`agenda-not-installed-or-unavailable: ${run.error.code}`);
+  result.discovery = await discoverAgendaSources(db, runId, Math.min(deadline, Date.now() + 35000));
+  result.errors.push(...result.discovery.errors);
   const claim = await db.rpc("ge_claim_agenda_sources", { p_run_id: runId, p_limit: 40 });
   if (claim.error) {
     await db
@@ -99,6 +103,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
   async function processSource(source: SourceRow) {
     let attempted = false;
     let nextCursor = source.cursor,
+      pendingUrls = source.pending_urls,
       failures = source.failures,
       error: string | null = null,
       detected = 0,
@@ -109,6 +114,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
       const collected = await collectAgendaSource(source, deadline);
       failures = 0;
       nextCursor = collected.cursor;
+      if (Array.isArray(source.pending_urls)) pendingUrls = collected.pendingUrls;
       detected = collected.candidates.length;
       checked = collected.checked;
       result.checked += checked;
@@ -332,6 +338,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
         .from("ge_agenda_sources")
         .update({
           cursor: nextCursor,
+          ...(pendingUrls ? { pending_urls: pendingUrls } : {}),
           failures,
           ...(attempted ? { last_checked_at: new Date().toISOString() } : {}),
           ...(detected ? { last_success_at: new Date().toISOString() } : {}),

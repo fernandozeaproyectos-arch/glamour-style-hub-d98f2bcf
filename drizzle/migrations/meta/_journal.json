@@ -120,6 +120,13 @@
       "when": 1793472323026,
       "tag": "0016_agenda_distinct_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793481503744,
+      "tag": "0017_agenda_venue_discovery",
+      "breakpoints": true
     }
   ]
 }

@@ -64,9 +64,59 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
               ? ` · portadas: ${r.report.covers.repaired} reparadas, ${r.report.covers.review} pendientes`
               : ""}
             {r.report.errors?.length ? ` · ${r.report.errors.length} errores` : ""}
+            {r.report.discovery
+              ? ` · búsqueda de fuentes: ${r.report.discovery.checked} revisados, ${r.report.discovery.linked} enlazados, ${r.report.discovery.review} pendientes`
+              : ""}
           </p>
         ))}
       </div>
+      <details className="mt-6">
+        <summary className="cursor-pointer text-gold">
+          Todos los países, ciudades y recintos: cobertura real
+        </summary>
+        {!data.discoveryInstalled ? (
+          <p className="text-amber-300 mt-3">
+            Falta instalar la búsqueda de fuentes para todo el inventario.
+          </p>
+        ) : (
+          <div className="overflow-x-auto mt-4 max-h-[600px] overflow-y-auto">
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr>
+                  <th>País / ciudad</th>
+                  <th>Recinto</th>
+                  <th>Próximos eventos</th>
+                  <th>Estado / pendiente</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.venueCoverage.map((v) => (
+                  <tr key={v.id} className="border-t border-line">
+                    <td className="py-2 pr-3">
+                      {v.country_name} · {v.city}
+                    </td>
+                    <td className="pr-3">{v.name}</td>
+                    <td className={v.events ? "text-gold" : "text-amber-300"}>{v.events}</td>
+                    <td className="py-2 text-muted">
+                      {v.status === "inactive"
+                        ? "Recinto inactivo según inventario"
+                        : v.events
+                          ? "Con eventos próximos"
+                          : v.discovery_error ||
+                            v.source_last_error ||
+                            (v.discovery_state === "linked"
+                              ? v.source_enabled
+                                ? "Fuente enlazada; sin eventos próximos publicados"
+                                : "Fuente pausada"
+                              : "Búsqueda de RSS / cartelera pendiente")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
       <details className="mt-6">
         <summary className="cursor-pointer text-gold">Ver fuentes y última revisión</summary>
         <div className="mt-4 space-y-4">

@@ -17,6 +17,7 @@ export interface AgendaSource {
   enabled: boolean;
   cursor: number;
   failures: number;
+  pending_urls?: string[];
 }
 /** These URLs are configured targets, not assertions of successful coverage. */
 export const sourceSeeds = [

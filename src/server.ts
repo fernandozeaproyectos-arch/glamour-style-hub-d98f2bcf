@@ -1,5 +1,6 @@
 import "./lib/error-capture";
 import { applySeoHeaders, canonicalRedirect } from "./lib/v2/http-seo";
+import { prepareVisitorRequest } from "./lib/v2/agenda/location.server";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -48,7 +49,9 @@ export default {
     if (redirect) return redirect;
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      // Carry Cloudflare Request.cf across frameworks that reconstruct Request objects.
+      // An incoming client cannot supply this internal header; it is always replaced.
+      const response = await handler.fetch(prepareVisitorRequest(request), env, ctx);
       return applySeoHeaders(request, await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);

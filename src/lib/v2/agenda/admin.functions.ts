@@ -5,7 +5,7 @@ import { publicUrl } from "./transport.server";
 export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async () => {
   await requireAdmin();
   const db = await agendaDb();
-  const [sources, venues, reviews, runs, schedule] = await Promise.all([
+  const [sources, venues, reviews, runs, schedule, details] = await Promise.all([
     db
       .from("ge_agenda_sources")
       .select(
@@ -17,6 +17,7 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
     db.from("ge_agenda_reviews").select("reason", { count: "exact", head: true }),
     db.from("ge_agenda_runs").select("*").order("started_at", { ascending: false }).limit(5),
     db.rpc("ge_agenda_schedule_status", {}),
+    db.rpc("ge_agenda_coverage_status", {}),
   ]);
   const error = sources.error || venues.error || reviews.error || runs.error || schedule.error;
   if (error) {
@@ -57,6 +58,24 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
     schedule: schedule.data as { jobs: number; active: boolean; schedule: string | null },
     sources: sources.data || [],
     countries: [...countries.values()].map((c) => ({ ...c, cities: c.cities.size })),
+    venueCoverage: Array.isArray(details.data)
+      ? (details.data as Array<{
+          id: string;
+          country: string;
+          country_name: string;
+          city: string;
+          name: string;
+          status: string;
+          discovery_state: string;
+          discovery_error: string | null;
+          discovery_checked_at: string | null;
+          website: string | null;
+          source_enabled: boolean | null;
+          source_last_error: string | null;
+          events: number;
+        }>)
+      : [],
+    discoveryInstalled: !details.error,
     reviewCount: reviews.count || 0,
     runs: (runs.data || []).map((r) => ({
       id: r.id,
@@ -69,6 +88,7 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
         review?: number;
         errors?: string[];
         covers?: { checked: number; repaired: number; review: number; errors: string[] };
+        discovery?: { installed: boolean; checked: number; linked: number; review: number };
       },
     })),
   };

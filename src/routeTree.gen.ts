@@ -31,6 +31,7 @@ import { Route as AdminNoticiasIndexRouteImport } from './routes/admin.noticias.
 import { Route as AdminNoticiasIdRouteImport } from './routes/admin.noticias.$id'
 import { Route as ApiPublicAdminLoginRouteImport } from './routes/api/public/admin-login'
 import { Route as ApiPublicAdminLogoutRouteImport } from './routes/api/public/admin-logout'
+import { Route as ApiPublicAgendaLocationRouteImport } from './routes/api/public/agenda-location'
 import { Route as ApiPublicNewsletterRouteImport } from './routes/api/public/newsletter'
 import { Route as ApiPublicHooksAgendaRouteImport } from './routes/api/public/hooks/agenda'
 import { Route as ApiPublicHooksFixContentRouteImport } from './routes/api/public/hooks/fix-content'
@@ -149,6 +150,11 @@ const ApiPublicAdminLogoutRoute = ApiPublicAdminLogoutRouteImport.update({
   path: '/api/public/admin-logout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAgendaLocationRoute = ApiPublicAgendaLocationRouteImport.update({
+  id: '/api/public/agenda-location',
+  path: '/api/public/agenda-location',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicNewsletterRoute = ApiPublicNewsletterRouteImport.update({
   id: '/api/public/newsletter',
   path: '/api/public/newsletter',
@@ -210,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -240,6 +247,7 @@ export interface FileRoutesByTo {
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -272,6 +280,7 @@ export interface FileRoutesById {
   '/admin/noticias/$id': typeof AdminNoticiasIdRoute
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
+  '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -305,6 +314,7 @@ export interface FileRouteTypes {
     | '/admin/noticias/$id'
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
+    | '/api/public/agenda-location'
     | '/api/public/newsletter'
     | '/admin/noticias/'
     | '/api/public/hooks/agenda'
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/admin/noticias/$id'
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
+    | '/api/public/agenda-location'
     | '/api/public/newsletter'
     | '/admin/noticias'
     | '/api/public/hooks/agenda'
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/admin/noticias/$id'
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
+    | '/api/public/agenda-location'
     | '/api/public/newsletter'
     | '/admin/noticias/'
     | '/api/public/hooks/agenda'
@@ -392,6 +404,7 @@ export interface RootRouteChildren {
   RevistaIndexRoute: typeof RevistaIndexRoute
   ApiPublicAdminLoginRoute: typeof ApiPublicAdminLoginRoute
   ApiPublicAdminLogoutRoute: typeof ApiPublicAdminLogoutRoute
+  ApiPublicAgendaLocationRoute: typeof ApiPublicAgendaLocationRoute
   ApiPublicNewsletterRoute: typeof ApiPublicNewsletterRoute
   ApiPublicHooksAgendaRoute: typeof ApiPublicHooksAgendaRoute
   ApiPublicHooksFixContentRoute: typeof ApiPublicHooksFixContentRoute
@@ -557,6 +570,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAdminLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/agenda-location': {
+      id: '/api/public/agenda-location'
+      path: '/api/public/agenda-location'
+      fullPath: '/api/public/agenda-location'
+      preLoaderRoute: typeof ApiPublicAgendaLocationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/newsletter': {
       id: '/api/public/newsletter'
       path: '/api/public/newsletter'
@@ -647,6 +667,7 @@ const rootRouteChildren: RootRouteChildren = {
   RevistaIndexRoute: RevistaIndexRoute,
   ApiPublicAdminLoginRoute: ApiPublicAdminLoginRoute,
   ApiPublicAdminLogoutRoute: ApiPublicAdminLogoutRoute,
+  ApiPublicAgendaLocationRoute: ApiPublicAgendaLocationRoute,
   ApiPublicNewsletterRoute: ApiPublicNewsletterRoute,
   ApiPublicHooksAgendaRoute: ApiPublicHooksAgendaRoute,
   ApiPublicHooksFixContentRoute: ApiPublicHooksFixContentRoute,

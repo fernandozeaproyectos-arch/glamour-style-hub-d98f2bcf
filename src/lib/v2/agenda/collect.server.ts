@@ -22,6 +22,7 @@ export interface SourceCollection {
   checked: number;
   issues: string[];
   cursor: number;
+  pendingUrls: string[];
 }
 export async function collectAgendaSource(
   source: AgendaSource,
@@ -33,6 +34,7 @@ export async function collectAgendaSource(
     checked: 0,
     issues: [],
     cursor: source.cursor,
+    pendingUrls: [],
   };
   const robots = await sourceRobots(source.url);
   const seen = new Set<string>();
@@ -91,9 +93,14 @@ export async function collectAgendaSource(
   }
   await read(source.url);
   // Bound each pass; persistent cursor walks the remainder on later cycles.
-  const discovered = [...new Set(result.discovered)]
+  const discovered = [
+    ...new Set([
+      ...result.discovered,
+      ...(Array.isArray(source.pending_urls) ? source.pending_urls : []),
+    ]),
+  ]
     .filter((u) => sameOrigin(u, source.url) && u !== source.url)
-    .slice(0, 200);
+    .slice(0, 400);
   const start = discovered.length ? source.cursor % discovered.length : 0;
   const ordered = [...discovered.slice(start), ...discovered.slice(0, start)].slice(0, 3);
   for (const detail of ordered) {
@@ -104,7 +111,11 @@ export async function collectAgendaSource(
     }
   }
   result.cursor = discovered.length ? (start + ordered.length) % discovered.length : 0;
-  result.discovered = discovered;
+  // Preserve links found inside calendar/RSS pages, rather than forgetting them each cycle.
+  result.pendingUrls = [...new Set([...result.discovered, ...discovered])]
+    .filter((u) => sameOrigin(u, source.url) && u !== source.url)
+    .slice(0, 400);
+  result.discovered = result.pendingUrls;
   // Details can expose the same structured event as the RSS listing.
   const preciseDays = new Set(
     result.candidates

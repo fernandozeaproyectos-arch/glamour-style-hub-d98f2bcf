@@ -1,0 +1,202 @@
+[
+  {
+    "country": "AR",
+    "city": "Buenos Aires",
+    "name": "Estadio Mâs Monumental (River Plate)",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "checkedAt": "2026-10-31T21:15:22.462Z",
+    "url": "https://www.cariverplate.com.ar/el-monumental",
+    "wikidataId": "Q276354",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q276354"
+  },
+  {
+    "country": "AR",
+    "city": "Buenos Aires",
+    "name": "Teatro Colón",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "checkedAt": "2026-10-31T21:15:22.487Z",
+    "url": "https://teatrocolon.org.ar/",
+    "wikidataId": "Q827401",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q827401"
+  },
+  {
+    "country": "AR",
+    "city": "Buenos Aires",
+    "name": "Estadio La Bombonera",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "checkedAt": "2026-10-31T21:15:23.620Z",
+    "url": "https://www.bocajuniors.com.ar/la-bombonera",
+    "wikidataId": "Q499855",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q499855"
+  },
+  {
+    "country": "AR",
+    "city": "Buenos Aires",
+    "name": "Teatro Gran Rex",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "checkedAt": "2026-10-31T21:16:18.130Z",
+    "url": "https://teatro-granrex.com.ar/",
+    "wikidataId": "Q7691917",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q7691917"
+  },
+  {
+    "country": "AR",
+    "city": "Buenos Aires",
+    "name": "Centro Cultural Kirchner (CCK)",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "checkedAt": "2026-10-31T21:16:18.330Z",
+    "url": "https://palaciolibertad.gob.ar/",
+    "wikidataId": "Q19960845",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q19960845"
+  },
+  {
+    "country": "AR",
+    "city": "Rosario",
+    "name": "Estadio Marcelo Bielsa (Newell's)",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "checkedAt": "2026-10-31T21:16:19.407Z",
+    "url": "https://www.newellsoldboys.com.ar/sedes/estadio",
+    "wikidataId": "Q1369357",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q1369357"
+  },
+  {
+    "country": "AR",
+    "city": "Rosario",
+    "name": "Estadio Gigante de Arroyito (Rosario Central)",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "checkedAt": "2026-10-31T21:16:19.675Z",
+    "url": "https://www.rosariocentral.com/institucional/el-gigante/",
+    "wikidataId": "Q713597",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q713597"
+  },
+  {
+    "country": "BR",
+    "city": "São Paulo",
+    "name": "Estadio MorumBIS",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:22.508Z",
+    "url": "https://www.saopaulofc.net/estrutura/morumbis/",
+    "wikidataId": "Q821761",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q821761"
+  },
+  {
+    "country": "BR",
+    "city": "São Paulo",
+    "name": "Allianz Parque",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:22.961Z",
+    "url": "https://www.allianzparque.com.br/",
+    "wikidataId": "Q4788902",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q4788902"
+  },
+  {
+    "country": "BR",
+    "city": "São Paulo",
+    "name": "Vibra São Paulo",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:23.119Z",
+    "url": "https://vibrasaopaulo.com/",
+    "wikidataId": "Q2010303",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q2010303"
+  },
+  {
+    "country": "BR",
+    "city": "São Paulo",
+    "name": "Theatro Municipal de São Paulo",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:24.170Z",
+    "url": "https://www.prefeitura.sp.gov.br/cidade/secretarias/cultura/teatromunicipal",
+    "wikidataId": "Q2297627",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q2297627"
+  },
+  {
+    "country": "BR",
+    "city": "São Paulo",
+    "name": "Estadio Pacaembú (Mercado Livre Arena Pacaembú)",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:24.653Z",
+    "url": "https://www.estadiodopacaembu.com.br/",
+    "wikidataId": "Q655175",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q655175"
+  },
+  {
+    "country": "BR",
+    "city": "São Paulo",
+    "name": "Interlagos (Autódromo)",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:24.701Z",
+    "url": "https://autodromodeinterlagos.com.br/",
+    "wikidataId": "Q171387",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q171387"
+  },
+  {
+    "country": "BR",
+    "city": "Río de Janeiro",
+    "name": "Estadio Maracaná",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:25.711Z",
+    "url": "https://www.suderj.rj.gov.br/maracana.asp",
+    "wikidataId": "Q155174",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q155174"
+  },
+  {
+    "country": "BR",
+    "city": "Río de Janeiro",
+    "name": "Farmasi Arena",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:25.907Z",
+    "url": "https://www.rioarena.com.br/",
+    "wikidataId": "Q1507437",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q1507437"
+  },
+  {
+    "country": "BR",
+    "city": "Río de Janeiro",
+    "name": "Circo Voador",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:26.945Z",
+    "url": "https://www.circovoador.com.br/",
+    "wikidataId": "Q21857414",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q21857414"
+  },
+  {
+    "country": "BR",
+    "city": "Río de Janeiro",
+    "name": "Theatro Municipal do Rio de Janeiro",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:27.127Z",
+    "url": "https://www.theatromunicipal.rj.gov.br/",
+    "wikidataId": "Q1968538",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q1968538"
+  },
+  {
+    "country": "BR",
+    "city": "Belo Horizonte",
+    "name": "Estadio Mineirão",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:28.016Z",
+    "url": "https://estadiomineirao.com.br/",
+    "wikidataId": "Q910370",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q910370"
+  },
+  {
+    "country": "BR",
+    "city": "Belo Horizonte",
+    "name": "Arena MRV",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:28.276Z",
+    "url": "https://www.arenamrv.com.br/",
+    "wikidataId": "Q97177489",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q97177489"
+  },
+  {
+    "country": "BR",
+    "city": "Brasilia",
+    "name": "Estadio Nacional Mané Garrincha",
+    "timezone": "America/Sao_Paulo",
+    "checkedAt": "2026-10-31T21:16:28.902Z",
+    "url": "https://estadionacionaldebrasilia.com.br/",
+    "wikidataId": "Q336088",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q336088"
+  }
+]

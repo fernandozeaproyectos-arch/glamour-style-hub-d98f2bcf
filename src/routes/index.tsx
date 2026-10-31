@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import NewsCard from "@/components/v2/NewsCard";
 import EventCard from "@/components/v2/EventCard";
 import { getHomeData } from "@/lib/v2/public.functions";
-import { formatEventDate } from "@/lib/v2/format";
+import { COUNTRY_NAMES, formatEventDate } from "@/lib/v2/format";
 import { abs, SITE_NAME, pageSeo } from "@/lib/v2/seo";
 
 export const Route = createFileRoute("/")({
@@ -23,7 +23,7 @@ function fmtDate(date: string | null): string {
 }
 
 function HomePage() {
-  const { headline, latest, categories, events } = Route.useLoaderData();
+  const { headline, latest, categories, events, area } = Route.useLoaderData();
 
   const catById = new Map(categories.map((c) => [c.id, c]));
   const catName = (id: string | null) => (id ? (catById.get(id)?.name ?? "") : "");
@@ -339,6 +339,11 @@ function HomePage() {
 
       {/* ── Agenda destacada ── */}
       <section className="mx-auto w-[93%] max-w-[1240px] pb-16">
+        {area && (
+          <p className="text-sm text-gold mb-3">
+            Eventos de {area.city || COUNTRY_NAMES[area.country] || area.country} y otros destinos
+          </p>
+        )}
         <div className="flex justify-between items-center mb-6">
           <h2 className="serif text-[34px] font-semibold">
             Agenda: lo que <i className="italic text-gold">viene</i>

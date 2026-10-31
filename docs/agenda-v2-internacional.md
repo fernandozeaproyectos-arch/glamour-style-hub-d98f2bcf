@@ -21,7 +21,7 @@ La primera configuración contiene **26 direcciones de consulta en los 17 paíse
 - Las filas manuales existentes se conservan. Una fuente no puede editar registros gestionados por otra.
 - Se guardan fechas verificadas; si solo hay día, se muestra **Horario por confirmar**. La fecha de calendario se mantiene en datos estructurados y la zona horaria del recinto se usa al mostrar horas confirmadas.
 - Las cancelaciones explícitas dejan de aparecer entre los próximos eventos y conservan una ficha informativa. Reprogramaciones ambiguas se dejan en revisión.
-- No se reemplazan fotografías actuales ni se borran por repetirse. La misma foto de archivo puede corresponder legítimamente al artista en varias funciones.
+- Cada evento requiere una fotografía distinta, incluso para funciones del mismo artista. Las sustituciones conservan relevancia y licencia; miniaturas y recortes del mismo archivo no cuentan como fotos diferentes.
 - Para eventos nuevos, se acepta la imagen de una fuente con licencia abierta explícita y crédito, o se busca una foto en Wikimedia Commons con identidad exacta comprobada en Wikidata. Se comprueban autoría, licencia reutilizable, URL y MIME. Una imagen que simplemente devuelve 200 no demuestra permiso de uso.
 - Si no existe foto adecuada del artista, solo se admite una fotografía arquitectónica identificada del recinto, etiquetada como tal. No se usa la actuación de otra banda como foto de un concierto nuevo. Las imágenes de archivo no se presentan como fotografías de un espectáculo futuro.
 - Las fotos llevan procedencia, licencia y leyenda; no se usan tarjetas tipográficas como fotografías. Si no se resuelve una imagen válida, el evento queda en revisión privada con un motivo.
@@ -61,3 +61,7 @@ La instalación es aditiva y no toca tablas retiradas `articles` o `agenda_*`. N
 - SQL aislado: `PGLITE_MODULE=/ruta/a/pglite/dist/index.js node scripts/v2-agenda-database-test.mjs`.
 - `node_modules/.bin/tsc --noEmit` y `npm run build`.
 - Si se cambia el catálogo, ejecutar `bun scripts/build-v2-agenda-seed.ts` para regenerar inventario e instalador. Las inserciones son idempotentes y conservan fuentes ya ajustadas por el administrador.
+
+## Cobertura de toda la lista y ubicación por IP
+
+La ampliación está documentada en [agenda-zonas-y-cobertura.md](agenda-zonas-y-cobertura.md). Incluye búsqueda automática para todo el inventario, RSS anidado persistente, prioridad geográfica y balance por recinto. Se instala con `scripts/v2-agenda-zones-install.sql` y requiere publicar el código. La preparación y las pruebas no demuestran eventos publicados en cada ciudad.

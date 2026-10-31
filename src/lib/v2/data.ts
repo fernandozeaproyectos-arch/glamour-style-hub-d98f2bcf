@@ -80,9 +80,17 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
 }
 
 export async function getUpcomingEvents(
-  opts: { limit?: number; offset?: number; country?: string; city?: string; search?: string } = {},
+  opts: {
+    limit?: number;
+    offset?: number;
+    country?: string;
+    city?: string;
+    cities?: string[];
+    venue?: string;
+    search?: string;
+  } = {},
 ): Promise<EventRow[]> {
-  const { limit = 12, offset = 0, country, city, search } = opts;
+  const { limit = 12, offset = 0, country, city, cities, venue, search } = opts;
   const now = new Date().toISOString();
   const baseCols =
     "id,slug,title,description,starts_at,ends_at,country,city,venue,category,ticket_url,source_name,source_url,image_url,is_featured";
@@ -104,6 +112,8 @@ export async function getUpcomingEvents(
       : q.gte("starts_at", now);
     if (country) q = q.eq("country", country);
     if (city) q = q.ilike("city", city.replace(/[\\%_]/g, "\\$&"));
+    if (cities?.length) q = q.in("city", cities.slice(0, 15));
+    if (venue) q = q.ilike("venue", venue.replace(/[\\%_]/g, "\\$&"));
     if (search) {
       const filter = searchFilter(search, ["title", "description", "city", "venue"]);
       if (filter) q = q.or(filter);

@@ -326,11 +326,15 @@ export function discoverLinks(html: string, base: string): { feeds: string[]; de
       continue;
     }
     if (!sameOrigin(url, base) || url === base) continue;
-    if (/(?:rss|atom|calendar|ical)/i.test(attrs.type || "") || /\.(?:rss|ics)(?:\?|$)/i.test(url))
+    if (
+      /(?:rss|atom|calendar|ical)/i.test(attrs.type || "") ||
+      /\.(?:rss|ics)(?:\?|$)/i.test(url) ||
+      /\/(?:rss|feed|ical)(?:[/?]|$)/i.test(url)
+    )
       feeds.push(url);
     else if (
       m[1].toLowerCase() === "a" &&
-      /(?:event|evento|cartelera|espectaculo|programacion|show|concert|agenda|calendario)/i.test(
+      /(?:event|evento|cartelera|espectaculo|programacion|programacao|programme|programming|whats-on|calendar|show|concert|agenda|calendario)/i.test(
         new URL(url).pathname,
       ) &&
       !/(login|admin|privacy|politic|contact)/i.test(url)

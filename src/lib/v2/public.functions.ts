@@ -15,6 +15,8 @@ import {
 } from "@/lib/v2/data";
 import { normalizeSearch, searchFilter, SEARCH_PAGE_SIZE } from "@/lib/v2/search";
 import { ensureLatestMagazine } from "@/lib/v2/revista";
+import { currentVisitorArea } from "./agenda/location.server";
+import { nearbyEvents, metroAliases } from "./agenda/nearby.server";
 
 export const getLayoutData = createServerFn({ method: "GET" }).handler(async () => {
   try {
@@ -25,13 +27,14 @@ export const getLayoutData = createServerFn({ method: "GET" }).handler(async () 
 });
 
 export const getHomeData = createServerFn({ method: "GET" }).handler(async () => {
+  const area = currentVisitorArea();
   const [categories, headline, latest, events] = await Promise.all([
     getCategories(),
     getHeadline(),
     getLatest({ limit: 20 }),
-    getUpcomingEvents({ limit: 4 }),
+    nearbyEvents(area, 4),
   ]);
-  return { categories, headline, latest, events };
+  return { categories, headline, latest, events, area };
 });
 
 export const getArticlePage = createServerFn({ method: "GET" })
@@ -64,13 +67,44 @@ export const getCategoryPage = createServerFn({ method: "GET" })
   });
 
 export const getAgendaPage = createServerFn({ method: "GET" })
-  .inputValidator((input: { country?: string; city?: string }) => ({
-    country: /^[A-Z]{2}$/.test(input.country || "") ? input.country : undefined,
-    city: input.city?.trim().slice(0, 120) || undefined,
-  }))
-  .handler(async ({ data: { country, city } }) => {
-    const events = await getUpcomingEvents({ limit: 60, country, city });
-    return { events };
+  .inputValidator(
+    (input: {
+      country?: string;
+      city?: string;
+      venue?: string;
+      global?: boolean;
+      page?: number;
+    }) => ({
+      country: /^[A-Z]{2}$/.test(input.country || "") ? input.country : undefined,
+      city: input.city?.trim().slice(0, 120) || undefined,
+      venue:
+        input.venue
+          ?.replace(/\s*\([^)]*\)/g, "")
+          .trim()
+          .slice(0, 240) || undefined,
+      global: input.global === true,
+      page: Number.isSafeInteger(input.page) && input.page! > 0 ? Math.min(input.page!, 10000) : 1,
+    }),
+  )
+  .handler(async ({ data: { country, city, venue, global, page } }) => {
+    const area = currentVisitorArea();
+    const automatic = !global && !country && !city && !venue;
+    const events = automatic
+      ? await nearbyEvents(area, 61)
+      : await getUpcomingEvents({
+          limit: 61,
+          offset: (page - 1) * 60,
+          country,
+          ...(city && country ? { cities: metroAliases(country, city) } : { city }),
+          venue,
+        });
+    return {
+      events: events.slice(0, 60),
+      area: automatic ? area : null,
+      automatic,
+      hasMore: events.length > 60,
+      page: automatic ? 1 : page,
+    };
   });
 
 export const getEventPage = createServerFn({ method: "GET" })
