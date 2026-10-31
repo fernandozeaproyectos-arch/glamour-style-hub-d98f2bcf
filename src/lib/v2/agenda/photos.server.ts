@@ -250,7 +250,8 @@ export async function chooseEventPhoto(
     event.image &&
     event.imageLicense &&
     openImageLicense(event.imageLicense) &&
-    event.imageCredit
+    event.imageCredit &&
+    event.imageCredit.length <= 500
   ) {
     return {
       url: event.image,

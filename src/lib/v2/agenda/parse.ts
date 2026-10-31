@@ -145,7 +145,8 @@ export function candidateFromFacts(
   const venue = str(location.name) || source.venue || "";
   const city = canonicalCity(source.country, str(address.addressLocality) || source.city || "");
   const country = countryCode(address.addressCountry, source.country);
-  if (!venue || !city || country !== source.country) return null;
+  if (!venue || venue.length > 240 || !city || city.length > 120 || country !== source.country)
+    return null;
   const timezone = timezoneFor(country, city, source.timezone);
   const rawDate = str(e.startDate);
   const calendar = rawDate.slice(0, 10);
@@ -194,7 +195,7 @@ export function candidateFromFacts(
     performers: [e.performer]
       .flat()
       .map((p) => str(typeof p === "object" ? obj(p).name : p))
-      .filter(Boolean)
+      .filter((name) => !!name && name.length <= 180)
       .slice(0, 3),
     imageLicense: str(obj(Array.isArray(e.image) ? e.image[0] : e.image).license) || null,
     imageCredit:

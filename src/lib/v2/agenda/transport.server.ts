@@ -2,6 +2,7 @@ const UA = "GlamourEstiloAgenda/2.0 (+https://glamouryestilo.com/agenda)";
 export function publicUrl(raw: string, base?: string): URL {
   const u = new URL(raw, base);
   if (
+    u.href.length > 8192 ||
     u.protocol !== "https:" ||
     u.username ||
     u.password ||
