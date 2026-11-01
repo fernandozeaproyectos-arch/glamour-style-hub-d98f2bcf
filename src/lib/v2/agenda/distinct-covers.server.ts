@@ -26,7 +26,37 @@ export async function repairRepeatedCovers(
     report.errors.push(`cover-repair-${queue.error.code}: instala la migración 0016`);
     return report;
   }
-  for (const raw of queue.data || []) {
+  // These three files were verified against Commons metadata: a landscape and
+  // actors in the audience, all incorrectly selected for U2 through a category mention.
+  // The general gallery matcher is corrected separately; repair the already-published cases.
+  const mismatched = await db
+    .from("ge_events")
+    .select("*")
+    .or(
+      "image_url.like.%/Joshuatree.JPG%,image_url.like.%/Neesonandfiennes.jpg%,image_url.like.%/Neesoncropped.jpg%",
+    )
+    .eq("agenda_status" as never, "scheduled")
+    .limit(20);
+  if (mismatched.error) report.errors.push(`cover-mismatch-read-${mismatched.error.code}`);
+  const extra = (mismatched.data || []).filter((row) => /^u2\s*:/i.test(row.title));
+  const cooldown = extra.length
+    ? await db
+        .from("ge_agenda_cover_reviews")
+        .select("event_id,retry_after")
+        .in(
+          "event_id",
+          extra.map((e) => e.id),
+        )
+    : { data: [], error: null };
+  if (cooldown.error) report.errors.push(`cover-mismatch-review-${cooldown.error.code}`);
+  const pending = extra.filter(
+    (e) =>
+      !cooldown.data?.some((r) => r.event_id === e.id && Date.parse(r.retry_after) > Date.now()),
+  );
+  const rows = [
+    ...new Map([...pending, ...(queue.data || [])].map((r) => [String(r.id), r])).values(),
+  ].slice(0, 4);
+  for (const raw of rows) {
     if (Date.now() + 15000 >= deadline) break;
     const row = raw as Record<string, unknown>,
       id = String(row.id),

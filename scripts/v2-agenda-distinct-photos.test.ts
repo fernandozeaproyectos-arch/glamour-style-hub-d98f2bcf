@@ -3,10 +3,30 @@ import {
   chooseEventPhoto,
   photoAssetKey,
   type AgendaPhoto,
+  photoNamedSubject,
 } from "../src/lib/v2/agenda/photos.server";
 import type { AgendaDb } from "../src/lib/v2/agenda/db.server";
 import type { EventCandidate } from "../src/lib/v2/agenda/parse";
 const original = globalThis.fetch;
+test("an incidental U2 mention cannot turn a landscape or audience portrait into a band photograph", () => {
+  for (const file of ["Joshuatree.JPG", "Neesonandfiennes.jpg", "Neesoncropped.jpg"]) {
+    expect(
+      photoNamedSubject(
+        "File:" + file,
+        {
+          extmetadata: {
+            ObjectName: { value: file },
+            ImageDescription: { value: "Photograph at a U2 concert" },
+          },
+        },
+        ["U2", "Bono", "The Edge"],
+      ),
+    ).toBeNull();
+  }
+  expect(photoNamedSubject("File:U2 performing 2018.jpg", {}, ["U2"])).toBe("U2");
+  expect(photoNamedSubject("File:Bono2018.jpg", {}, ["U2", "Bono"])).toBe("Bono");
+  expect(photoNamedSubject("File:DojaCat2025.jpg", {}, ["Doja Cat"])).toBe("Doja Cat");
+});
 afterEach(() => {
   globalThis.fetch = original;
 });

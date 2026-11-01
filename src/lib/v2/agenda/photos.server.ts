@@ -153,6 +153,28 @@ export function commonsPhoto(
         : `Fotografía de archivo de ${subject}; imagen del recinto, no del espectáculo anunciado.`,
   };
 }
+/** Category membership and a mention in the description do not prove who is pictured. */
+export function photoNamedSubject(
+  fileTitle: string,
+  info: Record<string, unknown>,
+  names: string[],
+  kind: "artist" | "venue" = "artist",
+): string | null {
+  const meta = record(info.extmetadata);
+  const headings = [plain(record(meta.ObjectName).value), fileTitle.replace(/^File:/i, "")].flatMap(
+    (title) => [norm(title), norm(title.replace(/([a-z])([A-Z])/g, "$1 $2"))],
+  );
+  for (const heading of headings) {
+    for (const name of names) {
+      const normalized = norm(name);
+      if (kind === "venue" && (" " + heading + " ").includes(" " + normalized + " ")) return name;
+      if (normalized.length < 2 || !heading.startsWith(normalized)) continue;
+      const rest = heading.slice(normalized.length);
+      if (!rest || rest.startsWith(" ") || /^\d{4}(?:\s|$)/.test(rest)) return name;
+    }
+  }
+  return null;
+}
 export async function lookupCommonsPhotos(
   subject: string,
   kind: "artist" | "venue",
@@ -192,6 +214,33 @@ export async function lookupCommonsPhotos(
       verifiedIdentity(e, subject, kind, country, plain(exact.find((h) => h.id === e.id)?.label)),
     );
   if (candidates.length !== 1) return [];
+  const namedSubjects = [subject];
+  if (kind === "artist" && ids(candidates[0], "P31").some((id) => GROUPS.has(id))) {
+    const members = ids(candidates[0], "P527")
+      .filter((id) => /^Q\d+$/.test(id))
+      .slice(0, 20);
+    if (members.length) {
+      const data = await json(
+        WIKIDATA +
+          "?" +
+          new URLSearchParams({
+            action: "wbgetentities",
+            ids: members.join("|"),
+            props: "labels|claims",
+            languages: "es|en",
+            format: "json",
+          }),
+        deadline,
+      );
+      for (const entity of Object.values(record(data.entities)).map(record)) {
+        if (!ids(entity, "P31").includes("Q5")) continue;
+        const name =
+          plain(record(record(entity.labels).es).value) ||
+          plain(record(record(entity.labels).en).value);
+        if (name.length >= 4) namedSubjects.push(name);
+      }
+    }
+  }
   const file = values(candidates[0], "P18").find((v) => typeof v === "string");
   async function fromQuery(params: Record<string, string>): Promise<AgendaPhoto[]> {
     const data = await json(
@@ -211,11 +260,8 @@ export async function lookupCommonsPhotos(
     const photos: AgendaPhoto[] = [];
     for (const page of pages) {
       const info = Array.isArray(page.imageinfo) ? record(page.imageinfo[0]) : {};
-      if (params.generator) {
-        const metadata = record(info.extmetadata);
-        const description = plain(record(metadata.ImageDescription).value);
-        if (!norm(plain(page.title) + " " + description).includes(norm(subject))) continue;
-      }
+      const named = photoNamedSubject(plain(page.title), info, namedSubjects, kind);
+      if (!named) continue;
       const photo = commonsPhoto(
         info,
         subject,
@@ -223,7 +269,11 @@ export async function lookupCommonsPhotos(
         "https://commons.wikimedia.org/wiki/" +
           encodeURIComponent(plain(page.title).replace(/ /g, "_")),
       );
-      if (photo) photos.push(photo);
+      if (photo) {
+        if (named !== subject)
+          photo.caption = `Fotografía de archivo de ${named}, integrante de ${subject}; no corresponde a la presentación anunciada.`;
+        photos.push(photo);
+      }
     }
     return photos;
   }
@@ -373,7 +423,7 @@ export async function chooseEventPhoto(
   ];
   for (const [name, kind] of subjects.slice(0, 4)) {
     if (Date.now() + 15000 >= deadline) return null;
-    const key = ["gallery-v1", kind, kind === "artist" ? "global" : event.country, norm(name)].join(
+    const key = ["gallery-v2", kind, kind === "artist" ? "global" : event.country, norm(name)].join(
       "|",
     );
     if (!cache.has(key))

@@ -27,3 +27,13 @@ Pruebas: `scripts/v2-agenda.test.ts`, `scripts/v2-agenda-distinct-photos.test.ts
 ## Recuperación de una instalación incompleta
 
 Si aparece `42P01: relation public.ge_agenda_cover_reviews does not exist`, ejecutar completo `scripts/v2-agenda-covers-prerequisites.sql` y después repetir el instalador completo. El bloque auxiliar crea las dos tablas con RLS y permisos privados y solicita recargar el esquema de PostgREST; no modifica ninguna fotografía. Probado reproduciendo la ausencia de la tabla y recuperando la cola sin cambiar eventos.
+
+## Coincidencias incidentales en categorías (U2, 31 de octubre)
+
+Una comprobación de producción después del despliegue 94cacb8 encontró tres funciones de U2 con fotos que no mostraban al grupo: `Joshuatree.JPG` (paisaje), `Neesonandfiennes.jpg` y `Neesoncropped.jpg` (actores entre el público). Las fichas originales de Commons confirmaron ese contenido. La selección anterior aceptaba una mención de U2 en la descripción; pertenecer a la categoría y tener licencia no acreditaba el sujeto principal de la foto.
+
+La galería corregida exige que el nombre del archivo o su título identifique al artista como sujeto principal. Para grupos también se admiten integrantes identificados mediante P527 y P31=humano en Wikidata, con leyenda que identifica al integrante. Se aplica la comprobación también a la imagen P18; no se confía en una referencia sin comprobar el nombre del archivo. Las fotos arquitectónicas de recintos conservan su comprobación específica. La nueva clave `gallery-v2` evita reutilizar galerías anteriores que pudieran contener asociaciones incorrectas.
+
+El mantenimiento detecta esos tres casos ya publicados y los incorpora a la reparación aunque no tengan una URL duplicada. Reserva una fotografía distinta por función y conserva la imagen anterior hasta tener una alternativa verificada. No modifica fechas ni títulos, y no sustituye esas mismas fotos si corresponden a un evento sobre Liam Neeson. Se respeta el plazo de reintento privado.
+
+Se verificaron 28 candidatas de U2 con la nueva selección. Se abrieron y comprobaron tres fotografías diferentes del grupo (Live8, Cannes 2007 y presentación de Apple 2014): imagen JPEG HTTP 200, autor y licencia CC documentados. Esta fue investigación y verificación de lectura; la reparación efectiva de las tres fichas requiere publicar el código y confirmar su próxima ejecución en producción. No requiere otro SQL.

@@ -99,7 +99,11 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
     Math.min(deadline, Date.now() + 60000),
     licensedPhotos,
   );
-  if (result.covers.errors.some((e) => e.startsWith("cover-repair-")))
+  if (
+    result.covers.errors.some(
+      (e) => e.startsWith("cover-repair-") || e.startsWith("cover-mismatch-"),
+    )
+  )
     result.errors.push(...result.covers.errors);
   async function processSource(source: SourceRow) {
     let attempted = false;
