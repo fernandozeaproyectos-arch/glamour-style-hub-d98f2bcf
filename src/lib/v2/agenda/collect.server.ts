@@ -23,6 +23,7 @@ export interface SourceCollection {
   issues: string[];
   cursor: number;
   pendingUrls: string[];
+  recoveredFrom?: { status: number; url: string };
 }
 export async function collectAgendaSource(
   source: AgendaSource,
@@ -91,7 +92,20 @@ export async function collectAgendaSource(
       if (event) result.candidates.push(event);
     }
   }
-  await read(source.url);
+  try {
+    await read(source.url);
+  } catch (e) {
+    const status = e instanceof Error ? e.message.match(/^source-http-(404|410)$/)?.[1] : null;
+    if (!status || Date.now() >= deadline) throw e;
+    const home = new URL("/", source.url).href;
+    // A retired event/listing path is not an access restriction. Consult the same
+    // official site's homepage for its current RSS/calendar, using the same robots rules.
+    // Never use this fallback for authentication, robots, 403, 429 or server failures.
+    if (home === source.url) throw e;
+    await read(home);
+    if (!result.checked) throw new Error(result.issues[0] || "source-homepage-unavailable");
+    result.recoveredFrom = { status: Number(status), url: source.url };
+  }
   // Bound each pass; persistent cursor walks the remainder on later cycles.
   const discovered = [
     ...new Set([

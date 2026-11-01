@@ -18,6 +18,13 @@ function attributes(tag: string): Record<string, string> {
 function label(html: string): string {
   return html
     .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(
+      /&([aeiou])acute;/gi,
+      (_m, letter: string) =>
+        ({ a: "á", e: "é", i: "í", o: "ó", u: "ú" })[letter.toLowerCase()] || letter,
+    )
+    .replace(/&ntilde;/gi, "ñ")
     .replace(/&amp;/g, "&")
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&quot;/g, '"')
@@ -166,6 +173,133 @@ function ocesaFacts(html: string, url: string): unknown[] {
   return events;
 }
 
+/** Reused explicit-year venue formats from v1; no year/weekday inference. */
+function printedSpanishDate(raw: string): string | null {
+  const months: Record<string, string> = {
+    ene: "01",
+    enero: "01",
+    feb: "02",
+    febrero: "02",
+    mar: "03",
+    marzo: "03",
+    abr: "04",
+    abril: "04",
+    may: "05",
+    mayo: "05",
+    jun: "06",
+    junio: "06",
+    jul: "07",
+    julio: "07",
+    ago: "08",
+    agosto: "08",
+    sep: "09",
+    sept: "09",
+    septiembre: "09",
+    oct: "10",
+    octubre: "10",
+    nov: "11",
+    noviembre: "11",
+    dic: "12",
+    diciembre: "12",
+  };
+  const match = label(raw).match(
+    /\b(\d{1,2})\s+(?:de\s+)?([a-z]+)\.?\s+(?:de\s+)?(\d{4})\b(?:\s*(?:-|–|a las)?\s*(\d{1,2}):(\d{2}))?/i,
+  );
+  if (!match || !months[match[2].toLowerCase()]) return null;
+  const date = `${match[3]}-${months[match[2].toLowerCase()]}-${match[1].padStart(2, "0")}`;
+  return match[4] ? `${date}T${match[4].padStart(2, "0")}:${match[5]}` : date;
+}
+function venueFact(
+  name: string,
+  startDate: string,
+  url: string,
+  venue: string,
+  city: string,
+  country: string,
+) {
+  return {
+    "@type": "Event",
+    name,
+    startDate,
+    url,
+    location: { name: venue, address: { addressLocality: city, addressCountry: country } },
+  };
+}
+function metropolitanoFacts(html: string, url: string): unknown[] {
+  const body = html.split("window.__NUXT__")[0];
+  const facts: unknown[] = [];
+  const seen = new Set<string>();
+  for (const m of body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const href = attributes(m[1]).href;
+    if (!href || !/^\/programacion\/eventos\/[a-z0-9-]+\/\d+\/?$/i.test(href)) continue;
+    const after = body
+      .slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 400)
+      .split(/<a\b/i)[0];
+    const text = label(m[2] + " " + after);
+    const d = text.match(
+      /(?:[a-záéíóú]{3,4}\.\s+)?\b\d{1,2}\s+[a-z]{3,4}\.?\s+\d{4}\b(?:\s*-\s*\d{1,2}:\d{2})?/i,
+    );
+    if (!d) continue;
+    const name = text
+      .slice(0, d.index)
+      .replace(/\b(?:Agotado|Nuevo|Gratis)\b/gi, "")
+      .replace(/[\s|–-]+$/, "")
+      .trim();
+    const start = printedSpanishDate(d[0]);
+    if (!name || !start || seen.has(href + start)) continue;
+    seen.add(href + start);
+    facts.push(
+      venueFact(
+        name,
+        start,
+        new URL(href, url).href,
+        "Teatro Metropolitano de Medellín",
+        "Medellín",
+        "CO",
+      ),
+    );
+    if (facts.length >= 100) break;
+  }
+  return facts;
+}
+function granTeatroFacts(html: string, url: string): unknown[] {
+  const facts: unknown[] = [];
+  for (const card of html.split(/class=["'][^"']*\bcard-body\b[^"']*["']/i).slice(1, 101)) {
+    const link = card.match(/<h3\b[^>]*>\s*<a\b([^>]*)>([\s\S]*?)<\/a>/i);
+    const href = link && attributes(link[1]).href;
+    const start = printedSpanishDate(card.match(/<time\b[^>]*>([\s\S]*?)<\/time>/i)?.[1] || "");
+    if (!link || !href || !/^\/evento\//.test(href) || !start) continue;
+    const name = label(link[2]);
+    if (name)
+      facts.push(
+        venueFact(
+          name,
+          start,
+          new URL(href, url).href,
+          "Gran Teatro Nacional del Perú",
+          "Lima",
+          "PE",
+        ),
+      );
+  }
+  return facts;
+}
+function santanderFacts(html: string, url: string): unknown[] {
+  const name = label(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || "");
+  if (!name) return [];
+  const facts: unknown[] = [];
+  for (const block of html.split(/class=["'][^"']*\bfecha-info\b[^"']*["']/i).slice(1, 51)) {
+    const start = printedSpanishDate(
+      block.match(/<p\b[^>]*class=["'][^"']*\bfecha\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i)?.[1] || "",
+    );
+    if (start)
+      facts.push(
+        venueFact(name, start, url, "Conjunto Santander de las Artes Escénicas", "Zapopan", "MX"),
+      );
+  }
+  return facts;
+}
+
 /** Pure adapters reused from the verified source reader; no v1 tables are queried. */
 export function officialFacts(html: string, url: string): unknown[] {
   const u = new URL(url);
@@ -175,5 +309,11 @@ export function officialFacts(html: string, url: string): unknown[] {
   )
     return auditorioFacts(html);
   if (u.hostname.replace(/^www\./, "") === "ocesa.com.mx") return ocesaFacts(html, url);
+  if (u.hostname.replace(/^www\./, "") === "teatrometropolitano.com")
+    return metropolitanoFacts(html, url);
+  if (u.hostname.replace(/^www\./, "") === "granteatronacional.pe")
+    return granTeatroFacts(html, url);
+  if (u.hostname.replace(/^www\./, "") === "conjuntosantander.com")
+    return santanderFacts(html, url);
   return [];
 }

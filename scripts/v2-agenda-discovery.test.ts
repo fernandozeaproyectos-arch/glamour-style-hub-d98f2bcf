@@ -1,11 +1,31 @@
 import { afterEach, expect, test } from "bun:test";
-import { discoverVenueWebsite } from "../src/lib/v2/agenda/discover.server";
+import {
+  discoverVenueWebsite,
+  needsOfficialSourceRefresh,
+} from "../src/lib/v2/agenda/discover.server";
 import { collectAgendaSource } from "../src/lib/v2/agenda/collect.server";
 const original = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = original;
 });
 const claim = (value: unknown) => ({ mainsnak: { datavalue: { value } } });
+test("linked venues re-enter source discovery only after a newer source failure; paused sources are preserved", () => {
+  const venue = { discovery_checked_at: "2026-10-31T21:00:00Z" };
+  const failure = {
+    enabled: true,
+    last_error: "cross-origin-redirect: https://official.example.org",
+    last_checked_at: "2026-10-31T23:00:00Z",
+  };
+  expect(needsOfficialSourceRefresh(venue, failure)).toBe(true);
+  expect(needsOfficialSourceRefresh(venue, { ...failure, enabled: false })).toBe(false);
+  expect(
+    needsOfficialSourceRefresh(venue, { ...failure, last_checked_at: "2026-10-30T23:00:00Z" }),
+  ).toBe(false);
+  expect(
+    needsOfficialSourceRefresh(venue, { ...failure, last_error: "no-structured-events" }),
+  ).toBe(false);
+  expect(needsOfficialSourceRefresh(venue, { ...failure, last_error: null })).toBe(false);
+});
 const entity = {
   id: "Q1000",
   labels: { es: { value: "Teatro de Prueba" } },

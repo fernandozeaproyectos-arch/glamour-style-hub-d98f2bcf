@@ -70,12 +70,13 @@ export interface VenueWebsite {
 export async function discoverVenueWebsite(
   venue: Pick<DiscoveryVenue, "name" | "country" | "city">,
   deadline = Date.now() + 25000,
+  refresh = false,
 ): Promise<VenueWebsite | null> {
   const name = cleanedName(venue.name);
   const known = knownWebsites.find(
     (v) => v.country === venue.country && v.city === venue.city && v.name === venue.name,
   );
-  if (known)
+  if (known && !refresh)
     return {
       url: known.url,
       wikidataId: known.wikidataId,
@@ -187,6 +188,23 @@ export interface DiscoveryReport {
   linked: number;
   review: number;
   errors: string[];
+  requeued?: number;
+}
+export function needsOfficialSourceRefresh(
+  venue: { discovery_checked_at: string | null },
+  source: { enabled: boolean; last_error: string | null; last_checked_at: string | null },
+): boolean {
+  if (!source.enabled || !source.last_error || !source.last_checked_at) return false;
+  if (
+    !/^(?:source-http-|robots-http-|robots-not-text|cross-origin-redirect|invalid-public-url|redirect-invalid-location|Invalid URL)/.test(
+      source.last_error,
+    )
+  )
+    return false;
+  return (
+    Date.parse(source.last_checked_at) >
+    (venue.discovery_checked_at ? Date.parse(venue.discovery_checked_at) : 0)
+  );
 }
 /** All supplied venues participate; leases and due-times rotate countries/cities without starvation. */
 export async function discoverAgendaSources(
@@ -195,15 +213,41 @@ export async function discoverAgendaSources(
   deadline: number,
 ): Promise<DiscoveryReport> {
   const report: DiscoveryReport = { installed: true, checked: 0, linked: 0, review: 0, errors: [] };
+  const known = await db
+    .from("ge_agenda_sources")
+    .select("id,country,city,venue,url,enabled,failures,last_error,last_checked_at");
+  if (known.error) {
+    report.errors.push(`discovery-source-read-${known.error.code}`);
+    return report;
+  }
+  const linked = await db
+    .from("ge_agenda_venues")
+    .select("id,discovery_source_id,discovery_checked_at")
+    .eq("discovery_state", "linked")
+    .limit(1000);
+  if (linked.error) {
+    report.installed = false;
+    report.errors.push(`discovery-install-${linked.error.code}`);
+    return report;
+  }
+  report.requeued = 0;
+  for (const venue of linked.data || []) {
+    const source = known.data?.find((s) => s.id === venue.discovery_source_id);
+    if (!source || !needsOfficialSourceRefresh(venue, source)) continue;
+    const retry = await db
+      .from("ge_agenda_venues")
+      .update({ discovery_state: "pending", discovery_next_at: new Date().toISOString() })
+      .eq("id", venue.id)
+      .eq("discovery_state", "linked");
+    if (retry.error) report.errors.push(`discovery-requeue-${retry.error.code}`);
+    else report.requeued++;
+  }
   const claim = await db.rpc("ge_claim_agenda_venues", { p_run_id: runId, p_limit: 12 });
   if (claim.error) {
     report.installed = false;
     report.errors.push(`discovery-install-${claim.error.code}`);
     return report;
   }
-  const known = await db
-    .from("ge_agenda_sources")
-    .select("id,country,city,venue,url,enabled,failures,last_error");
   let index = 0;
   let providerPaused = false;
   await Promise.all(
@@ -224,7 +268,6 @@ export async function discoverAgendaSources(
           website: VenueWebsite | null = null,
           error: string | null = null;
         try {
-          if (known.error) throw new Error(`discovery-source-read-${known.error.code}`);
           const existing = known.data?.find(
             (s) =>
               s.country === venue.country &&
@@ -238,7 +281,11 @@ export async function discoverAgendaSources(
           if (existing && (!existing.enabled || (!existing.failures && !existing.last_error)))
             sourceId = existing.id;
           else {
-            website = await discoverVenueWebsite(venue, Math.min(deadline, Date.now() + 18000));
+            website = await discoverVenueWebsite(
+              venue,
+              Math.min(deadline, Date.now() + 18000),
+              Boolean(existing?.last_error || existing?.failures),
+            );
             if (!website) throw new Error("official-website-identity-or-city-not-confirmed");
             const added = await db
               .from("ge_agenda_sources")
@@ -277,7 +324,10 @@ export async function discoverAgendaSources(
             }
             if (!sourceId) throw new Error("discovery-source-no-confirmation");
           }
-          report.linked++;
+          if (existing?.last_error && website?.url === existing.url) {
+            error = "official-source-still-unreadable: " + existing.last_error;
+            report.review++;
+          } else report.linked++;
         } catch (e) {
           error = e instanceof Error ? e.message : "discovery-failed";
           if (/discovery-http-429|provider-cooldown/.test(error)) providerPaused = true;
@@ -286,12 +336,12 @@ export async function discoverAgendaSources(
         const written = await db
           .from("ge_agenda_venues")
           .update({
-            discovery_state: sourceId ? "linked" : "review",
+            discovery_state: sourceId && !error ? "linked" : "review",
             discovery_source_id: sourceId,
             discovery_checked_at: new Date().toISOString(),
             discovery_next_at: new Date(
               Date.now() +
-                (sourceId
+                (sourceId && !error
                   ? 30 * 86400000
                   : error && !/identity-or-city-not-confirmed|shared-by-other-venue/.test(error)
                     ? 3600000

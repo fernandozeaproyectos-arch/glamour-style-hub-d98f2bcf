@@ -8,7 +8,12 @@ import {
   localInstant,
   discoverLinks,
 } from "../src/lib/v2/agenda/parse";
-import { publicUrl, robotsAllows, verifyImage } from "../src/lib/v2/agenda/transport.server";
+import {
+  publicUrl,
+  robotsAllows,
+  verifyImage,
+  fetchPublic,
+} from "../src/lib/v2/agenda/transport.server";
 import { collectAgendaSource } from "../src/lib/v2/agenda/collect.server";
 import { eventLd } from "../src/lib/v2/seo";
 import type { EventRow } from "../src/lib/v2/types";
@@ -327,4 +332,81 @@ test("large official RSS feeds are read within an explicit eight-megabyte limit"
   expect(accepted.checked).toBe(1);
   padding = 8_100_000;
   await expect(collectAgendaSource(source)).rejects.toThrow("source-too-large");
+});
+
+test("a retired official listing can discover its replacement RSS from the same-site homepage", async () => {
+  const futureDay = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  globalThis.fetch = Object.assign(
+    async (input: RequestInfo | URL) => {
+      const path = new URL(String(input)).pathname;
+      if (path === "/robots.txt") return new Response("User-agent: *\nAllow: /");
+      if (path === "/old-programme") return new Response("Not found", { status: 404 });
+      if (path === "/")
+        return new Response(
+          '<html><link rel="alternate" type="application/rss+xml" href="/new/rss"></html>',
+          { headers: { "content-type": "text/html" } },
+        );
+      return new Response(
+        `<rss><channel><item><title>Concierto de prueba</title><link>https://arena.example.org/eventos/concierto</link><ev:startdate>${futureDay}</ev:startdate></item></channel></rss>`,
+        { headers: { "content-type": "application/rss+xml" } },
+      );
+    },
+    { preconnect: originalFetch.preconnect },
+  ) as typeof fetch;
+  const result = await collectAgendaSource({
+    ...source,
+    url: "https://arena.example.org/old-programme",
+  });
+  expect(result.recoveredFrom?.status).toBe(404);
+  expect(result.candidates).toHaveLength(1);
+  expect(result.candidates[0].startsOn).toBe(futureDay);
+});
+
+test("source recovery cannot retry robots failures or access restrictions through another path", async () => {
+  for (const status of [401, 403, 429, 500]) {
+    const paths: string[] = [];
+    globalThis.fetch = Object.assign(
+      async (input: RequestInfo | URL) => {
+        const path = new URL(String(input)).pathname;
+        paths.push(path);
+        return path === "/robots.txt"
+          ? new Response("User-agent: *\nAllow: /")
+          : new Response("Unavailable", { status });
+      },
+      { preconnect: originalFetch.preconnect },
+    ) as typeof fetch;
+    await expect(collectAgendaSource(source)).rejects.toThrow(`source-http-${status}`);
+    expect(paths).not.toContain("/");
+  }
+  globalThis.fetch = Object.assign(async () => new Response("Forbidden", { status: 403 }), {
+    preconnect: originalFetch.preconnect,
+  }) as typeof fetch;
+  await expect(collectAgendaSource(source)).rejects.toThrow("robots-http-403");
+});
+
+test("retired paths cannot cause a homepage read disallowed by robots", async () => {
+  const paths: string[] = [];
+  globalThis.fetch = Object.assign(
+    async (input: RequestInfo | URL) => {
+      const path = new URL(String(input)).pathname;
+      paths.push(path);
+      return path === "/robots.txt"
+        ? new Response("User-agent: *\nDisallow: /\nAllow: /events/")
+        : new Response("Not found", { status: 410 });
+    },
+    { preconnect: originalFetch.preconnect },
+  ) as typeof fetch;
+  await expect(collectAgendaSource(source)).rejects.toThrow("robots-disallowed");
+  expect(paths).not.toContain("/");
+});
+
+test("malformed redirect locations are diagnosed without following a different origin", async () => {
+  globalThis.fetch = Object.assign(
+    async () => new Response(null, { status: 302, headers: { location: "https://[invalid" } }),
+    { preconnect: originalFetch.preconnect },
+  ) as typeof fetch;
+  await expect(fetchPublic(source.url, source.url)).rejects.toThrow(
+    "redirect-invalid-location: https://arena.example.org",
+  );
+  expect(() => publicUrl("https://[invalid")).toThrow("invalid-public-url");
 });

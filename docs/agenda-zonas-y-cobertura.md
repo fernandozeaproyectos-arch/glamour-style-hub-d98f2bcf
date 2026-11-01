@@ -45,3 +45,17 @@ No hay credenciales de escritura de producción ni herramienta de despliegue de 
 - RSS anidado persistente, fechas RSS que no se confunden con las del evento y rechazo de sitios ambiguos.
 - SQL en PostgreSQL aislado: 304 recintos, 50 ciudades, 17 países; exclusión del recinto inactivo; reservas exclusivas y reparto por ciudad; permisos privados; recuentos reales; instalador completo ejecutado dos veces sin duplicar ni alterar cron.
 - Pruebas anteriores de colector, fotos distintas, SEO, portada y trabajador de agenda.
+
+## Recuperación tras la ejecución 2420
+
+La respuesta aportada del ciclo `3b0ef847-2165-4a16-844e-63c9b663de5e` confirmó la instalación real de la búsqueda: 12 recintos comprobados, 2 fuentes enlazadas y 10 pendientes. Consultó 21 fuentes y dejó 14 errores de acceso o dirección; creó cero eventos. HTTP 200 fue transporte correcto, mientras `ok:false` indicó una ejecución con incidencias.
+
+Correcciones posteriores, que solo requieren publicar el código y **no otro SQL**:
+
+- Un vínculo previo deja de ser definitivo: si su fuente falla después de la verificación del recinto, vuelve a buscarse su sitio oficial. Se consulta metadata actual en vez de reutilizar siempre el sitio guardado en el archivo inicial. Una fuente pausada voluntariamente conserva su pausa.
+- Si desaparece una ruta concreta con 404/410, el lector consulta la portada del mismo sitio oficial y descubre su RSS/cartelera actual. Se respetan sus reglas de robots. Este mecanismo no se aplica a 401/403, 429 ni errores de servidor.
+- Se restauran los lectores HTML con año explícito de Teatro Metropolitano de Medellín, Gran Teatro Nacional de Lima y Conjunto Santander, presentes en el respaldo v1 y omitidos en el traslado a 2.0. Solo se reutiliza parsing puro; no se consultan tablas retiradas. Se aceptan dominios con y sin www. El lector sigue prefiriendo RSS/Atom/iCalendar cuando existen.
+- Los errores de URL y de cabeceras Location malformadas se identifican por fase. Las redirecciones a otro dominio continúan pendientes hasta verificar su autoridad; no se autorizan solamente por aparecer en un error.
+- El informe incluye `discovery.requeued` y `recoveredSources`. Recuperar una ruta no equivale a publicar un evento.
+
+Las pruebas de los formatos regionales usan documentos locales de prueba. No acreditan que las carteleras actuales hayan respondido o producido publicaciones tras el nuevo despliegue. Los 403/526/530 y demás restricciones del informe no se han solventado mediante estas correcciones. Codex tampoco tiene acceso de red local a todos esos dominios oficiales; la lectura efectiva debe verificarse en una ejecución autorizada del alojamiento.

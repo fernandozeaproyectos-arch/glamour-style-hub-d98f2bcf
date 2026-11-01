@@ -20,6 +20,7 @@ export interface AgendaCycleReport {
   errors: string[];
   covers?: { checked: number; repaired: number; review: number; errors: string[] };
   discovery?: DiscoveryReport;
+  recoveredSources?: Array<{ name: string; previousUrl: string; status: number }>;
   publications: Array<{ id: string; url: string; title: string }>;
 }
 export async function eventFingerprint(e: EventCandidate): Promise<string> {
@@ -112,6 +113,13 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
       if (Date.now() >= deadline) return;
       attempted = true;
       const collected = await collectAgendaSource(source, deadline);
+      if (collected.recoveredFrom) {
+        (result.recoveredSources ||= []).push({
+          name: source.name,
+          previousUrl: collected.recoveredFrom.url,
+          status: collected.recoveredFrom.status,
+        });
+      }
       failures = 0;
       nextCursor = collected.cursor;
       if (Array.isArray(source.pending_urls)) pendingUrls = collected.pendingUrls;

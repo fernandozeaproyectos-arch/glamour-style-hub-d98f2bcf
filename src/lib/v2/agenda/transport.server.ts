@@ -1,6 +1,11 @@
 const UA = "GlamourEstiloAgenda/2.0 (+https://glamouryestilo.com/agenda)";
 export function publicUrl(raw: string, base?: string): URL {
-  const u = new URL(raw, base);
+  let u: URL;
+  try {
+    u = new URL(raw, base);
+  } catch {
+    throw new Error("invalid-public-url");
+  }
   if (
     u.href.length > 8192 ||
     u.protocol !== "https:" ||
@@ -84,7 +89,13 @@ export async function fetchPublic(
       const loc = response.headers.get("location");
       await response.body?.cancel();
       if (!loc) throw new Error("redirect-without-location");
-      url = publicUrl(loc, url.href);
+      try {
+        url = publicUrl(loc, url.href);
+      } catch (e) {
+        if (e instanceof Error && e.message === "invalid-public-url")
+          throw new Error(`redirect-invalid-location: ${url.origin}`);
+        throw e;
+      }
       continue;
     }
     return response;

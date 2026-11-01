@@ -64,6 +64,9 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
               ? ` · portadas: ${r.report.covers.repaired} reparadas, ${r.report.covers.review} pendientes`
               : ""}
             {r.report.errors?.length ? ` · ${r.report.errors.length} errores` : ""}
+            {r.report.recoveredSources?.length
+              ? ` · ${r.report.recoveredSources.length} rutas antiguas recuperadas`
+              : ""}
             {r.report.discovery
               ? ` · búsqueda de fuentes: ${r.report.discovery.checked} revisados, ${r.report.discovery.linked} enlazados, ${r.report.discovery.review} pendientes`
               : ""}
