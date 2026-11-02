@@ -244,7 +244,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           if (archived.error) throw new Error(`event-status-${archived.error.code}`);
           result.updated++;
           if (existing.agenda_status === "scheduled")
-            recordCityChange(result.coverage!, event.country, event.city, -1);
+            recordCityChange(result.coverage!, event.country, event.city, -1, event.venue);
           continue;
         }
         const facts = eventFields(event, source, key);
@@ -334,7 +334,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           if (update.error) throw new Error(`event-update-${update.error.code}`);
           result.updated++;
           if (existing.agenda_status !== "scheduled" && event.status === "scheduled")
-            recordCityChange(result.coverage!, event.country, event.city, 1);
+            recordCityChange(result.coverage!, event.country, event.city, 1, event.venue);
         } else {
           const slug = `${(slugify(event.title) || "evento").slice(0, 65)}-${event.startsOn}-${key.slice(0, 10)}`;
           const insert = await db
@@ -349,7 +349,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           if (insert.error || !insert.data)
             throw new Error(`event-insert-${insert.error?.code || "no-confirmation"}`);
           result.created++;
-          recordCityChange(result.coverage!, event.country, event.city, 1);
+          recordCityChange(result.coverage!, event.country, event.city, 1, event.venue);
           result.publications.push({
             id: insert.data.id,
             title: event.title,

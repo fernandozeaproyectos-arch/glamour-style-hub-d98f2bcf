@@ -2,7 +2,7 @@
 
 ## Arquitectura vigente (2.0, desde 2026-10-30)
 
-- La web es la versión 2.0 (ZIP del usuario) portada de Next.js a TanStack Start. Todo el código vive en `src/lib/v2/`, `src/components/v2/` y `src/routes/`; los datos viven en tablas `ge_*` (ge_articles, ge_categories, ge_events, ge_feeds, ge_ingest_runs, ge_magazines, ge_config). Las tablas antiguas (articles, agenda_*, cover_*, etc.) están retiradas pero conservadas intactas como respaldo en vivo: no usarlas ni borrarlas.
+- La web es la versión 2.0 (ZIP del usuario) portada de Next.js a TanStack Start. Todo el código vive en `src/lib/v2/`, `src/components/v2/` y `src/routes/`; los datos viven en tablas `ge_*` (ge*articles, ge_categories, ge_events, ge_feeds, ge_ingest_runs, ge_magazines, ge_config). Las tablas antiguas (articles, agenda*_, cover\__, etc.) están retiradas pero conservadas intactas como respaldo en vivo: no usarlas ni borrarlas.
 - Respaldo de la versión anterior: etiqueta git `backup-pre-v2-2026-10-30-c2adbb3` + volcado `glamouryestiloof_261030.backup` (verificado con restauración de prueba).
 - Capa de datos: `src/lib/v2/db.server.ts` (dbRead = publishable, dbWrite = service role vía import dinámico). Nunca postgres.js ni DATABASE_URL.
 - Motor editorial determinista sin IA en `src/lib/v2/ingest/` (parser RSS/Atom propio en `rss.ts`, redacción por plantillas en `rewriter.ts` + `glosario.ts`). Nada de rss-parser ni llamadas de IA.
@@ -20,6 +20,8 @@
 
 ## Agenda internacional 2.0
 
+- Autorización permanente del propietario (2026-11-02): publicar eventos verificados automáticamente cada 30 minutos, sin fecha final y sin cupo diario de eventos ni nuevas confirmaciones. La meta es superar 30 eventos próximos por ciudad y recinto, priorizando México; alcanzar 31 no detiene la ingesta. Los límites técnicos por pasada solo reparten trabajo entre ciclos. Conservar validación de fuentes, fechas, fotografías distintas y deduplicación; esta autorización no cambia el límite de noticias ni Instagram.
+
 - El módulo `src/lib/v2/agenda/` usa solo tablas `ge_*`, RSS/Atom, calendarios y hechos estructurados de carteleras. Nunca convertir `pubDate` de un RSS en la fecha de un evento. Las fechas sin hora no deben mostrar una hora inventada.
 - Conservar los 17 países, 50 ciudades y 304 recintos suministrados como inventario; candidato no significa verificado. Pueden descubrirse recintos adicionales. Las fuentes configuradas no se anuncian como cobertura comprobada hasta una lectura real y una publicación válida.
 - La agenda tiene su propio cron y reservas de fuentes; no depende del cupo ni del ciclo de noticias. Los reintentos deben ser idempotentes. Las filas manuales se conservan y cada fuente solo actualiza las suyas.
@@ -30,7 +32,7 @@
 
 - Publicación autorizada únicamente en @glamouryestilo.official mediante OAuth oficial de Instagram; no usar contraseñas de Instagram ni tokens en el cliente.
 - Una noticia cada dos horas, post JPEG 1080×1350 y Story 1080×1920. Foto completa sin recortar; título grande Cormorant Garamond dorado sobre negro degradado y glamouryestilo.com debajo. Hashtags deterministas relacionados con el tema.
-- Cola y reservas privadas en ge_instagram_*, configuración privada en ge_config. Conservar IDs y resultados inciertos para conciliarlos sin duplicar. No publicar noticias retiradas ni modificar el contenido del portal.
+- Cola y reservas privadas en ge*instagram*\*, configuración privada en ge_config. Conservar IDs y resultados inciertos para conciliarlos sin duplicar. No publicar noticias retiradas ni modificar el contenido del portal.
 - Comprobar instalación, OAuth, cron y publicación real por separado. El código o las pruebas simuladas no demuestran conexión efectiva con la cuenta.
 
 - Reservar cada fotografía con ge_reserve_agenda_photo y su identidad de archivo original. Las miniaturas, parámetros de tamaño y variantes “cropped” del mismo archivo no cuentan como fotos distintas. El trigger de la migración 0016 impide nuevas repeticiones, conservando las anteriores hasta reparar cada una.

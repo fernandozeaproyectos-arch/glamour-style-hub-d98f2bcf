@@ -4,6 +4,13 @@ import { officialAgendaInstalled } from "@/lib/v2/agenda/db.server";
 import { ejecutarAgenda, rellenarImagenesEventos } from "@/lib/v2/ingest/agenda";
 import { runAgendaCycle } from "@/lib/v2/agenda/cycle.server";
 
+function response(data: unknown, status = 200): Response {
+  return Response.json(data, {
+    status,
+    headers: { "x-agenda-runtime": "2026-11-02.1", "cache-control": "no-store" },
+  });
+}
+
 /**
  * Mantenimiento de la AGENDA (protegido por CRON_SECRET, idempotente):
  * ejecuta la ingesta de eventos desde lo captado por RSS y rellena la
@@ -11,18 +18,17 @@ import { runAgendaCycle } from "@/lib/v2/agenda/cycle.server";
  */
 
 async function handle(req: Request): Promise<Response> {
-  if (!(await cronAuthorized(req)))
-    return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  if (!(await cronAuthorized(req))) return response({ ok: false, error: "unauthorized" }, 401);
   try {
     if (!(await officialAgendaInstalled())) {
       const result = await ejecutarAgenda({ dias: 3 });
       const backfill = await rellenarImagenesEventos();
-      return Response.json({ ok: true, mode: "legacy-rss", ...result, backfill });
+      return response({ ok: true, mode: "legacy-rss", ...result, backfill });
     }
     const result = await runAgendaCycle();
-    return Response.json({ ok: result.errors.length === 0, ...result });
+    return response({ ok: result.errors.length === 0, ...result });
   } catch (err) {
-    return Response.json({ ok: false, error: String(err) }, { status: 500 });
+    return response({ ok: false, error: String(err) }, 500);
   }
 }
 

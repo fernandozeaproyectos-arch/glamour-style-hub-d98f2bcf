@@ -1,0 +1,305 @@
+pais,ciudad_zona,recinto,activo,eventos_proximos_motor,meta,faltan
+México,Cancún,Estadio Andrés Quintana Roo,True,0,31,31
+México,Cancún,Estadio Beto Ávila,True,0,31,31
+México,Cancún,Oasis Arena,True,0,31,31
+México,Cancún,Plaza de Toros Cancún,True,0,31,31
+México,Cancún,Teatro de Cancún,True,0,31,31
+México,Ciudad de México,Arena CDMX,True,0,31,31
+México,Ciudad de México,Auditorio BlackBerry,True,0,31,31
+México,Ciudad de México,Auditorio Nacional,True,12,31,19
+México,Ciudad de México,Estadio Azteca,True,0,31,31
+México,Ciudad de México,Estadio GNP Seguros,True,3,31,28
+México,Ciudad de México,Palacio de Bellas Artes,True,0,31,31
+México,Ciudad de México,Palacio de los Deportes,True,1,31,30
+México,Ciudad de México,Pepsi Center WTC,True,0,31,31
+México,Ciudad de México,Teatro Metropólitan,True,0,31,31
+México,Ciudad de México,Teatro de la Ciudad Esperanza Iris,True,0,31,31
+México,Guadalajara,Arena Guadalajara,True,0,31,31
+México,Guadalajara,Auditorio Telmex,True,0,31,31
+México,Guadalajara,C3 Stage,True,0,31,31
+México,Guadalajara,Coliseo GNP Seguros (Estadio 3 de Marzo),True,0,31,31
+México,Guadalajara,Conjunto Santander de las Artes Escénicas,True,0,31,31
+México,Guadalajara,Estadio Akron,True,0,31,31
+México,Guadalajara,Estadio Jalisco,True,0,31,31
+México,Guadalajara,Teatro Degollado,True,0,31,31
+México,Guadalajara,Teatro Diana,True,4,31,27
+México,Monterrey,Arena Monterrey,True,0,31,31
+México,Monterrey,Auditorio Citibanamex,True,0,31,31
+México,Monterrey,Estadio BBVA,True,0,31,31
+México,Monterrey,Estadio Universitario,True,0,31,31
+México,Monterrey,Parque Fundidora,True,0,31,31
+México,Monterrey,Showcenter Complex,True,0,31,31
+México,Monterrey,Teatro de la Ciudad,True,0,31,31
+México,Mérida,Auditorio La Isla Mérida,True,0,31,31
+México,Mérida,Centro de Convenciones Yucatán Siglo XXI,True,0,31,31
+México,Mérida,Foro GNP Seguros,True,0,31,31
+México,Mérida,Palacio de la Música,True,0,31,31
+México,Mérida,Teatro Peón Contreras,True,0,31,31
+México,Puebla,Auditorio GNP Seguros,True,0,31,31
+México,Puebla,Auditorio Metropolitano Puebla,True,0,31,31
+México,Puebla,Centro de Convenciones Puebla,True,0,31,31
+México,Puebla,Complejo Cultural Universitario (CCU BUAP),True,0,31,31
+México,Puebla,Teatro Principal de Puebla,True,0,31,31
+México,Querétaro,Auditorio Josefa Ortiz de Domínguez,True,1,31,30
+México,Querétaro,Centro de Congresos de Querétaro,True,0,31,31
+México,Querétaro,Estadio Corregidora,True,0,31,31
+México,Querétaro,Plaza de Toros Santa María,True,0,31,31
+México,Querétaro,Teatro Metropolitano,True,0,31,31
+Argentina,Buenos Aires,Centro Cultural Kirchner (CCK),True,0,31,31
+Argentina,Buenos Aires,Estadio La Bombonera,True,0,31,31
+Argentina,Buenos Aires,Estadio Mâs Monumental (River Plate),True,0,31,31
+Argentina,Buenos Aires,Estadio Vélez Sarsfield,True,0,31,31
+Argentina,Buenos Aires,Luna Park,True,0,31,31
+Argentina,Buenos Aires,Movistar Arena,True,0,31,31
+Argentina,Buenos Aires,Predio Ferial La Rural,True,0,31,31
+Argentina,Buenos Aires,Teatro Colón,True,0,31,31
+Argentina,Buenos Aires,Teatro Gran Rex,True,0,31,31
+Argentina,Córdoba,Complejo Forja,True,0,31,31
+Argentina,Córdoba,Estadio Mario Alberto Kempes,True,0,31,31
+Argentina,Córdoba,"Orfeo Superdomo (inactivo/conversión, reemplazado por Complejo Forja)",False,0,0,0
+Argentina,Córdoba,Plaza de la Música,True,0,31,31
+Argentina,Córdoba,Quality Espacio,True,0,31,31
+Argentina,Córdoba,Teatro del Libertador San Martín,True,0,31,31
+Argentina,Rosario,Anfiteatro Municipal Humberto de Nito,True,0,31,31
+Argentina,Rosario,Estadio Gigante de Arroyito (Rosario Central),True,0,31,31
+Argentina,Rosario,Estadio Marcelo Bielsa (Newell's),True,0,31,31
+Argentina,Rosario,Metropolitano Centro de Eventos,True,0,31,31
+Argentina,Rosario,Teatro El Círculo,True,0,31,31
+Bolivia,La Paz,Campo Ferial Chuquiago Marka,True,0,31,31
+Bolivia,La Paz,Estadio Hernando Siles,True,0,31,31
+Bolivia,La Paz,Teatro Municipal Alberto Saavedra Pérez,True,0,31,31
+Bolivia,La Paz,Teatro al Aire Libre Jaime Laredo,True,0,31,31
+Bolivia,Santa Cruz de la Sierra,Estadio Ramón Tahuichi Aguilera,True,0,31,31
+Bolivia,Santa Cruz de la Sierra,Fextou (Fexpocruz),True,0,31,31
+Bolivia,Santa Cruz de la Sierra,Sonilum Arena,True,0,31,31
+Bolivia,Santa Cruz de la Sierra,Teatro René Moreno,True,0,31,31
+Brasil,Belo Horizonte,Arena Hall,True,0,31,31
+Brasil,Belo Horizonte,Arena MRV,True,0,31,31
+Brasil,Belo Horizonte,BeFly Hall,True,0,31,31
+Brasil,Belo Horizonte,Estadio Mineirão,True,0,31,31
+Brasil,Belo Horizonte,Palacio de las Artes,True,0,31,31
+Brasil,Brasilia,Arena BRB Nilson Nelson,True,0,31,31
+Brasil,Brasilia,Centro de Convenciones Ulysses Guimarães,True,0,31,31
+Brasil,Brasilia,Estadio Nacional Mané Garrincha,True,0,31,31
+Brasil,Río de Janeiro,Circo Voador,True,0,31,31
+Brasil,Río de Janeiro,Ciudad del Rock (Parque Olímpico),True,0,31,31
+Brasil,Río de Janeiro,Estadio Maracaná,True,0,31,31
+Brasil,Río de Janeiro,Estadio Nilton Santos (Engenhão),True,0,31,31
+Brasil,Río de Janeiro,Farmasi Arena,True,0,31,31
+Brasil,Río de Janeiro,Theatro Municipal do Rio de Janeiro,True,0,31,31
+Brasil,Río de Janeiro,Vivo Rio,True,0,31,31
+Brasil,São Paulo,Allianz Parque,True,0,31,31
+Brasil,São Paulo,Distrito Anhembi,True,0,31,31
+Brasil,São Paulo,Espaço Unimed,True,0,31,31
+Brasil,São Paulo,Estadio MorumBIS,True,0,31,31
+Brasil,São Paulo,Estadio Pacaembú (Mercado Livre Arena Pacaembú),True,0,31,31
+Brasil,São Paulo,Interlagos (Autódromo),True,0,31,31
+Brasil,São Paulo,Theatro Municipal de São Paulo,True,0,31,31
+Brasil,São Paulo,Vibra São Paulo,True,0,31,31
+Canadá,Montreal,Beanfield Theatre,True,0,31,31
+Canadá,Montreal,Bell Centre,True,0,31,31
+Canadá,Montreal,Estadio Olímpico,True,0,31,31
+Canadá,Montreal,MTELUS,True,0,31,31
+Canadá,Montreal,Parc Jean-Drapeau,True,0,31,31
+Canadá,Montreal,Place des Arts (Maison Symphonique),True,0,31,31
+Canadá,Toronto,Budweiser Stage,True,0,31,31
+Canadá,Toronto,Exhibition Place,True,0,31,31
+Canadá,Toronto,History,True,0,31,31
+Canadá,Toronto,Massey Hall,True,0,31,31
+Canadá,Toronto,Meridian Hall,True,0,31,31
+Canadá,Toronto,Rogers Centre,True,0,31,31
+Canadá,Toronto,Roy Thomson Hall,True,0,31,31
+Canadá,Toronto,Scotiabank Arena,True,11,31,20
+Canadá,Vancouver,BC Place,True,0,31,31
+Canadá,Vancouver,Commodore Ballroom,True,18,31,13
+Canadá,Vancouver,PNE Amphitheatre,True,0,31,31
+Canadá,Vancouver,Queen Elizabeth Theatre,True,0,31,31
+Canadá,Vancouver,Rogers Arena,True,0,31,31
+Chile,Santiago,Club Hípico de Santiago,True,0,31,31
+Chile,Santiago,Espacio Riesco,True,0,31,31
+Chile,Santiago,Estadio Bicentenario La Florida,True,0,31,31
+Chile,Santiago,Estadio Nacional Julio Martínez Prádanos,True,0,31,31
+Chile,Santiago,Movistar Arena Santiago,True,0,31,31
+Chile,Santiago,Teatro Caupolicán,True,0,31,31
+Chile,Santiago,Teatro Municipal de Santiago,True,0,31,31
+Chile,Santiago,Teatro Nescafé de las Artes,True,0,31,31
+Chile,Viña del Mar,Anfiteatro de la Quinta Vergara,True,0,31,31
+Chile,Viña del Mar,Casino de Viña del Mar,True,0,31,31
+Chile,Viña del Mar,Valparaíso Sporting Club,True,0,31,31
+Colombia,Barranquilla,Estadio Metropolitano Roberto Meléndez,True,0,31,31
+Colombia,Barranquilla,Estadio Romelio Martínez,True,0,31,31
+Colombia,Barranquilla,Puerta de Oro (Centro de Eventos),True,0,31,31
+Colombia,Barranquilla,Salón Jumbo del Country Club,True,0,31,31
+Colombia,Barranquilla,Teatro Amira de la Rosa,True,0,31,31
+Colombia,Bogotá,Coliseo MedPlus,True,0,31,31
+Colombia,Bogotá,Corferias,True,0,31,31
+Colombia,Bogotá,Estadio Nemesio Camacho El Campín,True,0,31,31
+Colombia,Bogotá,Movistar Arena Bogotá,True,0,31,31
+Colombia,Bogotá,Parque Simón Bolívar,True,0,31,31
+Colombia,Bogotá,Royal Center,True,0,31,31
+Colombia,Bogotá,Teatro Jorge Eliécer Gaitán,True,0,31,31
+Colombia,Bogotá,Teatro Mayor Julio Mario Santo Domingo,True,0,31,31
+Colombia,Cali,Arena Cañaveralejo,True,0,31,31
+Colombia,Cali,Centro de Eventos Valle del Pacífico,True,0,31,31
+Colombia,Cali,Estadio Pascual Guerrero,True,0,31,31
+Colombia,Cali,Teatro Jorge Isaacs,True,0,31,31
+Colombia,Cali,Teatro Municipal Enrique Buenaventura,True,0,31,31
+Colombia,Cartagena de Indias,Baluarte de San Francisco Javier,True,0,31,31
+Colombia,Cartagena de Indias,Centro de Convenciones Julio César Turbay Ayala (Auditorio Getsemaní),True,0,31,31
+Colombia,Cartagena de Indias,Plaza de Toros de Cartagena,True,0,31,31
+Colombia,Cartagena de Indias,Plaza de la Aduana,True,0,31,31
+Colombia,Medellín,Estadio Atanasio Girardot,True,0,31,31
+Colombia,Medellín,La Macarena (Centro de Espectáculos),True,0,31,31
+Colombia,Medellín,Parque Norte,True,0,31,31
+Colombia,Medellín,Plaza Mayor,True,0,31,31
+Colombia,Medellín,Teatro Metropolitano de Medellín,True,1,31,30
+Colombia,Medellín,Teatro Universidad de Medellín,True,0,31,31
+Costa Rica,San José,Centro de Convenciones de Costa Rica,True,0,31,31
+Costa Rica,San José,Estadio Nacional de Costa Rica,True,0,31,31
+Costa Rica,San José,Palacio de los Deportes,True,0,31,31
+Costa Rica,San José,Parque Viva (Anfiteatro Coca-Cola),True,0,31,31
+Costa Rica,San José,Teatro Nacional de Costa Rica,True,0,31,31
+República Dominicana,Punta Cana,Anfiteatro de Altos de Chavón (La Romana),True,0,31,31
+República Dominicana,Punta Cana,Blue Mall Punta Cana (Área de eventos),True,0,31,31
+República Dominicana,Punta Cana,Hard Rock Hotel & Casino Punta Cana (Explanada/Salones),True,0,31,31
+República Dominicana,Santo Domingo,Estadio Olímpico Félix Sánchez,True,0,31,31
+República Dominicana,Santo Domingo,Hard Rock Live Santo Domingo,True,0,31,31
+República Dominicana,Santo Domingo,Pabellón de Voleibol,True,0,31,31
+República Dominicana,Santo Domingo,Palacio de los Deportes Virgilio Travieso Soto,True,0,31,31
+República Dominicana,Santo Domingo,Teatro Nacional Eduardo Brito,True,0,31,31
+Ecuador,Guayaquil,Coliseo Voltaire Paladines Polo,True,0,31,31
+Ecuador,Guayaquil,Estadio Modelo Alberto Spencer,True,0,31,31
+Ecuador,Guayaquil,Estadio Monumental Banco Pichincha,True,0,31,31
+Ecuador,Guayaquil,Teatro Centro de Arte,True,0,31,31
+Ecuador,Guayaquil,Teatro Sánchez Aguilar (Samborondón),True,0,31,31
+Ecuador,Quito,Coliseo General Rumiñahui,True,0,31,31
+Ecuador,Quito,Estadio Olímpico Atahualpa,True,0,31,31
+Ecuador,Quito,Estadio Rodrigo Paz Delgado (Casa Blanca),True,0,31,31
+Ecuador,Quito,Teatro Nacional Sucre,True,0,31,31
+Ecuador,Quito,Ágora de la Casa de la Cultura Ecuatoriana,True,0,31,31
+Panamá,Ciudad de Panamá,Amador Convention Center (Panama Convention Center),True,0,31,31
+Panamá,Ciudad de Panamá,Ateneo de Ciudad del Saber,True,0,31,31
+Panamá,Ciudad de Panamá,Estadio Rommel Fernández,True,0,31,31
+Panamá,Ciudad de Panamá,Figali Convention Center,True,0,31,31
+Panamá,Ciudad de Panamá,Teatro Anayansi (Centro de Convenciones ATLAPA),True,0,31,31
+Panamá,Ciudad de Panamá,Teatro Nacional de Panamá,True,0,31,31
+Perú,Lima,Anfiteatro del Parque de la Exposición,True,0,31,31
+Perú,Lima,Arena 1 (Costa Verde),True,0,31,31
+Perú,Lima,C.C. Arena San Marcos,True,0,31,31
+Perú,Lima,C.C. Javier Prado,True,0,31,31
+Perú,Lima,Estadio Monumental de la U,True,0,31,31
+Perú,Lima,Estadio Nacional del Perú,True,0,31,31
+Perú,Lima,Gran Teatro Nacional del Perú,True,1,31,30
+Puerto Rico,San Juan,Anfiteatro Tito Puente,True,0,31,31
+Puerto Rico,San Juan,Centro de Bellas Artes Luis A. Ferré,True,0,31,31
+Puerto Rico,San Juan,Coca-Cola Music Hall (Distrito T-Mobile),True,0,31,31
+Puerto Rico,San Juan,"Coliseo de Puerto Rico José Miguel Agrelot (""El Choli"")",True,0,31,31
+Puerto Rico,San Juan,Estadio Hiram Bithorn,True,0,31,31
+Paraguay,Asunción,Espacio Idesa,True,0,31,31
+Paraguay,Asunción,Estadio Defensores del Chaco,True,0,31,31
+Paraguay,Asunción,"Estadio General Pablo Rojas (""La Nueva Olla"")",True,0,31,31
+Paraguay,Asunción,Gran Teatro del Banco Central,True,0,31,31
+Paraguay,Asunción,Jockey Club del Paraguay,True,0,31,31
+Paraguay,Asunción,SND Arena,True,0,31,31
+Paraguay,Asunción,Teatro Municipal Ignacio A. Pane,True,0,31,31
+Estados Unidos,Atlanta,Cadence Bank Amphitheatre at Chastain Park,True,0,31,31
+Estados Unidos,Atlanta,Coca-Cola Roxy,True,0,31,31
+Estados Unidos,Atlanta,Fox Theatre,True,0,31,31
+Estados Unidos,Atlanta,Mercedes-Benz Stadium,True,0,31,31
+Estados Unidos,Atlanta,State Farm Arena,True,0,31,31
+Estados Unidos,Atlanta,Tabernacle,True,0,31,31
+Estados Unidos,Boston,Citizens House of Blues,True,0,31,31
+Estados Unidos,Boston,Gillette Stadium (Foxborough),True,4,31,27
+Estados Unidos,Boston,Leader Bank Pavilion,True,0,31,31
+Estados Unidos,Boston,MGM Music Hall at Fenway,True,0,31,31
+Estados Unidos,Boston,Symphony Hall,True,0,31,31
+Estados Unidos,Boston,TD Garden,True,6,31,25
+Estados Unidos,Chicago,Aragon Ballroom,True,10,31,21
+Estados Unidos,Chicago,Cadillac Palace Theatre,True,0,31,31
+Estados Unidos,Chicago,Huntington Bank Pavilion at Northerly Island,True,0,31,31
+Estados Unidos,Chicago,Soldier Field,True,0,31,31
+Estados Unidos,Chicago,The Chicago Theatre,True,0,31,31
+Estados Unidos,Chicago,United Center,True,0,31,31
+Estados Unidos,Chicago,Wintrust Arena,True,0,31,31
+Estados Unidos,Dallas,AT&T Stadium (Arlington),True,0,31,31
+Estados Unidos,Dallas,American Airlines Center,True,7,31,24
+Estados Unidos,Dallas,Dos Equis Pavilion,True,0,31,31
+Estados Unidos,Dallas,House of Blues Dallas,True,0,31,31
+Estados Unidos,Dallas,Majestic Theatre,True,0,31,31
+Estados Unidos,Dallas,Toyota Music Factory (Irving),True,0,31,31
+Estados Unidos,Houston,713 Music Hall,True,0,31,31
+Estados Unidos,Houston,Bayou Music Center,True,0,31,31
+Estados Unidos,Houston,NRG Stadium,True,0,31,31
+Estados Unidos,Houston,The Cynthia Woods Mitchell Pavilion (The Woodlands),True,0,31,31
+Estados Unidos,Houston,Toyota Center,True,7,31,24
+Estados Unidos,Houston,White Oak Music Hall,True,0,31,31
+Estados Unidos,Las Vegas,Allegiant Stadium,True,1,31,30
+Estados Unidos,Las Vegas,Dolby Live at Park MGM,True,0,31,31
+Estados Unidos,Las Vegas,Fontainebleau Las Vegas (BleauLive Theater),True,0,31,31
+Estados Unidos,Las Vegas,Las Vegas Festival Grounds,True,0,31,31
+Estados Unidos,Las Vegas,MGM Grand Garden Arena,True,0,31,31
+Estados Unidos,Las Vegas,Sphere (La Esfera),True,0,31,31
+Estados Unidos,Las Vegas,T-Mobile Arena,True,0,31,31
+Estados Unidos,Las Vegas,The Colosseum at Caesars Palace,True,0,31,31
+Estados Unidos,Los Ángeles,BMO Stadium,True,0,31,31
+Estados Unidos,Los Ángeles,Crypto.com Arena,True,0,31,31
+Estados Unidos,Los Ángeles,Greek Theatre,True,2,31,29
+Estados Unidos,Los Ángeles,Hollywood Bowl,True,0,31,31
+Estados Unidos,Los Ángeles,Hollywood Palladium,True,7,31,24
+Estados Unidos,Los Ángeles,Peacock Theater,True,0,31,31
+Estados Unidos,Los Ángeles,SoFi Stadium,True,0,31,31
+Estados Unidos,Los Ángeles,The Kia Forum,True,0,31,31
+Estados Unidos,Los Ángeles,Walt Disney Concert Hall,True,0,31,31
+Estados Unidos,Miami,Adrienne Arsht Center,True,0,31,31
+Estados Unidos,Miami,FPL Solar Amphitheater en Bayfront Park,True,0,31,31
+Estados Unidos,Miami,Fillmore Miami Beach,True,0,31,31
+Estados Unidos,Miami,Hard Rock Stadium,True,0,31,31
+Estados Unidos,Miami,Kaseya Center,True,9,31,22
+Estados Unidos,Miami,Miami Beach Convention Center,True,0,31,31
+Estados Unidos,Nueva York,Barclays Center,True,4,31,27
+Estados Unidos,Nueva York,Beacon Theatre,True,0,31,31
+Estados Unidos,Nueva York,Brooklyn Paramount,True,0,31,31
+Estados Unidos,Nueva York,Carnegie Hall,True,0,31,31
+Estados Unidos,Nueva York,Forest Hills Stadium,True,0,31,31
+Estados Unidos,Nueva York,Javits Center,True,0,31,31
+Estados Unidos,Nueva York,Lincoln Center,True,0,31,31
+Estados Unidos,Nueva York,Madison Square Garden,True,0,31,31
+Estados Unidos,Nueva York,MetLife Stadium,True,2,31,29
+Estados Unidos,Nueva York,Radio City Music Hall,True,0,31,31
+Estados Unidos,Orlando,Camping World Stadium,True,0,31,31
+Estados Unidos,Orlando,Dr. Phillips Center,True,0,31,31
+Estados Unidos,Orlando,Hard Rock Live Orlando,True,0,31,31
+Estados Unidos,Orlando,House of Blues,True,0,31,31
+Estados Unidos,Orlando,Kia Center,True,3,31,28
+Estados Unidos,Orlando,Orange County Convention Center,True,0,31,31
+Estados Unidos,San Francisco,Bill Graham Civic Auditorium,True,0,31,31
+Estados Unidos,San Francisco,Chase Center,True,0,31,31
+Estados Unidos,San Francisco,Oracle Park,True,0,31,31
+Estados Unidos,San Francisco,SF Masonic Auditorium,True,0,31,31
+Estados Unidos,San Francisco,The Fillmore,True,0,31,31
+Estados Unidos,San Francisco,The Warfield,True,0,31,31
+Estados Unidos,Seattle,Climate Pledge Arena,True,12,31,19
+Estados Unidos,Seattle,Lumen Field,True,0,31,31
+Estados Unidos,Seattle,Moore Theatre,True,0,31,31
+Estados Unidos,Seattle,Paramount Theatre,True,0,31,31
+Estados Unidos,Seattle,Showbox SoDo,True,0,31,31
+Estados Unidos,Seattle,WaMu Theater,True,0,31,31
+Estados Unidos,Washington D.C.,9:30 Club,True,0,31,31
+Estados Unidos,Washington D.C.,Capital One Arena,True,3,31,28
+Estados Unidos,Washington D.C.,Echostage,True,0,31,31
+Estados Unidos,Washington D.C.,Kennedy Center,True,0,31,31
+Estados Unidos,Washington D.C.,Merriweather Post Pavilion (Maryland),True,0,31,31
+Estados Unidos,Washington D.C.,The Anthem,True,0,31,31
+Estados Unidos,Washington D.C.,Wolf Trap (Virginia),True,0,31,31
+Uruguay,Montevideo,Antel Arena,True,0,31,31
+Uruguay,Montevideo,Auditorio Nacional del Sodre Dra. Adela Reta,True,0,31,31
+Uruguay,Montevideo,Estadio Centenario,True,0,31,31
+Uruguay,Montevideo,Teatro Solís,True,0,31,31
+Uruguay,Montevideo,Teatro de Verano Ramón Collazo,True,0,31,31
+Uruguay,Montevideo,Velódromo Municipal,True,0,31,31
+Venezuela,Caracas,Centro Ciudad Comercial Tamanaco (Terras CCCT),True,0,31,31
+Venezuela,Caracas,Concha Acústica de Bello Monte,True,0,31,31
+Venezuela,Caracas,Estadio Monumental de Caracas Simón Bolívar,True,0,31,31
+Venezuela,Caracas,Estadio Olímpico de la UCV,True,0,31,31
+Venezuela,Caracas,Poliedro de Caracas,True,0,31,31
+Venezuela,Caracas,Teatro Teresa Carreño (Sala Ríos Reyna),True,0,31,31

@@ -246,6 +246,12 @@ export function timezoneFor(country: string, city: string, fallback: string): st
 }
 
 export function canonicalCity(country: string, city: string): string {
+  // Some official Mexican listings append the state; only strip it for known cities.
+  if (country === "MX" && city.includes(",")) {
+    const local = city.split(",")[0].trim();
+    const supplied = inventory.find((c) => c.country === country && norm(c.city) === norm(local));
+    if (supplied) return supplied.city;
+  }
   const aliases: Record<string, string> = {
     "new york": "nueva york",
     "new york city": "nueva york",

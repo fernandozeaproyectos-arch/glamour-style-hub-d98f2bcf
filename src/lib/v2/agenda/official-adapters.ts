@@ -7,6 +7,7 @@ interface OcesaEvent {
   isDeleted?: boolean;
   url?: string;
   mainEventInformation?: string;
+  lineup?: Array<{ name?: string; isPrimary?: boolean; type?: string }>;
   venue?: { name?: string; city?: string; country?: string };
 }
 
@@ -159,6 +160,12 @@ function ocesaFacts(html: string, url: string): unknown[] {
         startDate: event.eventDate.slice(0, 10),
         ...(status ? { eventStatus: "https://schema.org/" + status } : {}),
         url: eventUrl,
+        performer: Array.isArray(event.lineup)
+          ? event.lineup
+              .filter((p) => p.isPrimary === true || p.type === "headline")
+              .filter((p) => typeof p.name === "string")
+              .map((p) => ({ name: p.name }))
+          : [],
         location: {
           name: event.venue.name,
           address: {
@@ -300,6 +307,97 @@ function santanderFacts(html: string, url: string): unknown[] {
   return facts;
 }
 
+/** Telmex detail pages print the year and each performance; listings omit the year. */
+function telmexFacts(html: string, url: string): unknown[] {
+  const u = new URL(url);
+  if (u.pathname !== "/evento.php" || !/^\d+$/.test(u.searchParams.get("e") || "")) return [];
+  const heading = html.match(
+    /<p\b[^>]*class=["'][^"']*\btitInfo\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i,
+  );
+  const name = label(heading?.[1] || "");
+  if (
+    !name ||
+    !/Auditorio\s+Telmex/i.test(label(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ""))
+  )
+    return [];
+  const facts: unknown[] = [];
+  for (const block of html.matchAll(
+    /<p\b[^>]*class=["'][^"']*\bsubTitInfo\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/gi,
+  )) {
+    for (const line of block[1].split(/<br\s*\/?\s*>/i)) {
+      const start = printedSpanishDate(line);
+      if (start) facts.push(venueFact(name, start, url, "Auditorio Telmex", "Zapopan", "MX"));
+    }
+  }
+  return [...new Map(facts.map((f) => [JSON.stringify(f), f])).values()];
+}
+
+/** The calendar declares year/month in HTML; never infer them from today's date. */
+function colonFacts(html: string, url: string): unknown[] {
+  const u = new URL(url);
+  if (!/^\/calendario\/?$/.test(u.pathname)) return [];
+  const table = [...html.matchAll(/<table\b([^>]*)>/gi)]
+    .map((m) => attributes(m[1]))
+    .find((a) => a.id === "calendar-table");
+  if (
+    !table ||
+    !/^\d{4}$/.test(table["data-currentyear"] || "") ||
+    !/^\d{1,2}$/.test(table["data-currentmonth"] || "")
+  )
+    return [];
+  const year = table["data-currentyear"],
+    month = table["data-currentmonth"];
+  if (
+    Number(month) < 1 ||
+    Number(month) > 12 ||
+    (u.searchParams.has("a") && u.searchParams.get("a") !== year) ||
+    (u.searchParams.has("mes") && Number(u.searchParams.get("mes")) !== Number(month))
+  )
+    return [];
+  const facts: unknown[] = [];
+  for (const block of html
+    .split(/<div\b[^>]*class=["'][^"']*\bcalendar-item\b[^"']*["'][^>]*>/i)
+    .slice(1, 151)) {
+    const name = label(block.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || "");
+    const day = label(
+      block.match(
+        /<div\b[^>]*class=["'][^"']*\bday-number\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i,
+      )?.[1] || "",
+    ).match(/^(\d{1,2})\.$/)?.[1];
+    const hour = label(
+      block.match(
+        /<div\b[^>]*class=["'][^"']*\bday-hour\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i,
+      )?.[1] || "",
+    ).match(/(?:^|_)(\d{1,2})[.:](\d{2})\s*hs\b/i);
+    const category = label(
+      block.match(/<div\b[^>]*class=["']category["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] || "",
+    );
+    if (!name || !day || /fuera|itinerante|otros espacios/i.test(category)) continue;
+    const link = [...block.matchAll(/<a\b([^>]*)>/gi)]
+      .map((m) => attributes(m[1]).href)
+      .find((href) => href && /\/produccion\//.test(href));
+    if (!link) continue;
+    let detail: string;
+    try {
+      detail = new URL(link, url).href;
+    } catch {
+      continue;
+    }
+    if (!sameOrigin(detail, url)) continue;
+    const start =
+      `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` +
+      (hour ? `T${hour[1].padStart(2, "0")}:${hour[2]}` : "");
+    const venue =
+      category === "CETC"
+        ? "CETC del Teatro Colón"
+        : category === "Salón Dorado"
+          ? "Salón Dorado del Teatro Colón"
+          : "Teatro Colón";
+    facts.push(venueFact(name, start, detail, venue, "Buenos Aires", "AR"));
+  }
+  return facts;
+}
+
 /** Pure adapters reused from the verified source reader; no v1 tables are queried. */
 export function officialFacts(html: string, url: string): unknown[] {
   const u = new URL(url);
@@ -308,12 +406,22 @@ export function officialFacts(html: string, url: string): unknown[] {
     /^\/cartelera\/\d{4}\//.test(u.pathname)
   )
     return auditorioFacts(html);
-  if (u.hostname.replace(/^www\./, "") === "ocesa.com.mx") return ocesaFacts(html, url);
+  if (
+    [
+      "ocesa.com.mx",
+      "forognpseguros.mx",
+      "estadiognpseguros.com",
+      "palaciodelosdeportes.mx",
+    ].includes(u.hostname.replace(/^www\./, ""))
+  )
+    return ocesaFacts(html, url);
   if (u.hostname.replace(/^www\./, "") === "teatrometropolitano.com")
     return metropolitanoFacts(html, url);
   if (u.hostname.replace(/^www\./, "") === "granteatronacional.pe")
     return granTeatroFacts(html, url);
   if (u.hostname.replace(/^www\./, "") === "conjuntosantander.com")
     return santanderFacts(html, url);
+  if (u.hostname.replace(/^www\./, "") === "auditorio-telmex.com") return telmexFacts(html, url);
+  if (u.hostname.replace(/^www\./, "") === "teatrocolon.org.ar") return colonFacts(html, url);
   return [];
 }

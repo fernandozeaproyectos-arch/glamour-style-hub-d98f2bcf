@@ -41,6 +41,39 @@ test("Mexico leads, then the least-covered cities; international cities remain i
   ].sort((a, b) => compareAgendaAreas(a, b, c));
   expect(ordered.map((c) => c.city)).toEqual(["Cancún", "Ciudad de México", "Bogotá"]);
 });
+test("all 304 supplied venues are measured; a full city does not conceal an empty venue", () => {
+  const rows = Array.from({ length: 31 }, (_, i) => ({
+    id: String(i),
+    country: "MX",
+    city: "Ciudad de México",
+    venue: "Auditorio Nacional",
+  }));
+  const c = targetsFromEvents(rows);
+  expect(c.venues).toHaveLength(304);
+  expect(c.venues?.find((v) => v.name === "Auditorio Nacional")).toMatchObject({
+    events: 31,
+    remaining: 0,
+  });
+  expect(
+    c.venues?.find((v) => v.country === "MX" && v.name === "Palacio de los Deportes"),
+  ).toMatchObject({
+    events: 0,
+    remaining: 31,
+  });
+  expect(c.cities.find((v) => v.city === "Ciudad de México")?.remaining).toBe(0);
+  const areas = [
+    { country: "MX", city: "Ciudad de México", venue: "Auditorio Nacional" },
+    { country: "MX", city: "Ciudad de México", venue: "Palacio de los Deportes" },
+  ].sort((a, b) => compareAgendaAreas(a, b, c));
+  expect(areas[0].venue).toBe("Palacio de los Deportes");
+  recordCityChange(c, "MX", "Ciudad de México", 1, "Palacio de los Deportes");
+  expect(
+    c.venues?.find((v) => v.country === "MX" && v.name === "Palacio de los Deportes")?.remaining,
+  ).toBe(30);
+  expect(c.venues?.filter((v) => !v.active).every((v) => v.target === 0 && v.remaining === 0)).toBe(
+    true,
+  );
+});
 
 test("coverage reads all result pages and never reports a failed query as zero coverage", async () => {
   const ranges: number[] = [];

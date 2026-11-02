@@ -22,7 +22,7 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
       </p>
       <details className="mt-5" open>
         <summary className="cursor-pointer text-gold">
-          Meta: al menos 31 eventos por ciudad · prioridad México
+          Meta: al menos 31 eventos por ciudad y recinto · prioridad México
         </summary>
         {!data.targets.available ? (
           <p className="text-amber-300 mt-3">
@@ -131,6 +131,7 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
                   <th>País / ciudad</th>
                   <th>Recinto</th>
                   <th>Próximos eventos</th>
+                  <th>Faltan para 31</th>
                   <th>Estado / pendiente</th>
                 </tr>
               </thead>
@@ -142,6 +143,7 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
                     </td>
                     <td className="pr-3">{v.name}</td>
                     <td className={v.events ? "text-gold" : "text-amber-300"}>{v.events}</td>
+                    <td>{v.status === "inactive" ? "—" : Math.max(0, 31 - v.events)}</td>
                     <td className="py-2 text-muted">
                       {v.status === "inactive"
                         ? "Recinto inactivo según inventario"

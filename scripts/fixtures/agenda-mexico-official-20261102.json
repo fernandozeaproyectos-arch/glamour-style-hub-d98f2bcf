@@ -1,0 +1,125 @@
+[
+  {
+    "url": "https://forognpseguros.mx/todos-los-eventos/caifanes-boletos-ae1489148",
+    "city": "Mérida",
+    "venue": "Foro GNP Seguros",
+    "event": {
+      "name": "Caifanes",
+      "url": "/todos-los-eventos/caifanes-boletos-ae1489148",
+      "eventDate": "2026-11-05T00:00:00Z",
+      "isDeleted": false,
+      "venue": {
+        "id": 1476113,
+        "name": "Foro GNP Seguros",
+        "city": "Mérida, Yucatán",
+        "country": "Mexico",
+        "url": "",
+        "disabledAccess": "",
+        "countryId": "142",
+        "cityId": 104961,
+        "address": "Carretera Federal Km 14.5 Mérida-Progreso, Komchen, Mérida, Yucatan, 97300 Mérida, Yuc.",
+        "latitude": 0,
+        "longitude": 0,
+        "zipCode": ""
+      },
+      "lineup": [
+        {
+          "id": "1489148",
+          "encodedName": "caifanes",
+          "name": "Caifanes",
+          "url": "/todos-los-eventos/caifanes-boletos-ae1489148",
+          "tmId": "K8vZ917112V",
+          "type": "headline",
+          "isPrimary": true,
+          "aka": [],
+          "image": "",
+          "imageAltTag": "",
+          "imagePlacement": 1,
+          "spotifyId": "1GImnM7WYVp95431ypofy9"
+        }
+      ]
+    }
+  },
+  {
+    "url": "https://www.estadiognpseguros.com/todos-los-eventos/karol-g-boletos-ae1363466",
+    "city": "Ciudad de México",
+    "venue": "Estadio GNP Seguros",
+    "event": {
+      "name": "Karol G: Viajado por el mundo, Tropitour",
+      "url": "/todos-los-eventos/karol-g-boletos-ae1363466",
+      "eventDate": "2026-11-13T00:00:00Z",
+      "isDeleted": false,
+      "venue": {
+        "id": 1255255,
+        "name": "Estadio GNP Seguros",
+        "city": "Mexico City",
+        "country": "Mexico",
+        "url": "",
+        "disabledAccess": "",
+        "countryId": "142",
+        "cityId": 104495,
+        "address": "Av. Viaducto Rio de la Piedad S/N, Granjas México, 08400 Iztacalco",
+        "latitude": 0,
+        "longitude": 0,
+        "zipCode": ""
+      },
+      "lineup": [
+        {
+          "id": "1363466",
+          "encodedName": "karol-g",
+          "name": "Karol G",
+          "url": "/todos-los-eventos/karol-g-boletos-ae1363466",
+          "tmId": "K8vZ917p3-V",
+          "type": "headline",
+          "isPrimary": true,
+          "aka": [],
+          "image": "https://dynamicmedia.livenationinternational.com/h/f/j/b6a5d5bd-36aa-45e8-810e-6ed4808a06df.jpg",
+          "imageAltTag": "Karol G",
+          "imagePlacement": 2,
+          "spotifyId": "790FomKkXshlbRYZFtlgla"
+        }
+      ]
+    }
+  },
+  {
+    "url": "https://palaciodelosdeportes.mx/todos-los-eventos/soda-stereo-boletos-ae1629933",
+    "city": "Ciudad de México",
+    "venue": "Palacio de los Deportes",
+    "event": {
+      "name": "Soda Stereo Ecos",
+      "url": "/todos-los-eventos/soda-stereo-boletos-ae1629933",
+      "eventDate": "2026-11-23T00:00:00Z",
+      "isDeleted": false,
+      "venue": {
+        "id": 1263142,
+        "name": "Palacio de los Deportes",
+        "city": "Mexico City",
+        "country": "Mexico",
+        "url": "",
+        "disabledAccess": "",
+        "countryId": "142",
+        "cityId": 104495,
+        "address": "Av Viaducto Rio de la Piedad y Rio Churubusco S/N, Granjas México, 08400 Ciudad de México, CDMX",
+        "latitude": 0,
+        "longitude": 0,
+        "zipCode": ""
+      },
+      "lineup": [
+        {
+          "id": "1629933",
+          "encodedName": "soda-stereo",
+          "name": "Soda Stereo",
+          "url": "/todos-los-eventos/soda-stereo-boletos-ae1629933",
+          "tmId": "K8vZ917G7y7",
+          "type": "headline",
+          "isPrimary": true,
+          "aka": [],
+          "image": "",
+          "imageAltTag": "",
+          "imagePlacement": 1,
+          "spotifyId": "7An4yvF7hDYDolN4m5zKBp"
+        }
+      ]
+    }
+  }
+]
