@@ -56,6 +56,8 @@ export interface AgendaCycleReport {
   updated: number;
   unchanged: number;
   review: number;
+  reviewReasons: Record<string, number>;
+  reviewWaiting: number;
   errors: string[];
   covers?: { checked: number; repaired: number; review: number; errors: string[] };
   discovery?: DiscoveryReport;
@@ -89,7 +91,10 @@ async function review(
       reason,
       event,
       retry_after: new Date(
-        Date.now() + (reason.startsWith("photo-source-") ? 30 * 60000 : 6 * 3600000),
+        Date.now() +
+          (reason.startsWith("photo-source-") || reason === "photo-budget-exhausted"
+            ? 30 * 60000
+            : 6 * 3600000),
       ).toISOString(),
       updated_at: new Date().toISOString(),
     },
@@ -111,6 +116,8 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
     updated: 0,
     unchanged: 0,
     review: 0,
+    reviewReasons: {},
+    reviewWaiting: 0,
     errors: [],
     publications: [],
   };
@@ -141,6 +148,11 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
   result.sources = sources.length;
   const photos = new Map<string, Promise<boolean>>();
   const licensedPhotos = new Map<string, Promise<AgendaPhoto[]>>();
+  function countReview(reason: string, waiting = false) {
+    result.review++;
+    result.reviewReasons[reason] = (result.reviewReasons[reason] || 0) + 1;
+    if (waiting) result.reviewWaiting++;
+  }
   result.covers = await repairRepeatedCovers(
     db,
     Math.min(deadline, Date.now() + 60000),
@@ -223,12 +235,12 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           }
           const prior = await db
             .from("ge_agenda_reviews")
-            .select("retry_after")
+            .select("retry_after,reason")
             .eq("fingerprint", key)
             .maybeSingle();
           if (prior.error) throw new Error(`review-read-${prior.error.code}`);
           if (prior.data && Date.parse(prior.data.retry_after) > Date.now()) {
-            result.review++;
+            countReview(prior.data.reason || "review-reason-unavailable", true);
             continue;
           }
         }
@@ -269,7 +281,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
         } catch (e) {
           const message = "photo-source-" + (e instanceof Error ? e.message : "unavailable");
           await review(db, source, key, event, message);
-          result.review++;
+          countReview(message);
           result.errors.push(`${source.name}: ${message}`);
           error = message;
           continue;
@@ -286,12 +298,17 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           ))
         ) {
           await review(db, source, key, event, "no-distinct-verified-photo");
-          result.review++;
+          countReview("no-distinct-verified-photo");
           continue;
         }
         if (!image) {
-          await review(db, source, key, event, "no-verified-open-license-photo");
-          result.review++;
+          // Running out of this pass's time is not evidence that a licensed image does not exist.
+          const reason =
+            Date.now() + 15000 >= deadline
+              ? "photo-budget-exhausted"
+              : "no-verified-open-license-photo";
+          await review(db, source, key, event, reason);
+          countReview(reason);
           continue;
         }
         if (!photos.has(image)) {
@@ -300,12 +317,12 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
         }
         if (!(await photos.get(image))) {
           await review(db, source, key, event, "image-not-accessible");
-          result.review++;
+          countReview("image-not-accessible");
           continue;
         }
         if (event.status !== "scheduled" && !existing) {
           await review(db, source, key, event, `event-${event.status}`);
-          result.review++;
+          countReview(`event-${event.status}`);
           continue;
         }
         const fields = {

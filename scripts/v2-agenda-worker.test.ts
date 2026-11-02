@@ -26,6 +26,8 @@ let imageOk = true;
 let sourceError = false;
 let insertError = false;
 let counter = 0;
+let photoAvailable = true;
+let advancePhotoClock: (() => void) | null = null;
 const db = {
   from: (name: string) => {
     const filters: Array<[string, unknown]> = [];
@@ -129,13 +131,17 @@ mock.module("../src/lib/v2/agenda/collect.server", () => ({
   },
 }));
 mock.module("../src/lib/v2/agenda/photos.server", () => ({
-  chooseEventPhoto: async (_db: unknown, event: EventCandidate) => ({
-    url: "https://upload.wikimedia.org/" + encodeURIComponent(event.startsAt) + ".jpg",
-    credit: "Autora",
-    license: "https://creativecommons.org/licenses/by/4.0/",
-    source: "https://commons.wikimedia.org/wiki/File:Test.jpg",
-    caption: "Foto de archivo",
-  }),
+  chooseEventPhoto: async (_db: unknown, event: EventCandidate) => {
+    advancePhotoClock?.();
+    if (!photoAvailable) return null;
+    return {
+      url: "https://upload.wikimedia.org/" + encodeURIComponent(event.startsAt) + ".jpg",
+      credit: "Autora",
+      license: "https://creativecommons.org/licenses/by/4.0/",
+      source: "https://commons.wikimedia.org/wiki/File:Test.jpg",
+      caption: "Foto de archivo",
+    };
+  },
 }));
 mock.module("../src/lib/v2/agenda/transport.server", () => ({ verifyImage: async () => imageOk }));
 mock.module("../src/lib/v2/agenda/distinct-covers.server", () => ({
@@ -172,6 +178,8 @@ beforeEach(() => {
   sourceError = false;
   insertError = false;
   imageOk = true;
+  photoAvailable = true;
+  advancePhotoClock = null;
   source.failures = 0;
   source.lease_id = null;
 });
@@ -194,6 +202,31 @@ test("an inaccessible cover keeps the candidate in private review and publishes 
   expect(r.created).toBe(0);
   expect(r.review).toBe(2);
   expect(tables.ge_agenda_reviews).toHaveLength(2);
+  expect(r.reviewReasons).toEqual({ "image-not-accessible": 2 });
+  expect(r.reviewWaiting).toBe(0);
+  const repeated = await runAgendaCycle();
+  expect(repeated.reviewReasons).toEqual({ "image-not-accessible": 2 });
+  expect(repeated.reviewWaiting).toBe(2);
+  expect(repeated.created).toBe(0);
+});
+test("an exhausted cycle retries the photo next cycle instead of declaring it unavailable for six hours", async () => {
+  const actualNow = Date.now;
+  let clock = actualNow();
+  Date.now = () => clock;
+  candidates = [event(10)];
+  photoAvailable = false;
+  advancePhotoClock = () => {
+    clock += 190000;
+  };
+  try {
+    const r = await runAgendaCycle();
+    expect(r.created).toBe(0);
+    expect(r.reviewReasons).toEqual({ "photo-budget-exhausted": 1 });
+    expect(Date.parse(String(tables.ge_agenda_reviews[0].retry_after)) - clock).toBe(30 * 60000);
+  } finally {
+    Date.now = actualNow;
+    advancePhotoClock = null;
+  }
 });
 test("manual existing events remain untouched", async () => {
   tables.ge_events = [

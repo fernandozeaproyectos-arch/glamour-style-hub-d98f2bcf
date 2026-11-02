@@ -103,6 +103,12 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
               ? ` · portadas: ${r.report.covers.repaired} reparadas, ${r.report.covers.review} pendientes`
               : ""}
             {r.report.errors?.length ? ` · ${r.report.errors.length} errores` : ""}
+            {r.report.reviewWaiting ? ` · ${r.report.reviewWaiting} en espera de reintento` : ""}
+            {r.report.reviewReasons && Object.keys(r.report.reviewReasons).length
+              ? ` · motivos: ${Object.entries(r.report.reviewReasons)
+                  .map(([reason, count]) => `${reason}: ${count}`)
+                  .join("; ")}`
+              : ""}
             {r.report.recoveredSources?.length
               ? ` · ${r.report.recoveredSources.length} rutas antiguas recuperadas`
               : ""}
