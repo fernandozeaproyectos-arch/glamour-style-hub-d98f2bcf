@@ -1,6 +1,7 @@
 import { getUpcomingEvents } from "../data";
 import { cityCentre, distanceKm, eventAreaRank, metroCity, type VisitorArea } from "./location";
 import regions from "./regions.json";
+import { metroAliases } from "./area-filter";
 import type { EventRow } from "../types";
 
 /** Query the local area before the global limit, so far-away events cannot crowd it out. */
@@ -42,28 +43,4 @@ export async function nearbyEvents(area: VisitorArea | null, limit: number): Pro
   if (ranked.length >= limit) return ranked.slice(0, limit);
   const global = await getUpcomingEvents({ limit });
   return [...new Map([...ranked, ...global].map((e) => [e.id, e])).values()].slice(0, limit);
-}
-export function metroAliases(country: string, city: string): string[] {
-  const metro = metroCity(country, city);
-  const groups: Record<string, string[]> = {
-    "MX|Guadalajara": ["Guadalajara", "Zapopan", "Tlajomulco de Zúñiga", "Tlaquepaque"],
-    "MX|Monterrey": [
-      "Monterrey",
-      "San Pedro Garza García",
-      "San Nicolás de los Garza",
-      "Guadalupe",
-      "Apodaca",
-      "Santa Catarina",
-    ],
-    "US|Nueva York": ["Nueva York", "New York", "Brooklyn", "East Rutherford"],
-    "US|Los Ángeles": ["Los Ángeles", "Los Angeles", "Inglewood"],
-    "US|Dallas": ["Dallas", "Arlington", "Irving"],
-    "US|Houston": ["Houston", "The Woodlands"],
-    "US|Miami": ["Miami", "Miami Beach", "Miami Gardens"],
-    "US|Las Vegas": ["Las Vegas", "Paradise"],
-    "US|Boston": ["Boston", "Foxborough", "Cambridge"],
-    "EC|Guayaquil": ["Guayaquil", "Samborondón"],
-    "MX|Ciudad de México": ["Ciudad de México", "Mexico City", "CDMX"],
-  };
-  return [...new Set([city, ...(groups[country + "|" + metro] || [metro])])];
 }

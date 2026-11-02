@@ -6,6 +6,8 @@ import EventCard from "@/components/v2/EventCard";
 import { getAgendaPage } from "@/lib/v2/public.functions";
 import { COUNTRY_NAMES } from "@/lib/v2/format";
 import { LdJson, abs, collectionLd, SITE_NAME, pageSeo } from "@/lib/v2/seo";
+import { metroCity } from "@/lib/v2/agenda/location";
+import { norm } from "@/lib/v2/agenda/catalog";
 
 function agendaPath(country?: string, city?: string, venue?: string, page = 1): string {
   const q = new URLSearchParams();
@@ -67,7 +69,7 @@ export const Route = createFileRoute("/agenda/")({
 });
 
 function AgendaPage() {
-  const { events, area, automatic, hasMore, page } = Route.useLoaderData();
+  const { events, area, automatic, hasMore, page, filterArea } = Route.useLoaderData();
   const { pais, ciudad, recinto, zona } = Route.useSearch();
   const [filterCountry, setFilterCountry] = useState(pais);
   const [filterCity, setFilterCity] = useState(ciudad || "");
@@ -162,7 +164,7 @@ function AgendaPage() {
           </select>
         </label>
         <label className="text-sm text-muted">
-          Ciudad
+          Ciudad o zona
           <input
             name="ciudad"
             value={filterCity}
@@ -193,7 +195,8 @@ function AgendaPage() {
               .filter(
                 (r) =>
                   (!filterCountry || r.country === filterCountry) &&
-                  (!filterCity || r.city === filterCity),
+                  (!filterCity ||
+                    norm(metroCity(r.country, r.city)) === norm(metroCity(r.country, filterCity))),
               )
               .flatMap((r) =>
                 r.venues.map((v) => <option key={r.country + r.city + v.name} value={v.name} />),
@@ -208,6 +211,12 @@ function AgendaPage() {
         </button>
       </form>
 
+      {!automatic && filterArea?.cities && filterArea.cities.length > 1 && (
+        <p className="text-muted text-sm mb-6" role="status">
+          Zona de {ciudad}, {COUNTRY_NAMES[filterArea.country || ""] || filterArea.country}: incluye{" "}
+          {filterArea.cities.join(", ")}. Cada evento conserva la ciudad de su recinto.
+        </p>
+      )}
       {events.length === 0 ? (
         <p className="text-muted py-14 text-center">
           No hay eventos anunciados para este filtro. Vuelve pronto.

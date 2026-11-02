@@ -16,7 +16,8 @@ import {
 import { normalizeSearch, searchFilter, SEARCH_PAGE_SIZE } from "@/lib/v2/search";
 import { ensureLatestMagazine } from "@/lib/v2/revista";
 import { currentVisitorArea } from "./agenda/location.server";
-import { nearbyEvents, metroAliases } from "./agenda/nearby.server";
+import { nearbyEvents } from "./agenda/nearby.server";
+import { agendaAreaFilter } from "./agenda/area-filter";
 
 export const getLayoutData = createServerFn({ method: "GET" }).handler(async () => {
   try {
@@ -89,19 +90,20 @@ export const getAgendaPage = createServerFn({ method: "GET" })
   .handler(async ({ data: { country, city, venue, global, page } }) => {
     const area = currentVisitorArea();
     const automatic = !global && !country && !city && !venue;
+    const filterArea = agendaAreaFilter(country, city);
     const events = automatic
       ? await nearbyEvents(area, 61)
       : await getUpcomingEvents({
           limit: 61,
           offset: (page - 1) * 60,
-          country,
-          ...(city && country ? { cities: metroAliases(country, city) } : { city }),
+          ...filterArea,
           venue,
         });
     return {
       events: events.slice(0, 60),
       area: automatic ? area : null,
       automatic,
+      filterArea: automatic ? null : filterArea,
       hasMore: events.length > 60,
       page: automatic ? 1 : page,
     };
