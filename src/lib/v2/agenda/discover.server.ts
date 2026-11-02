@@ -81,7 +81,10 @@ export async function discoverVenueWebsite(
       url: known.url,
       wikidataId: known.wikidataId,
       evidenceUrl: known.evidenceUrl,
-      city: venue.city,
+      city:
+        "verifiedCity" in known && typeof known.verifiedCity === "string"
+          ? known.verifiedCity
+          : venue.city,
     };
   const search = await json(
     {
@@ -113,23 +116,29 @@ export async function discoverVenueWebsite(
   if (!matches.length) return null;
   // Resolve the venue's city/municipality up its administrative chain (at most three hops).
   const entities = new Map<string, Obj>();
-  function locationMatches(entity: Obj, depth = 0, visited = new Set<string>()): boolean {
-    if (depth > 3) return false;
+  function locationLabel(entity: Obj, depth = 0, visited = new Set<string>()): string | null {
+    if (depth > 3) return null;
     for (const id of [...ids(entity, "P131"), ...ids(entity, "P276"), ...ids(entity, "P159")]) {
       if (visited.has(id)) continue;
       visited.add(id);
       const parent = entities.get(id);
       if (!parent) continue;
-      if (
-        labels(parent).some(
-          (label) =>
-            norm(metroCity(venue.country, label)) === norm(metroCity(venue.country, venue.city)),
-        )
-      )
-        return true;
-      if (locationMatches(parent, depth + 1, visited)) return true;
+      const matching = labels(parent).find(
+        (label) =>
+          norm(metroCity(venue.country, label)) === norm(metroCity(venue.country, venue.city)),
+      );
+      if (matching) {
+        const primary =
+          str(obj(obj(parent.labels).es).value) || str(obj(obj(parent.labels).en).value);
+        return primary &&
+          norm(metroCity(venue.country, primary)) === norm(metroCity(venue.country, venue.city))
+          ? primary
+          : matching;
+      }
+      const ancestor = locationLabel(parent, depth + 1, visited);
+      if (ancestor) return ancestor;
     }
-    return false;
+    return null;
   }
   let next = [
     ...new Set(matches.flatMap((e) => [...ids(e, "P131"), ...ids(e, "P276"), ...ids(e, "P159")])),
@@ -148,12 +157,13 @@ export async function discoverVenueWebsite(
       ([id, value]) => [id, obj(value)] as const,
     );
     batch.forEach(([id, entity]) => entities.set(id, entity));
-    if (matches.every((entity) => locationMatches(entity))) break;
+    if (matches.every((entity) => locationLabel(entity))) break;
     next = [...new Set(batch.flatMap(([, e]) => ids(e, "P131")))].filter((id) => !entities.has(id));
   }
   const websites: VenueWebsite[] = [];
   for (const entity of matches) {
-    if (!locationMatches(entity)) continue;
+    const actualCity = locationLabel(entity);
+    if (!actualCity) continue;
     const id = str(entity.id);
     if (!/^Q\d+$/.test(id)) continue;
     for (const raw of claims(entity, "P856")) {
@@ -170,7 +180,7 @@ export async function discoverVenueWebsite(
           url: url.href,
           wikidataId: id,
           evidenceUrl: `https://www.wikidata.org/wiki/${id}`,
-          city: venue.city,
+          city: actualCity,
         });
       } catch {
         /* unsupported URLs remain unlinked */
@@ -294,7 +304,7 @@ export async function discoverAgendaSources(
                   name: venue.name,
                   url: website.url,
                   country: venue.country,
-                  city: venue.city,
+                  city: website.city,
                   venue: cleanedName(venue.name),
                   timezone: venue.timezone,
                   format: "auto",

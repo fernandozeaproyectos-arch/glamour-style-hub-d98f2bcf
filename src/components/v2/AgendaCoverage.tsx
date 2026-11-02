@@ -20,6 +20,45 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
         {data.sources.filter((s) => s.enabled).length} fuentes habilitadas · {data.reviewCount}{" "}
         eventos en revisión. Un recinto registrado todavía puede estar pendiente de verificación.
       </p>
+      <details className="mt-5" open>
+        <summary className="cursor-pointer text-gold">
+          Meta: al menos 31 eventos por ciudad · prioridad México
+        </summary>
+        {!data.targets.available ? (
+          <p className="text-amber-300 mt-3">
+            No se pudo calcular la cobertura por ciudad: {data.targets.errors.join(", ")}
+          </p>
+        ) : (
+          <div className="overflow-x-auto mt-3 max-h-[440px] overflow-y-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr>
+                  <th>País</th>
+                  <th>Ciudad / zona</th>
+                  <th>Eventos próximos del motor</th>
+                  <th>Faltan para 31</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...data.targets.cities]
+                  .sort(
+                    (a, b) =>
+                      Number(b.country === "MX") - Number(a.country === "MX") ||
+                      b.remaining - a.remaining,
+                  )
+                  .map((c) => (
+                    <tr key={c.country + c.city} className="border-t border-line">
+                      <td className="py-2">{c.countryName}</td>
+                      <td>{c.city}</td>
+                      <td className={c.remaining ? "text-amber-300" : "text-gold"}>{c.events}</td>
+                      <td>{c.remaining}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
       <p className="mt-3 text-sm text-gold">
         Actualización programada:{" "}
         {data.schedule.jobs === 1 &&
@@ -66,6 +105,9 @@ export default function AgendaCoverage({ data }: { data: Coverage }) {
             {r.report.errors?.length ? ` · ${r.report.errors.length} errores` : ""}
             {r.report.recoveredSources?.length
               ? ` · ${r.report.recoveredSources.length} rutas antiguas recuperadas`
+              : ""}
+            {r.report.catalog?.added
+              ? ` · ${r.report.catalog.added} sitios oficiales nuevos en consulta`
               : ""}
             {r.report.discovery
               ? ` · búsqueda de fuentes: ${r.report.discovery.checked} revisados, ${r.report.discovery.linked} enlazados, ${r.report.discovery.review} pendientes`

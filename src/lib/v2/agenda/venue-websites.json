@@ -198,5 +198,192 @@
     "url": "https://estadionacionaldebrasilia.com.br/",
     "wikidataId": "Q336088",
     "evidenceUrl": "https://www.wikidata.org/wiki/Q336088"
+  },
+  {
+    "country": "MX",
+    "city": "Ciudad de México",
+    "name": "Estadio GNP Seguros",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:06.531Z",
+    "url": "https://www.estadiognpseguros.com/",
+    "wikidataId": "Q1347689",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q1347689",
+    "verifiedCity": "Ciudad de México"
+  },
+  {
+    "country": "MX",
+    "city": "Mérida",
+    "name": "Foro GNP Seguros",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:10.185Z",
+    "url": "https://forognpseguros.mx/",
+    "wikidataId": "Q25408832",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q25408832",
+    "verifiedCity": "Mérida"
+  },
+  {
+    "country": "MX",
+    "city": "Monterrey",
+    "name": "Estadio BBVA",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:13.893Z",
+    "url": "https://www.estadio-bbva.mx/",
+    "wikidataId": "Q3058827",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q3058827",
+    "verifiedCity": "Guadalupe"
+  },
+  {
+    "country": "MX",
+    "city": "Ciudad de México",
+    "name": "Arena CDMX",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:18.928Z",
+    "url": "https://www.arenaciudaddemexico.com/site/index.php",
+    "wikidataId": "Q6826206",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q6826206",
+    "verifiedCity": "Ciudad de México"
+  },
+  {
+    "country": "MX",
+    "city": "Ciudad de México",
+    "name": "Auditorio Nacional",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:23.964Z",
+    "url": "https://www.auditorio.com.mx/",
+    "wikidataId": "Q286179",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q286179",
+    "verifiedCity": "Ciudad de México"
+  },
+  {
+    "country": "MX",
+    "city": "Guadalajara",
+    "name": "Auditorio Telmex",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:27.688Z",
+    "url": "https://www.auditorio-telmex.com/",
+    "wikidataId": "Q3302696",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q3302696",
+    "verifiedCity": "Zapopan"
+  },
+  {
+    "country": "MX",
+    "city": "Monterrey",
+    "name": "Arena Monterrey",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:31.591Z",
+    "url": "https://www.arenamonterrey.com/",
+    "wikidataId": "Q3098366",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q3098366",
+    "verifiedCity": "Monterrey"
+  },
+  {
+    "country": "MX",
+    "city": "Ciudad de México",
+    "name": "Palacio de los Deportes",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:36.572Z",
+    "url": "https://palaciodelosdeportes.mx/",
+    "wikidataId": "Q301937",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q301937",
+    "verifiedCity": "Ciudad de México"
+  },
+  {
+    "country": "MX",
+    "city": "Guadalajara",
+    "name": "Teatro Diana",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:40.155Z",
+    "url": "https://teatrodiana.com/",
+    "wikidataId": "Q5401636",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q5401636",
+    "verifiedCity": "Guadalajara"
+  },
+  {
+    "country": "MX",
+    "city": "Ciudad de México",
+    "name": "Teatro Metropólitan",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:43.933Z",
+    "url": "https://www.ocesa.com.mx/content/view/52/60/",
+    "wikidataId": "Q1446543",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q1446543",
+    "verifiedCity": "Ciudad de México"
+  },
+  {
+    "country": "MX",
+    "city": "Guadalajara",
+    "name": "Teatro Degollado",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:47.662Z",
+    "url": "https://sc.jalisco.gob.mx/patrimonio/teatros-y-foros/teatro-degollado",
+    "wikidataId": "Q2398791",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q2398791",
+    "verifiedCity": "Guadalajara"
+  },
+  {
+    "country": "MX",
+    "city": "Monterrey",
+    "name": "Parque Fundidora",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:51.404Z",
+    "url": "https://www.parquefundidora.org/en",
+    "wikidataId": "Q919965",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q919965",
+    "verifiedCity": "Monterrey"
+  },
+  {
+    "country": "MX",
+    "city": "Puebla",
+    "name": "Complejo Cultural Universitario (CCU BUAP)",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:13:55.266Z",
+    "url": "https://www.buap.mx/content/complejo-cultural-universitario",
+    "wikidataId": "Q119853713",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q119853713",
+    "verifiedCity": "Puebla"
+  },
+  {
+    "country": "MX",
+    "city": "Ciudad de México",
+    "name": "Palacio de Bellas Artes",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:14:00.237Z",
+    "url": "https://palacio.inba.gob.mx/",
+    "wikidataId": "Q1139081",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q1139081",
+    "verifiedCity": "Ciudad de México"
+  },
+  {
+    "country": "MX",
+    "city": "Guadalajara",
+    "name": "Estadio Akron",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:14:03.980Z",
+    "url": "https://akronestadio.mx/",
+    "wikidataId": "Q666183",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q666183",
+    "verifiedCity": "Zapopan"
+  },
+  {
+    "country": "MX",
+    "city": "Ciudad de México",
+    "name": "Estadio Azteca",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:14:07.691Z",
+    "url": "https://estadiobanorte.com.mx/",
+    "wikidataId": "Q320454",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q320454",
+    "verifiedCity": "Ciudad de México"
+  },
+  {
+    "country": "MX",
+    "city": "Guadalajara",
+    "name": "Estadio Jalisco",
+    "timezone": "America/Mexico_City",
+    "checkedAt": "2026-11-02T04:14:11.536Z",
+    "url": "https://www.estadiojalisco.net/",
+    "wikidataId": "Q1346716",
+    "evidenceUrl": "https://www.wikidata.org/wiki/Q1346716",
+    "verifiedCity": "Guadalajara"
   }
 ]

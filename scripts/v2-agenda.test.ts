@@ -330,6 +330,12 @@ test("large official RSS feeds are read within an explicit eight-megabyte limit"
   ) as typeof fetch;
   const accepted = await collectAgendaSource(source);
   expect(accepted.checked).toBe(1);
+  const advertised = await collectAgendaSource({
+    ...source,
+    url: "https://venue.example.org/?feed=events",
+    format: "auto",
+  });
+  expect(advertised.checked).toBe(1);
   padding = 8_100_000;
   await expect(collectAgendaSource(source)).rejects.toThrow("source-too-large");
 });

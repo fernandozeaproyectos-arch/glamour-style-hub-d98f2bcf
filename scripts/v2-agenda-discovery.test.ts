@@ -26,6 +26,20 @@ test("linked venues re-enter source discovery only after a newer source failure;
   ).toBe(false);
   expect(needsOfficialSourceRefresh(venue, { ...failure, last_error: null })).toBe(false);
 });
+test("cached Mexican websites preserve the venue municipality rather than substituting its metro centre", async () => {
+  const telmex = await discoverVenueWebsite({
+    country: "MX",
+    city: "Guadalajara",
+    name: "Auditorio Telmex",
+  });
+  const bbva = await discoverVenueWebsite({
+    country: "MX",
+    city: "Monterrey",
+    name: "Estadio BBVA",
+  });
+  expect(telmex?.city).toBe("Zapopan");
+  expect(bbva?.city).toBe("Guadalupe");
+});
 const entity = {
   id: "Q1000",
   labels: { es: { value: "Teatro de Prueba" } },

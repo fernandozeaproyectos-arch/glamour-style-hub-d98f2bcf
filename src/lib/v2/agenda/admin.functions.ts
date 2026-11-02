@@ -2,10 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireAdmin } from "../auth.server";
 import { agendaDb } from "./db.server";
 import { publicUrl } from "./transport.server";
+import { getAgendaTargets } from "./targets.server";
 export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async () => {
   await requireAdmin();
   const db = await agendaDb();
-  const [sources, venues, reviews, runs, schedule, details] = await Promise.all([
+  const [sources, venues, reviews, runs, schedule, details, targets] = await Promise.all([
     db
       .from("ge_agenda_sources")
       .select(
@@ -18,6 +19,7 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
     db.from("ge_agenda_runs").select("*").order("started_at", { ascending: false }).limit(5),
     db.rpc("ge_agenda_schedule_status", {}),
     db.rpc("ge_agenda_coverage_status", {}),
+    getAgendaTargets(db),
   ]);
   const error = sources.error || venues.error || reviews.error || runs.error || schedule.error;
   if (error) {
@@ -57,6 +59,7 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
     installed: true as const,
     schedule: schedule.data as { jobs: number; active: boolean; schedule: string | null },
     sources: sources.data || [],
+    targets,
     countries: [...countries.values()].map((c) => ({ ...c, cities: c.cities.size })),
     venueCoverage: Array.isArray(details.data)
       ? (details.data as Array<{
@@ -96,6 +99,7 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
           requeued?: number;
         };
         recoveredSources?: Array<{ name: string; previousUrl: string; status: number }>;
+        catalog?: { added: number; errors: string[] };
       },
     })),
   };

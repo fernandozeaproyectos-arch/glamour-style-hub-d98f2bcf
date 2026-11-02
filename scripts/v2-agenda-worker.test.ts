@@ -107,6 +107,12 @@ const db = {
   },
 };
 mock.module("../src/lib/v2/agenda/db.server", () => ({ agendaDb: async () => db }));
+mock.module("../src/lib/v2/agenda/targets.server", () => ({
+  getAgendaTargets: async () => ({ available: false, cities: [], errors: [] }),
+}));
+mock.module("../src/lib/v2/agenda/catalog-sources.server", () => ({
+  registerCatalogSources: async () => ({ added: 0, errors: [] }),
+}));
 mock.module("../src/lib/v2/agenda/discover.server", () => ({
   discoverAgendaSources: async () => ({
     installed: true,
@@ -252,4 +258,20 @@ test("two different performance times on the same calendar day are not collapsed
   const r = await runAgendaCycle();
   expect(r.created).toBe(2);
   expect(tables.ge_events).toHaveLength(2);
+});
+
+test("large RSS progresses past its first twelve existing covers and can fill more than thirty events", async () => {
+  candidates = Array.from({ length: 40 }, (_, i) => event(i + 1));
+  expect((await runAgendaCycle()).created).toBe(12);
+  // PostgreSQL serializes UTC instants differently from the RSS parser.
+  for (const row of tables.ge_events) {
+    for (const key of ["starts_at", "agenda_visible_until"])
+      row[key] = String(row[key]).replace(".000Z", "+00:00");
+  }
+  expect((await runAgendaCycle()).created).toBe(12);
+  expect((await runAgendaCycle()).created).toBe(12);
+  expect((await runAgendaCycle()).created).toBe(4);
+  expect(tables.ge_events).toHaveLength(40);
+  expect(new Set(tables.ge_events.map((e) => e.image_url)).size).toBe(40);
+  expect((await runAgendaCycle()).created).toBe(0);
 });

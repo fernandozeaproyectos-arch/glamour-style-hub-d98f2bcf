@@ -84,6 +84,7 @@ const ALIASES: Record<string, string> = {
   cdmx: "Ciudad de México",
   zapopan: "Guadalajara",
   tlajomulco: "Guadalajara",
+  "tlajomulco de zuniga": "Guadalajara",
   tlaquepaque: "Guadalajara",
   "san pedro garza garcia": "Monterrey",
   guadalupe: "Monterrey",

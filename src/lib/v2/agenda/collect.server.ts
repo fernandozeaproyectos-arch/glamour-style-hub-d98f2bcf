@@ -52,10 +52,13 @@ export async function collectAgendaSource(
       await response.body?.cancel();
       throw new Error(`source-http-${response.status}`);
     }
-    const isFeed = source.format === "rss" || /\/(?:rss|feed)(?:[./?]|$)/i.test(url);
+    const type = response.headers.get("content-type") || "";
+    const isFeed =
+      source.format === "rss" ||
+      /\/(?:rss|feed)(?:[./?]|$)/i.test(url) ||
+      /(?:rss|atom|calendar)/i.test(type);
     const text = await boundedText(response, isFeed ? 8_000_000 : 2_000_000);
     result.checked++;
-    const type = response.headers.get("content-type") || "";
     let facts: unknown[] = [];
     if (/BEGIN:VCALENDAR/.test(text.slice(0, 500)) || type.includes("text/calendar"))
       facts = icalFacts(text, source);

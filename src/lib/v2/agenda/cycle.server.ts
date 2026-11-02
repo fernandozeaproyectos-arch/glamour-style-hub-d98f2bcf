@@ -8,6 +8,45 @@ import { reserveEventPhoto, repairRepeatedCovers } from "./distinct-covers.serve
 import { verifyImage } from "./transport.server";
 import { slugify } from "../ingest/text";
 import { discoverAgendaSources, type DiscoveryReport } from "./discover.server";
+import { getAgendaTargets } from "./targets.server";
+import { registerCatalogSources } from "./catalog-sources.server";
+import { compareAgendaAreas, recordCityChange, type CoverageTargets } from "./targets";
+const INSTANT_FIELDS = new Set(["starts_at", "ends_at", "agenda_visible_until"]);
+export function sameEventFields(
+  row: Record<string, unknown>,
+  fields: Record<string, unknown>,
+): boolean {
+  return Object.entries(fields).every(
+    ([key, value]) =>
+      row[key] === value ||
+      (INSTANT_FIELDS.has(key) &&
+        typeof row[key] === "string" &&
+        typeof value === "string" &&
+        Number.isFinite(Date.parse(value)) &&
+        Date.parse(String(row[key])) === Date.parse(value)),
+  );
+}
+function eventFields(event: EventCandidate, source: SourceRow, key: string) {
+  return {
+    title: event.title,
+    starts_at: event.startsAt,
+    ends_at: event.endsAt,
+    country: event.country,
+    city: event.city,
+    venue: event.venue,
+    category: event.category,
+    ticket_url: event.ticketUrl,
+    source_name: source.name,
+    source_url: event.sourceUrl,
+    agenda_source_id: source.id,
+    agenda_fingerprint: key,
+    agenda_timezone: event.timezone || source.timezone,
+    agenda_date_precision: event.datePrecision,
+    agenda_starts_on: event.startsOn,
+    agenda_visible_until: event.visibleUntil,
+    agenda_status: event.status,
+  };
+}
 export interface AgendaCycleReport {
   runId: string;
   sources: number;
@@ -21,6 +60,8 @@ export interface AgendaCycleReport {
   covers?: { checked: number; repaired: number; review: number; errors: string[] };
   discovery?: DiscoveryReport;
   recoveredSources?: Array<{ name: string; previousUrl: string; status: number }>;
+  coverage?: CoverageTargets;
+  catalog?: { added: number; errors: string[] };
   publications: Array<{ id: string; url: string; title: string }>;
 }
 export async function eventFingerprint(e: EventCandidate): Promise<string> {
@@ -75,6 +116,10 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
   };
   const run = await db.from("ge_agenda_runs").insert({ id: runId, status: "running", report: {} });
   if (run.error) throw new Error(`agenda-not-installed-or-unavailable: ${run.error.code}`);
+  result.coverage = await getAgendaTargets(db);
+  result.errors.push(...result.coverage.errors);
+  result.catalog = await registerCatalogSources(db);
+  result.errors.push(...result.catalog.errors);
   result.discovery = await discoverAgendaSources(db, runId, Math.min(deadline, Date.now() + 35000));
   result.errors.push(...result.discovery.errors);
   const claim = await db.rpc("ge_claim_agenda_sources", { p_run_id: runId, p_limit: 40 });
@@ -90,7 +135,9 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
     throw new Error(`agenda-claim-${claim.error.code}`);
   }
   let failedSources = 0;
-  const sources = claim.data || [];
+  const sources = [...(claim.data || [])].sort((a, b) =>
+    compareAgendaAreas(a, b, result.coverage!),
+  );
   result.sources = sources.length;
   const photos = new Map<string, Promise<boolean>>();
   const licensedPhotos = new Map<string, Promise<AgendaPhoto[]>>();
@@ -134,7 +181,12 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
       if (!detected) error = collected.issues[0] || "no-structured-events";
       else if (collected.issues.length) error = collected.issues.slice(0, 3).join("; ");
       let imageAttempts = 0;
-      for (const event of collected.candidates.slice(0, 150)) {
+      const ordered = [...collected.candidates].sort(
+        (a, b) =>
+          Number(a.status === "scheduled") - Number(b.status === "scheduled") ||
+          compareAgendaAreas(a, b, result.coverage!),
+      );
+      for (const event of ordered.slice(0, 150)) {
         if (Date.now() >= deadline || imageAttempts >= 12) break;
         const key = await eventFingerprint(event);
         // Managed rows are never edited through an unrelated source or over manual content.
@@ -181,12 +233,32 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           }
         }
         if (existing && event.status !== "scheduled") {
+          if (existing.agenda_status === event.status) {
+            result.unchanged++;
+            continue;
+          }
           const archived = await db
             .from("ge_events")
             .update({ agenda_status: event.status } as never)
             .eq("id", existing.id);
           if (archived.error) throw new Error(`event-status-${archived.error.code}`);
           result.updated++;
+          if (existing.agenda_status === "scheduled")
+            recordCityChange(result.coverage!, event.country, event.city, -1);
+          continue;
+        }
+        const facts = eventFields(event, source, key);
+        // Previously the same first twelve published images exhausted the photo budget
+        // on every pass, so subsequent valid events could never be reached.
+        if (
+          existing?.image_url &&
+          existing.agenda_image_license &&
+          existing.agenda_image_credit &&
+          existing.agenda_image_source &&
+          sameEventFields(existing, facts) &&
+          (!event.imageLicense || !event.image || event.image === existing.image_url)
+        ) {
+          result.unchanged++;
           continue;
         }
         let selectedPhoto: AgendaPhoto | null = null;
@@ -237,16 +309,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           continue;
         }
         const fields = {
-          title: event.title,
-          starts_at: event.startsAt,
-          ends_at: event.endsAt,
-          country: event.country,
-          city: event.city,
-          venue: event.venue,
-          category: event.category,
-          ticket_url: event.ticketUrl,
-          source_name: source.name,
-          source_url: event.sourceUrl,
+          ...facts,
           image_url: image,
           ...(selectedPhoto
             ? {
@@ -256,17 +319,10 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
                 agenda_image_caption: selectedPhoto.caption,
               }
             : {}),
-          agenda_source_id: source.id,
-          agenda_fingerprint: key,
-          agenda_timezone: event.timezone || source.timezone,
-          agenda_date_precision: event.datePrecision,
-          agenda_starts_on: event.startsOn,
-          agenda_visible_until: event.visibleUntil,
-          agenda_status: event.status,
         };
         const description = `${event.title} · ${event.venue} · ${event.city}. Información de la cartelera de ${source.name}.`;
         if (existing) {
-          const changed = Object.entries(fields).some(([k, v]) => existing[k] !== v);
+          const changed = !sameEventFields(existing, fields);
           if (!changed) {
             result.unchanged++;
             continue;
@@ -277,6 +333,8 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
             .eq("id", existing.id);
           if (update.error) throw new Error(`event-update-${update.error.code}`);
           result.updated++;
+          if (existing.agenda_status !== "scheduled" && event.status === "scheduled")
+            recordCityChange(result.coverage!, event.country, event.city, 1);
         } else {
           const slug = `${(slugify(event.title) || "evento").slice(0, 65)}-${event.startsOn}-${key.slice(0, 10)}`;
           const insert = await db
@@ -291,6 +349,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
           if (insert.error || !insert.data)
             throw new Error(`event-insert-${insert.error?.code || "no-confirmation"}`);
           result.created++;
+          recordCityChange(result.coverage!, event.country, event.city, 1);
           result.publications.push({
             id: insert.data.id,
             title: event.title,
