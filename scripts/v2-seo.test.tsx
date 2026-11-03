@@ -80,6 +80,7 @@ describe("SEO v2", () => {
     for (const [path, status] of [
       ["/admin/login", 200],
       ["/api/public/hooks/ingest", 401],
+      ["/_serverFn/check-admin-session", 200],
       ["/revista/imprimir", 200],
       ["/missing", 404],
     ] as const) {
@@ -95,5 +96,18 @@ describe("SEO v2", () => {
         "x-robots-tag",
       ),
     ).toBe(false);
+  });
+  test("session responses never reuse another cookie's cached result and preserve Set-Cookie headers", () => {
+    const headers = new Headers({ Vary: "Accept" });
+    headers.append("Set-Cookie", "ge_admin=fixture-signed-session; HttpOnly; Secure; Path=/");
+    headers.append("Set-Cookie", "other=fixture; HttpOnly; Secure; Path=/");
+    const response = applySeoHeaders(
+      new Request("https://glamouryestilo.com/_serverFn/session"),
+      new Response("private", { headers }),
+    );
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(response.headers.get("CDN-Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Vary")).toBe("Accept, Cookie");
+    expect(response.headers.getSetCookie()).toHaveLength(2);
   });
 });

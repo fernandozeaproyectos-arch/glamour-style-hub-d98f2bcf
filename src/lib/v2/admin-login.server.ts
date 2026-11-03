@@ -35,7 +35,7 @@ export async function handleAdminLogin(request: Request): Promise<Response> {
       `${ADMIN_COOKIE}=${await adminCookieValue()}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 12}${secure}`,
     );
     if (json) return Response.json({ ok: true }, { headers });
-    headers.set("Location", "/admin");
+    headers.set("Location", "/admin?session=check");
     return new Response(null, { status: 303, headers });
   } catch {
     return failure("session", 500, "No se pudo crear la sesión. Vuelve a intentarlo.");

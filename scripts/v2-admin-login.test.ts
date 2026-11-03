@@ -45,7 +45,7 @@ test("wrong and empty passwords are rejected with visible errors and no cookie",
 test("no-JavaScript form submissions keep working with relative redirects", async () => {
   const ok = await handleAdminLogin(request(process.env.ADMIN_PASSWORD!, false));
   expect(ok.status).toBe(303);
-  expect(ok.headers.get("location")).toBe("/admin");
+  expect(ok.headers.get("location")).toBe("/admin?session=check");
   const bad = await handleAdminLogin(request("wrong", false));
   expect(bad.headers.get("location")).toBe("/admin/login?e=1");
 });

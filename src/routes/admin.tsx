@@ -5,8 +5,18 @@ import { SITE_NAME } from "@/lib/v2/seo";
 export const Route = createFileRoute("/admin")({
   beforeLoad: async ({ location }) => {
     if (location.pathname.startsWith("/admin/login")) return;
-    const { ok } = await checkAdminSession();
-    if (!ok) throw redirect({ to: "/admin/login" });
+    const { ok } = await checkAdminSession({
+      fetch: (input, init) =>
+        fetch(input, { ...init, cache: "no-store", credentials: "same-origin" }),
+    });
+    if (!ok)
+      throw redirect({
+        to: "/admin/login",
+        search:
+          new URLSearchParams(location.searchStr).get("session") === "check"
+            ? { e: "session" }
+            : {},
+      });
   },
   head: () => ({
     meta: [{ title: `Admin — ${SITE_NAME}` }, { name: "robots", content: "noindex, nofollow" }],

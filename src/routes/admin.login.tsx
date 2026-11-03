@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SITE_NAME } from "@/lib/v2/seo";
 
 export const Route = createFileRoute("/admin/login")({
@@ -15,14 +15,40 @@ const LOGIN_ERRORS: Record<string, string> = {
   "1": "Contraseña incorrecta. Intenta de nuevo.",
   config: "El acceso de administrador no está configurado en el servidor. Falta ADMIN_PASSWORD.",
   form: "No se pudo leer el formulario. Vuelve a intentarlo.",
-  session: "No se pudo crear la sesión. Vuelve a intentarlo.",
+  session:
+    "El navegador no conservó la sesión. Abre el acceso en una ventana nueva e inténtalo allí.",
 };
 
 function AdminLoginPage() {
   const { e } = Route.useSearch();
-  const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const message = error || LOGIN_ERRORS[e || ""] || "";
+  const [embedded, setEmbedded] = useState(false);
+  useEffect(() => {
+    setEmbedded(window.self !== window.top);
+    const reset = () => setSubmitting(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+  const message = LOGIN_ERRORS[e || ""] || "";
+  if (embedded)
+    return (
+      <main className="min-h-[70svh] grid place-items-center px-4">
+        <section className="card p-8 w-full max-w-sm text-center">
+          <h1 className="serif text-[26px] mb-4">Acceso de administración</h1>
+          <p className="text-muted text-sm mb-6">
+            Abre el panel en una ventana propia para que el navegador pueda guardar tu sesión.
+          </p>
+          <a
+            href="https://glamouryestilo.com/admin/login"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block rounded-full bg-gold px-6 py-3 font-bold text-ink"
+          >
+            Abrir acceso seguro
+          </a>
+        </section>
+      </main>
+    );
   return (
     <main className="min-h-[70svh] grid place-items-center px-4">
       <form
@@ -30,44 +56,7 @@ function AdminLoginPage() {
         method="post"
         aria-busy={submitting}
         className="card p-8 sm:p-10 w-full max-w-sm text-center"
-        onSubmit={async (event) => {
-          event.preventDefault();
-          if (submitting) return;
-          const form = event.currentTarget;
-          const password = String(new FormData(form).get("password") || "");
-          setSubmitting(true);
-          setError("");
-          try {
-            const response = await fetch(form.action, {
-              method: "POST",
-              credentials: "same-origin",
-              headers: { Accept: "application/json" },
-              body: new URLSearchParams({ password }),
-              signal: AbortSignal.timeout(20000),
-            });
-            const result = (await response.json().catch(() => null)) as {
-              ok?: boolean;
-              error?: string;
-            } | null;
-            if (!response.ok || result?.ok !== true) {
-              setError(
-                result?.error || "El servidor no pudo iniciar la sesión. Vuelve a intentarlo.",
-              );
-              setSubmitting(false);
-              return;
-            }
-            // Reload after receiving the cookie so route and session caches are rebuilt.
-            window.location.assign("/admin");
-          } catch (err) {
-            setError(
-              err instanceof DOMException &&
-                (err.name === "TimeoutError" || err.name === "AbortError")
-                ? "El servidor tardó demasiado en responder. Vuelve a intentarlo."
-                : "No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.",
-            );
-            setSubmitting(false);
-          }
-        }}
+        onSubmit={() => setSubmitting(true)}
       >
         <div className="inline-block mb-6">
           <img
@@ -105,6 +94,14 @@ function AdminLoginPage() {
             {message}
           </p>
         )}
+        <a
+          href="https://glamouryestilo.com/admin/login"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-block text-gold text-xs underline"
+        >
+          Abrir acceso en una ventana nueva
+        </a>
       </form>
     </main>
   );
