@@ -36,7 +36,7 @@ function InstagramPage() {
       )}
       {connected && (
         <p role="status" className="mt-5 text-gold">
-          Cuenta autorizada. La automatización está habilitada.
+          Cuenta autorizada. Comprueba abajo que la tarea esté activa para publicar automáticamente.
         </p>
       )}
       {!data.installed && (
@@ -59,6 +59,30 @@ function InstagramPage() {
           La cuenta debe ser profesional; para publicar Stories mediante la API se requiere cuenta
           de empresa.
         </p>
+        {!data.appConfigured && (
+          <div className="my-5 rounded-lg border border-line p-4 text-sm text-muted">
+            <h3 className="font-semibold text-cream">Primera conexión</h3>
+            <ol className="mt-3 list-decimal space-y-2 pl-5">
+              <li>
+                Abre{" "}
+                <a
+                  href="https://developers.facebook.com/apps/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold underline"
+                >
+                  Meta para desarrolladores
+                </a>{" "}
+                y configura una app con Instagram API e inicio de sesión de Instagram.
+              </li>
+              <li>Registra en la app la URL de retorno que aparece debajo de este formulario.</li>
+              <li>
+                Guarda aquí el ID y el secreto de esa app. No se muestran después de guardarlos.
+              </li>
+              <li>Después pulsa «Conectar Instagram» y autoriza @{data.expected}.</li>
+            </ol>
+          </div>
+        )}
         <AdminForm action={saveInstagramSettings} className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="text-sm">
             ID de la app de Instagram
@@ -115,6 +139,11 @@ function InstagramPage() {
       </section>
       <section className="card mt-6 p-6">
         <h2 className="serif text-2xl">Estado real</h2>
+        <p className="mt-3 text-sm text-muted">
+          Cada edición prepara el post y la historia antes de enviarlos juntos. Instagram confirma
+          cada entrega por separado; si una queda pendiente, se conserva la publicación ya
+          confirmada para evitar duplicados.
+        </p>
         <p className="mt-3 text-sm">
           {data.schedule?.active ? "Tarea activa" : "Tarea sin confirmar"} ·{" "}
           {data.schedule?.schedule || "Sin programación confirmada"}

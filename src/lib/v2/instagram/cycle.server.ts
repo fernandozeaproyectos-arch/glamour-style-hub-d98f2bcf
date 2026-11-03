@@ -10,6 +10,7 @@ export async function runInstagramCycle() {
     return { paused: true, reason: "Instagram no está activado" };
   if (!config.instagram_access_token || config.instagram_username !== INSTAGRAM_USERNAME)
     throw new Error("Conecta la cuenta autorizada desde Administración → Instagram");
+  const stories = config.instagram_stories !== "false";
   const db = await socialDb(),
     runId = crypto.randomUUID();
   const claim = await db.rpc("ge_claim_instagram_edition", { p_run_id: runId });
@@ -78,8 +79,7 @@ export async function runInstagramCycle() {
       }
       if (changed) {
         const status =
-          row.feed_state.published &&
-          (config.instagram_stories !== "true" || row.story_state.published)
+          row.feed_state.published && (!stories || row.story_state.published)
             ? "published"
             : row.feed_state.publishing || row.story_state.publishing
               ? "uncertain"
@@ -170,10 +170,10 @@ export async function runInstagramCycle() {
       return { created: 0, reason: "Noticia retirada" };
     }
     const storage = db.storage.from("ge-instagram-assets");
-    if (!job.asset_feed || (config.instagram_stories === "true" && !job.asset_story)) {
+    if (!job.asset_feed || (stories && !job.asset_story)) {
       const source = await photoBytes(job.article_snapshot.image_url);
       for (const kind of ["feed", "story"] as const) {
-        if (kind === "story" && config.instagram_stories !== "true") continue;
+        if (kind === "story" && !stories) continue;
         if (job[kind === "feed" ? "asset_feed" : "asset_story"]) continue;
         const bytes = await renderInstagramCard(source, job.article_snapshot.title, kind),
           path = `${job.id}/${kind}.jpg`;
@@ -186,20 +186,20 @@ export async function runInstagramCycle() {
         await save({ ["asset_" + kind]: path });
       }
     }
-    for (const kind of ["feed", "story"] as const) {
-      if (kind === "story" && config.instagram_stories !== "true") continue;
+    const kinds: Array<"feed" | "story"> = stories ? ["feed", "story"] : ["feed"];
+    async function prepare(kind: "feed" | "story"): Promise<Delivery> {
       const key = kind === "feed" ? "feed_state" : "story_state",
-        state: Delivery = { ...job[key] };
-      if (state.published) continue;
+        state: Delivery = { ...job![key] };
+      if (state.published) return state;
       if (!state.container) {
         const asset = await storage.createSignedUrl(
-          job[kind === "feed" ? "asset_feed" : "asset_story"]!,
+          job![kind === "feed" ? "asset_feed" : "asset_story"]!,
           604800,
         );
         if (asset.error) throw new Error("No se pudo preparar la imagen para Instagram");
         const result = await meta(`${config.instagram_user_id}/media`, token, {
           image_url: asset.data.signedUrl,
-          ...(kind === "story" ? { media_type: "STORIES" } : { caption: job.caption }),
+          ...(kind === "story" ? { media_type: "STORIES" } : { caption: job!.caption }),
         });
         if (!/^\d+$/.test(String(result.id)))
           throw new Error("Instagram no devolvió un contenedor válido");
@@ -227,11 +227,21 @@ export async function runInstagramCycle() {
         if (Date.now() - now > 170000) break;
         await new Promise((resolve) => setTimeout(resolve, 1500));
       }
-      if (state.published) continue;
+      if (state.published) return state;
       if (!ready)
         throw new Error(
           "Instagram todavía está procesando la imagen; se conservará el contenedor para la próxima revisión",
         );
+      return state;
+    }
+    // Complete both preparations before publishing either destination. Always settle
+    // both operations before releasing the edition lease, including partial failures.
+    const prepared = await Promise.allSettled(kinds.map(prepare));
+    const preparationError = prepared.find((r) => r.status === "rejected");
+    if (preparationError?.status === "rejected") throw preparationError.reason;
+    async function publish(kind: "feed" | "story", state: Delivery) {
+      if (state.published) return;
+      const key = kind === "feed" ? "feed_state" : "story_state";
       state.publishing = true;
       await save({ [key]: state, status: "uncertain" });
       let published: MetaResult;
@@ -262,6 +272,13 @@ export async function runInstagramCycle() {
         }
       }
     }
+    const published = await Promise.allSettled(
+      kinds.map((kind, index) =>
+        publish(kind, (prepared[index] as PromiseFulfilledResult<Delivery>).value),
+      ),
+    );
+    const publicationError = published.find((r) => r.status === "rejected");
+    if (publicationError?.status === "rejected") throw publicationError.reason;
     await save({ status: "published", last_error: null });
     return { created: 1, articleId: job.article_id, feed: job.feed_state, story: job.story_state };
   } catch (error) {
@@ -271,11 +288,9 @@ export async function runInstagramCycle() {
       await save({
         status: uncertain
           ? "uncertain"
-          : error instanceof MetaRejected || /ERROR|EXPIRED/.test(message)
-            ? "review"
-            : job.feed_state?.published
-              ? "partial"
-              : "review",
+          : job.feed_state?.published || job.story_state?.published
+            ? "partial"
+            : "review",
         last_error: message,
       });
     }

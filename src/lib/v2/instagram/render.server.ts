@@ -22,7 +22,9 @@ async function font() {
 }
 type Raster = { width: number; height: number; data: Uint8Array };
 export async function photoBytes(url: string) {
-  const r = await fetchPublic(url, "https://glamouryestilo.com", 15000);
+  // Published covers may use their verified source's CDN. Keep public-URL and
+  // same-image-host redirect checks instead of requiring our own website host.
+  const r = await fetchPublic(url, url, 15000);
   if (!r.ok) throw new Error(`Portada no disponible: HTTP ${r.status}`);
   const mime = r.headers.get("content-type")?.split(";")[0];
   if (!["image/jpeg", "image/png"].includes(mime || ""))

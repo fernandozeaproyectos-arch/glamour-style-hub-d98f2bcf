@@ -66,6 +66,7 @@ test("successful authorization enables only the expected account and clears OAut
   expect(r.headers.get("location")).toContain("connected=1");
   expect(stored.instagram_username).toBe("glamouryestilo.official");
   expect(stored.instagram_enabled).toBe("true");
+  expect(stored.instagram_stories).toBe("true");
   expect(r.headers.get("set-cookie")).toContain("Max-Age=0");
   expect(JSON.stringify(Object.fromEntries(r.headers))).not.toContain("fixture-token");
 });

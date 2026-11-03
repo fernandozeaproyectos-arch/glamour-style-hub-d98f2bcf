@@ -87,6 +87,7 @@ export async function instagramCallback(request: Request) {
       instagram_access_token: long.access_token,
       instagram_expires_at: new Date(Date.now() + seconds * 1000).toISOString(),
       instagram_enabled: "true",
+      instagram_stories: config.instagram_stories || "true",
     });
     return redirect("/admin/instagram?connected=1", true);
   } catch {

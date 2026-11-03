@@ -8,7 +8,9 @@ La versión 2.0 tiene su propio módulo en `/admin/instagram`, sin utilizar las 
 - Story JPEG de 1080 × 1920 (9:16), con la misma foto completa y diseño. La API publica una imagen: no se promete un sticker de enlace que no se haya añadido.
 - Una noticia publicada y reciente por edición, cada dos horas. Máximo cinco hashtags derivados de categoría y tema, sin IA ni etiquetas ajenas al texto.
 - Conserva el contenedor de Meta y los IDs devueltos. Una respuesta incierta no se repite a ciegas; se concilia el contenedor para evitar duplicados. El panel muestra pendientes y errores.
+- Post e historia se preparan antes de enviar cualquiera de los dos. Las dos solicitudes de publicación salen en la misma edición y se espera el resultado de ambas antes de liberar la reserva. Meta no ofrece una transacción conjunta: sus confirmaciones pueden llegar en momentos diferentes. Si solo falta la historia, se reintenta esa entrega conservando el ID confirmado del post.
 - Se reutiliza la portada de la noticia. Debe ser una fotografía autorizada para esta difusión, JPEG o PNG RGB, de hasta 8 MB y 20 megapíxeles. Otros formatos quedan en revisión.
+- Las portadas pueden estar en el CDN público de la fuente de la noticia. El lector conserva validaciones de URL HTTPS pública, redirección dentro del mismo host, tipo y tamaño de imagen; ya no exige que la fotografía esté alojada en glamouryestilo.com.
 
 ## Instalación y autorización necesarias
 
@@ -26,5 +28,7 @@ El acceso se renueva automáticamente cuando se aproxima su vencimiento, si Meta
 La instalación deja la publicación deshabilitada hasta completar OAuth; valida el usuario exacto esperado y el estado de la autorización. Todos los cambios de configuración exigen sesión firmada de administrador. El hook exige el secreto de cron existente. Los archivos se sirven a Meta con URLs firmadas temporales; el bucket no es público.
 
 Pruebas locales: render JPEG y conservación de bordes, hashtags, metadatos de errores sin tokens, controles de base y cadencia. Las pruebas con transporte simulado no equivalen a una publicación real en Meta.
+
+Validación del cambio del 3 de noviembre de 2026: 13 pruebas locales de publicación emparejada, respuestas inciertas, recuperación de una historia sin duplicar el post, OAuth, render y descarga desde CDN; además, prueba de PostgreSQL embebido para tablas privadas y una única tarea cada dos horas. Compilación y TypeScript comprobados por separado. La autorización real de la cuenta y una primera publicación siguen siendo comprobaciones independientes; no se han enviado publicaciones a Meta durante esta validación.
 
 Vista previa de diseño de desarrollo: fotografía de archivo de Gloria Trevi por RGB Productions, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Gloria_Trevi_Latin_Grammys_2021.jpg. No se publicó esa muestra en Instagram.

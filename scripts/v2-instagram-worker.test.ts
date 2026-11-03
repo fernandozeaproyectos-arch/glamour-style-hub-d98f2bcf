@@ -4,6 +4,7 @@ let record: InstagramJob | null = null,
   claimed = false,
   mode = "success";
 const calls: string[] = [];
+const publishCalls: string[] = [];
 const config = {
   instagram_enabled: "true",
   instagram_username: "glamouryestilo.official",
@@ -141,13 +142,21 @@ mock.module("../src/lib/v2/instagram/meta.server", () => ({
   tokenRequest: async () => ({}),
   meta: async (path: string, _token: string, params?: Record<string, string>) => {
     calls.push(path);
-    if (path.endsWith("/media")) return { id: params?.media_type === "STORIES" ? "202" : "201" };
+    if (path.endsWith("/media")) {
+      if (mode === "story-preparation-rejected" && params?.media_type === "STORIES")
+        throw new MetaRejected("Story preparation rejected");
+      return { id: params?.media_type === "STORIES" ? "202" : "201" };
+    }
     if (path.includes("status_code"))
       return {
         status_code: mode === "reconciled" && path.startsWith("201?") ? "PUBLISHED" : "FINISHED",
       };
     if (path.endsWith("/media_publish")) {
-      if (mode === "ambiguous") throw new Error("network result unknown");
+      publishCalls.push(params!.creation_id);
+      if (mode === "ambiguous" && params?.creation_id === "201")
+        throw new Error("network result unknown");
+      if (mode === "story-rejected" && params?.creation_id === "202")
+        throw new MetaRejected("Story publishing rejected");
       return { id: params?.creation_id === "202" ? "302" : "301" };
     }
     return { permalink: "https://www.instagram.com/p/test/" };
@@ -159,6 +168,8 @@ beforeEach(() => {
   claimed = false;
   mode = "success";
   calls.length = 0;
+  publishCalls.length = 0;
+  config.instagram_stories = "true";
 });
 test("one edition publishes the post and Story once, records actual IDs and refuses another edition", async () => {
   const result = await runInstagramCycle();
@@ -166,6 +177,14 @@ test("one edition publishes the post and Story once, records actual IDs and refu
   expect(record!.feed_state.media).toBe("301");
   expect(record!.story_state.media).toBe("302");
   expect(calls.filter((p) => p.endsWith("/media_publish"))).toHaveLength(2);
+  expect(
+    calls
+      .slice(
+        0,
+        calls.findIndex((p) => p.endsWith("/media_publish")),
+      )
+      .filter((p) => p.endsWith("/media")),
+  ).toHaveLength(2);
   await runInstagramCycle();
   expect(calls.filter((p) => p.endsWith("/media_publish"))).toHaveLength(2);
 });
@@ -177,11 +196,44 @@ test("an uncertain publication is never repeated blindly; later confirmation is 
   claimed = false;
   mode = "success";
   expect((await runInstagramCycle()).created).toBe(0);
-  expect(calls.filter((p) => p.endsWith("/media_publish"))).toHaveLength(1);
+  expect(calls.filter((p) => p.endsWith("/media_publish"))).toHaveLength(2);
   claimed = false;
   mode = "reconciled";
   await runInstagramCycle();
   expect(record!.feed_state.published).toBe(true);
   expect(record!.story_state.published).toBe(true);
   expect(calls.filter((p) => p.endsWith("/media_publish"))).toHaveLength(2);
+});
+test("a Story preparation failure publishes neither destination", async () => {
+  mode = "story-preparation-rejected";
+  await expect(runInstagramCycle()).rejects.toThrow("Story preparation rejected");
+  expect(publishCalls).toHaveLength(0);
+  expect(record!.feed_state.container).toBe("201");
+  expect(record!.feed_state.published).not.toBe(true);
+});
+test("a partial pair retries only the missing Story and preserves the confirmed feed ID", async () => {
+  mode = "story-rejected";
+  await expect(runInstagramCycle()).rejects.toThrow("Story publishing rejected");
+  expect(record!.status).toBe("partial");
+  expect(record!.feed_state.media).toBe("301");
+  expect(record!.story_state.published).not.toBe(true);
+  claimed = false;
+  mode = "success";
+  await runInstagramCycle();
+  expect(record!.status).toBe("published");
+  expect(record!.story_state.media).toBe("302");
+  expect(publishCalls.filter((id) => id === "201")).toHaveLength(1);
+  expect(publishCalls.filter((id) => id === "202")).toHaveLength(2);
+});
+test("Stories default on, while an explicit owner pause remains respected", async () => {
+  config.instagram_stories = "";
+  await runInstagramCycle();
+  expect(record!.story_state.published).toBe(true);
+  record = null;
+  claimed = false;
+  publishCalls.length = 0;
+  config.instagram_stories = "false";
+  await runInstagramCycle();
+  expect(record!.story_state.published).not.toBe(true);
+  expect(publishCalls).toEqual(["201"]);
 });
