@@ -5,6 +5,7 @@ function valid() {
   for (const [k, v] of Object.entries({
     name: "Modelo de prueba",
     birth_date: "2000-01-15",
+    whatsapp: "+52 477 123 4567",
     city: "León",
     country: "México",
     instagram: "@modelo.prueba",
@@ -77,4 +78,16 @@ test("age changes on birthday using the Bogotá calendar", async () => {
   expect(ageOnDate("2000-11-05", "2026-11-04")).toBe(25);
   expect(ageOnDate("2000-11-05", "2026-11-05")).toBe(26);
   expect(bogotaDate(new Date("2026-11-05T02:00:00Z"))).toBe("2026-11-04");
+});
+
+test("birth date is optional; WhatsApp is mandatory and normalized with country code", () => {
+  const f = valid();
+  f.delete("birth_date");
+  const result = validateApplication(f);
+  expect(result.birthDate).toBeNull();
+  expect(result.whatsapp).toBe("+524771234567");
+  f.delete("whatsapp");
+  expect(() => validateApplication(f)).toThrow("WhatsApp");
+  f.set("whatsapp", "4771234567");
+  expect(() => validateApplication(f)).toThrow("código");
 });

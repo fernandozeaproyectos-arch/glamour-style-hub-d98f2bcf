@@ -135,7 +135,7 @@ function ModelsPage() {
             />
           </label>
           <label className="sm:col-span-2">
-            Fecha de nacimiento
+            Fecha de nacimiento (opcional)
             <input
               className={field}
               name="birth_date"
@@ -143,8 +143,22 @@ function ModelsPage() {
               autoComplete="bday"
               min="1900-01-01"
               max={bogotaDate()}
+            />
+          </label>
+          <label className="sm:col-span-2">
+            WhatsApp (obligatorio)
+            <input
+              className={field}
+              name="whatsapp"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+52 477 123 4567"
+              maxLength={60}
               required
             />
+            <span className="mt-2 block text-xs text-muted">
+              Incluye el código de tu país, comenzando con +.
+            </span>
           </label>
           <label className="sm:col-span-2">
             Correo de contacto

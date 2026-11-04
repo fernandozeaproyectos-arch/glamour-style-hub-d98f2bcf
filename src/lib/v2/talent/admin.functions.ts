@@ -7,6 +7,7 @@ interface Application {
   id: string;
   name: string;
   birth_date: string | null;
+  whatsapp: string | null;
   city: string;
   country: string | null;
   instagram: string | null;

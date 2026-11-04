@@ -69,6 +69,7 @@ export async function submitApplication(request: Request) {
       id,
       name: application.name,
       birth_date: application.birthDate,
+      whatsapp: application.whatsapp,
       country: application.country,
       instagram: application.instagram,
       specialties: application.specialties,

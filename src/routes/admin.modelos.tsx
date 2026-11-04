@@ -38,6 +38,18 @@ function Applications() {
             ) : (
               <p className="mt-3 text-sm text-muted">Especialidades no indicadas</p>
             )}
+            {row.whatsapp && (
+              <p className="mt-3">
+                <a
+                  className="text-gold underline"
+                  href={`https://wa.me/${row.whatsapp.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp: {row.whatsapp}
+                </a>
+              </p>
+            )}
             <a href={`mailto:${row.email}`} className="text-gold underline">
               {row.email}
             </a>

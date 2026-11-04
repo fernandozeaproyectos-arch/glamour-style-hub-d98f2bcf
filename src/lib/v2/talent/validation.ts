@@ -20,9 +20,15 @@ export function validateApplication(form: FormData) {
     : null;
   if (specialties.includes(OTHER_SPECIALTY) && !specialtyOther)
     throw new Error("Especifica tu otra especialidad.");
-  const birthDate = text("birth_date", 10);
-  if (ageOnDate(birthDate) === null)
+  const birthDate = text("birth_date", 10) || null;
+  if (birthDate && ageOnDate(birthDate) === null)
     throw new Error("Indica una fecha de nacimiento válida, que no sea futura.");
+  const rawWhatsapp = text("whatsapp", 60);
+  if (!/^\+[\d\s().-]+$/.test(rawWhatsapp))
+    throw new Error("Indica tu WhatsApp con código de país, por ejemplo +52 477 123 4567.");
+  const whatsapp = "+" + rawWhatsapp.slice(1).replace(/\D/g, "");
+  if (!/^\+[1-9]\d{7,14}$/.test(whatsapp))
+    throw new Error("Revisa el número de WhatsApp y su código de país.");
   const instagram = text("instagram", 100).replace(/^@/, "");
   if (!/^[a-zA-Z0-9._]{1,30}$/.test(instagram))
     throw new Error(
@@ -55,6 +61,7 @@ export function validateApplication(form: FormData) {
   return {
     name,
     birthDate,
+    whatsapp,
     country,
     instagram,
     specialties,

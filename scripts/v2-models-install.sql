@@ -67,3 +67,6 @@ END $$;
 REVOKE ALL ON FUNCTION public.ge_claim_model_video_upload(text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.ge_claim_model_video_upload(text) TO service_role;
 COMMIT;
+
+ALTER TABLE public.ge_model_applications
+  ADD COLUMN IF NOT EXISTS whatsapp text;
