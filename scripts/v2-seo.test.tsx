@@ -17,7 +17,7 @@ describe("SEO v2", () => {
     expect(seo.meta.find((m) => m.name === "description")?.content).toBe("Moda hoy");
     expect(seo.meta.find((m) => m.name === "twitter:title")?.content).toBe("Moda & estilo");
     expect(seo.meta.find((m) => m.name === "robots")?.content).toContain("max-image-preview:large");
-    expect(seo.meta.find((m) => m.property === "og:image")?.content).toEndWith("/og-default.jpg");
+    expect(seo.meta.find((m) => m.property === "og:image")?.content).toEndWith("/og-glamour-estilo-20261104.jpg");
   });
   test("empty archives can opt out of indexing", () => {
     expect(

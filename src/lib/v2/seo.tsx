@@ -19,7 +19,7 @@ export function abs(path = "/"): string {
 
 export const INDEX_ROBOTS =
   "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
-export const DEFAULT_IMAGE = abs("/og-default.jpg");
+export const DEFAULT_IMAGE = abs("/og-glamour-estilo-20261104.jpg");
 
 export function cleanDescription(value: string): string {
   return value

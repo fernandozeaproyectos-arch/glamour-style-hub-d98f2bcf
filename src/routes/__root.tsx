@@ -14,7 +14,7 @@ import ScrollReveal from "@/components/v2/ScrollReveal";
 import { getLayoutData } from "@/lib/v2/public.functions";
 import { Toaster } from "@/components/ui/sonner";
 
-import { LdJson, ORG_LD, WEBSITE_LD } from "@/lib/v2/seo";
+import { LdJson, ORG_LD, WEBSITE_LD, DEFAULT_IMAGE } from "@/lib/v2/seo";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: () => getLayoutData(),
@@ -25,6 +25,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "referrer", content: "no-referrer" },
       { name: "theme-color", content: "#0b0a08" },
       { property: "og:site_name", content: "Glamour & Estilo" },
+      { property: "og:image", content: DEFAULT_IMAGE },
+      { name: "twitter:image", content: DEFAULT_IMAGE },
 
       { name: "twitter:card", content: "summary_large_image" },
     ],

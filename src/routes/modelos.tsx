@@ -1,18 +1,15 @@
 import { MODEL_SPECIALTIES, OTHER_SPECIALTY } from "@/lib/v2/talent/specialties";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { SITE_NAME } from "@/lib/v2/seo";
+import { SITE_NAME, pageSeo } from "@/lib/v2/seo";
 export const Route = createFileRoute("/modelos")({
-  head: () => ({
-    meta: [
-      { title: `Agencia de modelos — ${SITE_NAME}` },
-      {
-        name: "description",
-        content:
-          "Postúlate a la agencia de Glamour & Estilo. Comparte tu perfil, fotografías y video de presentación.",
-      },
-    ],
-  }),
+  head: () =>
+    pageSeo({
+      title: `Agencia de modelos — ${SITE_NAME}`,
+      description:
+        "Postúlate a la agencia de Glamour & Estilo. Comparte tu perfil, fotografías y video de presentación.",
+      path: "/modelos",
+    }),
   component: ModelsPage,
 });
 function ModelsPage() {
