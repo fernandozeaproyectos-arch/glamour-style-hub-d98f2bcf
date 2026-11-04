@@ -314,11 +314,9 @@ function HomePage() {
             style={{ "--reveal-delay": "220ms" } as React.CSSProperties}
           >
             <div className="serif text-[22px] font-semibold leading-snug">
-              La edición de mañana,
-              <br />
-              <em className="not-italic text-gold">en tu correo</em>
+              Newsletter <span className="text-gold">Semanal</span>
             </div>
-            <p className="text-muted text-[13px] my-2.5">Resumen diario premium. Sin ruido.</p>
+            <p className="text-muted text-[13px] my-2.5">Resumen semanal premium. Sin ruido.</p>
             <form
               className="flex border border-line-gold rounded-full overflow-hidden"
               action="/api/public/newsletter"
