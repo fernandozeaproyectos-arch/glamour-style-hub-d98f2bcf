@@ -35,6 +35,7 @@ import { Route as ApiPublicAdminLoginRouteImport } from './routes/api/public/adm
 import { Route as ApiPublicAdminLogoutRouteImport } from './routes/api/public/admin-logout'
 import { Route as ApiPublicAgendaLocationRouteImport } from './routes/api/public/agenda-location'
 import { Route as ApiPublicModelosRouteImport } from './routes/api/public/modelos'
+import { Route as ApiPublicModelosVideoRouteImport } from './routes/api/public/modelos-video'
 import { Route as ApiPublicNewsletterRouteImport } from './routes/api/public/newsletter'
 import { Route as ApiPublicHooksAgendaRouteImport } from './routes/api/public/hooks/agenda'
 import { Route as ApiPublicHooksFixContentRouteImport } from './routes/api/public/hooks/fix-content'
@@ -173,6 +174,11 @@ const ApiPublicModelosRoute = ApiPublicModelosRouteImport.update({
   path: '/api/public/modelos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicModelosVideoRoute = ApiPublicModelosVideoRouteImport.update({
+  id: '/api/public/modelos-video',
+  path: '/api/public/modelos-video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicNewsletterRoute = ApiPublicNewsletterRouteImport.update({
   id: '/api/public/newsletter',
   path: '/api/public/newsletter',
@@ -238,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
   '/api/public/modelos': typeof ApiPublicModelosRoute
+  '/api/public/modelos-video': typeof ApiPublicModelosVideoRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -272,6 +279,7 @@ export interface FileRoutesByTo {
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
   '/api/public/modelos': typeof ApiPublicModelosRoute
+  '/api/public/modelos-video': typeof ApiPublicModelosVideoRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -308,6 +316,7 @@ export interface FileRoutesById {
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
   '/api/public/modelos': typeof ApiPublicModelosRoute
+  '/api/public/modelos-video': typeof ApiPublicModelosVideoRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -345,6 +354,7 @@ export interface FileRouteTypes {
     | '/api/public/admin-logout'
     | '/api/public/agenda-location'
     | '/api/public/modelos'
+    | '/api/public/modelos-video'
     | '/api/public/newsletter'
     | '/admin/noticias/'
     | '/api/public/hooks/agenda'
@@ -379,6 +389,7 @@ export interface FileRouteTypes {
     | '/api/public/admin-logout'
     | '/api/public/agenda-location'
     | '/api/public/modelos'
+    | '/api/public/modelos-video'
     | '/api/public/newsletter'
     | '/admin/noticias'
     | '/api/public/hooks/agenda'
@@ -414,6 +425,7 @@ export interface FileRouteTypes {
     | '/api/public/admin-logout'
     | '/api/public/agenda-location'
     | '/api/public/modelos'
+    | '/api/public/modelos-video'
     | '/api/public/newsletter'
     | '/admin/noticias/'
     | '/api/public/hooks/agenda'
@@ -443,6 +455,7 @@ export interface RootRouteChildren {
   ApiPublicAdminLogoutRoute: typeof ApiPublicAdminLogoutRoute
   ApiPublicAgendaLocationRoute: typeof ApiPublicAgendaLocationRoute
   ApiPublicModelosRoute: typeof ApiPublicModelosRoute
+  ApiPublicModelosVideoRoute: typeof ApiPublicModelosVideoRoute
   ApiPublicNewsletterRoute: typeof ApiPublicNewsletterRoute
   ApiPublicHooksAgendaRoute: typeof ApiPublicHooksAgendaRoute
   ApiPublicHooksFixContentRoute: typeof ApiPublicHooksFixContentRoute
@@ -636,6 +649,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicModelosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/modelos-video': {
+      id: '/api/public/modelos-video'
+      path: '/api/public/modelos-video'
+      fullPath: '/api/public/modelos-video'
+      preLoaderRoute: typeof ApiPublicModelosVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/newsletter': {
       id: '/api/public/newsletter'
       path: '/api/public/newsletter'
@@ -731,6 +751,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAdminLogoutRoute: ApiPublicAdminLogoutRoute,
   ApiPublicAgendaLocationRoute: ApiPublicAgendaLocationRoute,
   ApiPublicModelosRoute: ApiPublicModelosRoute,
+  ApiPublicModelosVideoRoute: ApiPublicModelosVideoRoute,
   ApiPublicNewsletterRoute: ApiPublicNewsletterRoute,
   ApiPublicHooksAgendaRoute: ApiPublicHooksAgendaRoute,
   ApiPublicHooksFixContentRoute: ApiPublicHooksFixContentRoute,

@@ -78,7 +78,7 @@ export async function verifyFile(file: File) {
         ? [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => b[i] === v)
         : file.type === "image/webp"
           ? ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP"
-          : file.type === "video/mp4"
+          : file.type === "video/mp4" || file.type === "video/quicktime"
             ? ascii(4, 8) === "ftyp"
             : file.type === "video/webm"
               ? [26, 69, 223, 163].every((v, i) => b[i] === v)

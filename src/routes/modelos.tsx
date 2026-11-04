@@ -1,7 +1,9 @@
+import { validateApplication } from "@/lib/v2/talent/validation";
+import { uploadModelVideo } from "@/lib/v2/talent/video-upload";
 import { bogotaDate } from "@/lib/v2/talent/birth-date";
 import { MODEL_SPECIALTIES, OTHER_SPECIALTY } from "@/lib/v2/talent/specialties";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { SITE_NAME, pageSeo } from "@/lib/v2/seo";
 export const Route = createFileRoute("/modelos")({
   head: () =>
@@ -14,6 +16,8 @@ export const Route = createFileRoute("/modelos")({
   component: ModelsPage,
 });
 function ModelsPage() {
+  const completedVideo = useRef<{ file: File; email: string; receipt: string } | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [otherSelected, setOtherSelected] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -50,6 +54,21 @@ function ModelsPage() {
             setBusy(true);
             setError("");
             try {
+              const video = form.get("video");
+              if (video instanceof File && video.size) {
+                form.delete("video");
+                validateApplication(form);
+                const email = String(form.get("email") || "")
+                  .trim()
+                  .toLowerCase();
+                const cached = completedVideo.current;
+                const receipt =
+                  cached && cached.file === video && cached.email === email
+                    ? cached.receipt
+                    : await uploadModelVideo(video, email, setUploadProgress);
+                completedVideo.current = { file: video, email, receipt };
+                form.set("video_receipt", receipt);
+              }
               const r = await fetch("/api/public/modelos", { method: "POST", body: form });
               const result = await r.json();
               if (!r.ok) throw new Error(result.error || "No se pudo enviar.");
@@ -185,9 +204,14 @@ function ModelsPage() {
           </label>
           <label className="sm:col-span-2">
             Video de presentación (opcional)
-            <input className={field} name="video" type="file" accept="video/mp4,video/webm" />
+            <input
+              className={field}
+              name="video"
+              type="file"
+              accept="video/mp4,video/webm,video/quicktime,.mov"
+            />
             <span className="mt-2 block text-xs text-muted">
-              MP4 o WebM, hasta 25 MB. El envío completo admite hasta 55 MB.
+              MP4, MOV o WebM, hasta 2 GB. Mantén esta página abierta hasta completar el envío.
             </span>
           </label>
           <label className="sm:col-span-2 flex items-start gap-3 text-sm text-muted">
@@ -205,7 +229,11 @@ function ModelsPage() {
             disabled={busy}
             className="sm:col-span-2 rounded-full bg-gold px-6 py-4 font-bold text-ink disabled:opacity-60"
           >
-            {busy ? "Enviando portafolio…" : "Enviar mi solicitud"}
+            {busy
+              ? uploadProgress !== null && uploadProgress < 100
+                ? `Subiendo video: ${uploadProgress}%`
+                : "Enviando portafolio…"
+              : "Enviar mi solicitud"}
           </button>
         </form>
       )}

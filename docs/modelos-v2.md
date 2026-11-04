@@ -19,3 +19,13 @@ Fotos JPG/PNG/WebP de hasta 8 MB cada una; video MP4/WebM hasta 25 MB; total de 
 El estado archivado no elimina los datos. La gestión de conservación y eliminación de solicitudes debe tratarse por separado; no se incorpora un catálogo público de modelos.
 
 Pruebas: validación de archivos/campos y PostgreSQL embebido para instalación repetible, permisos privados, reserva y mínimo de fotos; TypeScript, lint y build.
+
+## Videos grandes · 4 de noviembre de 2026
+
+Ejecutar `scripts/v2-models-large-video.sql` y publicar el código. El formulario admite MP4, MOV y WebM de hasta 2 GiB (2.147.483.648 bytes). Las fotos mantienen 8 MB por archivo y el envío de datos/fotos mantiene su límite de 55 MB. El video ya no atraviesa el POST multipart del alojamiento: se autoriza una ruta privada y se sube mediante TUS al almacenamiento en fragmentos de 6 MiB. Hay progreso, reintentos de red y reutilización del video terminado al reintentar el formulario en la misma página. Mantener la página abierta; no se promete recuperación tras cerrar el navegador.
+
+La autorización de subida caduca a las dos horas y solo corresponde al correo, ruta, tamaño y tipo indicados. Antes de registrar la solicitud se comprueba la información del archivo almacenado y sus primeros bytes. El cliente recibe únicamente una autorización de subida para ese archivo, nunca una clave de servicio. Las reservas privadas limitan tres preparaciones por correo/día y cien globales, independientemente del cupo de solicitudes.
+
+El SQL ajusta el bucket, pero no cambia los límites globales, permisos TUS/CORS ni el plan del proveedor. Producción debe permitir archivos de al menos 2 GiB también a nivel global. Si un plan impide ese tamaño, no basta cambiar el límite del bucket. Falta probar un video real de más de 1 GB en la web publicada; los tamaños grandes de las pruebas locales se representan mediante metadatos simulados.
+
+Los videos cuya subida terminó pero cuyo formulario no se envía permanecen como archivos privados sin solicitud asociada; su depuración automática queda pendiente. El coste y espacio de almacenamiento aumentan con el uso. La comprobación global de TypeScript conserva errores anteriores de la agenda introducidos por la regeneración de tipos; no se detectaron errores nuevos en este módulo. El build y las pruebas específicas se comprueban por separado.

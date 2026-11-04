@@ -1,3 +1,4 @@
+import { confirmVideo } from "./video.server";
 import { dbWrite } from "../db.server";
 import { validateApplication, verifyFile } from "./validation";
 const bucket = "ge-model-applications";
@@ -20,8 +21,13 @@ export async function submitApplication(request: Request) {
   if (Number(request.headers.get("content-length")) > 56 * 1024 * 1024)
     return reply("El envío supera el tamaño permitido.");
   let application;
+  let videoPath: string | null = null;
   try {
-    application = validateApplication(await request.formData());
+    const form = await request.formData();
+    application = validateApplication(form);
+    const receipt = form.get("video_receipt");
+    if (typeof receipt === "string" && receipt)
+      videoPath = await confirmVideo(receipt, application.email);
     await Promise.all(application.files.map(verifyFile));
   } catch (e) {
     return reply(e instanceof Error ? e.message : "No se pudo leer el formulario.");
@@ -72,7 +78,7 @@ export async function submitApplication(request: Request) {
       height_cm: application.height,
       size: application.size,
       photos: uploaded.slice(0, application.photos.length),
-      video: application.video ? uploaded.at(-1) : null,
+      video: videoPath || (application.video ? uploaded.at(-1) : null),
       consented_at: new Date().toISOString(),
     } as never);
     if (error) throw new Error("save");
