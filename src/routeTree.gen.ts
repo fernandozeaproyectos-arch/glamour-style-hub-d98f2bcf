@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
+import { Route as ModelosRouteImport } from './routes/modelos'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -21,6 +22,7 @@ import { Route as AdminEventosRouteImport } from './routes/admin.eventos'
 import { Route as AdminFuentesRouteImport } from './routes/admin.fuentes'
 import { Route as AdminInstagramRouteImport } from './routes/admin.instagram'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminModelosRouteImport } from './routes/admin.modelos'
 import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
 import { Route as CategoriasSlugRouteImport } from './routes/categorias.$slug'
@@ -32,6 +34,7 @@ import { Route as AdminNoticiasIdRouteImport } from './routes/admin.noticias.$id
 import { Route as ApiPublicAdminLoginRouteImport } from './routes/api/public/admin-login'
 import { Route as ApiPublicAdminLogoutRouteImport } from './routes/api/public/admin-logout'
 import { Route as ApiPublicAgendaLocationRouteImport } from './routes/api/public/agenda-location'
+import { Route as ApiPublicModelosRouteImport } from './routes/api/public/modelos'
 import { Route as ApiPublicNewsletterRouteImport } from './routes/api/public/newsletter'
 import { Route as ApiPublicHooksAgendaRouteImport } from './routes/api/public/hooks/agenda'
 import { Route as ApiPublicHooksFixContentRouteImport } from './routes/api/public/hooks/fix-content'
@@ -58,6 +61,11 @@ const BuscarRoute = BuscarRouteImport.update({
 const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
   id: '/feed.xml',
   path: '/feed.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModelosRoute = ModelosRouteImport.update({
+  id: '/modelos',
+  path: '/modelos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -98,6 +106,11 @@ const AdminInstagramRoute = AdminInstagramRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminModelosRoute = AdminModelosRouteImport.update({
+  id: '/modelos',
+  path: '/modelos',
   getParentRoute: () => AdminRoute,
 } as any)
 const AgendaIndexRoute = AgendaIndexRouteImport.update({
@@ -155,6 +168,11 @@ const ApiPublicAgendaLocationRoute = ApiPublicAgendaLocationRouteImport.update({
   path: '/api/public/agenda-location',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicModelosRoute = ApiPublicModelosRouteImport.update({
+  id: '/api/public/modelos',
+  path: '/api/public/modelos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicNewsletterRoute = ApiPublicNewsletterRouteImport.update({
   id: '/api/public/newsletter',
   path: '/api/public/newsletter',
@@ -199,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/buscar': typeof BuscarRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/modelos': typeof ModelosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -206,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/admin/fuentes': typeof AdminFuentesRoute
   '/admin/instagram': typeof AdminInstagramRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/modelos': typeof AdminModelosRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
@@ -217,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
+  '/api/public/modelos': typeof ApiPublicModelosRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -230,6 +251,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/buscar': typeof BuscarRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/modelos': typeof ModelosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -237,6 +259,7 @@ export interface FileRoutesByTo {
   '/admin/fuentes': typeof AdminFuentesRoute
   '/admin/instagram': typeof AdminInstagramRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/modelos': typeof AdminModelosRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
@@ -248,6 +271,7 @@ export interface FileRoutesByTo {
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
+  '/api/public/modelos': typeof ApiPublicModelosRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -263,6 +287,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/buscar': typeof BuscarRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/modelos': typeof ModelosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -270,6 +295,7 @@ export interface FileRoutesById {
   '/admin/fuentes': typeof AdminFuentesRoute
   '/admin/instagram': typeof AdminInstagramRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/modelos': typeof AdminModelosRoute
   '/agenda/$slug': typeof AgendaSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
@@ -281,6 +307,7 @@ export interface FileRoutesById {
   '/api/public/admin-login': typeof ApiPublicAdminLoginRoute
   '/api/public/admin-logout': typeof ApiPublicAdminLogoutRoute
   '/api/public/agenda-location': typeof ApiPublicAgendaLocationRoute
+  '/api/public/modelos': typeof ApiPublicModelosRoute
   '/api/public/newsletter': typeof ApiPublicNewsletterRoute
   '/admin/noticias/': typeof AdminNoticiasIndexRoute
   '/api/public/hooks/agenda': typeof ApiPublicHooksAgendaRoute
@@ -297,6 +324,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/buscar'
     | '/feed.xml'
+    | '/modelos'
     | '/robots.txt'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -304,6 +332,7 @@ export interface FileRouteTypes {
     | '/admin/fuentes'
     | '/admin/instagram'
     | '/admin/login'
+    | '/admin/modelos'
     | '/agenda/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
@@ -315,6 +344,7 @@ export interface FileRouteTypes {
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
     | '/api/public/agenda-location'
+    | '/api/public/modelos'
     | '/api/public/newsletter'
     | '/admin/noticias/'
     | '/api/public/hooks/agenda'
@@ -328,6 +358,7 @@ export interface FileRouteTypes {
     | '/'
     | '/buscar'
     | '/feed.xml'
+    | '/modelos'
     | '/robots.txt'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -335,6 +366,7 @@ export interface FileRouteTypes {
     | '/admin/fuentes'
     | '/admin/instagram'
     | '/admin/login'
+    | '/admin/modelos'
     | '/agenda/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
@@ -346,6 +378,7 @@ export interface FileRouteTypes {
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
     | '/api/public/agenda-location'
+    | '/api/public/modelos'
     | '/api/public/newsletter'
     | '/admin/noticias'
     | '/api/public/hooks/agenda'
@@ -360,6 +393,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/buscar'
     | '/feed.xml'
+    | '/modelos'
     | '/robots.txt'
     | '/sitemap-news.xml'
     | '/sitemap.xml'
@@ -367,6 +401,7 @@ export interface FileRouteTypes {
     | '/admin/fuentes'
     | '/admin/instagram'
     | '/admin/login'
+    | '/admin/modelos'
     | '/agenda/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
@@ -378,6 +413,7 @@ export interface FileRouteTypes {
     | '/api/public/admin-login'
     | '/api/public/admin-logout'
     | '/api/public/agenda-location'
+    | '/api/public/modelos'
     | '/api/public/newsletter'
     | '/admin/noticias/'
     | '/api/public/hooks/agenda'
@@ -393,6 +429,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BuscarRoute: typeof BuscarRoute
   FeedDotxmlRoute: typeof FeedDotxmlRoute
+  ModelosRoute: typeof ModelosRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -405,6 +442,7 @@ export interface RootRouteChildren {
   ApiPublicAdminLoginRoute: typeof ApiPublicAdminLoginRoute
   ApiPublicAdminLogoutRoute: typeof ApiPublicAdminLogoutRoute
   ApiPublicAgendaLocationRoute: typeof ApiPublicAgendaLocationRoute
+  ApiPublicModelosRoute: typeof ApiPublicModelosRoute
   ApiPublicNewsletterRoute: typeof ApiPublicNewsletterRoute
   ApiPublicHooksAgendaRoute: typeof ApiPublicHooksAgendaRoute
   ApiPublicHooksFixContentRoute: typeof ApiPublicHooksFixContentRoute
@@ -442,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/feed.xml'
       fullPath: '/feed.xml'
       preLoaderRoute: typeof FeedDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modelos': {
+      id: '/modelos'
+      path: '/modelos'
+      fullPath: '/modelos'
+      preLoaderRoute: typeof ModelosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -498,6 +543,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/modelos': {
+      id: '/admin/modelos'
+      path: '/modelos'
+      fullPath: '/admin/modelos'
+      preLoaderRoute: typeof AdminModelosRouteImport
       parentRoute: typeof AdminRoute
     }
     '/agenda/': {
@@ -577,6 +629,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAgendaLocationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/modelos': {
+      id: '/api/public/modelos'
+      path: '/api/public/modelos'
+      fullPath: '/api/public/modelos'
+      preLoaderRoute: typeof ApiPublicModelosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/newsletter': {
       id: '/api/public/newsletter'
       path: '/api/public/newsletter'
@@ -634,6 +693,7 @@ interface AdminRouteChildren {
   AdminFuentesRoute: typeof AdminFuentesRoute
   AdminInstagramRoute: typeof AdminInstagramRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminModelosRoute: typeof AdminModelosRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminNoticiasIdRoute: typeof AdminNoticiasIdRoute
   AdminNoticiasIndexRoute: typeof AdminNoticiasIndexRoute
@@ -644,6 +704,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminFuentesRoute: AdminFuentesRoute,
   AdminInstagramRoute: AdminInstagramRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminModelosRoute: AdminModelosRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminNoticiasIdRoute: AdminNoticiasIdRoute,
   AdminNoticiasIndexRoute: AdminNoticiasIndexRoute,
@@ -656,6 +717,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BuscarRoute: BuscarRoute,
   FeedDotxmlRoute: FeedDotxmlRoute,
+  ModelosRoute: ModelosRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -668,6 +730,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAdminLoginRoute: ApiPublicAdminLoginRoute,
   ApiPublicAdminLogoutRoute: ApiPublicAdminLogoutRoute,
   ApiPublicAgendaLocationRoute: ApiPublicAgendaLocationRoute,
+  ApiPublicModelosRoute: ApiPublicModelosRoute,
   ApiPublicNewsletterRoute: ApiPublicNewsletterRoute,
   ApiPublicHooksAgendaRoute: ApiPublicHooksAgendaRoute,
   ApiPublicHooksFixContentRoute: ApiPublicHooksFixContentRoute,

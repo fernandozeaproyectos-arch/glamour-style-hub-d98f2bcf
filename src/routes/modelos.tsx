@@ -1,0 +1,149 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { SITE_NAME } from "@/lib/v2/seo";
+export const Route = createFileRoute("/modelos")({
+  head: () => ({
+    meta: [
+      { title: `Agencia de modelos — ${SITE_NAME}` },
+      {
+        name: "description",
+        content:
+          "Postúlate a la agencia de Glamour & Estilo. Comparte tu perfil, fotografías y video de presentación.",
+      },
+    ],
+  }),
+  component: ModelsPage,
+});
+function ModelsPage() {
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [sent, setSent] = useState(false);
+  const field = "mt-2 w-full rounded-xl border border-line bg-black/30 px-4 py-3 text-cream";
+  return (
+    <main className="mx-auto w-[93%] max-w-3xl py-12 sm:py-20">
+      <p className="tiny-caps text-gold">Glamour & Estilo · Talento</p>
+      <h1 className="serif mt-4 text-4xl sm:text-6xl">Tu próxima oportunidad comienza aquí</h1>
+      <p className="mt-5 text-muted leading-relaxed">
+        Queremos conocerte. Comparte tu perfil y tu portafolio para postularte a nuestra agencia de
+        modelos. Nuestro equipo revisará tu solicitud y podrá contactarte para conocer más sobre ti.
+        El envío no garantiza representación ni contratación.
+      </p>
+      <p className="mt-3 text-sm text-muted">
+        Tus datos y archivos se reciben de forma privada; no se publican en la web.
+      </p>
+      {sent ? (
+        <section role="status" className="card mt-8 p-8">
+          <h2 className="serif text-3xl text-gold">Recibimos tu solicitud</h2>
+          <p className="mt-3">
+            Gracias por compartir tu talento. Nuestro equipo revisará tu perfil y se pondrá en
+            contacto contigo si hay una oportunidad compatible.
+          </p>
+        </section>
+      ) : (
+        <form
+          className="card mt-9 grid gap-6 p-6 sm:p-9 sm:grid-cols-2"
+          encType="multipart/form-data"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (busy) return;
+            const form = new FormData(e.currentTarget);
+            setBusy(true);
+            setError("");
+            try {
+              const r = await fetch("/api/public/modelos", { method: "POST", body: form });
+              const result = await r.json();
+              if (!r.ok) throw new Error(result.error || "No se pudo enviar.");
+              setSent(true);
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "No se pudo enviar.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <label>
+            Nombre completo
+            <input className={field} name="name" autoComplete="name" maxLength={120} required />
+          </label>
+          <label>
+            Ciudad
+            <input
+              className={field}
+              name="city"
+              autoComplete="address-level2"
+              maxLength={120}
+              required
+            />
+          </label>
+          <label>
+            Estatura (cm)
+            <input
+              className={field}
+              name="height"
+              type="number"
+              min={80}
+              max={250}
+              step="0.1"
+              placeholder="Ej. 175"
+              required
+            />
+          </label>
+          <label>
+            Talla
+            <input className={field} name="size" maxLength={40} placeholder="Ej. M / 38" required />
+          </label>
+          <label className="sm:col-span-2">
+            Correo de contacto
+            <input
+              className={field}
+              name="email"
+              type="email"
+              autoComplete="email"
+              maxLength={200}
+              required
+            />
+          </label>
+          <label className="sm:col-span-2">
+            Fotografías · mínimo 4, máximo 8
+            <input
+              className={field}
+              name="photos"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              required
+            />
+            <span className="mt-2 block text-xs text-muted">
+              JPG, PNG o WebP, hasta 8 MB cada una. Selecciona todas las fotos juntas. Puedes
+              incluir rostro, perfil y cuerpo completo.
+            </span>
+          </label>
+          <label className="sm:col-span-2">
+            Video de presentación (opcional)
+            <input className={field} name="video" type="file" accept="video/mp4,video/webm" />
+            <span className="mt-2 block text-xs text-muted">
+              MP4 o WebM, hasta 25 MB. El envío completo admite hasta 55 MB.
+            </span>
+          </label>
+          <label className="sm:col-span-2 flex items-start gap-3 text-sm text-muted">
+            <input name="consent" type="checkbox" required className="mt-1" />
+            Autorizo a Glamour & Estilo a revisar mis datos y archivos y contactarme sobre mi
+            solicitud. Confirmo que tengo autorización para compartir este material. Puedo solicitar
+            su eliminación respondiendo al equipo cuando me contacte.
+          </label>
+          {error && (
+            <p role="alert" className="sm:col-span-2 text-red-400">
+              {error}
+            </p>
+          )}
+          <button
+            disabled={busy}
+            className="sm:col-span-2 rounded-full bg-gold px-6 py-4 font-bold text-ink disabled:opacity-60"
+          >
+            {busy ? "Enviando portafolio…" : "Enviar mi solicitud"}
+          </button>
+        </form>
+      )}
+    </main>
+  );
+}

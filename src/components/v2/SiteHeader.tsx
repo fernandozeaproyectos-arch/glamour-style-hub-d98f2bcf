@@ -77,12 +77,18 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
               </Link>
             ))}
           {/* Desplegable «Más» con las secciones secundarias. */}
-          {mascats.length > 0 && (
+          {
             <div className="group relative flex items-center">
               <span className="text-[13px] font-semibold text-muted px-3.5 py-2 rounded-full select-none cursor-default">
                 Más
               </span>
               <div className="hidden group-hover:block group-focus-within:block absolute top-full left-0 mt-3 w-56 bg-[#131009] border border-line rounded-sm py-2 shadow-2xl z-50">
+                <a
+                  href="/modelos"
+                  className="block text-[13px] font-semibold text-muted hover:text-cream px-4 py-2.5"
+                >
+                  Agencia de modelos
+                </a>
                 {mascats.map((c) => (
                   <Link
                     key={c.id}
@@ -95,7 +101,7 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
                 ))}
               </div>
             </div>
-          )}
+          }
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
@@ -180,6 +186,9 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
                       </Link>
                     </Dialog.Close>
                     <p className="tiny-caps mb-2 mt-8 text-muted">Secciones</p>
+                    <a href="/modelos" className="block py-3 text-gold">
+                      Agencia de modelos
+                    </a>
                     {categories.map((c) => (
                       <Dialog.Close key={c.id} asChild>
                         <Link

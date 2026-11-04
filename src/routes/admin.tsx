@@ -46,6 +46,9 @@ function AdminLayout() {
             <Link to="/admin/eventos" className="text-[13px] text-muted hover:text-gold-hi">
               Eventos
             </Link>
+            <a href="/admin/modelos" className="text-[13px] text-muted hover:text-gold-hi">
+              Modelos
+            </a>
             <Link to="/admin/fuentes" className="text-[13px] text-muted hover:text-gold-hi">
               Fuentes RSS
             </Link>
