@@ -1,3 +1,4 @@
+import { MODEL_SPECIALTIES, OTHER_SPECIALTY } from "@/lib/v2/talent/specialties";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { SITE_NAME } from "@/lib/v2/seo";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/modelos")({
   component: ModelsPage,
 });
 function ModelsPage() {
+  const [otherSelected, setOtherSelected] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [sent, setSent] = useState(false);
@@ -126,6 +128,36 @@ function ModelsPage() {
               required
             />
           </label>
+          <fieldset className="sm:col-span-2 rounded-xl border border-line p-4">
+            <legend className="px-2 font-semibold text-gold">Especialidades</legend>
+            <p className="mb-4 text-sm text-muted">
+              Selección múltiple: puedes elegir varias opciones.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {MODEL_SPECIALTIES.map((specialty) => (
+                <label key={specialty} className="flex items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    name="specialties"
+                    value={specialty}
+                    className="h-4 w-4 shrink-0 accent-[#d4af37]"
+                    onChange={
+                      specialty === OTHER_SPECIALTY
+                        ? (e) => setOtherSelected(e.target.checked)
+                        : undefined
+                    }
+                  />
+                  {specialty}
+                </label>
+              ))}
+            </div>
+            {otherSelected && (
+              <label className="mt-5 block text-sm">
+                Especifica tu otra especialidad
+                <input className={field} name="specialty_other" maxLength={200} required />
+              </label>
+            )}
+          </fieldset>
           <label className="sm:col-span-2">
             Fotografías · mínimo 4, máximo 8
             <input

@@ -8,6 +8,8 @@ interface Application {
   city: string;
   country: string | null;
   instagram: string | null;
+  specialties: string[] | null;
+  specialty_other: string | null;
   email: string;
   height_cm: number;
   size: string;

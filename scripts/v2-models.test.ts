@@ -7,6 +7,7 @@ function valid() {
     city: "León",
     country: "México",
     instagram: "@modelo.prueba",
+    specialties: "Modelo comercial",
     size: "M",
     email: "test@example.com",
     height: "175",
@@ -48,4 +49,16 @@ test("renamed executable or HTML cannot masquerade as a photograph", async () =>
     verifyFile(new File(["<html>bad</html>"], "photo.jpg", { type: "image/jpeg" })),
   ).rejects.toThrow("formato");
   await expect(verifyFile(validateApplication(valid()).photos[0])).resolves.toBeUndefined();
+});
+
+test("multiple specialties survive submission; Other requires details and unknown options are rejected", () => {
+  const f = valid();
+  f.append("specialties", "Baile");
+  expect(validateApplication(f).specialties).toEqual(["Modelo comercial", "Baile"]);
+  f.append("specialties", "Otro (especificar)");
+  expect(() => validateApplication(f)).toThrow("Especifica");
+  f.set("specialty_other", "Modelaje de manos");
+  expect(validateApplication(f).specialtyOther).toBe("Modelaje de manos");
+  f.append("specialties", "opción inexistente");
+  expect(() => validateApplication(f)).toThrow("válida");
 });

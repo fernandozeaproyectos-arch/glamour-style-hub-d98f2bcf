@@ -1,0 +1,23 @@
+export const MODEL_SPECIALTIES = [
+  "Modelo comercial",
+  "Modelo de pasarela",
+  "Modelo fotográfico",
+  "Edecán",
+  "Edecán AAA",
+  "Activaciones de marca",
+  "Promotor(a)",
+  "Anfitrión(a) / Hostess",
+  "Conducción de eventos",
+  "Maestro(a) de ceremonias",
+  "Actuación",
+  "Baile",
+  "Canto",
+  "Influencer",
+  "Creador(a) de contenido",
+  "Comerciales y publicidad",
+  "Staff de eventos",
+  "Protocolo y eventos VIP",
+  "Extra para cine y televisión",
+  "Otro (especificar)",
+] as const;
+export const OTHER_SPECIALTY = "Otro (especificar)";

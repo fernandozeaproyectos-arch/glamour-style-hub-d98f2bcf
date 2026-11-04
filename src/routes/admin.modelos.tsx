@@ -23,6 +23,15 @@ function Applications() {
               {row.country || "País no indicado"} · {row.city} · {row.height_cm} cm · Talla{" "}
               {row.size}
             </p>
+            {row.specialties?.length ? (
+              <p className="mt-3 text-sm">
+                <strong>Especialidades: </strong>
+                {row.specialties.join(", ")}
+                {row.specialty_other ? ` — ${row.specialty_other}` : ""}
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-muted">Especialidades no indicadas</p>
+            )}
             <a href={`mailto:${row.email}`} className="text-gold underline">
               {row.email}
             </a>

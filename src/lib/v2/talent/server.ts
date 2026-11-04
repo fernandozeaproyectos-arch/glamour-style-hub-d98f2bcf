@@ -64,6 +64,8 @@ export async function submitApplication(request: Request) {
       name: application.name,
       country: application.country,
       instagram: application.instagram,
+      specialties: application.specialties,
+      specialty_other: application.specialtyOther,
       city: application.city,
       email: application.email,
       height_cm: application.height,

@@ -1,3 +1,4 @@
+import { MODEL_SPECIALTIES, OTHER_SPECIALTY } from "./specialties";
 export function validateApplication(form: FormData) {
   const text = (key: string, max: number) =>
     String(form.get(key) || "")
@@ -7,6 +8,17 @@ export function validateApplication(form: FormData) {
     country = text("country", 100),
     city = text("city", 120),
     size = text("size", 40);
+  const specialties = [...new Set(form.getAll("specialties").map(String))];
+  if (
+    !specialties.length ||
+    specialties.some((value) => !(MODEL_SPECIALTIES as readonly string[]).includes(value))
+  )
+    throw new Error("Selecciona al menos una especialidad válida.");
+  const specialtyOther = specialties.includes(OTHER_SPECIALTY)
+    ? text("specialty_other", 200)
+    : null;
+  if (specialties.includes(OTHER_SPECIALTY) && !specialtyOther)
+    throw new Error("Especifica tu otra especialidad.");
   const instagram = text("instagram", 100).replace(/^@/, "");
   if (!/^[a-zA-Z0-9._]{1,30}$/.test(instagram))
     throw new Error(
@@ -36,7 +48,20 @@ export function validateApplication(form: FormData) {
   const files = [...photos, ...(video ? [video] : [])];
   if (files.reduce((n, file) => n + file.size, 0) > 55 * 1024 * 1024)
     throw new Error("El envío completo no debe superar 55 MB.");
-  return { name, country, instagram, city, size, email, height, photos, video, files };
+  return {
+    name,
+    country,
+    instagram,
+    specialties,
+    specialtyOther,
+    city,
+    size,
+    email,
+    height,
+    photos,
+    video,
+    files,
+  };
 }
 export async function verifyFile(file: File) {
   const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
