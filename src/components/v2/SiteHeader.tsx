@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
-import { Menu, X, ArrowUpRight, Search } from "lucide-react";
+import { Menu, X, ArrowUpRight, Search, Instagram } from "lucide-react";
 import SearchForm from "@/components/v2/SearchForm";
 import type { Category } from "@/lib/v2/types";
 
@@ -105,6 +105,17 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <a
+            href="https://www.instagram.com/glamouryestilo.official/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram de Glamour & Estilo (abre en una pestaña nueva)"
+            title="@glamouryestilo.official"
+            className="grid h-10 w-10 place-items-center rounded-full border border-line-gold text-gold hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-gold"
+          >
+            <Instagram size={21} aria-hidden="true" />
+          </a>
+
           <Popover.Root open={searchOpen} onOpenChange={setSearchOpen}>
             <Popover.Trigger asChild>
               <button
