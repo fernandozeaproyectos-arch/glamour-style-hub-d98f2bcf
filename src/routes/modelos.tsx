@@ -102,7 +102,7 @@ function ModelsPage() {
             Talla
             <input className={field} name="size" maxLength={40} placeholder="Ej. M / 38" required />
           </label>
-          <label className="sm:col-span-2">
+          <label>
             Instagram
             <input
               className={field}
