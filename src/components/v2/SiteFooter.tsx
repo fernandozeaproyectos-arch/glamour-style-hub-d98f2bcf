@@ -1,4 +1,4 @@
-import { Instagram } from "lucide-react";
+import { Instagram, Mail } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { Category } from "@/lib/v2/types";
 
@@ -10,7 +10,6 @@ export default function SiteFooter({ categories = [] }: { categories?: Category[
       <div className="mx-auto w-[92%] max-w-[1240px] grid md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-10 pb-12">
         <div>
           <Link to="/" className="inline-block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo-glamour-estilo.png"
               alt="Glamour & Estilo — Celebridades · Moda · Belleza"
@@ -30,6 +29,14 @@ export default function SiteFooter({ categories = [] }: { categories?: Category[
           >
             <Instagram size={20} aria-hidden="true" />
             @glamouryestilo.official
+          </a>
+          <a
+            href="mailto:contacto@glamouryestilo.com"
+            className="mt-4 flex items-center gap-2 text-sm text-gold hover:underline break-all"
+            aria-label="Correo de contacto: contacto@glamouryestilo.com"
+          >
+            <Mail size={18} className="shrink-0" aria-hidden="true" />
+            contacto@glamouryestilo.com
           </a>
         </div>
         <div>

@@ -206,6 +206,14 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
                         Síguenos en Instagram <ArrowUpRight size={20} aria-hidden="true" />
                       </a>
                     </Dialog.Close>
+                    <Dialog.Close asChild>
+                      <a
+                        href="mailto:contacto@glamouryestilo.com"
+                        className="ge-menu-link break-all text-gold"
+                      >
+                        Contacto por correo
+                      </a>
+                    </Dialog.Close>
                     <p className="tiny-caps mb-2 mt-8 text-muted">Secciones</p>
                     <a href="/modelos" className="block py-3 text-gold">
                       Agencia de modelos
