@@ -653,6 +653,290 @@ export type Database = {
         }
         Relationships: []
       }
+      ge_agenda_cover_registry: {
+        Row: {
+          asset_key: string
+          event_id: string | null
+          event_key: string
+          reserved_at: string
+        }
+        Insert: {
+          asset_key: string
+          event_id?: string | null
+          event_key: string
+          reserved_at?: string
+        }
+        Update: {
+          asset_key?: string
+          event_id?: string | null
+          event_key?: string
+          reserved_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ge_agenda_cover_registry_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "ge_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ge_agenda_cover_reviews: {
+        Row: {
+          event_id: string
+          reason: string
+          retry_after: string
+          updated_at: string
+        }
+        Insert: {
+          event_id: string
+          reason: string
+          retry_after?: string
+          updated_at?: string
+        }
+        Update: {
+          event_id?: string
+          reason?: string
+          retry_after?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ge_agenda_cover_reviews_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "ge_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ge_agenda_photos: {
+        Row: {
+          expires_at: string
+          photo: Json | null
+          subject_key: string
+        }
+        Insert: {
+          expires_at: string
+          photo?: Json | null
+          subject_key: string
+        }
+        Update: {
+          expires_at?: string
+          photo?: Json | null
+          subject_key?: string
+        }
+        Relationships: []
+      }
+      ge_agenda_reviews: {
+        Row: {
+          event: Json
+          fingerprint: string
+          reason: string
+          retry_after: string
+          source_id: string
+          updated_at: string
+        }
+        Insert: {
+          event?: Json
+          fingerprint: string
+          reason: string
+          retry_after?: string
+          source_id: string
+          updated_at?: string
+        }
+        Update: {
+          event?: Json
+          fingerprint?: string
+          reason?: string
+          retry_after?: string
+          source_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ge_agenda_reviews_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "ge_agenda_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ge_agenda_runs: {
+        Row: {
+          finished_at: string | null
+          id: string
+          report: Json
+          started_at: string
+          status: string
+        }
+        Insert: {
+          finished_at?: string | null
+          id?: string
+          report?: Json
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          finished_at?: string | null
+          id?: string
+          report?: Json
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      ge_agenda_sources: {
+        Row: {
+          city: string | null
+          country: string
+          created_at: string
+          cursor: number
+          enabled: boolean
+          failures: number
+          format: string
+          id: string
+          last_candidates: number
+          last_checked_at: string | null
+          last_error: string | null
+          last_success_at: string | null
+          lease_id: string | null
+          lease_until: string | null
+          name: string
+          next_check_at: string
+          pending_urls: Json
+          timezone: string
+          url: string
+          venue: string | null
+        }
+        Insert: {
+          city?: string | null
+          country: string
+          created_at?: string
+          cursor?: number
+          enabled?: boolean
+          failures?: number
+          format?: string
+          id?: string
+          last_candidates?: number
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_success_at?: string | null
+          lease_id?: string | null
+          lease_until?: string | null
+          name: string
+          next_check_at?: string
+          pending_urls?: Json
+          timezone: string
+          url: string
+          venue?: string | null
+        }
+        Update: {
+          city?: string | null
+          country?: string
+          created_at?: string
+          cursor?: number
+          enabled?: boolean
+          failures?: number
+          format?: string
+          id?: string
+          last_candidates?: number
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_success_at?: string | null
+          lease_id?: string | null
+          lease_until?: string | null
+          name?: string
+          next_check_at?: string
+          pending_urls?: Json
+          timezone?: string
+          url?: string
+          venue?: string | null
+        }
+        Relationships: []
+      }
+      ge_agenda_venues: {
+        Row: {
+          city: string
+          country: string
+          country_name: string
+          discovery_attempts: number
+          discovery_checked_at: string | null
+          discovery_error: string | null
+          discovery_evidence_url: string | null
+          discovery_lease_id: string | null
+          discovery_lease_until: string | null
+          discovery_next_at: string
+          discovery_source_id: string | null
+          discovery_state: string
+          discovery_website: string | null
+          id: string
+          name: string
+          source_url: string | null
+          status: string
+          timezone: string
+          venue_key: string
+          verified_at: string | null
+          verified_city: string | null
+        }
+        Insert: {
+          city: string
+          country: string
+          country_name: string
+          discovery_attempts?: number
+          discovery_checked_at?: string | null
+          discovery_error?: string | null
+          discovery_evidence_url?: string | null
+          discovery_lease_id?: string | null
+          discovery_lease_until?: string | null
+          discovery_next_at?: string
+          discovery_source_id?: string | null
+          discovery_state?: string
+          discovery_website?: string | null
+          id?: string
+          name: string
+          source_url?: string | null
+          status?: string
+          timezone: string
+          venue_key: string
+          verified_at?: string | null
+          verified_city?: string | null
+        }
+        Update: {
+          city?: string
+          country?: string
+          country_name?: string
+          discovery_attempts?: number
+          discovery_checked_at?: string | null
+          discovery_error?: string | null
+          discovery_evidence_url?: string | null
+          discovery_lease_id?: string | null
+          discovery_lease_until?: string | null
+          discovery_next_at?: string
+          discovery_source_id?: string | null
+          discovery_state?: string
+          discovery_website?: string | null
+          id?: string
+          name?: string
+          source_url?: string | null
+          status?: string
+          timezone?: string
+          venue_key?: string
+          verified_at?: string | null
+          verified_city?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ge_agenda_venues_discovery_source_id_fkey"
+            columns: ["discovery_source_id"]
+            isOneToOne: false
+            referencedRelation: "ge_agenda_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ge_articles: {
         Row: {
           body: Json
@@ -765,6 +1049,17 @@ export type Database = {
       }
       ge_events: {
         Row: {
+          agenda_date_precision: string | null
+          agenda_fingerprint: string | null
+          agenda_image_caption: string | null
+          agenda_image_credit: string | null
+          agenda_image_license: string | null
+          agenda_image_source: string | null
+          agenda_source_id: string | null
+          agenda_starts_on: string | null
+          agenda_status: string | null
+          agenda_timezone: string | null
+          agenda_visible_until: string | null
           category: string | null
           city: string | null
           country: string | null
@@ -784,6 +1079,17 @@ export type Database = {
           venue: string | null
         }
         Insert: {
+          agenda_date_precision?: string | null
+          agenda_fingerprint?: string | null
+          agenda_image_caption?: string | null
+          agenda_image_credit?: string | null
+          agenda_image_license?: string | null
+          agenda_image_source?: string | null
+          agenda_source_id?: string | null
+          agenda_starts_on?: string | null
+          agenda_status?: string | null
+          agenda_timezone?: string | null
+          agenda_visible_until?: string | null
           category?: string | null
           city?: string | null
           country?: string | null
@@ -803,6 +1109,17 @@ export type Database = {
           venue?: string | null
         }
         Update: {
+          agenda_date_precision?: string | null
+          agenda_fingerprint?: string | null
+          agenda_image_caption?: string | null
+          agenda_image_credit?: string | null
+          agenda_image_license?: string | null
+          agenda_image_source?: string | null
+          agenda_source_id?: string | null
+          agenda_starts_on?: string | null
+          agenda_status?: string | null
+          agenda_timezone?: string | null
+          agenda_visible_until?: string | null
           category?: string | null
           city?: string | null
           country?: string | null
@@ -821,7 +1138,15 @@ export type Database = {
           title?: string
           venue?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ge_events_agenda_source_id_fkey"
+            columns: ["agenda_source_id"]
+            isOneToOne: false
+            referencedRelation: "ge_agenda_sources"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ge_feeds: {
         Row: {
@@ -906,6 +1231,92 @@ export type Database = {
         }
         Relationships: []
       }
+      ge_instagram_control: {
+        Row: {
+          id: boolean
+          last_error: string | null
+          last_finished_at: string | null
+          last_started_at: string | null
+          lease_id: string | null
+          lease_until: string | null
+          next_due_at: string
+        }
+        Insert: {
+          id?: boolean
+          last_error?: string | null
+          last_finished_at?: string | null
+          last_started_at?: string | null
+          lease_id?: string | null
+          lease_until?: string | null
+          next_due_at?: string
+        }
+        Update: {
+          id?: boolean
+          last_error?: string | null
+          last_finished_at?: string | null
+          last_started_at?: string | null
+          lease_id?: string | null
+          lease_until?: string | null
+          next_due_at?: string
+        }
+        Relationships: []
+      }
+      ge_instagram_jobs: {
+        Row: {
+          account_username: string
+          article_id: string | null
+          article_snapshot: Json
+          asset_feed: string | null
+          asset_story: string | null
+          caption: string
+          created_at: string
+          feed_state: Json
+          id: string
+          last_error: string | null
+          status: string
+          story_state: Json
+          updated_at: string
+        }
+        Insert: {
+          account_username: string
+          article_id?: string | null
+          article_snapshot: Json
+          asset_feed?: string | null
+          asset_story?: string | null
+          caption: string
+          created_at?: string
+          feed_state?: Json
+          id?: string
+          last_error?: string | null
+          status?: string
+          story_state?: Json
+          updated_at?: string
+        }
+        Update: {
+          account_username?: string
+          article_id?: string | null
+          article_snapshot?: Json
+          asset_feed?: string | null
+          asset_story?: string | null
+          caption?: string
+          created_at?: string
+          feed_state?: Json
+          id?: string
+          last_error?: string | null
+          status?: string
+          story_state?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ge_instagram_jobs_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "ge_articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ge_magazines: {
         Row: {
           created_at: string
@@ -930,6 +1341,75 @@ export type Database = {
           pages?: Json
           period_end?: string
           period_start?: string
+        }
+        Relationships: []
+      }
+      ge_model_applications: {
+        Row: {
+          city: string
+          consented_at: string
+          country: string | null
+          created_at: string
+          email: string
+          height_cm: number
+          id: string
+          instagram: string | null
+          name: string
+          photos: string[]
+          size: string
+          specialties: string[]
+          specialty_other: string | null
+          status: string
+          video: string | null
+        }
+        Insert: {
+          city: string
+          consented_at: string
+          country?: string | null
+          created_at?: string
+          email: string
+          height_cm: number
+          id?: string
+          instagram?: string | null
+          name: string
+          photos: string[]
+          size: string
+          specialties?: string[]
+          specialty_other?: string | null
+          status?: string
+          video?: string | null
+        }
+        Update: {
+          city?: string
+          consented_at?: string
+          country?: string | null
+          created_at?: string
+          email?: string
+          height_cm?: number
+          id?: string
+          instagram?: string | null
+          name?: string
+          photos?: string[]
+          size?: string
+          specialties?: string[]
+          specialty_other?: string | null
+          status?: string
+          video?: string | null
+        }
+        Relationships: []
+      }
+      ge_model_submission_limits: {
+        Row: {
+          contact_hash: string
+          day: string
+        }
+        Insert: {
+          contact_hash: string
+          day?: string
+        }
+        Update: {
+          contact_hash?: string
+          day?: string
         }
         Relationships: []
       }
@@ -1525,6 +2005,125 @@ export type Database = {
         Returns: string
       }
       cover_is_published: { Args: { asset_id: string }; Returns: boolean }
+      ge_agenda_cover_repair_queue: {
+        Args: { p_limit?: number }
+        Returns: {
+          agenda_date_precision: string | null
+          agenda_fingerprint: string | null
+          agenda_image_caption: string | null
+          agenda_image_credit: string | null
+          agenda_image_license: string | null
+          agenda_image_source: string | null
+          agenda_source_id: string | null
+          agenda_starts_on: string | null
+          agenda_status: string | null
+          agenda_timezone: string | null
+          agenda_visible_until: string | null
+          category: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          id: string
+          image_url: string | null
+          is_featured: boolean
+          keywords: string[] | null
+          slug: string
+          source_name: string | null
+          source_url: string | null
+          starts_at: string | null
+          ticket_url: string | null
+          title: string
+          venue: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ge_events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      ge_agenda_coverage_status: { Args: never; Returns: Json }
+      ge_agenda_image_key: { Args: { raw: string }; Returns: string }
+      ge_agenda_schedule_status: { Args: never; Returns: Json }
+      ge_agenda_url_decode: { Args: { raw: string }; Returns: string }
+      ge_claim_agenda_sources: {
+        Args: { p_limit?: number; p_run_id: string }
+        Returns: {
+          city: string | null
+          country: string
+          created_at: string
+          cursor: number
+          enabled: boolean
+          failures: number
+          format: string
+          id: string
+          last_candidates: number
+          last_checked_at: string | null
+          last_error: string | null
+          last_success_at: string | null
+          lease_id: string | null
+          lease_until: string | null
+          name: string
+          next_check_at: string
+          pending_urls: Json
+          timezone: string
+          url: string
+          venue: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ge_agenda_sources"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      ge_claim_agenda_venues: {
+        Args: { p_limit?: number; p_run_id: string }
+        Returns: {
+          city: string
+          country: string
+          country_name: string
+          discovery_attempts: number
+          discovery_checked_at: string | null
+          discovery_error: string | null
+          discovery_evidence_url: string | null
+          discovery_lease_id: string | null
+          discovery_lease_until: string | null
+          discovery_next_at: string
+          discovery_source_id: string | null
+          discovery_state: string
+          discovery_website: string | null
+          id: string
+          name: string
+          source_url: string | null
+          status: string
+          timezone: string
+          venue_key: string
+          verified_at: string | null
+          verified_city: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ge_agenda_venues"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      ge_claim_instagram_edition: {
+        Args: { p_run_id: string }
+        Returns: boolean
+      }
+      ge_claim_model_application: {
+        Args: { contact_hash: string }
+        Returns: boolean
+      }
+      ge_instagram_schedule_status: { Args: never; Returns: Json }
+      ge_reserve_agenda_photo: {
+        Args: { p_event_id?: string; p_event_key: string; p_image_url: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
