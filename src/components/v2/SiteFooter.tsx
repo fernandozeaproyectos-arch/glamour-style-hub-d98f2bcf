@@ -1,3 +1,4 @@
+import { Instagram } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { Category } from "@/lib/v2/types";
 
@@ -20,6 +21,16 @@ export default function SiteFooter({ categories = [] }: { categories?: Category[
             Portal premium de celebridades, moda y belleza. Cobertura de reinados y eventos con
             redacción propia y estándares periodísticos.
           </p>
+          <a
+            href="https://www.instagram.com/glamouryestilo.official/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center gap-3 rounded-full border border-line-gold px-4 py-3 text-sm text-gold hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-gold"
+            aria-label="Síguenos en Instagram: @glamouryestilo.official (abre en una pestaña nueva)"
+          >
+            <Instagram size={20} aria-hidden="true" />
+            @glamouryestilo.official
+          </a>
         </div>
         <div>
           <div className="tiny-caps text-gold font-bold mb-4">Secciones</div>

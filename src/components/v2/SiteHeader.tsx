@@ -185,6 +185,16 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
                         Agenda de eventos <ArrowUpRight size={20} aria-hidden="true" />
                       </Link>
                     </Dialog.Close>
+                    <Dialog.Close asChild>
+                      <a
+                        href="https://www.instagram.com/glamouryestilo.official/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ge-menu-link text-gold"
+                      >
+                        Síguenos en Instagram <ArrowUpRight size={20} aria-hidden="true" />
+                      </a>
+                    </Dialog.Close>
                     <p className="tiny-caps mb-2 mt-8 text-muted">Secciones</p>
                     <a href="/modelos" className="block py-3 text-gold">
                       Agencia de modelos
