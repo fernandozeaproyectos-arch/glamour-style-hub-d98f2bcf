@@ -4,12 +4,18 @@ export function validateApplication(form: FormData) {
       .trim()
       .slice(0, max);
   const name = text("name", 120),
+    country = text("country", 100),
     city = text("city", 120),
     size = text("size", 40);
+  const instagram = text("instagram", 100).replace(/^@/, "");
+  if (!/^[a-zA-Z0-9._]{1,30}$/.test(instagram))
+    throw new Error(
+      "Indica tu usuario de Instagram, por ejemplo @tuusuario, sin enlaces ni espacios.",
+    );
   const email = text("email", 200).toLowerCase(),
     height = Number(form.get("height"));
-  if (!name || !city || !size || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    throw new Error("Completa nombre, ciudad, talla y correo de contacto.");
+  if (!name || !country || !city || !size || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    throw new Error("Completa nombre, país, ciudad, talla y correo de contacto.");
   if (!Number.isFinite(height) || height < 80 || height > 250)
     throw new Error("Indica tu estatura en centímetros, entre 80 y 250.");
   if (form.get("consent") !== "on")
@@ -30,7 +36,7 @@ export function validateApplication(form: FormData) {
   const files = [...photos, ...(video ? [video] : [])];
   if (files.reduce((n, file) => n + file.size, 0) > 55 * 1024 * 1024)
     throw new Error("El envío completo no debe superar 55 MB.");
-  return { name, city, size, email, height, photos, video, files };
+  return { name, country, instagram, city, size, email, height, photos, video, files };
 }
 export async function verifyFile(file: File) {
   const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());

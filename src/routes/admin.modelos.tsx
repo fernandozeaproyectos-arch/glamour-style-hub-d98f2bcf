@@ -20,11 +20,24 @@ function Applications() {
           <article key={row.id} className="card p-6">
             <h2 className="serif text-3xl">{row.name}</h2>
             <p className="mt-2">
-              {row.city} · {row.height_cm} cm · Talla {row.size}
+              {row.country || "País no indicado"} · {row.city} · {row.height_cm} cm · Talla{" "}
+              {row.size}
             </p>
             <a href={`mailto:${row.email}`} className="text-gold underline">
               {row.email}
             </a>
+            {row.instagram && (
+              <p className="mt-2">
+                <a
+                  className="text-gold underline"
+                  href={`https://www.instagram.com/${encodeURIComponent(row.instagram)}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @{row.instagram}
+                </a>
+              </p>
+            )}
             <p className="mt-2 text-xs text-muted">
               {new Date(row.created_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })}
             </p>

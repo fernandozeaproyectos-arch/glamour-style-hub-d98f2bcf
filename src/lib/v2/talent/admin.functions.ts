@@ -6,6 +6,8 @@ interface Application {
   id: string;
   name: string;
   city: string;
+  country: string | null;
+  instagram: string | null;
   email: string;
   height_cm: number;
   size: string;

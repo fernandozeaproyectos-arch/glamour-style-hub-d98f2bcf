@@ -5,6 +5,8 @@ function valid() {
   for (const [k, v] of Object.entries({
     name: "Modelo de prueba",
     city: "León",
+    country: "México",
+    instagram: "@modelo.prueba",
     size: "M",
     email: "test@example.com",
     height: "175",

@@ -27,3 +27,6 @@ INSERT INTO storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 VALUES('ge-model-applications','ge-model-applications',false,26214400,ARRAY['image/jpeg','image/png','image/webp','video/mp4','video/webm'])
 ON CONFLICT(id) DO UPDATE SET public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
 COMMIT;
+
+ALTER TABLE public.ge_model_applications ADD COLUMN IF NOT EXISTS country text;
+ALTER TABLE public.ge_model_applications ADD COLUMN IF NOT EXISTS instagram text;

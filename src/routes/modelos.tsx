@@ -66,6 +66,17 @@ function ModelsPage() {
             <input className={field} name="name" autoComplete="name" maxLength={120} required />
           </label>
           <label>
+            País
+            <input
+              className={field}
+              name="country"
+              autoComplete="country-name"
+              maxLength={100}
+              placeholder="Ej. México"
+              required
+            />
+          </label>
+          <label>
             Ciudad
             <input
               className={field}
@@ -91,6 +102,18 @@ function ModelsPage() {
           <label>
             Talla
             <input className={field} name="size" maxLength={40} placeholder="Ej. M / 38" required />
+          </label>
+          <label className="sm:col-span-2">
+            Instagram
+            <input
+              className={field}
+              name="instagram"
+              placeholder="@tuusuario"
+              maxLength={31}
+              autoCapitalize="none"
+              autoCorrect="off"
+              required
+            />
           </label>
           <label className="sm:col-span-2">
             Correo de contacto
