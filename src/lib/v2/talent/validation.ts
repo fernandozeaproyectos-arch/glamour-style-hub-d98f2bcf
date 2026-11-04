@@ -1,3 +1,4 @@
+import { ageOnDate } from "./birth-date";
 import { MODEL_SPECIALTIES, OTHER_SPECIALTY } from "./specialties";
 export function validateApplication(form: FormData) {
   const text = (key: string, max: number) =>
@@ -19,6 +20,9 @@ export function validateApplication(form: FormData) {
     : null;
   if (specialties.includes(OTHER_SPECIALTY) && !specialtyOther)
     throw new Error("Especifica tu otra especialidad.");
+  const birthDate = text("birth_date", 10);
+  if (ageOnDate(birthDate) === null)
+    throw new Error("Indica una fecha de nacimiento válida, que no sea futura.");
   const instagram = text("instagram", 100).replace(/^@/, "");
   if (!/^[a-zA-Z0-9._]{1,30}$/.test(instagram))
     throw new Error(
@@ -50,6 +54,7 @@ export function validateApplication(form: FormData) {
     throw new Error("El envío completo no debe superar 55 MB.");
   return {
     name,
+    birthDate,
     country,
     instagram,
     specialties,

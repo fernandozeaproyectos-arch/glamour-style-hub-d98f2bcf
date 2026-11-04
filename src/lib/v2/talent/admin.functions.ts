@@ -1,3 +1,4 @@
+import { ageOnDate } from "./birth-date";
 import { createServerFn } from "@tanstack/react-start";
 import { requireAdmin } from "../auth.server";
 import { dbWrite } from "../db.server";
@@ -5,6 +6,7 @@ const bucket = "ge-model-applications";
 interface Application {
   id: string;
   name: string;
+  birth_date: string | null;
   city: string;
   country: string | null;
   instagram: string | null;
@@ -41,6 +43,7 @@ export const listApplications = createServerFn({ method: "GET" }).handler(async 
       });
       return {
         ...row,
+        age: row.birth_date ? ageOnDate(row.birth_date) : null,
         photos: urls.slice(0, row.photos.length),
         video: row.video ? urls.at(-1) : null,
       };

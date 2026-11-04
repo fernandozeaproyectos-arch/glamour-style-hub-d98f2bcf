@@ -1,3 +1,4 @@
+import { bogotaDate } from "@/lib/v2/talent/birth-date";
 import { MODEL_SPECIALTIES, OTHER_SPECIALTY } from "@/lib/v2/talent/specialties";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -111,6 +112,18 @@ function ModelsPage() {
               maxLength={31}
               autoCapitalize="none"
               autoCorrect="off"
+              required
+            />
+          </label>
+          <label className="sm:col-span-2">
+            Fecha de nacimiento
+            <input
+              className={field}
+              name="birth_date"
+              type="date"
+              autoComplete="bday"
+              min="1900-01-01"
+              max={bogotaDate()}
               required
             />
           </label>

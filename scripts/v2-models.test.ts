@@ -4,6 +4,7 @@ function valid() {
   const f = new FormData();
   for (const [k, v] of Object.entries({
     name: "Modelo de prueba",
+    birth_date: "2000-01-15",
     city: "León",
     country: "México",
     instagram: "@modelo.prueba",
@@ -61,4 +62,19 @@ test("multiple specialties survive submission; Other requires details and unknow
   expect(validateApplication(f).specialtyOther).toBe("Modelaje de manos");
   f.append("specialties", "opción inexistente");
   expect(() => validateApplication(f)).toThrow("válida");
+});
+
+test("birth date rejects impossible and future dates", () => {
+  const f = valid();
+  f.set("birth_date", "2025-02-30");
+  expect(() => validateApplication(f)).toThrow("nacimiento");
+  f.set("birth_date", "2099-01-01");
+  expect(() => validateApplication(f)).toThrow("nacimiento");
+});
+
+test("age changes on birthday using the Bogotá calendar", async () => {
+  const { ageOnDate, bogotaDate } = await import("../src/lib/v2/talent/birth-date");
+  expect(ageOnDate("2000-11-05", "2026-11-04")).toBe(25);
+  expect(ageOnDate("2000-11-05", "2026-11-05")).toBe(26);
+  expect(bogotaDate(new Date("2026-11-05T02:00:00Z"))).toBe("2026-11-04");
 });

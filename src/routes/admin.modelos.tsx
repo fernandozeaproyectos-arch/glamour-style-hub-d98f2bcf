@@ -19,6 +19,12 @@ function Applications() {
         {applications.map((row) => (
           <article key={row.id} className="card p-6">
             <h2 className="serif text-3xl">{row.name}</h2>
+            {row.birth_date && (
+              <p className="mt-2 text-sm">
+                Nacimiento: {row.birth_date.split("-").reverse().join("/")}
+                {row.age !== null ? ` · ${row.age} años` : ""}
+              </p>
+            )}
             <p className="mt-2">
               {row.country || "País no indicado"} · {row.city} · {row.height_cm} cm · Talla{" "}
               {row.size}

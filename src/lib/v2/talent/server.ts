@@ -62,6 +62,7 @@ export async function submitApplication(request: Request) {
     const { error } = await db.from("ge_model_applications" as never).insert({
       id,
       name: application.name,
+      birth_date: application.birthDate,
       country: application.country,
       instagram: application.instagram,
       specialties: application.specialties,
