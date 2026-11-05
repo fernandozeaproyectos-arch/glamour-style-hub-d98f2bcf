@@ -1,3 +1,4 @@
+import { editorialPriority, sourceGeography } from "./editorial-priority";
 /* ============================================================
    MOTOR DE INGESTA RSS → REDACCIÓN → PUBLICACIÓN
    - Lee todos los feeds activos.
@@ -5,14 +6,13 @@
    - Descarta ítems viejos (>48 h) y titulares no pertinentes.
    - Redacta con plantillas (sin IA) y publica directo.
    - Registra la corrida en ingest_runs para auditoría.
-   Hasta 5 noticias de categorías distintas cada 30 minutos, máximo 50/día.
+   Hasta 5 noticias priorizadas por geografía y tema cada 30 minutos, máximo 50/día.
    ============================================================ */
 import {
   MAX_NEWS_PER_RUN,
   dailyNewsLimit,
   bogotaDayStart,
   editionCapacity,
-  editionCategories,
   rotateSources,
 } from "./limits";
 import { dbWrite } from "@/lib/v2/db.server";
@@ -332,7 +332,6 @@ const TOPIC_SKIP_RX = new RegExp(
     "iphone|chatgpt|\\bgpt\\b|criptomonedas?",
     // Decoración, ejercicio genérico y enología de banquetes: secciones satélite de HOLA/Elle
     "\\bviviendas?\\b|casa de campo|\\breforma integral\\b",
-    "\\bejercicio\\b|\\bentrenami|\\bcardio\\b|\\bsentadillas?\\b|\\bflexiones\\b",
     "fen[óo]meno literario",
   ].join("|"),
   "i",
@@ -704,7 +703,6 @@ export async function runIngestion(): Promise<IngestResult> {
     .gte("created_at", bogotaDayStart());
   if (countError) throw new Error(`No se pudo verificar el cupo diario: ${countError.code}`);
   const capacity = editionCapacity(publishedToday ?? 0);
-  const usedCategories = new Set<string>();
 
   // 1) Feeds activos + mapa de categorías
   const { data: feedsRaw, error: feedsError } = await db
@@ -718,7 +716,6 @@ export async function runIngestion(): Promise<IngestResult> {
   if (catsError) throw new Error(`No se pudieron leer las categorías: ${catsError.code}`);
   const cats = (catsRaw ?? []) as unknown as Array<{ id: string; slug: string }>;
   const catBySlug = new Map<string, string>(cats.map((c) => [c.slug, c.id]));
-  const allowedCategories = editionCategories(cats.map((c) => c.slug));
 
   // 2) URLs ya publicadas (dedupe histórico)
   const { data: existingUrls } = await db
@@ -755,173 +752,208 @@ export async function runIngestion(): Promise<IngestResult> {
 
   const cutoff = Date.now() - MAX_ITEM_AGE_H * 3600000;
 
-  feedLoop: for (const feed of rotateSources(feeds)) {
+  // Gather headlines before selecting winners: RSS response order must not dictate the edition.
+  const sourceOrder = rotateSources(feeds).sort(
+    (a, b) => sourceGeography(a.country) - sourceGeography(b.country),
+  );
+  const candidates: Array<{
+    feed: Feed;
+    item: Parsed;
+    geography: number;
+    topic: number;
+    timestamp: number;
+  }> = [];
+  let nextSource = 0;
+  const discoveryDeadline = Math.min(deadline - 60000, Date.now() + 40000);
+  await Promise.all(
+    Array.from({ length: Math.min(4, sourceOrder.length) }, async () => {
+      while (nextSource < sourceOrder.length && Date.now() < discoveryDeadline && capacity > 0) {
+        const feed = sourceOrder[nextSource++];
+        try {
+          const isBing = feed.url.includes("bing.com");
+          if (isBing) await new Promise((r) => setTimeout(r, 1200));
+          const parsed = await fetchFeed(feed.url, UA).catch(async (err) => {
+            if (!isBing) throw err;
+            await new Promise((r) => setTimeout(r, 2500));
+            return fetchFeed(feed.url, UA);
+          });
+          const items = (parsed.items ?? []).slice(0, 100);
+          result.itemsSeen += items.length;
+          for (const item of items) {
+            const title = stripHtml(item.title ?? "");
+            const rank = editorialPriority(title, feed.country);
+            if (!rank.eligible || TOPIC_SKIP_RX.test(title)) continue;
+            const timestamp = Date.parse(item.isoDate ?? item.pubDate ?? "");
+            candidates.push({
+              feed,
+              item,
+              ...rank,
+              timestamp: Number.isFinite(timestamp) ? timestamp : 0,
+            });
+          }
+          await db
+            .from("ge_feeds")
+            .update({ last_fetched_at: new Date().toISOString(), last_error: null })
+            .eq("id", feed.id);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          result.errors.push(`${feed.name}: ${msg}`);
+          await db
+            .from("ge_feeds")
+            .update({ last_fetched_at: new Date().toISOString(), last_error: msg.slice(0, 500) })
+            .eq("id", feed.id);
+        }
+      }
+    }),
+  );
+  candidates.sort(
+    (a, b) => a.geography - b.geography || a.topic - b.topic || b.timestamp - a.timestamp,
+  );
+  feedLoop: for (const { feed, item: it } of candidates) {
     if (result.generated >= capacity || Date.now() >= deadline) break;
     try {
-      // Bing pide calma: pausa entre feeds para evitar el muro anti-robot
-      // («Unquoted attribute value» = Bing respondió HTML en vez de RSS).
-      const isBing = feed.url.includes("bing.com");
-      if (isBing) await new Promise((r) => setTimeout(r, 1200));
+      const link = resolveBingLink(it.link ?? "");
+      const title = stripHtml(it.title ?? "");
+      if (!link || !title) continue;
 
-      // Reintento único si Bing responde con su muro anti-robot.
-      const parsed = await fetchFeed(feed.url, UA).catch(async (err: unknown) => {
-        if (!isBing) throw err;
-        await new Promise((r) => setTimeout(r, 2500));
-        return fetchFeed(feed.url, UA);
-      });
-      const items = (parsed.items ?? []) as Parsed[];
-      result.itemsSeen += items.length;
-
-      for (const it of items) {
-        if (result.generated >= capacity || Date.now() >= deadline) break feedLoop;
-        const link = resolveBingLink(it.link ?? "");
-        const title = stripHtml(it.title ?? "");
-        if (!link || !title) continue;
-
-        // ítem viejo
-        const itemDate = it.isoDate ?? it.pubDate;
-        const ts = itemDate ? new Date(itemDate).getTime() : NaN;
-        if (!Number.isNaN(ts) && ts < cutoff) {
-          result.skippedOld++;
-          continue;
-        }
-
-        // dedupe por URL
-        if (seenUrls.has(link)) {
-          result.skippedDupes++;
-          continue;
-        }
-
-        // dedupe por titular normalizado reciente
-        const nTitle = normTitle(title);
-        if (recentTitles.has(nTitle)) {
-          result.skippedDupes++;
-          continue;
-        }
-
-        const contentRaw =
-          (it["content:encoded"] as string) ?? it.content ?? it.contentSnippet ?? null;
-
-        // Los feeds de Google News agregan el medio al final del titular:
-        // "Titular - ABC Noticias" → medio real para atribución verídica.
-        let sourceName = feed.name;
-        let titleText = title;
-        if (/google news/i.test(feed.name)) {
-          const mSrc = title.match(/^(.*\S)\s+[-–—]\s+([^-]{2,50})$/u);
-          if (mSrc?.[1] && mSrc[2]) {
-            titleText = mSrc[1].trim();
-            sourceName = mSrc[2].trim();
-          }
-        }
-
-        const catSlug = categorize(titleText) ?? "celebridades";
-        if (
-          usedCategories.has(catSlug) ||
-          !allowedCategories.has(catSlug) ||
-          !catBySlug.has(catSlug)
-        )
-          continue;
-
-        // Descarga la nota original UNA sola vez: imagen + texto completo.
-        const page = await fetchPageData(link);
-
-        // CRÍTICO: toda nota publicada exige imagen de portada VERIFICADA.
-        // Si ni el RSS ni la og:image de la nota cargan como imagen, la nota
-        // no se publica (bajo ninguna circunstancia sale sin foto).
-        const coverImage = await resolveImage([extractImage(it, contentRaw), page.ogImage]);
-        if (!coverImage) {
-          result.skippedNoImage++;
-          continue;
-        }
-
-        const feedItem: FeedItem = {
-          title: titleText,
-          content: contentRaw,
-          link,
-          pubDate: itemDate ? new Date(itemDate) : new Date(),
-          sourceName,
-          categoryName: feed.name, // la categoría real se decide en categorize()
-          extraText: page.text,
-        };
-
-        // Relleno ajeno al portal (horóscopos, deco, recetas, viajes…): fuera.
-        if (TOPIC_SKIP_RX.test(titleText)) {
-          continue;
-        }
-
-        const draft: DraftArticle | null = rewriteItem(feedItem);
-        if (!draft) {
-          result.skippedDupes++;
-          continue;
-        }
-
-        // CRÍTICO 2: toda nota publicada exige CUERPO real — nunca vacío ni
-        // una nota de una sola línea. Menos de 2 bloques o 300 caracteres de
-        // texto útil = no se publica (la revista y el detalle necesitan texto).
-        if (draft.body.length < 2 || bodyCharCount(draft.body) < 300) {
-          result.skippedNoBody++;
-          continue;
-        }
-
-        // Dedupe por arranque de lead: ninguna nota nueva debe abrirse
-        // igual a una ya publicada (aunque provenga de otro medio).
-        const leadKey = normTitle(draft.lead).slice(0, 70);
-        if (recentLeads.has(leadKey)) {
-          result.skippedDupes++;
-          continue;
-        }
-
-        // Clasificación SOLO por titular: el cuerpo de la página arrastraba
-        // menciones lejanas (una «tendencia» en una receta la volvía moda).
-        // La Casa de los Famosos: prioridad editorial (noticias calientes del
-        // reality suben a titular y encabezan celebridades).
-        let impact = draft.impact;
-        if (/casa de los famosos|lcdlf/i.test(titleText)) impact = Math.max(impact, 5);
-        const categoryId = catBySlug.get(catSlug) ?? null;
-
-        // dedupe de slug (muy raro colisión por sufijo hash, pero por si acaso)
-        const slug = finalizeSlug(draft.slug, link);
-        // La antigüedad se valida con la fecha RSS; esta fecha pertenece a nuestra publicación.
-        const publishedAt = new Date();
-        const { data: insRows, error: insertError } = await db
-          .from("ge_articles")
-          .upsert(
-            {
-              slug,
-              title: draft.title,
-              lead: draft.lead,
-              body: draft.body,
-              image_url: coverImage,
-              category_id: categoryId,
-              status: "published",
-              is_headline: impact >= 4,
-              impact,
-              source_name: sourceName,
-              source_url: link,
-              published_at: publishedAt.toISOString(),
-            },
-            { ignoreDuplicates: true },
-          )
-          .select("id");
-        if (insertError?.code === "23514" && insertError.message.includes("GE_PUBLICATION_LIMIT")) {
-          result.errors.push(
-            `Cupo de publicación alcanzado: máximo 5 cada 30 minutos y ${dailyNewsLimit()} al día.`,
-          );
-          break feedLoop;
-        }
-        if (insertError && insertError.code !== "23505")
-          throw new Error(`No se pudo insertar la noticia: ${insertError.code}`);
-        if (!insRows || insRows.length === 0) {
-          result.skippedDupes++;
-          continue;
-        } // slug o URL duplicados
-
-        seenUrls.add(link);
-        recentTitles.add(nTitle);
-        if (leadKey.length >= 20) recentLeads.add(leadKey);
-        usedCategories.add(catSlug);
-        result.generated++;
+      // ítem viejo
+      const itemDate = it.isoDate ?? it.pubDate;
+      const ts = itemDate ? new Date(itemDate).getTime() : NaN;
+      if (!Number.isNaN(ts) && ts < cutoff) {
+        result.skippedOld++;
+        continue;
       }
+
+      // dedupe por URL
+      if (seenUrls.has(link)) {
+        result.skippedDupes++;
+        continue;
+      }
+
+      // dedupe por titular normalizado reciente
+      const nTitle = normTitle(title);
+      if (recentTitles.has(nTitle)) {
+        result.skippedDupes++;
+        continue;
+      }
+
+      const contentRaw =
+        (it["content:encoded"] as string) ?? it.content ?? it.contentSnippet ?? null;
+
+      // Los feeds de Google News agregan el medio al final del titular:
+      // "Titular - ABC Noticias" → medio real para atribución verídica.
+      let sourceName = feed.name;
+      let titleText = title;
+      if (/google news/i.test(feed.name)) {
+        const mSrc = title.match(/^(.*\S)\s+[-–—]\s+([^-]{2,50})$/u);
+        if (mSrc?.[1] && mSrc[2]) {
+          titleText = mSrc[1].trim();
+          sourceName = mSrc[2].trim();
+        }
+      }
+
+      const catSlug = categorize(titleText) ?? "celebridades";
+      if (!catBySlug.has(catSlug)) continue;
+
+      // Descarga la nota original UNA sola vez: imagen + texto completo.
+      const page = await fetchPageData(link);
+
+      // CRÍTICO: toda nota publicada exige imagen de portada VERIFICADA.
+      // Si ni el RSS ni la og:image de la nota cargan como imagen, la nota
+      // no se publica (bajo ninguna circunstancia sale sin foto).
+      const coverImage = await resolveImage([extractImage(it, contentRaw), page.ogImage]);
+      if (!coverImage) {
+        result.skippedNoImage++;
+        continue;
+      }
+
+      const feedItem: FeedItem = {
+        title: titleText,
+        content: contentRaw,
+        link,
+        pubDate: itemDate ? new Date(itemDate) : new Date(),
+        sourceName,
+        categoryName: feed.name, // la categoría real se decide en categorize()
+        extraText: page.text,
+      };
+
+      // Relleno ajeno al portal (horóscopos, deco, recetas, viajes…): fuera.
+      if (TOPIC_SKIP_RX.test(titleText)) {
+        continue;
+      }
+
+      const draft: DraftArticle | null = rewriteItem(feedItem);
+      if (!draft) {
+        result.skippedDupes++;
+        continue;
+      }
+
+      // CRÍTICO 2: toda nota publicada exige CUERPO real — nunca vacío ni
+      // una nota de una sola línea. Menos de 2 bloques o 300 caracteres de
+      // texto útil = no se publica (la revista y el detalle necesitan texto).
+      if (draft.body.length < 2 || bodyCharCount(draft.body) < 300) {
+        result.skippedNoBody++;
+        continue;
+      }
+
+      // Dedupe por arranque de lead: ninguna nota nueva debe abrirse
+      // igual a una ya publicada (aunque provenga de otro medio).
+      const leadKey = normTitle(draft.lead).slice(0, 70);
+      if (recentLeads.has(leadKey)) {
+        result.skippedDupes++;
+        continue;
+      }
+
+      // Clasificación SOLO por titular: el cuerpo de la página arrastraba
+      // menciones lejanas (una «tendencia» en una receta la volvía moda).
+      // La Casa de los Famosos: prioridad editorial (noticias calientes del
+      // reality suben a titular y encabezan celebridades).
+      let impact = draft.impact;
+      if (/casa de los famosos|lcdlf/i.test(titleText)) impact = Math.max(impact, 5);
+      const categoryId = catBySlug.get(catSlug) ?? null;
+
+      // dedupe de slug (muy raro colisión por sufijo hash, pero por si acaso)
+      const slug = finalizeSlug(draft.slug, link);
+      // La antigüedad se valida con la fecha RSS; esta fecha pertenece a nuestra publicación.
+      const publishedAt = new Date();
+      const { data: insRows, error: insertError } = await db
+        .from("ge_articles")
+        .upsert(
+          {
+            slug,
+            title: draft.title,
+            lead: draft.lead,
+            body: draft.body,
+            image_url: coverImage,
+            category_id: categoryId,
+            status: "published",
+            is_headline: impact >= 4,
+            impact,
+            source_name: sourceName,
+            source_url: link,
+            published_at: publishedAt.toISOString(),
+          },
+          { ignoreDuplicates: true },
+        )
+        .select("id");
+      if (insertError?.code === "23514" && insertError.message.includes("GE_PUBLICATION_LIMIT")) {
+        result.errors.push(
+          `Cupo de publicación alcanzado: máximo 5 cada 30 minutos y ${dailyNewsLimit()} al día.`,
+        );
+        break feedLoop;
+      }
+      if (insertError && insertError.code !== "23505")
+        throw new Error(`No se pudo insertar la noticia: ${insertError.code}`);
+      if (!insRows || insRows.length === 0) {
+        result.skippedDupes++;
+        continue;
+      } // slug o URL duplicados
+
+      seenUrls.add(link);
+      recentTitles.add(nTitle);
+      if (leadKey.length >= 20) recentLeads.add(leadKey);
+
+      result.generated++;
 
       await db
         .from("ge_feeds")

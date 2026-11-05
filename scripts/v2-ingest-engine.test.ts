@@ -117,7 +117,7 @@ beforeEach(() => {
 afterAll(() => {
   globalThis.fetch = originalFetch;
 });
-test("actual ingestion publishes at most five, with a different category for each", async () => {
+test("actual ingestion publishes at most five and ranks celebrity news first", async () => {
   const startedAt = Date.now();
   const result = await runIngestion();
   expect(result.generated).toBe(5);
@@ -126,7 +126,7 @@ test("actual ingestion publishes at most five, with a different category for eac
     expect(Date.parse(String(article.published_at))).toBeGreaterThanOrEqual(startedAt);
     expect(Date.parse(String(article.published_at))).toBeLessThanOrEqual(Date.now());
   }
-  expect(new Set(inserts.map((a) => a.category_id)).size).toBe(5);
+  expect(inserts[0].category_id).toBe("2"); // Celebrity news is ranked ahead of generic fashion/beauty.
   expect(audits[0].generated).toBe(5);
 });
 test("near the daily cap only remaining slots are used", async () => {

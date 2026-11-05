@@ -41,3 +41,9 @@
 
 - La migración 0017 incorpora todos los recintos activos a la búsqueda de sitios oficiales/RSS, con reservas por ciudad. Enlazar un sitio mediante metadatos no demuestra cobertura real: el panel cuenta eventos futuros guardados por recinto. Respetar HTTP 429 y la espera indicada; no saturar proveedores.
 - Portada y agenda priorizan ubicación aproximada facilitada por la infraestructura (Request.cf/cabeceras geográficas), sin guardar IP. No inferir ciudad de Accept-Language. Conservar filtros manuales y alternativa internacional; respuestas personalizadas privadas sin caché compartida. La detección real del alojamiento se comprueba por separado de los fixtures.
+
+## Prioridades editoriales aprobadas · 2026-11-05
+
+- Noticias: México, Latinoamérica, Estados Unidos/Hollywood, Europa y resto del mundo, en ese orden. Priorizar el tema del titular sobre el país del medio; el país del feed es una señal de respaldo, no prueba de la nacionalidad del protagonista. Los cotilleos locales europeos sin vínculo latinoamericano, Hollywood o relevancia internacional no deben desplazar las prioridades del portal.
+- Seguir el ranking temático completo de `docs/editorial-priorities-20261105.md` y su módulo determinista `src/lib/v2/ingest/editorial-priority.ts`. Comparar candidatos RSS antes de publicar; no depender del orden de llegada ni forzar una pieza de cada categoría. Puede haber varias noticias de celebridades en la misma edición cuando sean las más pertinentes y diferentes.
+- Objetivo de 40–50 noticias verificadas/día, máximo 50; conservar hasta cinco por ejecución de 30 minutos y no fabricar volumen. La agenda sigue independiente, con eventos verificados y sin cupo diario. Esta política no cambia por sí sola fuentes activas, cron, permisos ni Instagram.
