@@ -8,13 +8,7 @@ import { editorialPriority, sourceGeography } from "./editorial-priority";
    - Registra la corrida en ingest_runs para auditoría.
    Hasta 5 noticias priorizadas por geografía y tema cada 30 minutos, máximo 50/día.
    ============================================================ */
-import {
-  MAX_NEWS_PER_RUN,
-  dailyNewsLimit,
-  bogotaDayStart,
-  editionCapacity,
-  rotateSources,
-} from "./limits";
+import { MAX_NEWS_PER_RUN, dailyNewsLimit, editionCapacity, rotateSources } from "./limits";
 import { dbWrite } from "@/lib/v2/db.server";
 import { fetchFeed, type RawFeedItem } from "@/lib/v2/ingest/rss";
 import { stripHtml, slugify, hashSeed } from "@/lib/v2/ingest/text";
@@ -696,13 +690,7 @@ export async function runIngestion(): Promise<IngestResult> {
   };
 
   const deadline = Date.now() + EDITION_BUDGET_MS;
-  const { count: publishedToday, error: countError } = await db
-    .from("ge_articles")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "published")
-    .gte("created_at", bogotaDayStart());
-  if (countError) throw new Error(`No se pudo verificar el cupo diario: ${countError.code}`);
-  const capacity = editionCapacity(publishedToday ?? 0);
+  const capacity = editionCapacity(0);
 
   // 1) Feeds activos + mapa de categorías
   const { data: feedsRaw, error: feedsError } = await db
@@ -938,7 +926,7 @@ export async function runIngestion(): Promise<IngestResult> {
         .select("id");
       if (insertError?.code === "23514" && insertError.message.includes("GE_PUBLICATION_LIMIT")) {
         result.errors.push(
-          `Cupo de publicación alcanzado: máximo 5 cada 30 minutos y ${dailyNewsLimit()} al día.`,
+          `Ritmo de publicación alcanzado: máximo 5 cada 30 minutos. La siguiente ejecución continúa; no hay cupo diario.`,
         );
         break feedLoop;
       }
@@ -985,9 +973,9 @@ export async function runIngestion(): Promise<IngestResult> {
   return result;
 }
 
-/** Capacity estimate, bounded by the current day's publication quota. */
+/** Throughput estimate from the half-hour cadence; never a daily stop. */
 export function estimateDailyCapacity(feedCount: number, itemsPerFeedPerFetch: number): number {
-  return Math.min(dailyNewsLimit(), feedCount * itemsPerFeedPerFetch * 48); // 48 revisiones/día; limitado por el cupo efectivo
+  return Math.min(MAX_NEWS_PER_RUN, feedCount * itemsPerFeedPerFetch) * 48; // Capacidad de 48 pasadas; no es un cupo diario.
 }
 
 export function countryLabel(code: string | null | undefined): string | null {

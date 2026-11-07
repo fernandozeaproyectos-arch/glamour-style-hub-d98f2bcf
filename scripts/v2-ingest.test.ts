@@ -9,13 +9,13 @@ import {
 import { parseFeed } from "../src/lib/v2/ingest/rss";
 import { rewriteItem } from "../src/lib/v2/ingest/rewriter";
 
-test("daily quota switches at Bogotá midnight, not UTC midnight", () => {
+test("daily reporting uses Bogotá midnight without stopping publication", () => {
   expect(bogotaDayStart(new Date("2026-10-31T02:00:00Z"))).toBe("2026-10-30T00:00:00-05:00");
   expect(bogotaDayStart(new Date("2026-10-31T05:00:00Z"))).toBe("2026-10-31T00:00:00-05:00");
   expect(editionCapacity(0, new Date("2026-11-01T12:00:00Z"))).toBe(5);
-  expect(editionCapacity(48, new Date("2026-11-01T12:00:00Z"))).toBe(2);
-  expect(editionCapacity(50, new Date("2026-11-01T12:00:00Z"))).toBe(0);
-  expect(editionCapacity(60, new Date("2026-11-01T12:00:00Z"))).toBe(0);
+  expect(editionCapacity(48, new Date("2026-11-01T12:00:00Z"))).toBe(5);
+  expect(editionCapacity(50, new Date("2026-11-01T12:00:00Z"))).toBe(5);
+  expect(editionCapacity(60, new Date("2026-11-01T12:00:00Z"))).toBe(5);
 });
 test("source rotation changes every half hour and never loses sources", () => {
   const feeds = ["a", "b", "c", "d", "e", "f"];
@@ -62,13 +62,9 @@ test("six sections rotate their omitted category over six editions without repea
   expect(omissions.size).toBe(6);
 });
 
-test("the one extra batch expires exactly at Bogotá midnight without raising tomorrow's limit", () => {
-  const before = new Date("2026-10-31T04:59:59Z"),
-    after = new Date("2026-10-31T05:00:00Z");
-  expect(dailyNewsLimit(before)).toBe(65);
-  expect(editionCapacity(60, before)).toBe(5);
-  expect(editionCapacity(65, before)).toBe(0);
-  expect(dailyNewsLimit(after)).toBe(50);
-  expect(editionCapacity(50, after)).toBe(0);
-  expect(editionCapacity(0, after)).toBe(5);
+test("daily cap remains absent across midnight and future days", () => {
+  for (const date of ["2026-11-07T04:59:59Z", "2026-11-07T05:00:00Z", "2027-06-01T12:00:00Z"]) {
+    expect(dailyNewsLimit(new Date(date))).toBeNull();
+    expect(editionCapacity(1000, new Date(date))).toBe(5);
+  }
 });

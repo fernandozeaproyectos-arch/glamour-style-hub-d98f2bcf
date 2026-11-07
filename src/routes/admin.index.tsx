@@ -14,14 +14,14 @@ function AdminDashboard() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  const dailyTarget = dailyLimit;
+  const dailyTarget = 50; // Display target only; never pauses publishing.
   const pct = Math.min(100, Math.round((today / dailyTarget) * 100));
 
   return (
     <main className="mx-auto w-[93%] max-w-[1240px] py-12">
       <h1 className="serif text-[34px] font-semibold mb-2">Panel de control</h1>
       <p className="text-muted text-[14px] mb-10">
-        Motor editorial sin IA · objetivo: {dailyTarget} noticias/día.
+        Motor editorial sin IA · sin cupo diario · hasta 5 noticias cada 30 minutos.
       </p>
 
       <section className="mb-6 rounded-xl border border-line-gold p-4 text-sm">
@@ -34,9 +34,9 @@ function AdminDashboard() {
           código del panel, no confirma por sí solo la última publicación del cron.
         </p>
       </section>
-      {today >= dailyTarget && (
+      {dailyLimit !== null && today >= dailyLimit && (
         <p className="mb-6 rounded-xl border border-line-gold p-4 text-amber-200 text-sm">
-          Cupo diario agotado: {today} noticias publicadas frente al máximo de {dailyTarget}. La
+          Cupo diario agotado: {today} noticias publicadas frente al máximo de {dailyLimit}. La
           tarea puede seguir ejecutándose, pero no publicará más hasta el siguiente día en
           America/Bogota.
         </p>
@@ -56,7 +56,7 @@ function AdminDashboard() {
         </div>
         <div className="card p-6 text-center">
           <b className="block serif text-4xl gold-text">{today}</b>
-          <span className="tiny-caps text-faint">hoy (meta {dailyTarget})</span>
+          <span className="tiny-caps text-faint">publicadas hoy · sin cupo</span>
           <div className="h-1 rounded bg-line mt-3 overflow-hidden">
             <div
               className="h-full bg-[linear-gradient(100deg,#f6e9b6,#c79a2a)]"

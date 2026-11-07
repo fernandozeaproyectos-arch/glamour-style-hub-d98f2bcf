@@ -1,7 +1,6 @@
 import { afterAll, beforeEach, expect, mock, test } from "bun:test";
 let inserts: Array<Record<string, unknown>> = [];
 let audits: Array<Record<string, unknown>> = [];
-import { dailyNewsLimit } from "../src/lib/v2/ingest/limits";
 let publishedToday = 0;
 let insertError: { code: string; message: string } | null = null;
 let countError: { code: string } | null = null;
@@ -129,26 +128,24 @@ test("actual ingestion publishes at most five and ranks celebrity news first", a
   expect(inserts[0].category_id).toBe("2"); // Celebrity news is ranked ahead of generic fashion/beauty.
   expect(audits[0].generated).toBe(5);
 });
-test("near the daily cap only remaining slots are used", async () => {
-  publishedToday = dailyNewsLimit() - 2;
-  expect((await runIngestion()).generated).toBe(2);
-  expect(inserts.length).toBe(2);
+test("publishing continues past fifty and on later editions", async () => {
+  publishedToday = 50;
+  expect((await runIngestion()).generated).toBe(5);
+  expect(inserts.length).toBe(5);
 });
-test("daily cap skips all source requests and records a zero-publication run", async () => {
-  publishedToday = dailyNewsLimit();
-  expect((await runIngestion()).generated).toBe(0);
-  expect(fetchCount).toBe(0);
-  expect(audits[0].generated).toBe(0);
+test("large daily totals do not skip RSS requests", async () => {
+  publishedToday = 1000;
+  expect((await runIngestion()).generated).toBe(5);
+  expect(fetchCount).toBeGreaterThan(0);
 });
 test("atomic database quota rejection is recorded as quota, never a successful insert", async () => {
   insertError = { code: "23514", message: "GE_PUBLICATION_LIMIT" };
   const result = await runIngestion();
   expect(result.generated).toBe(0);
-  expect(result.errors[0]).toContain("Cupo");
+  expect(result.errors[0]).toContain("Ritmo");
   expect(inserts).toHaveLength(0);
 });
-test("an unavailable quota read cannot silently permit publications", async () => {
+test("obsolete daily counter no longer blocks RSS; atomic window enforcement remains at the database", async () => {
   countError = { code: "unavailable" };
-  await expect(runIngestion()).rejects.toThrow("cupo diario");
-  expect(fetchCount).toBe(0);
+  expect((await runIngestion()).generated).toBe(5);
 });
