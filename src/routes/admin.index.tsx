@@ -26,8 +26,8 @@ function AdminDashboard() {
 
       <section className="mb-6 rounded-xl border border-line-gold p-4 text-sm">
         <p className="font-semibold text-gold">
-          Selección: celebridades latinoamericanas, cantantes y La Casa de los Famosos; Miss
-          Universo y certámenes internacionales.
+          Selección: México y Latinoamérica primero; celebridades, cantantes, La Casa de los
+          Famosos, certámenes y actualidad internacional relevante.
         </p>
         <p className="mt-2 text-muted">
           Versión cargada: <code>{EDITORIAL_POLICY_VERSION}</code>. Este indicador comprueba el
