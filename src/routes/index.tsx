@@ -9,9 +9,9 @@ export const Route = createFileRoute("/")({
   loader: () => getHomeData(),
   head: () =>
     pageSeo({
-      title: `${SITE_NAME}: noticias de celebridades, moda y belleza`,
+      title: `${SITE_NAME}: celebridades de México y Latinoamérica`,
       description:
-        "Noticias de celebridades, espectáculos, moda, belleza y certámenes. Consulta la agenda de eventos y la revista digital de Glamour & Estilo.",
+        "Noticias de México y Latinoamérica: celebridades, cantantes, espectáculos y certámenes. Hollywood, moda y belleza, con una agenda independiente de eventos.",
       path: "/",
     }),
   component: HomePage,

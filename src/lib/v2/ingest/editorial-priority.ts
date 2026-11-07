@@ -1,4 +1,4 @@
-export const EDITORIAL_POLICY_VERSION = "latam-celebrities-pageants-20261106";
+export const EDITORIAL_POLICY_VERSION = "mexico-latam-first-20261107";
 /** Owner's editorial ranking, 2026-11-05. Deterministic signals, never invented geographic facts. */
 const normalize = (s: string) =>
   s
@@ -34,24 +34,6 @@ const LATAM_CODES = new Set([
   "DO",
   "CU",
 ]);
-const EUROPE_CODES = new Set([
-  "ES",
-  "FR",
-  "IT",
-  "DE",
-  "GB",
-  "UK",
-  "PT",
-  "NL",
-  "BE",
-  "CH",
-  "AT",
-  "IE",
-  "SE",
-  "NO",
-  "DK",
-  "GR",
-]);
 const topics: RegExp[] = [
   /celebridad|famos[oa]|actriz|actor|cantante|artista/, // subject geography is handled separately
   /hollywood|superestrella/,
@@ -81,7 +63,7 @@ export function editorialPriority(title: string, country: string | null) {
     latam = LATAM.test(text),
     us = HOLLYWOOD.test(text),
     global = GLOBAL.test(text);
-  const geography = mx
+  let geography = mx
     ? 0
     : latam
       ? 1
@@ -93,9 +75,7 @@ export function editorialPriority(title: string, country: string | null) {
             ? 1
             : code === "US"
               ? 2
-              : EUROPE_CODES.has(code)
-                ? 3
-                : 4;
+              : 3;
   let topic = topics.findIndex((rx) => rx.test(text));
   if (topic < 0 && (mx || latam || us || global)) topic = 0;
   if (topic < 0) topic = 20;
@@ -110,25 +90,29 @@ export function editorialPriority(title: string, country: string | null) {
     /luis miguel|gloria trevi|thalia|belinda|danna paola|angela aguilar|christian nodal|peso pluma|salma hayek|eiza gonzalez|shakira|karol g|bad bunny|j balvin|maluma|ricky martin|juanes|anitta|bizarrap|\btini\b|\blali\b|\bduki\b|karol sevilla|karin leon|carin leon|alejandro fernandez|vicente fernandez|pepe aguilar|yuri\b|paulina rubio|lucero\b|mijares|maite perroni|anahi\b|dulce maria|william levy|sebastian rulli|angelique boyer|andrea legarreta|galilea montijo|wendy guevara|nicola porcella|alicia machado|niurka|maripily|lupillo rivera|manelyk|brenda bezares|mario bezares|poncho de nigris|adrian marcelo|natalia lafourcade|mon laferte|cazzu\b|nathy peluso|ricardo arjona|ricardo montaner|camilo\b|evaluna|chayanne|daddy yankee|ozuna\b|rauw alejandro|nicky jam|don omar|becky g|natti natasha|lali esposito|emilia mernes|fito paez|julieta venegas|sofia vergara|danna\b/.test(
       text,
     );
-  const celebrityTopic =
-    /cantante|artista|actriz|actor\b|celebridad|famos[oa]|musico|banda\b|grupo musical|regueton|reggaeton|concierto|gira|album|videoclip|cancion|noviazgo|ruptura|romance|pareja|divorcio|polemica|reality/.test(
+  if (latinCelebrity && !mx && !latam) geography = 1;
+  const localSpain =
+    /nuria roca|tamara falco|isabel preysler|belen esteban|ana rosa quintana|terelu|rocio carrasco|reina letizia|princesa leonor|infanta sofia/.test(
       text,
     );
-  const genericService =
-    /receta|horoscopo|rutina|como elegir|consejos para|guia de viaje|tendencias de moda|tendencias de maquillaje|skincare/.test(
+  const affiliateFiller =
+    /productos? de belleza|editora de compras|mejores ofertas|codigo de descuento|los \d+ perfumes|prob[eé].*tratamiento|tratamiento.*glass hair/.test(
       text,
     );
+  const relevantOrigin =
+    mx || latam || us || global || code === "MX" || LATAM_CODES.has(code) || code === "US";
   const eligible =
     pageant ||
     reality ||
-    (!genericService && (latinCelebrity || ((mx || latam) && celebrityTopic && !us)));
+    (!affiliateFiller && !localSpain && (latinCelebrity || (relevantOrigin && topic < 20)));
+
   return {
-    geography: pageant && !mx && !latam ? 2 : geography,
+    geography: reality ? Math.min(geography, 1) : pageant && !mx && !latam ? 2 : geography,
     topic: pageant ? (/miss univers[oe]/.test(text) ? 0 : 2) : reality ? 0 : topic,
     eligible,
   };
 }
 export function sourceGeography(country: string | null) {
   const c = (country || "").toUpperCase();
-  return c === "MX" ? 0 : LATAM_CODES.has(c) ? 1 : c === "US" ? 2 : EUROPE_CODES.has(c) ? 3 : 4;
+  return c === "MX" ? 0 : LATAM_CODES.has(c) ? 1 : c === "US" ? 2 : 3;
 }

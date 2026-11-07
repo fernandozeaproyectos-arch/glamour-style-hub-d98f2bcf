@@ -8,11 +8,11 @@ test("Mexico and Latin American subjects lead even when the publisher is Spanish
   expect(rank("Shakira confirma gira en Colombia", "ES").geography).toBe(1);
   expect(rank("Taylor Swift estrena documental", "US").geography).toBe(2);
 });
-test("local European gossip and unrelated Hollywood are withheld; international pageants remain eligible", () => {
+test("local European gossip is withheld; relevant Hollywood and pageants remain eligible", () => {
   expect(rank("Una colaboradora de televisión habla de su casa en Madrid", "ES").eligible).toBe(
     false,
   );
-  expect(rank("Jennifer Lopez estrena película", "ES").eligible).toBe(false);
+  expect(rank("Jennifer Lopez estrena película", "ES").eligible).toBe(true);
   expect(rank("Miss Universo anuncia la final", "ES").eligible).toBe(true);
 });
 test("concerts precede fashion, beauty, and lifestyle within a geographic tier", () => {
@@ -29,10 +29,10 @@ test("source fallback follows owner geographic order without relabelling article
   ).toEqual(["MX", "CO", "US", "ES", "JP"]);
 });
 
-test("Latin celebrity restriction keeps international pageants and excludes unrelated Hollywood and service news", () => {
-  expect(rank("Taylor Swift anuncia nueva gira", "MX").eligible).toBe(false);
+test("latest owner ranking allows secondary international and lifestyle topics", () => {
+  expect(rank("Taylor Swift anuncia nueva gira", "MX").eligible).toBe(true);
   expect(rank("Shakira anuncia nueva gira en España", "ES").eligible).toBe(true);
   expect(rank("La Casa de los Famosos: nueva eliminación", "US").eligible).toBe(true);
   expect(rank("Miss Mundo confirma la final", "ES").eligible).toBe(true);
-  expect(rank("Consejos para tu rutina de skincare en México", "MX").eligible).toBe(false);
+  expect(rank("Consejos para tu rutina de skincare en México", "MX").eligible).toBe(true);
 });

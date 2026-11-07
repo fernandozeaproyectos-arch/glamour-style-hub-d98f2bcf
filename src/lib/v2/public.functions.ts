@@ -1,3 +1,4 @@
+import { rankHomeNews } from "./ingest/home-priority";
 /* ============================================================
    Funciones de servidor públicas 2.0 — datos para loaders.
    ============================================================ */
@@ -6,7 +7,6 @@ import { dbRead } from "@/lib/v2/db.server";
 import {
   getCategories,
   getCategoryBySlug,
-  getHeadline,
   getLatest,
   getArticleBySlug,
   getUpcomingEvents,
@@ -29,12 +29,13 @@ export const getLayoutData = createServerFn({ method: "GET" }).handler(async () 
 
 export const getHomeData = createServerFn({ method: "GET" }).handler(async () => {
   const area = currentVisitorArea();
-  const [categories, headline, latest, events] = await Promise.all([
+  const [categories, candidates, events] = await Promise.all([
     getCategories(),
-    getHeadline(),
-    getLatest({ limit: 20 }),
+    getLatest({ limit: 250 }),
     nearbyEvents(area, 4),
   ]);
+  const latest = rankHomeNews(candidates).slice(0, 20);
+  const headline = latest[0] ?? null;
   return { categories, headline, latest, events, area };
 });
 
