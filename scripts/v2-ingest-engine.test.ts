@@ -16,8 +16,8 @@ const categories = [
 const headlines = [
   "Vestidos de moda en una nueva colección",
   "Maquillaje y perfumes para la nueva temporada",
-  "La actriz presenta su nueva película",
-  "Miss Universo anuncia una nueva edición",
+  "La actriz mexicana presenta su nueva película",
+  "Miss Universo México anuncia una nueva edición",
   "Un restaurante presenta las recetas de su chef",
   "Un hotel prepara escapadas de turismo",
 ];

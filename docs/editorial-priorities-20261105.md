@@ -1,3 +1,5 @@
+> Actualización del propietario, 6 de noviembre de 2026: el ranking amplio que sigue se conserva como historial. Para noticias nuevas rige el alcance limitado a celebridades/cantantes latinoamericanos y La Casa de los Famosos, manteniendo Miss Universo y otros certámenes internacionales. La selección exige señales en el titular y no acepta el país de la fuente como prueba de identidad. No cambia la agenda ni retira artículos anteriores. El catálogo de nombres y expresiones es heurístico; las identidades no reconocidas se omiten hasta ampliar las reglas.
+
 # Política editorial aprobada · 5 de noviembre de 2026
 
 ## Geografía

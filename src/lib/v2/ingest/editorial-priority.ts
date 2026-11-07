@@ -7,7 +7,7 @@ const normalize = (s: string) =>
 const MEXICO =
   /\bmexic[oa]|\bcdmx\b|guadalajara|monterrey|\bunam\b|televisa|tv azteca|luis miguel|gloria trevi|thalia|belinda|danna paola|angela aguilar|christian nodal|peso pluma|salma hayek|eiza gonzalez|ximena navarrete|fatima bosch|casa de los famosos mexico/;
 const LATAM =
-  /latinoameric|america latina|\blatin[oa]s?\b|colombia|argentina|chile|peru|venezuela|brasil|brazil|ecuador|uruguay|paraguay|bolivia|costa rica|panama|guatemala|honduras|salvador|nicaragua|puerto rico|republica dominicana|bogota|medellin|buenos aires|shakira|karol g|bad bunny|j balvin|maluma|ricky martin|juanes|anitta|bizarrap|tini\b|lali\b|duki\b/;
+  /latinoameric|america latina|centroameric|sudameric|caribe|puertorriquen|cubana|cubano|\bcuba\b|argentin|chilen|peruan|venezolan|\blatin[oa]s?\b|colombia|argentina|chile|peru|venezuela|brasil|brazil|ecuador|uruguay|paraguay|bolivia|costa rica|panama|guatemala|honduras|salvador|nicaragua|puerto rico|republica dominicana|bogota|medellin|buenos aires|shakira|karol g|bad bunny|j balvin|maluma|ricky martin|juanes|anitta|bizarrap|tini\b|lali\b|duki\b/;
 const HOLLYWOOD =
   /hollywood|estados unidos|los angeles|nueva york|new york|taylor swift|beyonce|lady gaga|ariana grande|billie eilish|selena gomez|jennifer lopez|madonna|brad pitt|angelina jolie|leonardo dicaprio|zendaya|tom cruise|kim kardashian|scarlett johansson|jennifer aniston|jennifer lawrence|anne hathaway|meryl streep|robert downey|chris hemsworth|ryan reynolds|ryan gosling|margot robbie|sydney sweeney|timothee chalamet|pedro pascal|jenna ortega|penelope cruz|javier bardem|antonio banderas/;
 const GLOBAL =
@@ -98,9 +98,34 @@ export function editorialPriority(title: string, country: string | null) {
   let topic = topics.findIndex((rx) => rx.test(text));
   if (topic < 0 && (mx || latam || us || global)) topic = 0;
   if (topic < 0) topic = 20;
-  // Geography of the publisher is a fallback; Europe-local gossip cannot win just by arriving first.
-  const europeLocal = EUROPE_CODES.has(code) && !mx && !latam && !us && !global;
-  return { geography, topic, eligible: !europeLocal };
+  // Owner narrowed news to Latin American entertainment; pageants remain international.
+  const pageant =
+    /miss univers[oe]|miss world|miss mundo|miss grand|miss international|miss internacional|miss earth|teen universe|miss teen|miss supranational|miss supranacional|miss intercontinental|miss charm|reina hispanoamericana|miss mexico|miss colombia|miss venezuela|miss argentina|miss brasil|miss peru|miss chile|miss ecuador|miss bolivia|miss uruguay|miss paraguay|miss dominican|miss costa rica|miss guatemala|miss nicaragua|miss honduras|miss salvador|miss panama|miss puerto rico|certamen de belleza|reinado de belleza|reina de belleza|nuestra belleza|senorita colombia/.test(
+      text,
+    );
+  const reality =
+    /la casa de los famosos|\blcdlf\b/.test(text) && !/espana|gran hermano/.test(text);
+  const latinCelebrity =
+    /luis miguel|gloria trevi|thalia|belinda|danna paola|angela aguilar|christian nodal|peso pluma|salma hayek|eiza gonzalez|shakira|karol g|bad bunny|j balvin|maluma|ricky martin|juanes|anitta|bizarrap|\btini\b|\blali\b|\bduki\b|karol sevilla|karin leon|carin leon|alejandro fernandez|vicente fernandez|pepe aguilar|yuri\b|paulina rubio|lucero\b|mijares|maite perroni|anahi\b|dulce maria|william levy|sebastian rulli|angelique boyer|andrea legarreta|galilea montijo|wendy guevara|nicola porcella|alicia machado|niurka|maripily|lupillo rivera|manelyk|brenda bezares|mario bezares|poncho de nigris|adrian marcelo|natalia lafourcade|mon laferte|cazzu\b|nathy peluso|ricardo arjona|ricardo montaner|camilo\b|evaluna|chayanne|daddy yankee|ozuna\b|rauw alejandro|nicky jam|don omar|becky g|natti natasha|lali esposito|emilia mernes|fito paez|julieta venegas|sofia vergara|danna\b/.test(
+      text,
+    );
+  const celebrityTopic =
+    /cantante|artista|actriz|actor\b|celebridad|famos[oa]|musico|banda\b|grupo musical|regueton|reggaeton|concierto|gira|album|videoclip|cancion|noviazgo|ruptura|romance|pareja|divorcio|polemica|reality/.test(
+      text,
+    );
+  const genericService =
+    /receta|horoscopo|rutina|como elegir|consejos para|guia de viaje|tendencias de moda|tendencias de maquillaje|skincare/.test(
+      text,
+    );
+  const eligible =
+    pageant ||
+    reality ||
+    (!genericService && (latinCelebrity || ((mx || latam) && celebrityTopic && !us)));
+  return {
+    geography: pageant && !mx && !latam ? 2 : geography,
+    topic: pageant ? (/miss univers[oe]/.test(text) ? 0 : 2) : reality ? 0 : topic,
+    eligible,
+  };
 }
 export function sourceGeography(country: string | null) {
   const c = (country || "").toUpperCase();
