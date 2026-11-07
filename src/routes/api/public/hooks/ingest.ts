@@ -1,3 +1,4 @@
+import { EDITORIAL_POLICY_VERSION } from "@/lib/v2/ingest/editorial-priority";
 import { createFileRoute } from "@tanstack/react-router";
 import { cronAuthorized } from "@/lib/v2/cron-auth.server";
 import { officialAgendaInstalled } from "@/lib/v2/agenda/db.server";
@@ -15,7 +16,13 @@ import { ensureLatestMagazine } from "@/lib/v2/revista";
 
 async function handle(req: Request): Promise<Response> {
   if (!(await cronAuthorized(req)))
-    return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
+    return Response.json(
+      { ok: false, error: "unauthorized" },
+      {
+        status: 401,
+        headers: { "X-GE-Editorial-Policy": EDITORIAL_POLICY_VERSION, "Cache-Control": "no-store" },
+      },
+    );
   const result = await runIngestion();
   // Before the additive agenda migration, preserve the existing v2 RSS flow.
   // Once installed, only its independent half-hour worker runs the official agenda.
@@ -34,7 +41,10 @@ async function handle(req: Request): Promise<Response> {
   } catch {
     /* la ingesta manda; la revista reintenta en el próximo cron */
   }
-  return Response.json({ ok: true, ...result, agenda, revista });
+  return Response.json(
+    { ok: true, policyVersion: EDITORIAL_POLICY_VERSION, ...result, agenda, revista },
+    { headers: { "X-GE-Editorial-Policy": EDITORIAL_POLICY_VERSION, "Cache-Control": "no-store" } },
+  );
 }
 
 export const Route = createFileRoute("/api/public/hooks/ingest")({

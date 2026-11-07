@@ -1,3 +1,4 @@
+import { EDITORIAL_POLICY_VERSION } from "@/lib/v2/ingest/editorial-priority";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -23,6 +24,16 @@ function AdminDashboard() {
         Motor editorial sin IA · objetivo: {dailyTarget} noticias/día.
       </p>
 
+      <section className="mb-6 rounded-xl border border-line-gold p-4 text-sm">
+        <p className="font-semibold text-gold">
+          Selección: celebridades latinoamericanas, cantantes y La Casa de los Famosos; Miss
+          Universo y certámenes internacionales.
+        </p>
+        <p className="mt-2 text-muted">
+          Versión cargada: <code>{EDITORIAL_POLICY_VERSION}</code>. Este indicador comprueba el
+          código del panel, no confirma por sí solo la última publicación del cron.
+        </p>
+      </section>
       {today >= dailyTarget && (
         <p className="mb-6 rounded-xl border border-line-gold p-4 text-amber-200 text-sm">
           Cupo diario agotado: {today} noticias publicadas frente al máximo de {dailyTarget}. La

@@ -1,3 +1,4 @@
+import { EDITORIAL_POLICY_VERSION } from "@/lib/v2/ingest/editorial-priority";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -24,6 +25,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "referrer", content: "no-referrer" },
       { name: "theme-color", content: "#0b0a08" },
+      { name: "ge-editorial-policy", content: EDITORIAL_POLICY_VERSION },
       { property: "og:site_name", content: "Glamour & Estilo" },
       { property: "og:image", content: DEFAULT_IMAGE },
       { name: "twitter:image", content: DEFAULT_IMAGE },

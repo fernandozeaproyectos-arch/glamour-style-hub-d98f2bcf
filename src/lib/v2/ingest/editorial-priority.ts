@@ -1,3 +1,4 @@
+export const EDITORIAL_POLICY_VERSION = "latam-celebrities-pageants-20261106";
 /** Owner's editorial ranking, 2026-11-05. Deterministic signals, never invented geographic facts. */
 const normalize = (s: string) =>
   s
