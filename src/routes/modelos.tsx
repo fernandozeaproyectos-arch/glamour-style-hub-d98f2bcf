@@ -1,3 +1,4 @@
+import { PHONE_COUNTRIES } from "@/lib/v2/talent/phone-countries";
 import { validateApplication } from "@/lib/v2/talent/validation";
 import { uploadModelVideo } from "@/lib/v2/talent/video-upload";
 import { bogotaDate } from "@/lib/v2/talent/birth-date";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/modelos")({
   component: ModelsPage,
 });
 function ModelsPage() {
+  const [phoneCountry, setPhoneCountry] = useState("MX");
   const completedVideo = useRef<{ file: File; email: string; receipt: string } | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [otherSelected, setOtherSelected] = useState(false);
@@ -145,21 +147,58 @@ function ModelsPage() {
               max={bogotaDate()}
             />
           </label>
-          <label className="sm:col-span-2">
-            WhatsApp (obligatorio)
-            <input
-              className={field}
-              name="whatsapp"
-              type="tel"
-              autoComplete="tel"
-              placeholder="+52 477 123 4567"
-              maxLength={60}
-              required
-            />
-            <span className="mt-2 block text-xs text-muted">
-              Incluye el código de tu país, comenzando con +.
-            </span>
-          </label>
+          <fieldset className="sm:col-span-2">
+            <legend>WhatsApp (obligatorio)</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-sm">
+                <span className="sr-only">País del número de WhatsApp</span>
+                <select
+                  className={field}
+                  name="whatsapp_country"
+                  value={phoneCountry}
+                  onChange={(e) => setPhoneCountry(e.target.value)}
+                  required
+                >
+                  {PHONE_COUNTRIES.map(([code, name, prefix]) => (
+                    <option key={code} value={code}>
+                      {name}
+                      {prefix ? ` (${prefix})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="sr-only">Número de WhatsApp sin código de país</span>
+                <input
+                  className={field}
+                  name="whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  placeholder="Número sin código de país"
+                  maxLength={30}
+                  required
+                />
+              </label>
+            </div>
+            {phoneCountry === "OTHER" && (
+              <label className="mt-3 block text-sm">
+                Código internacional
+                <input
+                  className={field}
+                  name="whatsapp_custom_code"
+                  placeholder="Ej. +41"
+                  maxLength={4}
+                  pattern="\+[1-9][0-9]{0,2}"
+                  required
+                />
+              </label>
+            )}
+            <p className="mt-2 text-xs text-muted">
+              Selecciona el país al que pertenece tu número. No repitas el código en el campo del
+              teléfono.
+            </p>
+          </fieldset>
           <label className="sm:col-span-2">
             Correo de contacto
             <input

@@ -91,3 +91,12 @@ test("birth date is optional; WhatsApp is mandatory and normalized with country 
   f.set("whatsapp", "4771234567");
   expect(() => validateApplication(f)).toThrow("código");
 });
+
+test("phone country selector joins Mexico, Colombia and other country prefixes correctly", async () => {
+  const { whatsappNumber } = await import("../src/lib/v2/talent/phone-countries");
+  expect(whatsappNumber("477 123 4567", "MX")).toBe("+524771234567");
+  expect(whatsappNumber("3001234567", "CO")).toBe("+573001234567");
+  expect(whatsappNumber("791234567", "OTHER", "+41")).toBe("+41791234567");
+  expect(() => whatsappNumber("3001234567", "unknown")).toThrow("Selecciona");
+  expect(() => whatsappNumber("+573001234567", "CO")).toThrow("solo el número");
+});
