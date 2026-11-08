@@ -1,6 +1,19 @@
 -- Autorización permanente del propietario: sin cupo diario de noticias.
 -- Conserva cinco por ventana de 30 minutos, deduplicación y el historial.
 BEGIN;
+CREATE TABLE IF NOT EXISTS public.ge_publication_slots (
+ article_id uuid PRIMARY KEY,
+ published_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS ge_publication_slots_time ON public.ge_publication_slots(published_at);
+ALTER TABLE public.ge_publication_slots ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.ge_publication_slots FROM PUBLIC,anon,authenticated;
+GRANT ALL ON public.ge_publication_slots TO service_role;
+LOCK TABLE public.ge_articles IN SHARE ROW EXCLUSIVE MODE;
+INSERT INTO public.ge_publication_slots(article_id,published_at)
+ SELECT id,coalesce(published_at,created_at) FROM public.ge_articles
+ WHERE status='published' AND coalesce(published_at,created_at)>clock_timestamp()-interval '30 minutes'
+ ON CONFLICT DO NOTHING;
 CREATE OR REPLACE FUNCTION public.ge_news_daily_limit(p_at timestamptz DEFAULT clock_timestamp())
 RETURNS integer LANGUAGE sql STABLE SET search_path=public,pg_temp AS $$ SELECT NULL::integer; $$;
 REVOKE ALL ON FUNCTION public.ge_news_daily_limit(timestamptz) FROM PUBLIC,anon,authenticated;
@@ -39,6 +52,7 @@ BEGIN
  END IF;
  PERFORM cron.alter_job(task_id,schedule:='*/30 * * * *',command:=command_sql,active:=true);
 END $$;
+NOTIFY pgrst, 'reload schema';
 COMMIT;
 SELECT jobid,jobname,schedule,active FROM cron.job WHERE jobname='v2-ingest';
 -- Ejecuta una pasada ahora; no muestra la clave privada.
