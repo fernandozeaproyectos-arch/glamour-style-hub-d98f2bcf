@@ -142,7 +142,8 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
           <Link
             to="/agenda"
             search={{ pais: "" }}
-            className="bg-[linear-gradient(100deg,#f6e9b6,#ecc95f_40%,#c79a2a_70%,#efdc9e)] text-[#151004] font-extrabold text-[11px] uppercase tracking-[0.1em] px-3 sm:px-4 py-2.5 rounded-full hover:brightness-110 transition whitespace-nowrap"
+            style={{ color: "#000000" }}
+            className="bg-[linear-gradient(100deg,#f6e9b6,#ecc95f_40%,#c79a2a_70%,#efdc9e)] text-black font-extrabold text-[11px] uppercase tracking-[0.1em] px-3 sm:px-4 py-2.5 rounded-full hover:brightness-110 transition whitespace-nowrap"
           >
             <span className="sm:hidden">Agenda</span>
             <span className="hidden sm:inline">Agenda · eventos</span>
