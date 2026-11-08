@@ -59,3 +59,7 @@ El propietario volvió a autorizar el ranking temático amplio completo: celebri
 ### Autorización permanente: sin cupo diario de noticias · 2026-11-07
 
 El propietario eliminó expresamente el límite diario para hoy y para todas las ejecuciones futuras. Esta instrucción sustituye todas las referencias anteriores a 50/65 noticias diarias. Mantener la tarea RSS activa cada 30 minutos, sin fecha final, hasta cinco noticias por ejecución y el control atómico de cinco por ventana móvil de 30 minutos. No pausar ni desactivar la programación por un fallo o falta de candidatos; informar la causa y continuar en la siguiente ejecución. Conservar la prioridad México/Latinoamérica, verificación y deduplicación. El código y el trigger de base deben actualizarse juntos mediante `scripts/v2-news-continuous.sql`; los scripts antiguos que reinstalan 50/día quedan históricos y no deben ejecutarse para reactivar el motor.
+
+### Corrección de cadencia · 2026-11-07
+
+El control de cinco noticias debe usar intervalos fijos :00/:30, alineados con el cron, en lugar de una ventana móvil que puede bloquear la siguiente pasada por segundos de desfase. Se mantiene el bloqueo atómico de la sexta inserción dentro de un mismo intervalo y no existe límite diario. Aplicar `scripts/v2-news-half-hour-fix.sql` en producción; no necesita un nuevo despliegue del frontend.

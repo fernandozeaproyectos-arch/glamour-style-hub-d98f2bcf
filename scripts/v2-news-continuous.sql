@@ -1,5 +1,5 @@
 -- Autorización permanente del propietario: sin cupo diario de noticias.
--- Conserva cinco por ventana de 30 minutos, deduplicación y el historial.
+-- Conserva cinco por intervalo fijo de 30 minutos (:00/:30), deduplicación e historial.
 BEGIN;
 CREATE TABLE IF NOT EXISTS public.ge_publication_slots (
  article_id uuid PRIMARY KEY,
@@ -20,7 +20,7 @@ REVOKE ALL ON FUNCTION public.ge_news_daily_limit(timestamptz) FROM PUBLIC,anon,
 GRANT EXECUTE ON FUNCTION public.ge_news_daily_limit(timestamptz) TO service_role;
 CREATE OR REPLACE FUNCTION public.ge_enforce_publication_limits()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
-DECLARE current_time_utc timestamptz;
+DECLARE current_time_utc timestamptz; window_start timestamptz;
 BEGIN
  IF NEW.status <> 'published' THEN RETURN NEW; END IF;
  IF TG_OP='UPDATE' THEN
@@ -29,7 +29,8 @@ BEGIN
  PERFORM pg_advisory_xact_lock(hashtext('ge_publication_limits_v1'));
  IF EXISTS(SELECT 1 FROM public.ge_publication_slots WHERE article_id=NEW.id) THEN RETURN NEW; END IF;
  current_time_utc:=clock_timestamp();
- IF (SELECT count(*) FROM public.ge_publication_slots WHERE published_at>current_time_utc-interval '30 minutes')>=5 THEN
+ window_start:=date_bin(interval '30 minutes',current_time_utc,TIMESTAMPTZ '2000-01-01 00:00:00+00');
+ IF (SELECT count(*) FROM public.ge_publication_slots WHERE published_at>=window_start AND published_at<window_start+interval '30 minutes')>=5 THEN
    RAISE EXCEPTION 'GE_PUBLICATION_LIMIT: 5 por 30 minutos; sin cupo diario' USING ERRCODE='23514';
  END IF;
  INSERT INTO public.ge_publication_slots(article_id,published_at)VALUES(NEW.id,current_time_utc);

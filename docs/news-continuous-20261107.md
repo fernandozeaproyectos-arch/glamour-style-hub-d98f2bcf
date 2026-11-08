@@ -1,3 +1,5 @@
+> Corrección posterior de cadencia: usar intervalos fijos :00/:30. El panel de producción confirmó una corrida de las 22:00 Bogotá con cero noticias por bloqueo de ventana móvil, pese a que la última edición había publicado a las 21:30:10–14. La reparación `scripts/v2-news-half-hour-fix.sql` conserva la atomicidad y el historial, permite la siguiente edición sin choque de segundos y solicita una corrida inmediata. No requiere publicar la web. La prueba de regresión usa cinco reservas del intervalo anterior todavía dentro de los últimos treinta minutos y comprueba que no impiden las cinco del intervalo nuevo.
+
 # Noticias continuas, sin cupo diario
 
 Autorización permanente del propietario del 7 de noviembre de 2026: eliminar la pausa de 50 noticias/día, para hoy y para todas las fechas posteriores. El contador diario es informativo. Mantener cinco noticias por ejecución y cinco en ventana móvil de treinta minutos, controles de duplicados, imágenes, actualidad y pertinencia regional. Un fallo o una pasada sin candidatos no desactiva el cron.

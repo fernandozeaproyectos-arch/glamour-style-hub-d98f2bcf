@@ -32,7 +32,7 @@ try {
   assert.equal(jobs[0].schedule, "*/30 * * * *");
   assert.equal(jobs[1].command, "unchanged-agenda");
   console.log(
-    "PASS: no daily quota beyond 75; atomic five per rolling half hour; ledger preserved; one existing cron reactivated indefinitely; agenda unchanged; repeatable SQL.",
+    "PASS: no daily quota beyond 75; atomic five per fixed half hour; ledger preserved; one existing cron reactivated indefinitely; agenda unchanged; repeatable SQL.",
   );
 } finally {
   await db.close();
