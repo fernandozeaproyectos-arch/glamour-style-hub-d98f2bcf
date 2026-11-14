@@ -1346,6 +1346,7 @@ export type Database = {
       }
       ge_model_applications: {
         Row: {
+          birth_date: string | null
           city: string
           consented_at: string
           country: string | null
@@ -1361,8 +1362,10 @@ export type Database = {
           specialty_other: string | null
           status: string
           video: string | null
+          whatsapp: string | null
         }
         Insert: {
+          birth_date?: string | null
           city: string
           consented_at: string
           country?: string | null
@@ -1378,8 +1381,10 @@ export type Database = {
           specialty_other?: string | null
           status?: string
           video?: string | null
+          whatsapp?: string | null
         }
         Update: {
+          birth_date?: string | null
           city?: string
           consented_at?: string
           country?: string | null
@@ -1395,6 +1400,7 @@ export type Database = {
           specialty_other?: string | null
           status?: string
           video?: string | null
+          whatsapp?: string | null
         }
         Relationships: []
       }
@@ -1410,6 +1416,39 @@ export type Database = {
         Update: {
           contact_hash?: string
           day?: string
+        }
+        Relationships: []
+      }
+      ge_model_video_upload_limits: {
+        Row: {
+          attempt: number
+          contact_hash: string
+          day: string
+        }
+        Insert: {
+          attempt: number
+          contact_hash: string
+          day?: string
+        }
+        Update: {
+          attempt?: number
+          contact_hash?: string
+          day?: string
+        }
+        Relationships: []
+      }
+      ge_publication_slots: {
+        Row: {
+          article_id: string
+          published_at: string
+        }
+        Insert: {
+          article_id: string
+          published_at?: string
+        }
+        Update: {
+          article_id?: string
+          published_at?: string
         }
         Relationships: []
       }
@@ -2119,7 +2158,12 @@ export type Database = {
         Args: { contact_hash: string }
         Returns: boolean
       }
+      ge_claim_model_video_upload: {
+        Args: { contact_hash: string }
+        Returns: boolean
+      }
       ge_instagram_schedule_status: { Args: never; Returns: Json }
+      ge_news_daily_limit: { Args: { p_at?: string }; Returns: number }
       ge_reserve_agenda_photo: {
         Args: { p_event_id?: string; p_event_key: string; p_image_url: string }
         Returns: boolean
