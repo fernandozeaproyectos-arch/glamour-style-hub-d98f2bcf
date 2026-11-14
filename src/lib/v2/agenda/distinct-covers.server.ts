@@ -10,7 +10,7 @@ export async function reserveEventPhoto(
   const r = await db.rpc("ge_reserve_agenda_photo", {
     p_event_key: eventKey,
     p_image_url: photo.url,
-    p_event_id: eventId,
+    p_event_id: eventId as string,
   });
   if (r.error) throw new Error(`photo-reservation-${r.error.code}`);
   return r.data === true;

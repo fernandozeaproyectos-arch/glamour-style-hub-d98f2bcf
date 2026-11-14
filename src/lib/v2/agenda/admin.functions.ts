@@ -17,8 +17,8 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
     db.from("ge_agenda_venues").select("country,country_name,city,status").limit(5000),
     db.from("ge_agenda_reviews").select("reason", { count: "exact", head: true }),
     db.from("ge_agenda_runs").select("*").order("started_at", { ascending: false }).limit(5),
-    db.rpc("ge_agenda_schedule_status", {}),
-    db.rpc("ge_agenda_coverage_status", {}),
+    db.rpc("ge_agenda_schedule_status"),
+    db.rpc("ge_agenda_coverage_status"),
     getAgendaTargets(db),
   ]);
   const error = sources.error || venues.error || reviews.error || runs.error || schedule.error;
