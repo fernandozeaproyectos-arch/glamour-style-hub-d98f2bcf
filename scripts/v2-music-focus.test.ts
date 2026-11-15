@@ -14,11 +14,14 @@ test("venue service notices and foreign national auditoriums do not get local mu
   expect(focus("Auditorio Telmex renueva el estacionamiento")).toBe(2);
   expect(focus("Concierto en el Auditorio Nacional de Costa Rica")).toBe(1);
 });
-test("home ranks upcoming music of the target metros before other Mexican topics", () => {
+test("home keeps the newest local music story first without overriding chronological order", () => {
   const now = Date.parse("2026-11-15T01:00:00Z");
   const rows = [
     "Miss Universo México presenta a las candidatas",
     "Enjambre tiene concierto en Guadalajara",
-  ].map((title) => ({ title, published_at: new Date(now).toISOString() }));
+  ].map((title, index) => ({
+    title,
+    published_at: new Date(now - (index === 0 ? 1000 : 0)).toISOString(),
+  }));
   expect(rankHomeNews(rows, now)[0].title).toContain("Enjambre");
 });

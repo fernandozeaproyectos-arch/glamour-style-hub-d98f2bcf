@@ -5,7 +5,7 @@ const article = (title: string, days = 0) => ({
   title,
   published_at: new Date(now - days * 86400000).toISOString(),
 });
-test("home puts Mexico and Latin America before newer Hollywood and excludes European filler", () => {
+test("home preserves newest eligible first and excludes European filler", () => {
   const articles = [
     article("Jennifer Lopez anuncia película"),
     article("Nuria Roca combina un jersey"),
@@ -13,9 +13,9 @@ test("home puts Mexico and Latin America before newer Hollywood and excludes Eur
     article("Gloria Trevi anuncia gira en México", 2),
   ];
   expect(rankHomeNews(articles, now).map((a) => a.title)).toEqual([
-    "Gloria Trevi anuncia gira en México",
-    "Shakira confirma concierto",
     "Jennifer Lopez anuncia película",
+    "Shakira confirma concierto",
+    "Gloria Trevi anuncia gira en México",
   ]);
 });
 test("home never promotes stale, future or undated stories to fill spaces", () => {

@@ -74,3 +74,11 @@ Estos cambios requieren publicar la nueva versión en Lovable. Las tres noticias
 ## Límites de la auditoría
 
 Se revisó el inventario completo recuperable del portal en ese corte y muestras oficiales de Auditorio Telmex, Auditorio Nacional, OCESA, Teatro Diana y Conjunto Santander. Esto no es un censo de todos los artistas de las dos ciudades ni garantiza que no falte ningún espectáculo. La lista de eventos, fuentes de evidencia y estado de acceso se entregan como archivos adicionales. No se accedió directamente con privilegios de escritura a la base: las noticias se crearon mediante el formulario autenticado normal.
+
+### Ampliación del histórico y preservación de cambios recientes
+
+Se amplió la consulta a **1.926 noticias publicadas** del histórico público completo, incluidas las tres creadas en esta revisión. No había artículos anteriores con Enjambre, Amanda Miguel, Caloncho, Siddhartha o David Bisbal en el titular. Se conservaron los cambios recientes de Lovable que ordenan la portada por fecha descendente: el refuerzo musical se aplica al seleccionar nuevas publicaciones, no para subir notas antiguas por encima de las nuevas. También se integraron las correcciones de tipos y la actualización de configuración de build de Lovable.
+
+### Validación final del código
+
+Pasaron 28 pruebas en ocho archivos, la comprobación completa de TypeScript y el build con la versión 2.27.1 de la configuración de Lovable incorporada en su rama. La sincronización conserva el orden cronológico de portada y los cambios del proyecto recibidos desde Lovable. Estas comprobaciones no convierten en fuentes activas los RSS musicales que todavía faltan.
