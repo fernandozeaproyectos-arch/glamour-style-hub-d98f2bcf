@@ -1,3 +1,4 @@
+import { reconcileMetroCoverage } from "./coverage-metro";
 import { createServerFn } from "@tanstack/react-start";
 import { requireAdmin } from "../auth.server";
 import { agendaDb } from "./db.server";
@@ -61,23 +62,26 @@ export const getAgendaCoverage = createServerFn({ method: "GET" }).handler(async
     sources: sources.data || [],
     targets,
     countries: [...countries.values()].map((c) => ({ ...c, cities: c.cities.size })),
-    venueCoverage: Array.isArray(details.data)
-      ? (details.data as Array<{
-          id: string;
-          country: string;
-          country_name: string;
-          city: string;
-          name: string;
-          status: string;
-          discovery_state: string;
-          discovery_error: string | null;
-          discovery_checked_at: string | null;
-          website: string | null;
-          source_enabled: boolean | null;
-          source_last_error: string | null;
-          events: number;
-        }>)
-      : [],
+    venueCoverage: reconcileMetroCoverage(
+      Array.isArray(details.data)
+        ? (details.data as Array<{
+            id: string;
+            country: string;
+            country_name: string;
+            city: string;
+            name: string;
+            status: string;
+            discovery_state: string;
+            discovery_error: string | null;
+            discovery_checked_at: string | null;
+            website: string | null;
+            source_enabled: boolean | null;
+            source_last_error: string | null;
+            events: number;
+          }>)
+        : [],
+      targets,
+    ),
     discoveryInstalled: !details.error,
     reviewCount: reviews.count || 0,
     runs: (runs.data || []).map((r) => ({

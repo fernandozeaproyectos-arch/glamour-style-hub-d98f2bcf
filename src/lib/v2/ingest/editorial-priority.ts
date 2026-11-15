@@ -1,4 +1,5 @@
-export const EDITORIAL_POLICY_VERSION = "mexico-latam-first-20261107";
+import { musicCoveragePriority } from "./music-focus";
+export const EDITORIAL_POLICY_VERSION = "mexico-latam-music-cdmx-gdl-20261114";
 /** Owner's editorial ranking, 2026-11-05. Deterministic signals, never invented geographic facts. */
 const normalize = (s: string) =>
   s
@@ -6,7 +7,7 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 const MEXICO =
-  /\bmexic[oa]|\bcdmx\b|guadalajara|monterrey|\bunam\b|televisa|tv azteca|luis miguel|gloria trevi|thalia|belinda|danna paola|angela aguilar|christian nodal|peso pluma|salma hayek|eiza gonzalez|ximena navarrete|fatima bosch|casa de los famosos mexico/;
+  /\bmexic[oa]|\bcdmx\b|guadalajara|zapopan|tlajomulco|auditorio telmex|teatro diana|conjunto santander|arena vfg|c3 stage|monterrey|\bunam\b|televisa|tv azteca|\benjambre\b|\bsiddhartha\b|\bcaloncho\b|\bporter\b|\binspector\b|\breik\b|\bzoe\b|cafe tacvba|luis miguel|gloria trevi|thalia|belinda|danna paola|angela aguilar|christian nodal|peso pluma|salma hayek|eiza gonzalez|ximena navarrete|fatima bosch|casa de los famosos mexico/;
 const LATAM =
   /latinoameric|america latina|centroameric|sudameric|caribe|puertorriquen|cubana|cubano|\bcuba\b|argentin|chilen|peruan|venezolan|\blatin[oa]s?\b|colombia|argentina|chile|peru|venezuela|brasil|brazil|ecuador|uruguay|paraguay|bolivia|costa rica|panama|guatemala|honduras|salvador|nicaragua|puerto rico|republica dominicana|bogota|medellin|buenos aires|shakira|karol g|bad bunny|j balvin|maluma|ricky martin|juanes|anitta|bizarrap|tini\b|lali\b|duki\b/;
 const HOLLYWOOD =
@@ -110,6 +111,7 @@ export function editorialPriority(title: string, country: string | null) {
     geography: reality ? Math.min(geography, 1) : pageant && !mx && !latam ? 2 : geography,
     topic: pageant ? (/miss univers[oe]/.test(text) ? 0 : 2) : reality ? 0 : topic,
     eligible,
+    musicFocus: musicCoveragePriority(title),
   };
 }
 export function sourceGeography(country: string | null) {

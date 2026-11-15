@@ -52,23 +52,34 @@ export async function collectAgendaSource(
       await response.body?.cancel();
       throw new Error(`source-http-${response.status}`);
     }
+    // A canonical redirect may change a directory listing into a root document.
+    // Relative event URLs must resolve against the actual response, not the retired path.
+    const effectiveUrl = response.url || url;
+    if (!sameOrigin(effectiveUrl, source.url)) throw new Error("cross-origin-redirect");
+    const effective = new URL(effectiveUrl);
+    if (!robotsAllows(robots, effective.pathname + effective.search)) {
+      await response.body?.cancel();
+      result.issues.push(`robots-disallowed: ${effective.pathname}`);
+      return;
+    }
+    seen.add(effectiveUrl);
     const type = response.headers.get("content-type") || "";
     const isFeed =
       source.format === "rss" ||
-      /\/(?:rss|feed)(?:[./?]|$)/i.test(url) ||
+      /\/(?:rss|feed)(?:[./?]|$)/i.test(effectiveUrl) ||
       /(?:rss|atom|calendar)/i.test(type);
     const text = await boundedText(response, isFeed ? 8_000_000 : 2_000_000);
     result.checked++;
     let facts: unknown[] = [];
     if (/BEGIN:VCALENDAR/.test(text.slice(0, 500)) || type.includes("text/calendar"))
-      facts = icalFacts(text, source);
+      facts = icalFacts(text, { ...source, url: effectiveUrl });
     else if (/<(?:rss|feed|rdf:RDF)\b/i.test(text.slice(0, 2000))) {
-      const parsed = rssFacts(text, source);
+      const parsed = rssFacts(text, { ...source, url: effectiveUrl });
       facts = parsed.facts;
       result.discovered.push(...parsed.links);
     } else if (/html/i.test(type) || /<html\b/i.test(text.slice(0, 2000))) {
-      facts = [...jsonLdFacts(text), ...officialFacts(text, url)];
-      const links = discoverLinks(text, url);
+      facts = [...jsonLdFacts(text), ...officialFacts(text, effectiveUrl)];
+      const links = discoverLinks(text, effectiveUrl);
       result.discovered.push(...links.feeds, ...links.details);
       // A detail image is accepted only when its visible H1 identifies this event.
       const heading = text
@@ -91,7 +102,7 @@ export async function collectAgendaSource(
       }
     } else throw new Error("source-not-rss-calendar-or-html");
     for (const f of facts) {
-      const event = candidateFromFacts(f, source, url);
+      const event = candidateFromFacts(f, source, effectiveUrl);
       if (event) result.candidates.push(event);
     }
   }

@@ -26,8 +26,8 @@ function AdminDashboard() {
 
       <section className="mb-6 rounded-xl border border-line-gold p-4 text-sm">
         <p className="font-semibold text-gold">
-          Selección: México y Latinoamérica primero; celebridades, cantantes, La Casa de los
-          Famosos, certámenes y actualidad internacional relevante.
+          Selección: artistas y cantantes de CDMX y Guadalajara primero; México y Latinoamérica, La
+          Casa de los Famosos, certámenes y actualidad internacional relevante.
         </p>
         <p className="mt-2 text-muted">
           Versión cargada: <code>{EDITORIAL_POLICY_VERSION}</code>. Este indicador comprueba el

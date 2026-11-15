@@ -748,6 +748,7 @@ export async function runIngestion(): Promise<IngestResult> {
     feed: Feed;
     item: Parsed;
     geography: number;
+    musicFocus: number;
     topic: number;
     timestamp: number;
   }> = [];
@@ -795,7 +796,11 @@ export async function runIngestion(): Promise<IngestResult> {
     }),
   );
   candidates.sort(
-    (a, b) => a.geography - b.geography || a.topic - b.topic || b.timestamp - a.timestamp,
+    (a, b) =>
+      a.geography - b.geography ||
+      a.musicFocus - b.musicFocus ||
+      a.topic - b.topic ||
+      b.timestamp - a.timestamp,
   );
   feedLoop: for (const { feed, item: it } of candidates) {
     if (result.generated >= capacity || Date.now() >= deadline) break;
