@@ -89,7 +89,7 @@ async function review(
       fingerprint: key,
       source_id: source.id,
       reason,
-      event,
+      event: event as never,
       retry_after: new Date(
         Date.now() +
           (reason.startsWith("photo-source-") || reason === "photo-budget-exhausted"
@@ -459,7 +459,7 @@ export async function runAgendaCycle(): Promise<AgendaCycleReport> {
     : "completed";
   const finish = await db
     .from("ge_agenda_runs")
-    .update({ finished_at: new Date().toISOString(), status, report: result })
+    .update({ finished_at: new Date().toISOString(), status, report: result as never })
     .eq("id", runId);
   if (finish.error) throw new Error(`agenda-report-${finish.error.code}`);
   return result;

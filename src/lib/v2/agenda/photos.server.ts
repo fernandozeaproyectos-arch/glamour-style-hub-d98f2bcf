@@ -437,12 +437,12 @@ export async function chooseEventPhoto(
             .maybeSingle();
           if (stored.error) throw new Error(`photo-cache-${stored.error.code}`);
           if (stored.data && Date.parse(stored.data.expires_at) > Date.now())
-            return Array.isArray(stored.data.photo) ? (stored.data.photo as AgendaPhoto[]) : [];
+            return Array.isArray(stored.data.photo) ? (stored.data.photo as unknown as AgendaPhoto[]) : [];
           const photo = await lookupCommonsPhotos(name, kind, event.country, deadline);
           const saved = await db.from("ge_agenda_photos").upsert(
             {
               subject_key: key,
-              photo,
+              photo: photo as never,
               expires_at: new Date(
                 Date.now() + (photo.length ? 7 * 86400000 : 6 * 3600000),
               ).toISOString(),

@@ -1,5 +1,5 @@
 import { editorialPriority } from "./editorial-priority";
-/** Applies owner priorities to the home page only; archives, permalinks and dates remain intact. */
+/** Home page only: owner rule 2026-11-14 — newest published first; editorial priority only gates eligibility. Archives, permalinks and dates remain intact. */
 export function rankHomeNews<T extends { title: string; published_at: string | null }>(
   articles: T[],
   now = Date.now(),
@@ -15,11 +15,8 @@ export function rankHomeNews<T extends { title: string; published_at: string | n
       ({ rank, timestamp }) =>
         rank.eligible && Number.isFinite(timestamp) && timestamp >= cutoff && timestamp <= now,
     )
-    .sort(
-      (a, b) =>
-        a.rank.geography - b.rank.geography ||
-        a.rank.topic - b.rank.topic ||
-        b.timestamp - a.timestamp,
-    )
+    // Regla del propietario (2026-11-14): el Home muestra siempre lo publicado
+    // más recientemente; la prioridad editorial solo decide elegibilidad.
+    .sort((a, b) => b.timestamp - a.timestamp)
     .map(({ article }) => article);
 }
