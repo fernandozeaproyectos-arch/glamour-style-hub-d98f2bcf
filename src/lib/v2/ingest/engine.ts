@@ -1,4 +1,5 @@
 import { editorialPriority, sourceGeography } from "./editorial-priority";
+import { extractArticleParagraphs, hasInterfaceText } from "./source-content";
 /* ============================================================
    MOTOR DE INGESTA RSS → REDACCIÓN → PUBLICACIÓN
    - Lee todos los feeds activos.
@@ -6,7 +7,7 @@ import { editorialPriority, sourceGeography } from "./editorial-priority";
    - Descarta ítems viejos (>48 h) y titulares no pertinentes.
    - Redacta con plantillas (sin IA) y publica directo.
    - Registra la corrida en ingest_runs para auditoría.
-   Hasta 5 noticias priorizadas por geografía y tema cada 30 minutos, máximo 50/día.
+   Hasta 5 noticias priorizadas por geografía y tema cada 30 minutos, sin cupo diario.
    ============================================================ */
 import { MAX_NEWS_PER_RUN, dailyNewsLimit, editionCapacity, rotateSources } from "./limits";
 import { dbWrite } from "@/lib/v2/db.server";
@@ -150,33 +151,6 @@ const BOILERPLATE_RX = new RegExp(
   "i",
 );
 
-/** Extrae los párrafos del cuerpo de una nota (HTML → texto limpio). */
-function extractParagraphs(html: string): string[] {
-  const out: string[] = [];
-  const cleaned = html
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<style[\s\S]*?<\/style>/gi, "")
-    .replace(/<nav[\s\S]*?<\/nav>/gi, "")
-    .replace(/<footer[\s\S]*?<\/footer>/gi, "")
-    .replace(/<form[\s\S]*?<\/form>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "");
-  const pMatches = cleaned.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi);
-  for (const m of pMatches) {
-    const text = decodeEntities(
-      m[1]
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim(),
-    );
-    if (text.length < 45 || text.length > 1400) continue;
-    if (/^\d+\.$/.test(text)) continue;
-    if (BOILERPLATE_RX.test(text)) continue;
-    out.push(text);
-    if (out.length >= 16) break;
-  }
-  return out;
-}
-
 /** Descarga la nota original: devuelve su og:image y el texto completo del cuerpo. */
 export async function fetchPageData(
   pageUrl: string,
@@ -208,7 +182,7 @@ export async function fetchPageData(
         /<meta[^>]+name=["'](?:twitter:image|twitter:image:src)["'][^>]+content=["']([^"']+)["']/i,
       );
     const ogImage = m ? decodeEntities(new URL(m[1], pageUrl).href) : null;
-    const paras = extractParagraphs(html);
+    const paras = extractArticleParagraphs(html, text => BOILERPLATE_RX.test(text));
     const text = paras.length >= 2 ? paras.join("\n\n") : null;
     return { ogImage, text };
   } catch {
@@ -877,14 +851,15 @@ export async function runIngestion(): Promise<IngestResult> {
 
       const draft: DraftArticle | null = rewriteItem(feedItem);
       if (!draft) {
-        result.skippedDupes++;
+        result.skippedNoBody++;
         continue;
       }
 
       // CRÍTICO 2: toda nota publicada exige CUERPO real — nunca vacío ni
       // una nota de una sola línea. Menos de 2 bloques o 300 caracteres de
       // texto útil = no se publica (la revista y el detalle necesitan texto).
-      if (draft.body.length < 2 || bodyCharCount(draft.body) < 300) {
+      if (draft.body.length < 2 || bodyCharCount(draft.body) < 300 ||
+          hasInterfaceText(JSON.stringify([draft.title, draft.lead, draft.body]))) {
         result.skippedNoBody++;
         continue;
       }

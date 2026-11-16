@@ -149,3 +149,19 @@ test("obsolete daily counter no longer blocks RSS; atomic window enforcement rem
   countError = { code: "unavailable" };
   expect((await runIngestion()).generated).toBe(5);
 });
+test("interface-only RSS is counted as missing content; ingestion remains callable", async () => {
+  const cleanFetch = globalThis.fetch;
+  globalThis.fetch = Object.assign(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).endsWith('feed.xml')) {
+      return new Response(rss.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '<![CDATA[Cerrar Bienvenido, has creado tu cuenta en EL TIEMPO. Conoce y personaliza tu perfil. Verificar correo {email} para activar tu cuenta.]]>'), {headers:{'content-type':'application/rss+xml'}});
+    }
+    return cleanFetch(input, init);
+  }, {preconnect: originalFetch.preconnect}) as typeof fetch;
+  const blocked = await runIngestion();
+  expect(blocked.generated).toBe(0);
+  expect(blocked.skippedNoBody).toBeGreaterThan(0);
+  expect(blocked.skippedDupes).toBe(0);
+  expect(inserts).toHaveLength(0);
+  globalThis.fetch = cleanFetch;
+  expect((await runIngestion()).generated).toBe(5);
+});

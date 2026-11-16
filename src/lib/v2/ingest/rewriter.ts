@@ -9,6 +9,7 @@
    4. La variación estilística es determinista (hash del enlace):
       el mismo contenido produce siempre el mismo texto.
    ============================================================ */
+import { cleanSourceMaterial, hasInterfaceText } from './source-content';
 import type { BodyBlock } from '@/lib/v2/types';
 import {
   extractEntities, hashSeed, pick, smartTruncate,
@@ -254,7 +255,7 @@ function endSentence(s: string): string {
       .trim());
     // Tras despegar el widget puede quedar media oración huérfana.
     if (cleaned.length < 30) continue;
-    if (JUNK_SENTENCE_RX.test(cleaned)) continue;
+    if (JUNK_SENTENCE_RX.test(cleaned) || hasInterfaceText(cleaned)) continue;
     // (c) redacciones con mayúscula gritada o fragmentos sueltos
     const letters = cleaned.replace(/[^a-záéíóúüñA-ZÁÉÍÓÚÜÑ]/g, '');
     const upperRatio = letters ? letters.replace(/[^A-ZÁÉÍÓÚÜÑ]/g, '').length / letters.length : 0;
@@ -265,12 +266,12 @@ function endSentence(s: string): string {
 }
 
 export function rewriteItem(item: FeedItem): DraftArticle | null {
-  const rssText = stripHtml(item.content ?? '');
-  const extraText = stripHtml(item.extraText ?? '');
-  // Usa el material más rico: la nota completa si está disponible, si no el RSS.
-  const materialRaw = extraText.length > rssText.length ? extraText : rssText;
-  // Pipeline: oraciones limpias → parafraseo por glosario (determinista) → sin repetidas.
-  const sentencesBase = dedupe(cleanSentences(splitSentences(stripTextNoise(materialRaw || item.title))));
+  // Compare useful material AFTER removing interface paragraphs and junk sentences.
+  const prepare = (raw: string) => dedupe(cleanSentences(splitSentences(stripTextNoise(stripHtml(cleanSourceMaterial(raw))))));
+  const rssSentences = prepare(item.content ?? '');
+  const pageSentences = prepare(item.extraText ?? '');
+  const fromPage = pageSentences.join(' ').length > rssSentences.join(' ').length;
+  const sentencesBase = fromPage ? pageSentences : rssSentences;
   const sentences = sentencesBase.map((s, i) => parafrasearOracion(s, item.link, i));
   const fullText = `${item.title}. ${sentences.join(' ')}`;
   const seed = hashSeed(item.link);
@@ -284,7 +285,7 @@ export function rewriteItem(item: FeedItem): DraftArticle | null {
 
   const entities = extractEntities(fullText);
   const quotes = extractQuotes(fullText);
-  const rich = extraText.length > 600; // la nota completa está disponible
+  const rich = fromPage && sentencesBase.join(' ').length > 600; // la nota completa está disponible
 
   // ── Lead/copete: la primera frase factual del texto fuente.
   const lead = endSentence(smartTruncate(sentences[0], 220));
@@ -360,6 +361,7 @@ export function rewriteItem(item: FeedItem): DraftArticle | null {
     return { ...b, text: scrubWeird(b.text) };
   });
 
+  if (hasInterfaceText(JSON.stringify([title, lead, bodyClean]))) return null;
   return { slug: baseSlug, title: scrubWeird(title), lead: scrubWeird(lead), body: bodyClean, impact };
 }
 

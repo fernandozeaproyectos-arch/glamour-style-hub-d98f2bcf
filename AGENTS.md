@@ -69,3 +69,7 @@ El control de cinco noticias debe usar intervalos fijos :00/:30, alineados con e
 El propietario pidió auditar artistas y cantantes especialmente en CDMX y Guadalajara para reducir huecos. Dentro de la prioridad México/Latinoamérica, reforzar titulares musicales y conciertos con referencias explícitas a estas zonas y sus recintos. Conservar certámenes y controles, sin cupo diario. Informe de evidencia y publicaciones: `docs/auditoria-artistas-cdmx-guadalajara-20261114.md`. La auditoría localizó cero RSS especializados en ese nicho; ajustar el ranking no equivale a instalar nuevas fuentes ni completar toda la cartelera. Contar Zapopan/Tlajomulco en Guadalajara metropolitana para cobertura, conservando el municipio físico de cada evento.
 
 - Conservar la regla de portada incorporada en Lovable el 2026-11-14: las noticias elegibles se muestran por fecha de publicación descendente. El refuerzo musical opera al seleccionar nuevas inserciones; no reordena noticias antiguas por encima de las recientes.
+
+### Higiene del texto fuente · 2026-11-16
+
+- `src/lib/v2/ingest/source-content.ts` debe excluir formularios, navegación, recomendaciones y marcadores de registro antes de redactar. Elegir contenedores editoriales y comparar RSS/página después de limpiar; nunca usar el titular como cuerpo de respaldo. Un candidato sin material útil se cuenta como `skippedNoBody` y no interrumpe las demás noticias ni el cron. Ver regresión `scripts/v2-source-content.test.ts` e intervención en `docs/source-content-cleanup-20261116.md`.
