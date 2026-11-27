@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
+import { Route as MediaKitRouteImport } from './routes/media-kit'
+import { Route as MediakitRouteImport } from './routes/mediakit'
 import { Route as ModelosRouteImport } from './routes/modelos'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapNewsDotxmlRouteImport } from './routes/sitemap-news[.]xml'
@@ -62,6 +64,16 @@ const BuscarRoute = BuscarRouteImport.update({
 const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
   id: '/feed.xml',
   path: '/feed.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaKitRoute = MediaKitRouteImport.update({
+  id: '/media-kit',
+  path: '/media-kit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediakitRoute = MediakitRouteImport.update({
+  id: '/mediakit',
+  path: '/mediakit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModelosRoute = ModelosRouteImport.update({
@@ -223,6 +235,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/buscar': typeof BuscarRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/media-kit': typeof MediaKitRoute
+  '/mediakit': typeof MediakitRoute
   '/modelos': typeof ModelosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
@@ -258,6 +272,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/buscar': typeof BuscarRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/media-kit': typeof MediaKitRoute
+  '/mediakit': typeof MediakitRoute
   '/modelos': typeof ModelosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
@@ -295,6 +311,8 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/buscar': typeof BuscarRoute
   '/feed.xml': typeof FeedDotxmlRoute
+  '/media-kit': typeof MediaKitRoute
+  '/mediakit': typeof MediakitRoute
   '/modelos': typeof ModelosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap-news.xml': typeof SitemapNewsDotxmlRoute
@@ -333,6 +351,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/buscar'
     | '/feed.xml'
+    | '/media-kit'
+    | '/mediakit'
     | '/modelos'
     | '/robots.txt'
     | '/sitemap-news.xml'
@@ -368,6 +388,8 @@ export interface FileRouteTypes {
     | '/'
     | '/buscar'
     | '/feed.xml'
+    | '/media-kit'
+    | '/mediakit'
     | '/modelos'
     | '/robots.txt'
     | '/sitemap-news.xml'
@@ -404,6 +426,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/buscar'
     | '/feed.xml'
+    | '/media-kit'
+    | '/mediakit'
     | '/modelos'
     | '/robots.txt'
     | '/sitemap-news.xml'
@@ -441,6 +465,8 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BuscarRoute: typeof BuscarRoute
   FeedDotxmlRoute: typeof FeedDotxmlRoute
+  MediaKitRoute: typeof MediaKitRoute
+  MediakitRoute: typeof MediakitRoute
   ModelosRoute: typeof ModelosRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
@@ -493,6 +519,20 @@ declare module '@tanstack/react-router' {
       path: '/feed.xml'
       fullPath: '/feed.xml'
       preLoaderRoute: typeof FeedDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media-kit': {
+      id: '/media-kit'
+      path: '/media-kit'
+      fullPath: '/media-kit'
+      preLoaderRoute: typeof MediaKitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mediakit': {
+      id: '/mediakit'
+      path: '/mediakit'
+      fullPath: '/mediakit'
+      preLoaderRoute: typeof MediakitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/modelos': {
@@ -737,6 +777,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BuscarRoute: BuscarRoute,
   FeedDotxmlRoute: FeedDotxmlRoute,
+  MediaKitRoute: MediaKitRoute,
+  MediakitRoute: MediakitRoute,
   ModelosRoute: ModelosRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,

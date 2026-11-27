@@ -22,6 +22,7 @@ Autorización: máximo 26 créditos (consumo estimado acumulado: ~9). Respaldo v
 - [ ] Tras publicar: confirmar que el cron `v2-ingest` golpea la URL pública con 200
 
 ## Notas
+- [x] Restaurar Media Kit histórico en /media-kit, PDF y enlaces v2; preview verificado (200, enlaces y descarga escritorio/móvil, PDF de 11 páginas); sin publicar.
 - Fotos de la 2.0 son URLs externas verificadas (no archivos); `referrer: no-referrer` y recorte `object-position: 50% 22%`.
 - Tablas antiguas conservadas intactas (respaldo en vivo); la web 2.0 solo usa las `ge_*`.
 - El boletín de la portada guarda en `newsletter_subscribers` (tabla existente) sin mezclar diseño.

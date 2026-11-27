@@ -15,6 +15,12 @@
   --color-faint: rgba(244, 239, 227, 0.34);
   --color-line: rgba(255, 255, 255, 0.08);
   --color-line-gold: rgba(212, 175, 55, 0.3);
+  --color-kit-paper: #ffffff;
+  --color-kit-soft: #fafafa;
+  --color-kit-ink: #0a0a0a;
+  --color-kit-text: #404040;
+  --color-kit-muted: #737373;
+  --shadow-kit: 0 10px 40px -10px rgba(0, 0, 0, 0.4);
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Manrope", system-ui, sans-serif;
 }
@@ -48,6 +54,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 .serif { font-family: var(--font-serif); }
+
+.media-kit { color-scheme: light; }
 
 .tiny-caps {
   font-size: 10px;

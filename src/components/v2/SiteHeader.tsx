@@ -193,6 +193,11 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
                       </Link>
                     </Dialog.Close>
                     <Dialog.Close asChild>
+                      <Link to="/media-kit" className="ge-menu-link">
+                        Media Kit
+                      </Link>
+                    </Dialog.Close>
+                    <Dialog.Close asChild>
                       <Link to="/agenda" search={{ pais: "" }} className="ge-menu-link text-gold">
                         Agenda de eventos <ArrowUpRight size={20} aria-hidden="true" />
                       </Link>

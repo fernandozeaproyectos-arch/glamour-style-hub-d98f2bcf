@@ -100,6 +100,11 @@ export default function SiteFooter({ categories = [] }: { categories?: Category[
           <div className="tiny-caps text-gold font-bold mb-4">Portal</div>
           <ul className="space-y-2">
             <li>
+              <Link to="/media-kit" className="text-muted text-[13px] hover:text-gold-hi">
+                Media Kit
+              </Link>
+            </li>
+            <li>
               <Link
                 to="/agenda"
                 search={{ pais: "" }}
