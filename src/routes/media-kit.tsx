@@ -442,7 +442,7 @@ function MediaKitPage() {
                 </div>
                 <a
                   href="mailto:contacto@glamouryestilo.com?subject=Cotización%20caso%20especial"
-                  className="inline-flex items-center gap-2 rounded-full bg-kit-ink px-6 py-3.5 text-sm font-semibold text-kit-paper transition-all hover:bg-kit-ink"
+                  className="inline-flex items-center gap-2 rounded-full bg-kit-ink px-6 py-3.5 text-sm font-semibold text-kit-paper! hover:text-kit-paper! focus:text-kit-paper! transition-all hover:bg-kit-ink"
                 >
                   <Mail size={16} /> Cotizar
                 </a>
