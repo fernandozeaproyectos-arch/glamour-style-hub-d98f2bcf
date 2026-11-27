@@ -193,7 +193,7 @@ export default function SiteHeader({ categories = [] }: { categories?: Category[
                       </Link>
                     </Dialog.Close>
                     <Dialog.Close asChild>
-                      <Link to="/media-kit" className="ge-menu-link">
+                      <Link to="/mediakit" className="ge-menu-link">
                         Media Kit
                       </Link>
                     </Dialog.Close>
