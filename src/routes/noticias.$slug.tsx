@@ -28,6 +28,8 @@ export const Route = createFileRoute("/noticias/$slug")({
     return seo;
   },
   component: ArticlePage,
+  notFoundComponent: () => <main className="mx-auto max-w-3xl px-6 py-16"><h1 className="serif text-3xl">Artículo no encontrado</h1></main>,
+  errorComponent: () => <main className="mx-auto max-w-3xl px-6 py-16"><h1 className="serif text-3xl">No se pudo cargar el artículo</h1></main>,
 });
 
 function renderBlock(block: BodyBlock, i: number): React.ReactNode {
@@ -159,7 +161,7 @@ function ArticlePage() {
         <b className="text-gold-hi">Redacción Glamour &amp; Estilo</b>
         {pub && (
           <time dateTime={pub.toISOString()}>
-            {pub.toLocaleString("es-CO", { dateStyle: "full", timeStyle: "short" })}
+            {pub.toLocaleString("es-CO", { dateStyle: "full", timeStyle: "short", timeZone: "UTC" }).replace(/\s+/g, " ")}
           </time>
         )}
       </div>
@@ -218,7 +220,8 @@ function ArticlePage() {
                     ? new Date(a.published_at).toLocaleString("es-CO", {
                         dateStyle: "medium",
                         timeStyle: "short",
-                      })
+                        timeZone: "UTC",
+                      }).replace(/\s+/g, " ")
                     : ""}
                 </time>
               </Link>

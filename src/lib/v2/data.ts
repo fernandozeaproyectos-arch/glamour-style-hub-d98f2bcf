@@ -5,6 +5,7 @@
 import { dbRead } from "@/lib/v2/db.server";
 import { searchFilter } from "@/lib/v2/search";
 import type { Article, Category, EventRow } from "@/lib/v2/types";
+import { restoreLegacyArticle } from "./legacy-articles";
 
 const ARTICLE_COLS =
   "id, slug, title, lead, body, image_url, category_id, status, is_headline, impact, source_name, source_url, published_at, created_at, updated_at";
@@ -76,7 +77,20 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     .limit(1)
     .maybeSingle();
   if (error) throw error;
-  return (data as unknown as Article) ?? null;
+  if (data) return data as unknown as Article;
+  // A v2 draft/withdrawn row must never be replaced by an older public copy.
+  const { data: existing, error: existingError } = await dbRead()
+    .from("ge_articles").select("id").eq("slug", slug).limit(1).maybeSingle();
+  if (existingError) throw existingError;
+  if (existing) return null;
+  const { data: legacy, error: legacyError } = await dbRead()
+    .from("articles")
+    .select("id,slug,title,excerpt,content,cover_image_url,source_name,source_url,published_at,created_at,is_published,publication_mode,review_status")
+    .eq("slug", slug).eq("is_published", true).eq("review_status", "published")
+    .in("publication_mode", ["original", "authorized", "official"])
+    .lte("published_at", new Date().toISOString()).limit(1).maybeSingle();
+  if (legacyError) throw legacyError;
+  return legacy ? restoreLegacyArticle(legacy, slug) : null;
 }
 
 export async function getUpcomingEvents(

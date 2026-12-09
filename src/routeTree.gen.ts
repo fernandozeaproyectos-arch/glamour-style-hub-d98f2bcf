@@ -27,6 +27,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminModelosRouteImport } from './routes/admin.modelos'
 import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as AgendaSlugRouteImport } from './routes/agenda.$slug'
+import { Route as ArticuloSlugRouteImport } from './routes/articulo.$slug'
 import { Route as CategoriasSlugRouteImport } from './routes/categorias.$slug'
 import { Route as NoticiasSlugRouteImport } from './routes/noticias.$slug'
 import { Route as RevistaIndexRouteImport } from './routes/revista.index'
@@ -134,6 +135,11 @@ const AgendaIndexRoute = AgendaIndexRouteImport.update({
 const AgendaSlugRoute = AgendaSlugRouteImport.update({
   id: '/agenda/$slug',
   path: '/agenda/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticuloSlugRoute = ArticuloSlugRouteImport.update({
+  id: '/articulo/$slug',
+  path: '/articulo/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriasSlugRoute = CategoriasSlugRouteImport.update({
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/admin/modelos': typeof AdminModelosRoute
   '/agenda/$slug': typeof AgendaSlugRoute
+  '/articulo/$slug': typeof ArticuloSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/revista/imprimir': typeof RevistaImprimirRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/modelos': typeof AdminModelosRoute
   '/agenda/$slug': typeof AgendaSlugRoute
+  '/articulo/$slug': typeof ArticuloSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/revista/imprimir': typeof RevistaImprimirRoute
@@ -323,6 +331,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/admin/modelos': typeof AdminModelosRoute
   '/agenda/$slug': typeof AgendaSlugRoute
+  '/articulo/$slug': typeof ArticuloSlugRoute
   '/categorias/$slug': typeof CategoriasSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/revista/imprimir': typeof RevistaImprimirRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/modelos'
     | '/agenda/$slug'
+    | '/articulo/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
     | '/revista/imprimir'
@@ -400,6 +410,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/modelos'
     | '/agenda/$slug'
+    | '/articulo/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
     | '/revista/imprimir'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/modelos'
     | '/agenda/$slug'
+    | '/articulo/$slug'
     | '/categorias/$slug'
     | '/noticias/$slug'
     | '/revista/imprimir'
@@ -472,6 +484,7 @@ export interface RootRouteChildren {
   SitemapNewsDotxmlRoute: typeof SitemapNewsDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AgendaSlugRoute: typeof AgendaSlugRoute
+  ArticuloSlugRoute: typeof ArticuloSlugRoute
   CategoriasSlugRoute: typeof CategoriasSlugRoute
   NoticiasSlugRoute: typeof NoticiasSlugRoute
   RevistaImprimirRoute: typeof RevistaImprimirRoute
@@ -617,6 +630,13 @@ declare module '@tanstack/react-router' {
       path: '/agenda/$slug'
       fullPath: '/agenda/$slug'
       preLoaderRoute: typeof AgendaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/articulo/$slug': {
+      id: '/articulo/$slug'
+      path: '/articulo/$slug'
+      fullPath: '/articulo/$slug'
+      preLoaderRoute: typeof ArticuloSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categorias/$slug': {
@@ -784,6 +804,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapNewsDotxmlRoute: SitemapNewsDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AgendaSlugRoute: AgendaSlugRoute,
+  ArticuloSlugRoute: ArticuloSlugRoute,
   CategoriasSlugRoute: CategoriasSlugRoute,
   NoticiasSlugRoute: NoticiasSlugRoute,
   RevistaImprimirRoute: RevistaImprimirRoute,
