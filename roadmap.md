@@ -22,7 +22,7 @@ Autorización: máximo 26 créditos (consumo estimado acumulado: ~9). Respaldo v
 - [ ] Tras publicar: confirmar que el cron `v2-ingest` golpea la URL pública con 200
 
 ## Notas
-- [x] Recuperar enlaces públicos /articulo por identidad exacta; verificar Maestros Joyeros, otro artículo y 404 desconocido sin tocar Media Kit.
+- [x] Recuperar /articulo por identidad exacta en ge_articles; Maestros Joyeros migrada sin sobrescrituras, sin lecturas runtime del respaldo antiguo y sin tocar Media Kit.
 - [x] Restaurar Media Kit histórico en /media-kit, PDF y enlaces v2; preview verificado (200, enlaces y descarga escritorio/móvil, PDF de 11 páginas); sin publicar.
 - Fotos de la 2.0 son URLs externas verificadas (no archivos); `referrer: no-referrer` y recorte `object-position: 50% 22%`.
 - Tablas antiguas conservadas intactas (respaldo en vivo); la web 2.0 solo usa las `ge_*`.
